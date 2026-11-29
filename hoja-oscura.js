@@ -74,7 +74,7 @@ html #sheet.tkseg details{border-radius:12px!important;border:1px solid color-mi
 html #sheet.tkseg h4,html #sheet.tkseg .oih{font-family:${MO}!important;letter-spacing:1.2px;text-transform:uppercase}
 /* v947: como el resto de pantallas, la CABECERA DE LA APP (TKE Maintenance, versión, ☀ y apagado) queda fija y visible arriba:
    la hoja empieza debajo de ella y ocupa el resto de la pantalla */
-html #sheet.cabfija{top:var(--hkh,0px)!important;bottom:0!important;height:auto!important;align-items:stretch!important}
+html #sheet.cabfija{top:var(--hkb,var(--hkh,0px))!important;bottom:0!important;height:auto!important;align-items:stretch!important}
 html #sheet.cabfija>div{max-height:none!important;height:100%!important;box-sizing:border-box;border-radius:0!important}
 /* v986: en «Actuación» (SOS) la hoja medía 100dvh dentro de un hueco más bajo (pantalla − cabecera): al llegar la respuesta de la IA,
    el salto automático a los resultados desplazaba también la capa exterior (sin scroll propio) y la parte de arriba quedaba

@@ -10,9 +10,9 @@
 const OR="var(--tkor,#ff7a1a)",PU="var(--tkpu,#9b3dff)",MO="var(--tkmo,ui-monospace,SFMono-Regular,Menlo,monospace)";
 const FLD="color-mix(in srgb,var(--bg) 70%,var(--card))",BRD="color-mix(in srgb,var(--tx) 16%,transparent)";
 const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const S="html #sheet.tkcie",P=S+">#sheetc.ciec";
+const S="html #sheet.tkcie",P=S+">#sheetc";
 const st=document.createElement("style");st.textContent=`
-${S}{top:var(--hkh,0px)!important;bottom:0!important;height:auto!important;align-items:stretch!important;background:var(--bg)!important}
+${S}{top:var(--hkb,var(--hkh,0px))!important;bottom:0!important;height:auto!important;align-items:stretch!important;background:var(--bg)!important}
 ${P}{max-height:none!important;height:100%!important;width:100%!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;
  background:var(--bg)!important;background-image:none!important;color:var(--tx)!important;padding:0 12px calc(110px + env(safe-area-inset-bottom,0px))!important}
 ${P}>h3:first-of-type,${P}>h3:first-of-type+.mu,${P}>#r_cl,${P}>button.ciecan{display:none!important}
@@ -38,6 +38,7 @@ ${P} .rcsct,${P} .vchk .vct{font:800 10.5px/1.2 ${MO}!important;letter-spacing:1
 /* rótulos */
 ${P}>label,${P} .ciehc>label{display:flex!important;align-items:center;gap:8px;font:800 10.5px/1.2 ${MO}!important;letter-spacing:1.4px!important;text-transform:uppercase;color:var(--mu)!important}
 ${P}>label{margin:14px 0 6px!important}
+${P} div>label:not(.vc):not(.srfoto){font:800 10.5px/1.3 ${MO}!important;letter-spacing:1.4px!important;color:var(--mu)!important}
 ${P}>label::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,${OR},${PU})}
 ${P} .ciehc>label{margin:0 0 6px!important;justify-content:center}
 /* campos */
@@ -48,7 +49,14 @@ ${P} textarea#r_a{min-height:84px!important;height:84px}${P} textarea#r_o{min-he
 ${P} .ciehc .hrow>input[type=time]{display:none!important}
 ${P} .ciehc .hrow>.hq{height:52px!important;font:800 20px/1 ${MO}!important;letter-spacing:1px!important;text-align:center;padding:0!important}
 ${P} .ciehc .hrow>.hq.cieerr{border-color:#e5534b!important;box-shadow:0 0 0 3px color-mix(in srgb,#e5534b 30%,transparent)!important}
-${P} .ciehc .hfW{display:none!important}
+${P} .ciehc>label{display:block!important;text-align:center;white-space:nowrap}
+${P} .ciehc>label *:not(.hfW):not(input){display:inline!important}
+${P} .ciehc>label::before{display:none!important}
+${P} .ciehc .hfW{display:block!important;width:100%;margin-top:5px}
+${P} .ciehc .hfd{width:100%!important;box-sizing:border-box;min-height:0!important;height:30px!important;padding:2px 4px!important;font:700 11.5px/1 ${MO}!important;text-align:center;border-radius:8px!important}
+${P} .cieh{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+${P}>h3:first-of-type{display:none!important}
+${P} .esed{margin-top:10px}
 /* botones */
 ${P} .infcie{min-height:52px!important;margin-top:12px!important;border-radius:12px!important;font:800 14px/1 ${MO}!important;letter-spacing:1px}
 ${P}>button.pri{min-height:58px!important;margin-top:10px!important;border:0!important;border-radius:14px!important;color:#111!important;font:900 20px/1 ${MO}!important;letter-spacing:3px!important;text-transform:uppercase;
@@ -61,26 +69,42 @@ ${P} #rcs_cx{background:var(--card)!important;color:var(--tx)!important;border:1
 @media (prefers-reduced-motion:reduce){${P} *{animation:none!important}}`;
 document.head.appendChild(st);
 
-function arregla(){const sh=document.getElementById("sheet"),sc=document.getElementById("sheetc");if(!sh||!sc)return;
- const on=sc.classList.contains("ciec")&&!!sc.querySelector('button[onclick^="cerrar("]')&&sh.style.display!="none";
+/* v1004: la hoja empieza justo bajo el borde REAL de la cabecera (si el iPhone ha desplazado la página al abrir el teclado,
+   antes quedaba un hueco por el que se veía Seguimiento OT) */
+function borde(){const h=document.querySelector("header");if(!h)return;const b=Math.max(0,Math.round(h.getBoundingClientRect().bottom))+"px";
+ if(document.documentElement.style.getPropertyValue("--hkb")!==b)document.documentElement.style.setProperty("--hkb",b)}
+/* horas en una fila de tres columnas (Inicio · Llegada · Cierre), con su fecha debajo del rótulo */
+const CORTO=[[/hora final de cierre/i,"Cierre"],[/hora de cierre/i,"Cierre"],[/hora de llegada/i,"Llegada"],[/hora de inicio/i,"Inicio"],[/\*\s*obligatoria/i,"*"]];
+function horas(sc){if(sc.querySelector(".cieh"))return;const labs=[...sc.querySelectorAll(":scope>label")].filter(l=>{const n=l.nextElementSibling;return /^\s*hora/i.test(l.textContent)&&n&&(n.classList.contains("hrow")||(n.tagName=="INPUT"&&n.type=="time"))});
+ if(labs.length<2)return;const g=document.createElement("div");g.className="cieh";labs[0].before(g);
+ labs.forEach(l=>{const box=l.nextElementSibling;const c=document.createElement("div");c.className="ciehc";
+  const w=document.createTreeWalker(l,NodeFilter.SHOW_TEXT);let x;while((x=w.nextNode())){let s=x.nodeValue;CORTO.forEach(([r,v])=>{s=s.replace(r,v)});if(s!==x.nodeValue)x.nodeValue=s}
+  c.appendChild(l);c.appendChild(box);g.appendChild(c)})}
+function arregla(){borde();const sh=document.getElementById("sheet"),sc=document.getElementById("sheetc");if(!sh||!sc)return;
+ const bc=sc.querySelector('button[onclick^="cerrar("]'),be=sc.querySelector('button[onclick^="guardaEdit("]');
+ const on=!!(bc||be)&&sh.style.display!="none";
  if(sh.classList.contains("tkcie")!==on)sh.classList.toggle("tkcie",on);if(!on)return;
- const bc=sc.querySelector('button[onclick^="cerrar("]');const id=((bc.getAttribute("onclick")||"").match(/\(\s*'([^']+)'/)||[])[1];
+ const b0=bc||be;const id=((b0.getAttribute("onclick")||"").match(/\(\s*'([^']+)'/)||[])[1];
  let i=null;try{i=inc.find(x=>String(x.id)==String(id))}catch(e){}
+ const tit=be?"EDITAR OT":(i&&i.estado=="cerrada"?"RESOLUCIÓN OT":"CIERRE OT"),kk=String(id)+"|"+tit;
  /* cabecera */
  let hd=sc.querySelector(":scope>.ciehd");
- if(!hd||hd.dataset.id!==String(id)){if(hd)hd.remove();hd=document.createElement("div");hd.className="ciehd";hd.dataset.id=String(id);
-  hd.innerHTML=`<div class="ciect"><div class="ciet"><span>${i&&i.estado=="cerrada"?"RESOLUCIÓN OT":"CIERRE OT"}</span></div><button type="button" class="ciex" aria-label="Cerrar" onclick="closeSheet()">✕</button></div>
+ if(!hd||hd.dataset.id!==kk){if(hd)hd.remove();hd=document.createElement("div");hd.className="ciehd";hd.dataset.id=kk;
+  hd.innerHTML=`<div class="ciect"><div class="ciet"><span>${tit}</span></div><button type="button" class="ciex" aria-label="Cerrar" onclick="closeSheet()">✕</button></div>
   <div class="ciesub"><span class="ciedot"></span>${i?`<span>PBB</span><b>${E(i.pos)}</b><span>·</span><b>${E(i.tipo||"PAS")}</b>${i.orden?`<span>·</span><span>OT</span><b>${E(i.orden)}</b>`:""}`:""}</div><div class="ciescan"></div>`;
   sc.prepend(hd)}else if(sc.firstElementChild!==hd)sc.prepend(hd);
  /* «Cancelar» fuera (lo hacen la ✕ y la flecha atrás) */
  [...sc.querySelectorAll(":scope>button.sec")].forEach(b=>{if(/^\s*Cancelar\s*$/.test(b.textContent)&&!b.classList.contains("ciecan"))b.classList.add("ciecan")});
+ horas(sc);
  /* horas: la caja rápida muestra la hora puesta */
  sc.querySelectorAll(".ciehc .hrow").forEach(r=>{const t=r.querySelector("input[type=time]"),q=r.querySelector(".hq");if(!t||!q)return;
   if(!q.dataset.cie){q.dataset.cie="1";q.placeholder="hh:mm";q.addEventListener("focus",()=>{if(q.value&&q.value===t.value)q.select()})}
   if(document.activeElement!==q&&!q.classList.contains("hqx")&&t.value&&q.value!==t.value)q.value=t.value;
+  if(!t.value&&q.value&&document.activeElement!==q&&!q.classList.contains("hqx"))q.value="";
   q.classList.toggle("cieerr",/d33|e5534b|red/i.test(t.style.outline||""))})}
 const ini=()=>{const sc=document.getElementById("sheetc");if(!sc)return setTimeout(ini,300);
  new MutationObserver(arregla).observe(sc,{childList:true,subtree:true});
  const sh=document.getElementById("sheet");if(sh)new MutationObserver(arregla).observe(sh,{attributes:true,attributeFilter:["style","class"]});
- setInterval(arregla,500);arregla()};ini();
+ setInterval(arregla,500);arregla();
+ try{visualViewport.addEventListener("resize",borde);visualViewport.addEventListener("scroll",borde)}catch(e){}addEventListener("scroll",borde,{passive:true})};ini();
 })();
