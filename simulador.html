@@ -1,7 +1,14 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
-<style>/* v973: misma letra en vertical y en horizontal (el iPhone la agrandaba al girar) */html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important;overflow-x:hidden}</style>
+<style>/* v973: misma letra en vertical y en horizontal (el iPhone la agrandaba al girar) */html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important;overflow-x:hidden}
+/* v975: las cuatro pestañas en UNA línea deslizante · todo el contenido centrado, sin desplazarse a los lados con el dedo */
+#tabs.tabs{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 6px;margin:0 -2px}
+#tabs.tabs::-webkit-scrollbar{display:none}
+#tabs.tabs button{flex:0 0 62%!important;min-width:0;scroll-snap-align:start}
+.wrap,#scr{max-width:100%;overflow-x:hidden!important}#scr{touch-action:pan-y}
+#scr .box,#scr section,#sim .sbx,#sim .nod,#sim .hip,#sim .log,#sim .ver{max-width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
+#sim select{max-width:100%}#sim .obs label{flex-wrap:wrap}</style>
 <meta name="theme-color" content="#0b6e99">
 <title>Simulador CHECK</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -607,7 +614,7 @@ mods();list();det();
   const b=document.querySelector('#tabs button[data-v="pot"]');if(b){b.hidden=true}}})();</script>
 <script src="texto.js?v=314"></script>
 <script src="borneros-st.js?v=920"></script><script src="visor-zoom.js?v=548"></script><script src="borneros.js?v=920"></script>
-<script src="sim-averia.js?v=974"></script><script src="giro.js?v=973"></script>
+<script src="sim-averia.js?v=975"></script><script src="giro.js?v=973"></script>
 
 <script>(function(){const d=document.getElementById("ins");if(!d)return;try{if(!localStorage.getItem("sim_ins"))d.open=true;d.addEventListener("toggle",()=>{if(!d.open)localStorage.setItem("sim_ins","1")})}catch(e){}
  document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{d.open=false}))})();</script>

@@ -238,7 +238,7 @@ document.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closes
  if(t.hasAttribute("data-fog")){S.obs.fog=t.checked;S.ana=null;pinta();return}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#sim button");if(!b)return;
  if(b.id==="s_mar")marcha();else if(b.id==="s_lim"){S.F={};S.res=null;pinta()}
- else if(b.id==="s_gui"){guia(0)}
+ else if(b.id==="s_gui"){guia(0,"sim")}
  else if(b.id==="s_ana"){analiza();S.nA++;S.res=null;pinta();const h=document.querySelector("#sim .hip.top")||document.querySelector("#sim .obs .ver");if(h)h.scrollIntoView({block:"center",behavior:"smooth"})}});
 
 
@@ -259,41 +259,77 @@ const PASOS=[
  {sel:"#s_mar",t:"Pulsa MARCHA",x:()=>"Pulsa <b>▶ MARCHA</b> y mira cómo llega la tensión elemento a elemento y qué protección dispara.",ok:()=>S.nM>G.b,auto:1},
  {sel:"#sim .man .ver, #sim .man .log",t:"Resultado de la simulación",fin:2,x:()=>{const r=S.res;const ok=r&&Object.keys(S.obs.trip).every(k=>r.trip[k]&&+r.trip[k]===+S.obs.trip[k])&&Object.keys(r.trip).every(k=>S.obs.trip[k]);
   return (ok?"✅ <b>La avería simulada da lo mismo que en campo.</b>":"✖ <b>La avería simulada no da lo mismo que en campo</b>: prueba con otro elemento o con otra forma de fallo.")+"<br>Para ver qué pasaría en la <b>prueba del hilo 291</b>, marca «hilo 291 suelto» y pulsa MARCHA otra vez."}}];
+/* v975: guías también en las otras tres pestañas del Check */
+const PASOS_POT=[
+ {sel:"#pot [data-man]",wrap:".esc",t:"Elige una maniobra",x:()=>"En <b>Maniobra</b> toca cómo está la pasarela (por ejemplo <b>PBB en marcha</b>). Las tensiones de cada punto se recalculan solas.",ok:()=>!!document.querySelector("#pot [data-man].sel"),auto:1},
+ {sel:"#pot [data-ave]",wrap:".esc",t:"Avería (opcional)",x:()=>"En <b>Avería</b> puedes provocar una (protección disparada, contactor abierto…) y ver qué se queda sin tensión. Si no, pulsa <b>Siguiente</b>.",ok:()=>true},
+ {sel:"#pot .chain",t:"Lee las tensiones",x:()=>"Cada fila es un punto del circuito desde el CBTH: a la izquierda la <b>tensión que debe dar el polímetro</b> (verde = con tensión, gris = 0 V). Toca el botón de un interruptor o contactor para <b>abrirlo o cerrarlo</b>.",ok:()=>true},
+ {sel:"#pflt",t:"Buscar avería midiendo",x:()=>"Pulsa <b>Buscar avería midiendo</b> para ir marcando en campo, punto a punto, si hay tensión o no.",ok:()=>typeof pfault!=="undefined"&&pfault,auto:1},
+ {sel:"#pot .mk",t:"Marca lo que mides",fin:2,x:()=>"En cada punto pulsa <b>Sí</b> si mides la tensión indicada o <b>No</b> si no llega. El primer punto con <b>No</b> después de un <b>Sí</b> queda marcado como <b>sospechoso</b>: el corte está entre esos dos."}];
+const PASOS_ES=[
+ {sel:"#q",t:"Busca el punto del PLC",x:()=>"Escribe lo que buscas: un elemento (<b>K0</b>, <b>CP-S16</b>), un hilo (solo el número: <b>291</b>), una borna (<b>X51:20</b>) o una función (<b>seguridad</b>, <b>bypass</b>).",ok:()=>{const q=document.getElementById("q");return !!(q&&q.value.trim().length>=2)},falta:"Escribe al menos 2 letras."},
+ {sel:"#mods",t:"Filtra por módulo (opcional)",x:()=>"Si quieres, toca un <b>módulo</b> del PLC (E-A0, E-A1, P-A3…) para ver solo sus entradas y salidas. Si no, pulsa <b>Siguiente</b>.",ok:()=>true},
+ {sel:"#list",t:"Elige el punto",x:()=>"Toca el punto en la <b>lista</b> para ver su circuito.",ok:()=>typeof sel!=="undefined"&&!!sel,auto:1},
+ {sel:"#det",t:"Circuito borna a borna",fin:2,x:()=>"Aquí tienes el recorrido del <b>origen al destino</b>: cada borna, hilo y manguera, el <b>LED</b> que debe encenderse en el PLC y la <b>tensión</b> que debes medir en cada punto (roja en la borna, negra en 0 V · hilo 205)."}];
+const PASOS_BOR=[
+ {sel:"#bor [data-bm]",wrap:".presets",t:"Regleteros o mangueras",x:()=>"Elige si buscas un <b>regletero</b> (bornero de una caja) o una <b>manguera</b> (cable entre cajas). Pulsa <b>Siguiente</b>.",ok:()=>true},
+ {sel:"#bq",t:"Busca o elige",x:()=>"Escribe y pulsa Intro (<b>E-X55</b>, <b>EH-W1</b>, <b>hilo 189</b>…) o toca uno de la lista de abajo.",ok:()=>{try{return !!(window.borEstado&&window.borEstado().bsel)}catch(_){return false}},auto:1},
+ {sel:"#bor .tbl, #bor table",t:"Borna a borna",fin:2,x:()=>"Para cada borna: <b>hilo</b>, <b>manguera</b> y conductor, <b>función</b>, <b>tensión</b> esperada y <b>folio</b> del plano. Toca un folio para abrir el plano."}];
+const SETS={sim:PASOS,pot:PASOS_POT,es:PASOS_ES,bor:PASOS_BOR};G.set="sim";
 const gst=document.createElement("style");gst.textContent=`
 #sim .gbt{margin-left:auto;font:700 13px var(--f-body);padding:7px 10px;border-radius:8px;border:2px solid #f59e0b;background:transparent;color:#f59e0b}
-#sim .gobj{outline:3px solid #f59e0b!important;outline-offset:3px;border-radius:8px;animation:gObj 1.1s ease-in-out infinite}
+.gobj{outline:3px solid #f59e0b!important;outline-offset:3px;border-radius:8px;animation:gObj 1.1s ease-in-out infinite}
 @keyframes gObj{0%,100%{outline-color:#f59e0b}50%{outline-color:rgba(245,158,11,.25)}}
 #gpop{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:9999;background:#1f2937;color:#fff;border:2px solid #f59e0b;border-radius:14px;
- box-shadow:0 10px 30px rgba(0,0,0,.45);padding:10px 12px 8px;font:500 14px/1.35 var(--f-body);max-height:34vh;overflow:auto}
-#gpop .gn{font:800 12px var(--f-mono);letter-spacing:1px;color:#f59e0b}#gpop .gt{font:800 18px var(--f-disp);letter-spacing:.3px;margin:2px 0 4px}
+ box-shadow:0 10px 30px rgba(0,0,0,.45);padding:10px 12px 8px;font:500 14px/1.35 var(--f-body);max-height:34vh;overflow:auto;transition:transform .25s ease,opacity .25s}
+#gpop.min{transform:translateX(calc(100% + 20px));opacity:0;pointer-events:none}
+#gpop .gn{font:800 12px var(--f-mono);letter-spacing:1px;color:#f59e0b;display:flex;align-items:center}#gpop .gt{font:800 18px var(--f-disp);letter-spacing:.3px;margin:2px 0 4px}
+#gpop .ghd{margin-left:auto;border:0;background:#374151;color:#fff;border-radius:8px;padding:5px 9px;font:800 13px var(--f-body)}
 #gpop .gd{display:flex;gap:4px;margin:2px 0 6px}#gpop .gd i{flex:1;height:4px;border-radius:2px;background:#4b5563}#gpop .gd i.on{background:#f59e0b}
 #gpop .gf{color:#fca5a5;font-size:13px;margin-top:4px}#gpop .gb{display:flex;gap:8px;margin-top:10px}
 #gpop .gb button{flex:1;padding:10px 6px;border-radius:9px;border:0;font:800 14px var(--f-body);cursor:pointer}
-#gpop .gsi{background:#f59e0b;color:#111}#gpop .gsi:disabled{opacity:.4}#gpop .gno{background:#374151;color:#fff;flex:0 0 auto!important;padding:10px 12px!important}`;document.head.appendChild(gst);
-function guia(i){const P=PASOS[i];const ins=document.getElementById("ins");if(ins)ins.open=false;G.on=true;G.i=i;G.pend=false;G.b=P&&P.sel==="#s_mar"?S.nM:S.nA;guiaMarca(true)}
-function guiaFin(){G.on=false;const p=document.getElementById("gpop");if(p)p.remove();document.querySelectorAll("#sim .gobj").forEach(x=>x.classList.remove("gobj"))}
-function guiaMarca(mover){if(!G.on)return;const P=PASOS[G.i];if(!P)return guiaFin();
+#gpop .gsi{background:#f59e0b;color:#111}#gpop .gsi:disabled{opacity:.4}#gpop .gno{background:#374151;color:#fff;flex:0 0 auto!important;padding:10px 12px!important}
+#gtab{position:fixed;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 190px);z-index:9998;background:#f59e0b;color:#111;border:0;border-radius:12px 0 0 12px;
+ padding:10px 7px;font:800 12px/1.15 var(--f-mono);writing-mode:vertical-rl;transform:rotate(180deg);box-shadow:0 6px 16px rgba(0,0,0,.35);letter-spacing:1px;cursor:pointer}
+#gtab[hidden]{display:none}`;document.head.appendChild(gst);
+const gList=()=>SETS[G.set]||PASOS;
+function guia(i,set){if(set)G.set=set;const L=gList(),P=L[i];const ins=document.getElementById("ins");if(ins)ins.open=false;G.on=true;G.min=false;G.i=i;G.pend=false;G.b=P&&P.sel==="#s_mar"?S.nM:S.nA;guiaMarca(true)}
+function guiaFin(){G.on=false;const p=document.getElementById("gpop");if(p)p.remove();document.querySelectorAll(".gobj").forEach(x=>x.classList.remove("gobj"));gTab()}
+function gTab(){let b=document.getElementById("gtab");if(!b){b=document.createElement("button");b.id="gtab";b.type="button";document.body.appendChild(b);b.onclick=()=>{if(G.on){G.min=false;guiaMarca(true)}else guia(0,G.set)}}
+ const v=typeof pview!=="undefined"?pview:"";b.hidden=!v||(G.on&&!G.min);const L=gList();b.textContent=G.on?`🧭 PASO ${G.set==="sim"&&G.i>=6?G.i-5:G.i+1}`:"🧭 GUÍA"}
+function guiaMarca(mover){if(!G.on){gTab();return}const L=gList(),P=L[G.i];if(!P)return guiaFin();
  if(P.auto&&P.ok()&&!G.pend){G.pend=true;const yo=G.i;setTimeout(()=>{if(G.on&&G.i===yo)guia(yo+1)},P.sel==="#s_ana"||P.sel==="#s_mar"?150:500)}
- document.querySelectorAll("#sim .gobj").forEach(x=>x.classList.remove("gobj"));
- const els=[...document.querySelectorAll(P.sel)].map(x=>x.tagName==="INPUT"||x.tagName==="SELECT"?(x.closest("label")||x):x);
- els.forEach(x=>x.classList.add("gobj"));if(mover&&els[0])setTimeout(()=>{els[0].scrollIntoView({block:"start"});const sc=document.getElementById("scr");if(sc&&sc.contains(els[0]))sc.scrollTop=Math.max(0,sc.scrollTop-24)},60);
- let p=document.getElementById("gpop");if(!p){p=document.createElement("div");p.id="gpop";document.body.appendChild(p)}
- const tot=6,n=G.i<6?G.i+1:G.i-5,de=G.i<6?tot:4,ok=P.ok?P.ok():true;
- const pre=G.i<6?"":"COMPROBAR CON MARCHA · ";
- p.innerHTML=`<div class="gn">${pre}PASO ${n} DE ${de}</div><div class="gd">${Array.from({length:de},(_,k)=>`<i class="${k<n?"on":""}"></i>`).join("")}</div><div class="gt">${E(P.t)}</div><div>${P.x()}</div>
+ document.querySelectorAll(".gobj").forEach(x=>x.classList.remove("gobj"));
+ const els=[...document.querySelectorAll(P.sel)].map(x=>P.wrap&&x.closest(P.wrap)?x.closest(P.wrap):x.tagName==="INPUT"&&x.type!=="search"||x.tagName==="SELECT"?(x.closest("label")||x):x).filter((x,k,a)=>a.indexOf(x)===k);
+ if(!G.min)els.forEach(x=>x.classList.add("gobj"));if(mover&&!G.min&&els[0])setTimeout(()=>{els[0].scrollIntoView({block:"start"});const sc=document.getElementById("scr");if(sc&&sc.contains(els[0]))sc.scrollTop=Math.max(0,sc.scrollTop-24)},60);
+ let p=document.getElementById("gpop");if(!p){p=document.createElement("div");p.id="gpop";document.body.appendChild(p)}p.classList.toggle("min",!!G.min);
+ const sim=G.set==="sim",n=sim?(G.i<6?G.i+1:G.i-5):G.i+1,de=sim?(G.i<6?6:4):L.length,ok=P.ok?P.ok():true;
+ const pre=sim?(G.i<6?"":"COMPROBAR CON MARCHA · "):({pot:"POTENCIA · ",es:"E/S DEL PLC · ",bor:"BORNEROS · "}[G.set]||"");
+ p.innerHTML=`<div class="gn">${pre}PASO ${n} DE ${de}<button class="ghd" data-g="min" title="Ocultar a un lado">Ocultar ⇥</button></div><div class="gd">${Array.from({length:de},(_,k)=>`<i class="${k<n?"on":""}"></i>`).join("")}</div><div class="gt">${E(P.t)}</div><div>${P.x()}</div>
   ${!ok&&P.falta?`<div class="gf">Falta: ${E(P.falta)}</div>`:""}
-  <div class="gb">${G.i>0&&G.i!==6?`<button class="gno" data-g="atr">◀</button>`:""}
-  ${P.fin===1?`<button class="gsi" data-g="mar">Comprobar con MARCHA</button><button class="gno" data-g="fin">Terminar</button>`:P.fin===2?`<button class="gsi" data-g="fin">Terminar guía</button>`:P.auto?`<button class="gno" data-g="fin">Cerrar guía</button>`:`<button class="gsi" data-g="sig" ${ok?"":"disabled"}>Siguiente ▶</button><button class="gno" data-g="fin">✕</button>`}</div>`}
+  <div class="gb">${G.i>0&&!(sim&&G.i===6)?`<button class="gno" data-g="atr">◀</button>`:""}
+  ${P.fin===1?`<button class="gsi" data-g="mar">Comprobar con MARCHA</button><button class="gno" data-g="fin">Terminar</button>`:P.fin===2?`<button class="gsi" data-g="fin">Terminar guía</button>`:P.auto?`<button class="gno" data-g="fin">Cerrar guía</button>`:`<button class="gsi" data-g="sig" ${ok?"":"disabled"}>Siguiente ▶</button><button class="gno" data-g="fin">✕</button>`}</div>`;gTab()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#gpop button");if(!b)return;const a=b.dataset.g;
- if(a==="sig")guia(G.i+1);else if(a==="atr")guia(G.i===7?6:G.i-1);else if(a==="mar")guia(6);else if(a==="fin")guiaFin()});
-/* el paso 3 (observado) se refresca al marcar; la guía arranca sola la primera vez que se abre la simulación */
-let gAuto=false;
+ if(a==="sig")guia(G.i+1);else if(a==="atr")guia(G.set==="sim"&&G.i===7?6:G.i-1);else if(a==="mar")guia(6);else if(a==="fin")guiaFin();else if(a==="min"){G.min=true;guiaMarca()}});
+/* en las otras pestañas no hay gancho de pintado: se revisa el paso al cambiar su contenido o al tocar/escribir */
+let gT=0;const gRe=()=>{clearTimeout(gT);gT=setTimeout(()=>{if(G.on&&G.set!=="sim")guiaMarca()},120)};
+document.addEventListener("input",gRe,true);document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("#gpop,#gtab")))gRe()},true);
+const gIni=()=>{const sc=document.getElementById("scr");if(sc)new MutationObserver(gRe).observe(sc,{childList:true,subtree:true})};gIni();
+let gAuto=false;const gVisto={},GS={};
 /* ---------- pestaña nueva, la primera ---------- */
 const tabs=$("#tabs"),scr=$("#scr");if(!tabs||!scr)return;
 const bt=document.createElement("button");bt.dataset.v="sim";bt.innerHTML="Simular avería<small>Configura · MARCHA · ANALIZAR</small>";tabs.prepend(bt);
 const sec=document.createElement("section");sec.className="box";sec.id="sim";sec.hidden=true;scr.prepend(sec);
 caso586();
-const ps=window.pshow||pshow;window.pshow=pshow=function(){const r=ps.apply(this,arguments);const on=pview==="sim";sec.hidden=!on;bt.classList.toggle("sel",on);if(on){["#pot","#es","#bor"].forEach(s=>{const x=$(s);if(x)x.hidden=true});pinta();if(!gAuto){gAuto=true;setTimeout(()=>guia(0),500)}}else guiaFin();return r};
+const ps=window.pshow||pshow;window.pshow=pshow=function(){const ant=G.set;const r=ps.apply(this,arguments);const on=pview==="sim";sec.hidden=!on;bt.classList.toggle("sel",on);
+ if(on){["#pot","#es","#bor"].forEach(s=>{const x=$(s);if(x)x.hidden=true});pinta()}
+ /* v975: cada pestaña tiene su guía; se abre sola la primera vez que se entra en ella */
+ if(ant!==pview){GS[ant]={on:G.on,i:G.i,min:G.min};const pp=document.getElementById("gpop");if(pp)pp.remove();document.querySelectorAll(".gobj").forEach(x=>x.classList.remove("gobj"));G.on=false}
+ if(pview&&SETS[pview]){G.set=pview;const s=GS[pview];
+  if(s&&s.on&&ant!==pview){G.on=true;G.i=s.i;G.min=s.min;G.pend=false;guiaMarca()} /* se vuelve al paso en que se dejó */
+  else if(!gVisto[pview]){gVisto[pview]=1;setTimeout(()=>{if(pview===G.set)guia(0,pview)},500)}else gTab()}else{G.on=false;gTab()}
+ /* la pestaña elegida, a la vista en la fila deslizante */
+ try{const s=document.querySelector("#tabs button.sel");if(s)s.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(_){}return r};
 /* entrar directo en la simulación cuando se abre el simulador */
 if(!pview){pview="sim";pshow()}
 window.simAveria={N,simula,S,analiza};
