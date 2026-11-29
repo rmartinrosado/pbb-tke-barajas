@@ -22,6 +22,10 @@ const st=document.createElement("style");st.textContent=`
 #app .card.ot .otres .orl .galar img{width:24px!important;height:24px!important}
 /* v989: en el PANEL DE CONTROL las fichas de OT son solo de consulta: se actúa desde Seguimiento */
 html.otdash #app .card.ot,html.otdash #app .card.ot *{pointer-events:none!important}
+/* v997: en el PANEL la ficha llega solo hasta la línea de «HOY»: fuera el tiempo, la fila de botones (llave, alarma, candado,
+   puente, IA), el enchufe y la flecha de desplegar; el resto aparece en Seguimiento */
+html.otdash #app .card.ot .otres,html.otdash #app .card.ot small.ohtim,html.otdash #app .card.ot .ohsubw>.pactt,html.otdash #app .card.ot .obd{display:none!important}
+html.otdash #app .card.ot .ohd>span::after{display:none!important}
 .pacont .gpap{margin:8px 0 0}`;
 document.head.appendChild(st);
 
@@ -36,6 +40,8 @@ function tiempo(){let d=false;try{d=view=="dash"}catch(e){}document.documentElem
  const tx=t.textContent,cl="ohsub ohtim"+(t.classList.contains("tx")?" tx":t.classList.contains("tw")?" tw":"");
  if(s.textContent!==tx)s.textContent=tx;if(s.className!==cl)s.className=cl;
  if(rp){if(rp.nextElementSibling!==s)rp.after(s)}else if(s.parentNode!==dest)dest.append(s)})}
+const marcaVista=()=>{let d=false;try{d=view=="dash"}catch(e){}if(document.documentElement.classList.contains("otdash")!==d)document.documentElement.classList.toggle("otdash",d)};
+new MutationObserver(marcaVista).observe(document.getElementById("app")||document.body,{childList:true});marcaVista();
 let tm=null;new MutationObserver(()=>{if(tm)return;tm=setTimeout(()=>{tm=null;tiempo()},120)}).observe(document.body,{childList:true,subtree:true});
 setInterval(tiempo,5000);
 
@@ -95,13 +101,14 @@ function mide(){const w=document.getElementById("otsc");if(w&&w.scrollTop>2)retu
  const N={};document.querySelectorAll("#app .card.ot[data-oid]").forEach(c=>{if(!c.offsetParent)return;const r=c.getBoundingClientRect();if(r.top>innerHeight||r.height<40)return;
   N[c.dataset.oid]={y:Math.round(r.top),x:Math.round(r.left),w:Math.round(r.width),h:Math.round(r.height)}});
  const s=JSON.stringify(N);if(s!==JSON.stringify(M)&&Object.keys(N).length){M=N;try{localStorage.setItem("fichasPanel",s)}catch(e){}}}
-function coloca(){if(scrollY>2)return;
- document.querySelectorAll("#app .card.ot[data-oid]").forEach(c=>{const m=M[c.dataset.oid];if(!m)return;
-  if(c.style.minHeight!==m.h+"px"){c.style.boxSizing="border-box";c.style.minHeight=m.h+"px"}
+function coloca(){if(scrollY>2)return;let pri=true;
+ document.querySelectorAll("#app .card.ot[data-oid]").forEach(c=>{if(!c.offsetParent)return;const m=M[c.dataset.oid];const es1=pri;pri=false;if(!m)return;
+  if(c.style.minHeight)c.style.minHeight="";
   let r=c.getBoundingClientRect(),cs=getComputedStyle(c);
   const dl=m.x-Math.round(r.left),dw=m.w-Math.round(r.width);
   if((dl||dw)&&Math.abs(dl)<30&&Math.abs(dw)<60){c.style.setProperty("margin-left",(px(cs.marginLeft)+dl)+"px","important");c.style.setProperty("margin-right",(px(cs.marginRight)-dl-dw)+"px","important");r=c.getBoundingClientRect();cs=getComputedStyle(c)}
-  const d=m.y-Math.round(r.top);if(d&&Math.abs(d)<120)c.style.setProperty("margin-top",(px(cs.marginTop)+d)+"px","important")})}
+  /* v997: solo la PRIMERA ficha se alinea en altura (en el Panel las fichas son más bajas: alinear las demás las montaría) */
+  if(es1){const d=m.y-Math.round(r.top);if(d&&Math.abs(d)<120)c.style.setProperty("margin-top",(px(cs.marginTop)+d)+"px","important")}})}
 function va(){let v="";try{v=view}catch(e){return}if(v=="dash")mide();else if(v=="track")coloca()}
 new MutationObserver(()=>va()).observe(document.getElementById("app")||document.body,{childList:true,subtree:true});
 setInterval(va,800);
