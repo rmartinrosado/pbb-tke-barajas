@@ -22,7 +22,7 @@ const st=document.createElement("style");st.textContent=`
 #app .card.ot .otres .orl .galar img{width:24px!important;height:24px!important}
 /* v989: en el PANEL DE CONTROL las fichas de OT son solo de consulta: se actúa desde Seguimiento */
 html.otdash #app .card.ot,html.otdash #app .card.ot *{pointer-events:none!important}
-.pactcroq{margin:6px 0 4px}.pactcroq .ppl{margin:6px 0}`;
+.pacont .gpap{margin:8px 0 0}`;
 document.head.appendChild(st);
 
 /* tiempo: se copia del reloj de la fila de datos (seg-resumen.js lo mantiene al día) */
@@ -52,10 +52,16 @@ function croquis(i){if(!i||i.estado!="abierta")return "";const out=[],vis=new Se
    if(h){vis.add(k(p.id,p.b.in));out.push(h)}})}catch(e){}}
  try{const S=typeof segOT=="function"?segOT(i):null;if(S&&S.sen&&typeof window.puentePLCHTML=="function")S.sen.forEach(x=>{if(!Array.isArray(x)||!x[0]||!x[1]||vis.has(k(x[0],x[1])))return;const h=window.puentePLCHTML(x);if(h){vis.add(k(x[0],x[1]));out.push(h)}})}catch(e){}
  return out.slice(0,4).join("")}
-if(typeof card=="function"){const o=card;card=function(i){let h=o.apply(this,arguments);try{
-  if(!i||!/class="pact"/.test(h)||/class="pactcroq"/.test(h))return h;
-  const c=croquis(i);if(!c)return h;
-  return h.replace(/(<div class="pact"[\s\S]*?<span class="pactv">›<\/span><\/div>)/,`$1<div class="pactcroq" onclick="event.stopPropagation()">${c}</div>`)}catch(e){return h}}}
+window.segCroqPA=croquis;
+/* v992: al pulsar la franja roja de la ficha (Seguimiento) se presenta la PRIMERA ACTUACIÓN de la guía de campo en una hoja */
+document.addEventListener("click",e=>{const p=e.target.closest&&e.target.closest("#app .card.ot .pact");if(!p)return;let v="";try{v=view}catch(_){}if(v!="track")return;
+ const c=p.closest(".card.ot");const id=c&&c.dataset.oid;let i=null;try{i=inc.find(x=>String(x.id)==String(id))}catch(_){}if(!i)return;
+ let h="";try{h=typeof window.paHTML=="function"?window.paHTML(i):""}catch(_){}if(!h)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ try{gOT=i.id;if(typeof gSyncOT!="undefined")gSyncOT=i.id}catch(_){}
+ const sh=document.getElementById("sheet"),sc=document.getElementById("sheetc");if(!sh||!sc)return;sh.className="";sc.className="";
+ sc.innerHTML=`<div class="row pash" style="flex-wrap:nowrap;align-items:center;gap:8px"><h3 style="margin:0;flex:1">Primera actuación · PBB ${E(i.pos)}${i.orden?` · ${E(i.orden)}`:""}</h3><button class="sec" aria-label="Cerrar" onclick="closeSheet()" style="width:auto;padding:6px 14px">✕</button></div><div class="pacont">${h}</div>`;
+ sh.style.display="flex";sc.scrollTop=0},true);
 })();
 /* ===== v990: la caja de SEGUIMIENTO OT del MISMO TAMAÑO y en la MISMA POSICIÓN que la del PANEL DE CONTROL =====
    Se mide la caja del Panel (arriba, alto) y la de Seguimiento se coloca a la misma altura de la pantalla con el mismo alto

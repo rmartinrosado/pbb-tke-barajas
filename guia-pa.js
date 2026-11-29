@@ -16,20 +16,15 @@ const alarmasOT=i=>{const out=[];const add=x=>{if(x&&!out.some(y=>y.c==x.c))out.
  try{if(typeof rcsDetecta=="function")rcsDetecta(t.replace(/\n/g," · ")).forEach(z=>add(z.x))}catch(e){}
  return out};
 let ult="";
-function pinta(){if(typeof view=="undefined"||view!="tec")return;const app=document.getElementById("app");if(!app)return;
- const i=otAct();let b=document.getElementById("gpaplan");
- if(!i||i.estado=="cerrada"){if(b)b.remove();return}
- const X=alarmasOT(i);const key=i.id+"|"+X.map(x=>x.c).join(",");
- if(!X.length){if(b)b.remove();return}
- if(!b||b.dataset.k!==key){const S=typeof rcsSacarHTML=="function"?rcsSacarHTML(X):null;if(!S){if(b)b.remove();return}
-  if(!b){b=document.createElement("div");b.id="gpaplan";b.className="card gpap"}
-  b.dataset.k=key;b.dataset.cro=S.croH?"1":"";
-  b.innerHTML=`<div class="gpaph">🚨 PRIMERA ACTUACIÓN · SACAR EN SERVICIO YA <small>según planos · alarma${X.length>1?"s":""} ${E(X.map(x=>x.c).join(" · "))}</small></div>${S.croH}${S.cardH}`}
- /* sitio: tras el cotejo de planos (o la cabecera de la guía), antes de todo lo demás */
- const ref=document.getElementById("gpcot")||[...app.querySelectorAll(".card")].find(x=>/Guía de campo/.test((x.querySelector("h3")||{}).textContent||""));
- if(ref){if(ref.nextElementSibling!==b)ref.insertAdjacentElement("afterend",b)}else if(b.parentNode!==app)app.prepend(b);
- /* el croquis por texto de la guía (#gcroq) se pliega cuando hay croquis de planos, para no dar dos puentes distintos */
- const gc=document.getElementById("gcroq");if(gc)gc.style.display=b.dataset.cro?"none":""}
+/* v992: la PRIMERA ACTUACIÓN ya NO sale en la guía de campo: se presenta al pulsar la franja roja de la ficha de la OT */
+window.paHTML=function(i){if(!i||i.estado=="cerrada")return "";let h="";
+ try{const X=alarmasOT(i);if(X.length){const S=typeof rcsSacarHTML=="function"?rcsSacarHTML(X):null;
+  if(S&&(S.croH||S.cardH))h=`<div class="card gpap"><div class="gpaph">🚨 PRIMERA ACTUACIÓN · SACAR EN SERVICIO YA <small>según planos · alarma${X.length>1?"s":""} ${E(X.map(x=>x.c).join(" · "))}</small></div>${S.croH||""}${S.cardH||""}</div>`}}catch(e){}
+ if(!h){try{const c=typeof window.segCroqPA=="function"?window.segCroqPA(i):"";if(c)h=`<div class="card gpap"><div class="gpaph">🚨 PRIMERA ACTUACIÓN EN CAMPO <small>croquis en el PLC</small></div>${c}</div>`}catch(e){}}
+ return h};
+function pinta(){if(typeof view=="undefined"||view!="tec")return;const b=document.getElementById("gpaplan");if(b)b.remove();
+ const i=otAct();const gc=document.getElementById("gcroq");if(!gc)return;let tiene=false;try{tiene=!!window.paHTML(i)}catch(e){}
+ const d=tiene?"none":"";if(gc.style.display!==d)gc.style.display=d}
 let tm=0;const ini=()=>{const a=document.getElementById("app");if(!a)return setTimeout(ini,300);
  new MutationObserver(()=>{if(tm)return;tm=setTimeout(()=>{tm=0;try{pinta()}catch(e){console.warn("guia-pa",e)}},120)}).observe(a,{childList:true,subtree:true});pinta()};ini();
 /* llave de la tarjeta → guía de campo de la OT + cotejo de planos */
