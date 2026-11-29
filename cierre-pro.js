@@ -15,9 +15,9 @@ const st=document.createElement("style");st.textContent=`
 ${S}{top:var(--hkh,0px)!important;bottom:0!important;height:auto!important;align-items:stretch!important;background:var(--bg)!important}
 ${P}{max-height:none!important;height:100%!important;width:100%!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;
  background:var(--bg)!important;background-image:none!important;color:var(--tx)!important;padding:0 12px calc(110px + env(safe-area-inset-bottom,0px))!important}
-${P}>h3:first-child,${P}>h3:first-child+.mu,${P}>#r_cl,${P}>button.ciecan{display:none!important}
+${P}>h3:first-of-type,${P}>h3:first-of-type+.mu,${P}>#r_cl,${P}>button.ciecan{display:none!important}
 /* cabecera fija */
-${P}>.ciehd{position:-webkit-sticky;position:sticky;top:0;z-index:6;margin:0 -12px 10px;padding:12px 12px 8px;background:var(--bg);box-shadow:0 10px 12px -12px #0009}
+${P}>.ciehd{max-width:none!important;position:-webkit-sticky;position:sticky;top:0;z-index:6;margin:0 -12px 10px;padding:12px 12px 8px;background:var(--bg);box-shadow:0 10px 12px -12px #0009}
 ${P} .ciect{display:flex;align-items:center;gap:10px}
 ${P} .ciet{flex:1;min-width:0;display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden;font:900 clamp(17px,5.4vw,21px)/1.15 ${MO};letter-spacing:2.5px;text-transform:uppercase}
 ${P} .ciet::before{content:"";flex:none;width:5px;align-self:stretch;min-height:28px;border-radius:3px;background:linear-gradient(180deg,#ff3b30,${OR})}
@@ -54,6 +54,10 @@ ${P} .infcie{min-height:52px!important;margin-top:12px!important;border-radius:1
 ${P}>button.pri{min-height:58px!important;margin-top:10px!important;border:0!important;border-radius:14px!important;color:#111!important;font:900 20px/1 ${MO}!important;letter-spacing:3px!important;text-transform:uppercase;
  background:linear-gradient(135deg,#ffb020,${OR} 45%,#ff4d2e)!important;box-shadow:0 10px 24px -12px ${OR}!important}
 ${P} .dicb{border-radius:999px!important}
+/* v1002: casillas de comprobación más bajas (texto normal, sin mayúsculas forzadas) y papelera del código RCS como el resto de botones */
+${P} .vchk label.vc,${P} .vchk label.vc span{font:700 12.5px/1.2 system-ui,-apple-system,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+${P} .vchk label.vc{min-height:48px;padding:6px 8px!important}
+${P} #rcs_cx{background:var(--card)!important;color:var(--tx)!important;border:1.5px solid ${BRD}!important}
 @media (prefers-reduced-motion:reduce){${P} *{animation:none!important}}`;
 document.head.appendChild(st);
 

@@ -82,7 +82,9 @@ html #sheet.cabfija>div{max-height:none!important;height:100%!important;box-sizi
 html #sheet.cabfija.sost>#sheetc{height:100%!important;max-height:100%!important}
 /* v998: la hoja ya empieza bajo la cabecera de la app: sin el hueco del margen seguro del iPhone arriba. La cabecera de la hoja
    (Actuación, Histórico…) queda FIJA pegada a la cabecera de la app mientras se despliegan y desplazan los textos */
-html #sheet.cabfija.sost>#sheetc,html #sheet.cabfija>#sheetc{padding-top:10px!important}`;document.head.appendChild(st);
+html #sheet.cabfija.sost>#sheetc,html #sheet.cabfija>#sheetc{padding-top:10px!important}
+/* v1002: la cabecera fija llega de borde a borde (el «max-width:100%» general la dejaba corta por la derecha) */
+html #sheet.cabfija #sheetc>.sosrh,html #sheet.cabfija #sheetc>.row:first-child,html #sheet.cabfija #sheetc>.shh{max-width:none!important;box-sizing:border-box}`;document.head.appendChild(st);
 /* v986: la capa exterior de la hoja nunca se queda desplazada (solo hace scroll el contenido) */
 (function(){let ok=null;const fija=()=>{const s=document.getElementById("sheet");if(!s)return;
  if(ok!==s){ok=s;s.addEventListener("scroll",fija,{passive:true})}if(s.scrollTop||s.scrollLeft){s.scrollTop=0;s.scrollLeft=0}};
