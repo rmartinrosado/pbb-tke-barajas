@@ -322,7 +322,7 @@ const PASOS=[
  {sel:"#sim .zona, #sim .ana .ver",t:"Dónde está",fin:2,x:()=>{const a=S.ana;if(!a||!a.L.length)return "No encaja ninguna avería: revisa lo marcado en el paso 1 y 2.";
   return `El recuadro naranja te dice <b>dónde está el ${a.int?"defecto":"cortocircuito"}</b>${a.zona?` (detrás de <b>${E(N[a.zona].nm)}</b>)`:""} y el elemento más probable. Debajo: <b>cómo encontrarlo</b> y las <b>comprobaciones de campo</b> de cada sospechoso.`}}];
 const PASOS_POT=[
- {sel:"#pot [data-man]",wrap:".esc",t:"Elige una maniobra",x:()=>"En <b>Maniobra</b> toca cómo está la pasarela (por ejemplo <b>PBB en marcha</b>). Las tensiones de cada punto se recalculan solas.",ok:()=>!!document.querySelector("#pot [data-man].sel"),auto:1},
+ {sel:"#pot [data-man]",wrap:".esc",t:"Elige una maniobra",x:()=>"En <b>Maniobra</b> toca cómo está la pasarela (por ejemplo <b>PBB en marcha</b>). Las tensiones de cada punto se recalculan solas.",ok:()=>(S.pm||0)>(G.b2||0),auto:1},/* v984: avanza cuando el técnico toca una maniobra (antes avanzaba sola porque ya había una elegida) */
  {sel:"#pot [data-ave]",wrap:".esc",t:"Avería (opcional)",x:()=>"En <b>Avería</b> puedes provocar una (protección disparada, contactor abierto…) y ver qué se queda sin tensión. Si no, pulsa <b>Siguiente</b>.",ok:()=>true},
  {sel:"#pot .chain",t:"Lee las tensiones",x:()=>"Cada fila es un punto del circuito desde el CBTH: a la izquierda la <b>tensión que debe dar el polímetro</b> (verde = con tensión, gris = 0 V). Toca el botón de un interruptor o contactor para <b>abrirlo o cerrarlo</b>.",ok:()=>true},
  {sel:"#pflt",t:"Buscar avería midiendo",x:()=>"Pulsa <b>Buscar avería midiendo</b> para ir marcando en campo, punto a punto, si hay tensión o no.",ok:()=>typeof pfault!=="undefined"&&pfault,auto:1},
@@ -362,7 +362,7 @@ const gst=document.createElement("style");gst.textContent=`
 #gtab[hidden]{display:none}`;document.head.appendChild(gst);
 const gList=()=>{const L=SETS[G.set]||PASOS;return L.filter(p=>!p.si||p.si())};
 const NMg=()=>{const L=gList();const k=L.findIndex(p=>p.m);return k<0?L.length:k};
-function guia(i,set){if(set)G.set=set;const L=gList(),P=L[i];const ins=document.getElementById("ins");if(ins)ins.open=false;G.on=true;G.min=false;G.i=i;G.pend=false;G.b=P&&P.sel==="#s_mar"?S.nM:S.nA;guiaMarca(true)}
+function guia(i,set,quieto){if(set)G.set=set;const L=gList(),P=L[i];const ins=document.getElementById("ins");if(ins)ins.open=false;G.on=true;G.min=false;G.i=i;G.pend=false;G.b=P&&P.sel==="#s_mar"?S.nM:S.nA;G.b2=S.pm||0;guiaMarca(!quieto)}
 function guiaFin(){G.on=false;const p=document.getElementById("gpop");if(p)p.remove();document.querySelectorAll(".gobj").forEach(x=>x.classList.remove("gobj"));gTab()}
 function gTab(){let b=document.getElementById("gtab");if(!b){b=document.createElement("button");b.id="gtab";b.type="button";document.body.appendChild(b);b.onclick=()=>{if(G.on){G.min=false;guiaMarca(true)}else guia(0,G.set)}}
  const v=typeof pview!=="undefined"?pview:"";b.hidden=!v||(G.on&&!G.min);const L=gList();const nm=NMg();b.textContent=G.on?`🧭 PASO ${G.set==="sim"&&G.i>=nm?G.i-nm+1:G.i+1}`:"🧭 GUÍA"}
@@ -382,7 +382,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  if(a==="sig")guia(G.i+1);else if(a==="atr")guia(G.i-1);else if(a==="mar")guia(NMg());else if(a==="fin")guiaFin();else if(a==="min"){G.min=true;guiaMarca()}});
 /* en las otras pestañas no hay gancho de pintado: se revisa el paso al cambiar su contenido o al tocar/escribir */
 let gT=0;const gRe=()=>{clearTimeout(gT);gT=setTimeout(()=>{if(G.on&&G.set!=="sim")guiaMarca()},120)};
-document.addEventListener("input",gRe,true);document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("#gpop,#gtab")))gRe()},true);
+document.addEventListener("input",gRe,true);document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#pot [data-man]"))S.pm=(S.pm||0)+1},true);document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("#gpop,#gtab")))gRe()},true);
 const gIni=()=>{const sc=document.getElementById("scr");if(sc)new MutationObserver(gRe).observe(sc,{childList:true,subtree:true})};gIni();
 let gAuto=false;const gVisto={},GS={};
 /* ---------- pestaña nueva, la primera ---------- */
@@ -398,7 +398,9 @@ const ps=window.pshow||pshow;window.pshow=pshow=function(){const ant=G.set;const
  if(ant!==pview){GS[ant]={on:G.on,i:G.i,min:G.min};const pp=document.getElementById("gpop");if(pp)pp.remove();document.querySelectorAll(".gobj").forEach(x=>x.classList.remove("gobj"));G.on=false}
  if(pview&&SETS[pview]){G.set=pview;const s=GS[pview];
   if(s&&s.on&&ant!==pview){G.on=true;G.i=s.i;G.min=s.min;G.pend=false;guiaMarca()} /* se vuelve al paso en que se dejó */
-  else if(!gVisto[pview]){gVisto[pview]=1;setTimeout(()=>{if(pview===G.set)guia(0,pview)},500)}else gTab()}else{G.on=false;gTab()}
+  else if(!gVisto[pview]){gVisto[pview]=1;setTimeout(()=>{if(pview===G.set)guia(0,pview,true)},500)}else gTab()}else{G.on=false;gTab()}
+ /* v984: al elegir una de las cuatro opciones, su contenido empieza desde arriba */
+ if(ant!==pview||!G.on){const sc=document.getElementById("scr");if(sc)sc.scrollTop=0;try{window.scrollTo(0,0)}catch(_){}[60,250,600].forEach(ms=>setTimeout(()=>{const s2=document.getElementById("scr");if(s2&&!G.mov)s2.scrollTop=0},ms))}
  /* la pestaña elegida, a la vista en la fila deslizante */
  try{const s=document.querySelector("#tabs button.sel");if(s)s.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(_){}return r};
 /* entrar directo en la simulación cuando se abre el simulador */
