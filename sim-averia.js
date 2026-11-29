@@ -140,6 +140,7 @@ const st=document.createElement("style");st.textContent=`
 #sim .obs label.pon{background:var(--liveBg);border-radius:8px;padding-top:6px;padding-bottom:6px}
 #sim .rea{display:flex;align-items:center;gap:6px;width:100%;margin:4px 0 0 30px;font-size:13px;font-weight:700;color:var(--live)}#sim .rea select{flex:1;font-size:13.5px}
 #sim .zona{border:3px solid #f59e0b;border-radius:12px;padding:10px 12px;margin:8px 0;background:rgba(245,158,11,.08)}
+#sim .lmp{margin:4px 0 2px;padding-left:20px}#sim .lmp li{margin:2px 0;font-weight:600}
 #sim .zt{font:800 17px var(--f-disp);letter-spacing:.3px;color:#f59e0b}#sim .zd{font-size:15px;margin:6px 0;line-height:1.35}
 #sim .cam{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0}#sim .cc{font:700 12.5px var(--f-mono);padding:3px 7px;border-radius:6px;background:var(--deadBg)}
 #sim .cc.ct{background:var(--liveBg);color:var(--live)}#sim .cc.cs{background:#f59e0b;color:#111}#sim .cf{color:var(--muted);font-weight:700}
@@ -201,6 +202,10 @@ function resHTML(){const r=S.res;const o=S.obs.trip,ks=Object.keys(o);
  else if(S.man.act&&coinc!==null)h+=`<div class="ver ${coinc?"ok":"no"}">${coinc?"✅ Tu simulación da los mismos síntomas que lo observado en campo":"✖ Tu simulación NO da lo observado en campo"}</div>`;return h}
 const lca=ids=>{if(!ids.length)return null;const c=[ids[0],...anc(ids[0])];return c.find(x=>ids.every(i=>i===x||anc(i).includes(x)))||null};
 const desc=id=>E((N[id].t||"").replace(/^\+\S+\s*/,"").replace(/^·\s*/,"").slice(0,70));
+/* v981: nombre CON descripción en todo el resultado (antes solo el código, y dos «Secundario» iguales) */
+const esCod=s=>/^[A-Z]{1,3}\d?-[A-Z]/.test(String(s||""));
+const lab=id=>{const n=N[id];if(!n)return "";const d=(n.t||"").replace(/^\+\S+\s*/,"").replace(/^·\s*/,"").trim();
+ if(esCod(n.nm))return E(n.nm)+(d?" · "+E(d.slice(0,60)):"");return E((n.t||n.nm).replace(/^\+/,"").slice(0,70))};
 function anaHTML(){const a=S.ana;if(a.sin)return `<div class="ver no">Marca primero en el bloque 1 qué protección ha saltado.</div>`;
  if(!a.L.length)return `<div class="ver no">Con lo marcado no encaja ninguna avería del esquema. Revisa qué saltó y qué pasa al rearmar. Si una protección salta <b>sin nada conectado detrás</b>, la protección está averiada.</div>`;
  const tot=a.L.reduce((s,x)=>s+x.w,0),z=a.zona,arr=a.alto;
@@ -208,21 +213,21 @@ function anaHTML(){const a=S.ana;if(a.sin)return `<div class="ver no">Marca prim
  let h=`<div class="zona"><div class="zt">⚡ Dónde está el ${a.int?"defecto (intermitente)":"cortocircuito"}</div>
   ${z?`<div class="zd">${a.top.includes(z)&&a.top.length===1?`En <b>${E(N[z].nm)}</b> · ${desc(z)}`:`Detrás de <b>${E(N[z].nm)}</b> · ${desc(z)}`}</div>`:""}
   <div class="cam">${camino.map(id=>`<span class="cc ${S.obs.trip[id]!==undefined?"ct":""}">${E(N[id].nm)}${S.obs.trip[id]!==undefined?" ⚡":""}</span>`).join('<span class="cf">→</span>')}<span class="cf">→</span><span class="cc cs">${a.top.length>1?a.top.length+" sospechosos":"sospechoso"}</span></div>
-  <div class="zd">Lo más probable: <b>${E(a.top.map(id=>N[id].nm).join(", "))}</b> · ${E(a.G[0].modos[0])}</div>
-  ${arr?`<div class="nota">Al saltar <b>${E(N[arr].nm)}</b> se quedan sin tensión ${(c=>c+(c===1?" carga":" cargas"))(sub(arr).filter(x=>N[x].tipo==="carga").length)}: ${E(sub(arr).filter(x=>N[x].tipo==="carga").slice(0,6).map(x=>N[x].nm).join(", "))}${sub(arr).filter(x=>N[x].tipo==="carga").length>6?"…":""}</div>`:""}</div>`;
+  <div class="zd">Lo más probable (${E(a.G[0].modos[0])}):<ul class="lmp">${a.top.map(id=>`<li>${lab(id)}</li>`).join("")}</ul></div>
+  ${arr?`<div class="nota">Al saltar <b>${E(N[arr].nm)}</b> se quedan sin tensión ${(c=>c+(c===1?" carga":" cargas"))(sub(arr).filter(x=>N[x].tipo==="carga").length)}:<ul class="lmp" style="font-weight:400">${sub(arr).filter(x=>N[x].tipo==="carga").slice(0,8).map(x=>`<li style="font-weight:400">${lab(x)}</li>`).join("")}${sub(arr).filter(x=>N[x].tipo==="carga").length>8?"<li>…</li>":""}</ul></div>`:""}</div>`;
  if(a.sig)h+=`<div class="hip top"><h4>➡️ Cómo encontrarlo</h4><div>${a.sig}</div></div>`;
  h+=`<div class="ctlh" style="margin:10px 0 2px">ELEMENTOS SOSPECHOSOS Y COMPROBACIONES</div>`;
  const vis={};a.G.slice(0,8).forEach((g,i)=>{const n=N[g.id],k=n.tipo+(n.foco?"f":"")+g.modos.join();const ya=vis[k];if(!ya)vis[k]=i+1;
-  h+=`<div class="hip"><h4>${i+1}. ${E(g.nm)}<span class="pct">${Math.round(100*g.w/tot)} %</span></h4><div class="ntx">${E(g.modos.join(" · "))}</div>${ya?`<div class="nota">Mismas comprobaciones que el n.º ${ya}${n.caja?" · en "+E(n.caja):""}.</div>`:`<ol>${g.chk.map(c=>`<li>${c}</li>`).join("")}</ol>`}</div>`});
+  h+=`<div class="hip"><h4>${i+1}. ${g.nm}<span class="pct">${Math.round(100*g.w/tot)} %</span></h4><div class="ntx">${E(g.modos.join(" · "))}</div>${ya?`<div class="nota">Mismas comprobaciones que el n.º ${ya}${n.caja?" · en "+E(n.caja):""}.</div>`:`<ol>${g.chk.map(c=>`<li>${c}</li>`).join("")}</ol>`}</div>`});
  return h}
 
 /* ---------- comprobaciones de campo ---------- */
 function chk(id,m){const n=N[id],pa=anc(id).find(a=>N[a].tipo==="prot"),cons=`Con ${pa?E(N[pa].nm):"la protección"} abierto y el circuito consignado`;
  if(n.tipo==="carga"&&n.foco)return [`${cons}: suelta los dos hilos del foco ${E(n.nm)} en ${E(n.caja)} y mide Ω entre ellos: lámpara buena en frío ≈ 10-20 Ω · <b>≈ 0 Ω = corto</b> · OL = fundida.`,
   `Megóhmetro a 500 V del foco a tierra (carcasa): > 1 MΩ. Menos → derivación en el portalámparas.`,`Abre el foco: lámpara ennegrecida o rota, portalámparas quemado, bornas carbonizadas.`];
- if(n.tipo==="cond")return [`${cons}: suelta el ramal en ${E(n.nm.split(" → ")[0])} y en ${E(n.caja||"la caja de destino")}; megóhmetro a 500 V entre conductores y a tierra: > 1 MΩ.`,
+ if(n.tipo==="cond"){const pz=(n.t||n.nm||"").replace(/^\+/,"").split(/\s*→\s*/),ini=pz.length>2?pz[1]:pz[0],fin=n.caja||pz[pz.length-1];return [`${cons}: suelta el tramo en sus dos extremos (<b>${E(ini)}</b> y <b>${E(fin)}</b>); megóhmetro a 500 V entre conductores y a tierra: > 1 MΩ.`,
   n.mov?`Repite la medida moviendo la pasarela (${/EET/.test(n.nm)?"telescopando el túnel":"girando la cabina"}): un pellizco da la caída solo en una posición.`:`Revisa aprietes y el estado de las bornas del recorrido.`,
-  `Reconecta el ramal y prueba encendiendo con los demás ramales sueltos: si salta solo con este, está aquí.`];
+  `Reconecta el tramo y prueba encendiendo con los demás sueltos: si salta solo con este, está aquí.`]}
  if(n.tipo==="cont")return [`${cons}: con ${E(n.nm)} en reposo, Ω entre los polos de salida: debe dar OL; ≈ 0 Ω con las salidas sueltas → contactor en corto.`,
   `Revisa contactos picados o con restos de arco y las bornas de salida.`,`Bobina A1-A2: tensión de mando al activar; resistencia de la bobina coherente (no 0 Ω).`];
  if(n.tipo==="carga")return [`${cons}: suelta ${E(n.nm)} en sus bornas y mide aislamiento a tierra con megóhmetro a 500 V: > 1 MΩ.`,`Mide Ω entre sus fases o entre fase y neutro: ≈ 0 Ω = corto (motor quemado, resistencia en corto…); OL = cortado.`,`Rearma la protección con ${E(n.nm)} suelto: si ya no salta, el defecto está en ${E(n.nm)} o en su cable.`];
@@ -236,7 +241,7 @@ function analiza(){const O0=S.obs,ks=Object.keys(O0.trip).filter(k=>+O0.trip[k]>
  const O=Object.assign({},O0,{trip:Object.fromEntries(ks.map(k=>[k,O0.trip[k]]))});
  /* v980: si todo aguanta al rearmar, no se puede reproducir: defecto intermitente (pellizco, derivación, agua…) */
  if(!ks.length){const L=[];[...r,...s].filter(id=>N[id].tipo!=="fuente"&&sub(d).includes(id)&&id!==d).forEach(id=>{const M=modos(N[id]);["pell","deriv","corto"].forEach(m=>{if(M[m])L.push({ids:[id],m:[m],w:PESO(N[id],m)*(m==="pell"?1.5:m==="deriv"?1.2:.5)})})});
-  const G={};L.forEach(x=>{const id=x.ids[0];const g=G[id]=G[id]||{id,nm:N[id].nm+" · "+(N[id].t||"").replace(/^\+\S+\s*/,""),w:0,modos:[],chk:chk(id,x.m[0])};g.w+=x.w;const mm=modos(N[id])[x.m[0]];if(!g.modos.includes(mm))g.modos.push(mm)});
+  const G={};L.forEach(x=>{const id=x.ids[0];const g=G[id]=G[id]||{id,nm:lab(id),w:0,modos:[],chk:chk(id,x.m[0])};g.w+=x.w;const mm=modos(N[id])[x.m[0]];if(!g.modos.includes(mm))g.modos.push(mm)});
   const GL=Object.values(G).sort((a,b)=>b.w-a.w).slice(0,10);const top=GL.length?GL.filter(g=>g.w>=GL[0].w*.6).map(g=>g.id):[];
   S.ana={L,G:GL,top,int:1,zona:d,alto:null,sig:`<b>${E(N[d].nm)}</b> aguanta al rearmar: el defecto no está ahora. Suele ser un <b>pellizco</b> en una manguera que se mueve, <b>agua</b> o una <b>derivación</b>. Rearma y prueba <b>moviendo la pasarela</b> (telescopar, girar cabina) o déjala un rato en servicio; cuando vuelva a saltar, marca cuándo y analiza otra vez.`};return}
  const cand=[...r,...s,...(S.caso==="586"?Object.values(CTRL).flat().map(c=>c.id).filter(c=>[...r,...s].includes(N[c].de)):[])].filter(id=>N[id].tipo!=="fuente");
@@ -252,7 +257,7 @@ function analiza(){const O0=S.obs,ks=Object.keys(O0.trip).filter(k=>+O0.trip[k]>
    aviso=`El momento no encaja con el esquema: con la PBB parada no llega tensión a esa parte. Lo normal sería que salte ${ej}. Revisa cuándo salta exactamente.`}}
  if(!L.length){const sh=cand.filter(id=>modos(N[id]).corto||modos(N[id]).deriv);/* v978 */for(let i=0;i<sh.length&&L.length<30;i++)for(let j=i+1;j<sh.length;j++){
   for(const m1 of Object.keys(modos(N[sh[i]])))for(const m2 of Object.keys(modos(N[sh[j]]))){const F={[sh[i]]:m1,[sh[j]]:m2};if(prueba(F))L.push({ids:[sh[i],sh[j]],m:[m1,m2],w:PESO(N[sh[i]],m1)*PESO(N[sh[j]],m2)/4})}}}
- const G={};L.forEach(x=>x.ids.forEach((id,k)=>{const g=G[id]=G[id]||{id,nm:N[id].nm+" · "+(N[id].t||"").replace(/^\+\S+\s*/,""),w:0,modos:[],chk:chk(id,x.m[k])};g.w+=x.w;const mm=modos(N[id])[x.m[k]];if(!g.modos.includes(mm))g.modos.push(mm)}));
+ const G={};L.forEach(x=>x.ids.forEach((id,k)=>{const g=G[id]=G[id]||{id,nm:lab(id),w:0,modos:[],chk:chk(id,x.m[k])};g.w+=x.w;const mm=modos(N[id])[x.m[k]];if(!g.modos.includes(mm))g.modos.push(mm)}));
  const GL=Object.values(G).sort((a,b)=>b.w-a.w);const top=GL.length?GL.filter(g=>g.w>=GL[0].w*.6).map(g=>g.id):[];
  /* siguiente prueba: la que mejor separa las hipótesis */
  let sig="";const zonas=new Set(GL.map(g=>sub("k15").includes(g.id)&&g.id!=="k15"?"focos":g.id));
@@ -261,7 +266,7 @@ function analiza(){const O0=S.obs,ks=Object.keys(O0.trip).filter(k=>+O0.trip[k]>
  /* v980: zona del defecto (lo que tienen en común los sospechosos) y siguiente prueba general */
  const z=lca(top.length?top:GL.map(g=>g.id))||d,alto=[...ks].sort((a,b)=>anc(a).length-anc(b).length)[0]||null;
  if(!sig&&z&&GL.length>1&&!(top.length===1&&top[0]===z)){const hs=(HIJ[z]||[]).filter(h=>GL.some(g=>g.id===h||anc(g.id).includes(h)));
-  if(hs.length>1)sig=`Separa lo que cuelga de <b>${E(N[z].nm)}</b>: ${hs.map(h=>`<b>${E(N[h].nm)}</b>`).join(", ")}. Rearma conectándolos <b>de uno en uno</b>: el que hace saltar es el averiado. Después, dentro de ese, mide con el megóhmetro.`;
+  if(hs.length>1)sig=`Separa lo que cuelga de <b>${lab(z)}</b>:<ul class="lmp">${hs.map(h=>`<li>${lab(h)}</li>`).join("")}</ul> Rearma conectándolos <b>de uno en uno</b>: el que hace saltar es el averiado. Después, dentro de ese, mide con el megóhmetro.`;
   else sig=`Con la protección abierta y consignada, mide con el megóhmetro (500 V) aguas abajo de <b>${E(N[z].nm)}</b>, entre conductores y a tierra, soltando los elementos de uno en uno.`}
  if(ag.length)sig+=(sig?"<br>":"")+`<span class="ntx">${ag.map(k=>E(N[k].nm)).join(", ")} aguantó al rearmar: no se ha tenido en cuenta para localizar.</span>`;
  if(aviso)sig=`<span class="ntx">⚠️ ${aviso}</span>`+(sig?"<br>"+sig:"");
