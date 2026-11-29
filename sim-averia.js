@@ -80,18 +80,24 @@ function simula(F,man){const trip={},ev=[],flags={fog:false};let fase=0;
  return {trip:T,ev,fog:flags.fog,vivo:V}}
 
 /* ---------- estado de la pantalla ---------- */
-const S={nA:0,nM:0,caso:"586",org:"red",dst:"auto",F:{},man:{act:true,p291:false,rato:false,mover:false},obs:{trip:{},p291:"",fog:false},res:null,ana:null,anim:0};
+const S={nA:0,nM:0,caso:"lib",org:"red",dst:"auto",F:{},man:{act:true,p291:false,rato:false,mover:false},obs:{trip:{},p291:"",fog:false},res:null,ana:null,anim:0};
+/* v977: cada simulación empieza NUEVA (sin averías, sin observado, sin resultados de la anterior) */
+function fresco(){S.caso="lib";S.org="red";S.dst="auto";S.F={};S.man={act:true,p291:false,rato:false,mover:false};S.obs={trip:{},p291:"",fog:false};S.res=null;S.ana=null;S.anim++}
 function caso586(){S.caso="586";S.org="red";S.dst="auto";S.F={};S.man={act:true,p291:false,rato:false,mover:false};
  S.obs={trip:{q15:2,q151:2},p291:"",fog:true};S.res=null;S.ana=null}
 function ot586(){try{let L=[];try{if(window.parent!==window){const x=window.parent.eval("typeof inc!='undefined'?inc:null");if(Array.isArray(x))L=x}}catch(_){}
  if(!L.length)L=JSON.parse(localStorage.getItem("pbb_inc")||"[]");return L.find(o=>o&&String(o.orden)==="611200")||L.find(o=>o&&String(o.pos)==="586"&&o.estado==="abierta")||null}catch(e){return null}}
 /* v974: DESTINO AUTOMÁTICO · en una avería no se sabe dónde está: el recorrido llega hasta la protección MÁS ALTA que salta
    (la más cercana al origen) y se analiza todo lo que cuelga de ella. Solo se elige un destino si se sabe qué elemento no funciona. */
-const dstEf=()=>{if(S.dst!=="auto")return S.dst;const so=sub(S.org);const ks=Object.keys(S.obs.trip).filter(k=>so.includes(k));
- return ks.length?ks.sort((a,b)=>anc(a).length-anc(b).length)[0]:null};
+const raiz=id=>anc(id).slice(-1)[0]||id;
+const RAICES=()=>Object.values(N).filter(n=>n.tipo==="fuente").map(n=>n.id);
+/* v977: con «Automático» el origen también se elige solo (red o SAI, según de dónde cuelga la protección que salta) */
+const dstEf=()=>{if(S.dst!=="auto")return S.dst;const ks=Object.keys(S.obs.trip).filter(k=>N[k]);if(!ks.length)return null;
+ const d=ks.sort((a,b)=>anc(a).length-anc(b).length)[0];S.org=raiz(d);return d};
 const ruta=d=>{const a=anc(d).reverse().filter(x=>sub(S.org).includes(x));return [...a,d]};
-const vista=()=>{const d=dstEf();if(!d)return {r:[],s:[],d:null};return {r:ruta(d),s:sub(d).slice(1),d}};
-const protsVista=()=>{if(S.dst==="auto")return sub(S.org).filter(id=>N[id].tipo==="prot");const {r,s}=vista();return [...r,...s].filter(id=>N[id].tipo==="prot")};
+/* v977: sin nada observado se presenta TODA la instalación de alimentación (red 400 V y SAI), con todos sus componentes */
+const vista=()=>{const d=dstEf();if(!d)return {r:[],s:RAICES().flatMap(x=>sub(x)),d:null,todo:true};return {r:ruta(d),s:sub(d).slice(1),d}};
+const protsVista=()=>{if(S.dst==="auto")return RAICES().flatMap(x=>sub(x)).filter(id=>N[id].tipo==="prot");const {r,s}=vista();return [...r,...s].filter(id=>N[id].tipo==="prot")};
 
 /* ---------- pintado ---------- */
 const st=document.createElement("style");st.textContent=`
@@ -140,7 +146,7 @@ function nodo(id,cls,ml){const n=N[id],f=S.F[id],m=modos(n),r=S.res,a=S.ana;
 function pinta(){const box=$("#sim");if(!box)return;const {r,s,d}=vista();const ot=ot586();
  const orgs=Object.values(N).filter(n=>n.tipo==="fuente");
  const dsts=Object.values(N).filter(n=>n.tipo!=="ctrl"&&n.tipo!=="fuente"&&sub(S.org).includes(n.id));
- const obsH=protsVista().map(id=>{const pr=anc(id).filter(a=>N[a].tipo==="prot").length;return `<label style="padding-left:${Math.min(pr,4)*12}px"><input type="checkbox" data-ob="${id}" ${S.obs.trip[id]?"checked":""}> <b>${E(N[id].nm)}</b>&nbsp;salta <span class="ntx">${E((N[id].t||"").replace(/^\+\S+\s*/,"").slice(0,34))}</span> ${S.obs.trip[id]?`<select data-obm="${id}">${[1,2,3,4].map(k=>`<option value="${k}" ${+S.obs.trip[id]===k?"selected":""}>${MOM[k]}</option>`).join("")}</select>`:""}</label>`}).join("");
+ let rz0="";const obsH=protsVista().map(id=>{const pr=anc(id).filter(a=>N[a].tipo==="prot").length;const rz=raiz(id),cab=S.dst==="auto"&&rz!==rz0?`<div class="ctlh" style="margin:8px 0 2px">${rz==="red"?"RED 400 V":"SAI 230 V"}</div>`:"";rz0=rz;return cab+`<label style="padding-left:${Math.min(pr,4)*12}px"><input type="checkbox" data-ob="${id}" ${S.obs.trip[id]?"checked":""}> <b>${E(N[id].nm)}</b>&nbsp;salta <span class="ntx">${E((N[id].t||"").replace(/^\+\S+\s*/,"").slice(0,34))}</span> ${S.obs.trip[id]?`<select data-obm="${id}">${[1,2,3,4].map(k=>`<option value="${k}" ${+S.obs.trip[id]===k?"selected":""}>${MOM[k]}</option>`).join("")}</select>`:""}</label>`}).join("");
  let h=`<div class="sbx scaso"><div class="sh"><b>0</b>Caso<button class="gbt" id="s_gui">🧭 Guía paso a paso</button></div>
   <div class="srow"><select id="s_caso"><option value="586" ${S.caso==="586"?"selected":""}>PBB 586 · OT 611200 · E-Q15 y E-Q15.1 saltan al encender (real campo)</option><option value="lib" ${S.caso==="lib"?"selected":""}>Simulación libre</option></select></div>
   ${S.caso==="586"?`<q>${E(ot?ot.desc:"Pasarela no enciende. E-Q15 y E-Q15.1 saltan cuando se enciende la pasarela.")}${ot&&ot.sosAct&&ot.sosAct.ob&&/fogonazo/i.test(ot.sosAct.ob)?"<br>"+E(ot.sosAct.ob.split("\n").slice(1).join(" ")):"<br>· Rearmo los automáticos y cuando se enciende da un fogonazo el E-Q15 y cae."}</q>
@@ -154,9 +160,10 @@ function pinta(){const box=$("#sim");if(!box)return;const {r,s,d}=vista();const 
   <div class="srow"><label>Hasta</label><select id="s_dst"><option value="auto" ${S.dst==="auto"?"selected":""}>🔎 Automático · según lo que salta (recomendado)</option>${dsts.map(n=>`<option value="${n.id}" ${n.id===S.dst?"selected":""}>${E(n.nm)} · ${E((n.t||"").replace(/^\+\S+\s*/,"").slice(0,60))}</option>`).join("")}</select></div>
   <div class="nota">${S.dst==="auto"?(d?`Trazado solo hasta <b>${E(N[d].nm)}</b>, la protección más alta que salta: se analiza todo lo que cuelga de ella (${s.length} elementos).`:"Marca en el bloque 1 qué protección salta y el recorrido se traza solo."):"Destino elegido a mano: úsalo solo si sabes qué elemento no funciona."}</div></div>
  <div class="sbx"><div class="sh"><b>3</b>Circuito · activos y averiados</div>`;
- if(!d)h+=`<div class="nota">Sin recorrido todavía: marca en el bloque 1 qué salta (o elige «Hasta» en el bloque 2).</div>`;
+ if(!d)h+=`<div class="nota">Instalación de alimentación completa (${s.length} componentes). Marca en el bloque 1 qué salta y el recorrido se acota solo; o haz fallar aquí lo que quieras y prueba con MARCHA.</div>`;
  r.forEach((id,i)=>{h+=(i?`<div class="lnk"></div>`:"")+nodo(id);if(CTRL[id])h+=`<div class="ctl"><div class="ctlh">Mando de ${E(N[id].nm)}</div>${CTRL[id].map(c=>nodo(c.id)).join("")}</div>`});
- if(s.length){h+=`<div class="lnk"></div>`;s.forEach(id=>{const k=anc(id).indexOf(d);h+=nodo(id,"",14+Math.min(k,4)*14);if(CTRL[id])h+=`<div class="ctl">${CTRL[id].map(c=>nodo(c.id)).join("")}</div>`})}
+ if(s.length){if(d)h+=`<div class="lnk"></div>`;s.forEach(id=>{if(!d&&!N[id].p)h+=`<div class="ctlh" style="margin:10px 0 4px">${id==="red"?"RED 400 V · fuerza y servicios":"SAI 230 V · frenos, retorno y 24 V"}</div>`;
+  const k=d?anc(id).indexOf(d):anc(id).length-1;h+=nodo(id,"",d?14+Math.min(k,4)*14:(k<0?0:Math.min(k,5)*12));if(CTRL[id])h+=`<div class="ctl">${CTRL[id].map(c=>nodo(c.id)).join("")}</div>`})}
  h+=`</div><div class="sbx ana"><div class="sh"><b>4</b>Analizar</div><div class="nota" style="margin:-2px 0 4px">Busca en el recorrido las averías que dan lo observado y marca el punto sospechoso.</div>
   <div class="sbt"><button class="bana" id="s_ana">🔍 ANALIZAR</button></div>${S.ana?anaHTML():""}</div>
  <div class="sbx man"><div class="sh"><b>5</b>Comprobar con MARCHA <small class="ntx">(opcional)</small></div>
@@ -222,11 +229,11 @@ function analiza(){const O=S.obs,ks=Object.keys(O.trip);const {r,s,d}=vista();if
 /* ---------- animación de MARCHA ---------- */
 function marcha(){S.ana=null;S.res=null;pinta();const {r,s}=vista();const orden=[...r,...s];const k=++S.anim;let i=0;
  const paso=()=>{if(k!==S.anim)return;const el=document.querySelector(`#sim .nod[data-n="${orden[i]}"]`);if(el){el.classList.add("flow");el.scrollIntoView({block:"nearest",behavior:"smooth"})}
-  if(++i<orden.length)setTimeout(paso,220);else setTimeout(()=>{if(k!==S.anim)return;S.res=simula(S.F,S.man);S.nM++;pinta();const t=document.querySelector("#sim .nod.trip")||document.querySelector("#sim .log");if(t)t.scrollIntoView({block:"center",behavior:"smooth"})},350)};paso()}
+  if(++i<orden.length)setTimeout(paso,Math.max(45,Math.min(220,5000/orden.length)));else setTimeout(()=>{if(k!==S.anim)return;S.res=simula(S.F,S.man);S.nM++;pinta();const t=document.querySelector("#sim .nod.trip")||document.querySelector("#sim .log");if(t)t.scrollIntoView({block:"center",behavior:"smooth"})},350)};paso()}
 
 /* ---------- eventos ---------- */
 document.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closest("#sim"))return;
- if(t.id==="s_caso"){if(t.value==="586")caso586();else{S.caso="lib";S.dst="auto";S.F={};S.obs={trip:{},p291:"",fog:false};S.res=null;S.ana=null}pinta();return}
+ if(t.id==="s_caso"){if(t.value==="586")caso586();else fresco();pinta();return}
  if(t.id==="s_org"){S.org=t.value;if(S.dst!=="auto"&&!sub(S.org).includes(S.dst))S.dst="auto";S.res=S.ana=null;pinta();return}
  if(t.id==="s_dst"){S.dst=t.value;S.res=S.ana=null;pinta();return}
  if(t.dataset.ok){const id=t.dataset.ok;if(t.checked)delete S.F[id];else S.F[id]=Object.keys(modos(N[id]))[N[id].foco||N[id].tipo==="cond"?1:0]||Object.keys(modos(N[id]))[0];S.res=null;pinta();return}
@@ -320,7 +327,9 @@ let gAuto=false;const gVisto={},GS={};
 const tabs=$("#tabs"),scr=$("#scr");if(!tabs||!scr)return;
 const bt=document.createElement("button");bt.dataset.v="sim";bt.innerHTML="Simular avería<small>Configura · MARCHA · ANALIZAR</small>";tabs.prepend(bt);
 const sec=document.createElement("section");sec.className="box";sec.id="sim";sec.hidden=true;scr.prepend(sec);
-caso586();
+fresco();
+/* v977: cada vez que se abre el Check desde la PWA, simulación nueva */
+addEventListener("message",ev=>{if(ev.origin===location.origin&&ev.data==="resetAnalisis")setTimeout(()=>{fresco();Object.keys(gVisto).forEach(k=>delete gVisto[k]);Object.keys(GS).forEach(k=>delete GS[k]);guiaFin();pview="sim";pshow()},0)});
 const ps=window.pshow||pshow;window.pshow=pshow=function(){const ant=G.set;const r=ps.apply(this,arguments);const on=pview==="sim";sec.hidden=!on;bt.classList.toggle("sel",on);
  if(on){["#pot","#es","#bor"].forEach(s=>{const x=$(s);if(x)x.hidden=true});pinta()}
  /* v975: cada pestaña tiene su guía; se abre sola la primera vez que se entra en ella */
