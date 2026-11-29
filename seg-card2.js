@@ -26,7 +26,10 @@ html.otdash #app .card.ot,html.otdash #app .card.ot *{pointer-events:none!import
    puente, IA), el enchufe y la flecha de desplegar; el resto aparece en Seguimiento */
 html.otdash #app .card.ot .otres,html.otdash #app .card.ot small.ohtim,html.otdash #app .card.ot .ohsubw>.pactt,html.otdash #app .card.ot .obd{display:none!important}
 html.otdash #app .card.ot .ohd>span::after{display:none!important}
-.pacont .gpap{margin:8px 0 0}`;
+.pacont .gpap{margin:8px 0 0}
+/* v998: SEGUIMIENTO OT · la caja de arriba (título, contadores y filtros) queda FIJA bajo la cabecera de la app, como el Panel de
+   control: al desplegar una ficha solo se desplazan las fichas por debajo */
+#app .card.segpro{position:-webkit-sticky!important;position:sticky!important;top:calc(var(--hkh,0px) + 6px)!important;z-index:4!important;box-shadow:0 -40px 0 6px var(--bg),0 12px 14px -12px #000c!important}`;
 document.head.appendChild(st);
 
 /* tiempo: se copia del reloj de la fila de datos (seg-resumen.js lo mantiene al día) */
