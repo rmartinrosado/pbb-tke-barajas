@@ -27,9 +27,12 @@ html.otdash #app .card.ot,html.otdash #app .card.ot *{pointer-events:none!import
 html.otdash #app .card.ot .otres,html.otdash #app .card.ot small.ohtim,html.otdash #app .card.ot .ohsubw>.pactt,html.otdash #app .card.ot .obd{display:none!important}
 html.otdash #app .card.ot .ohd>span::after{display:none!important}
 .pacont .gpap{margin:8px 0 0}
+/* v999: los FILTROS van en su propia caja, debajo, y se desplazan con las fichas; solo título y contadores quedan fijos */
+#app .card.segpro.segfil{margin-top:8px!important}
+#app .card.segpro:not(.segfil){padding-bottom:8px!important}
 /* v998: SEGUIMIENTO OT · la caja de arriba (título, contadores y filtros) queda FIJA bajo la cabecera de la app, como el Panel de
    control: al desplegar una ficha solo se desplazan las fichas por debajo */
-#app .card.segpro{position:-webkit-sticky!important;position:sticky!important;top:calc(var(--hkh,0px) + 6px)!important;z-index:4!important;box-shadow:0 -40px 0 6px var(--bg),0 12px 14px -12px #000c!important}`;
+#app .card.segpro:not(.segfil){position:-webkit-sticky!important;position:sticky!important;top:calc(var(--hkh,0px) + 6px)!important;z-index:4!important;box-shadow:0 -40px 0 6px var(--bg),0 12px 14px -12px #000c!important}`;
 document.head.appendChild(st);
 
 /* tiempo: se copia del reloj de la fila de datos (seg-resumen.js lo mantiene al día) */
@@ -79,17 +82,24 @@ document.addEventListener("click",e=>{const p=e.target.closest&&e.target.closest
 "use strict";
 let P=null;try{P=JSON.parse(localStorage.getItem("pfixCaja")||"null")}catch(e){}
 const st=document.createElement("style");st.textContent=`#app .card.segpro{box-sizing:border-box!important}`;document.head.appendChild(st);
+/* v999: la caja de Seguimiento se parte en dos: arriba (fija) título y contadores; debajo, los filtros */
+function parte(){const c=document.querySelector("#app>.card.segpro:not(.segfil)");if(!c)return null;const f=c.querySelector(":scope>.spt.f");
+ let g=c.nextElementSibling&&c.nextElementSibling.classList.contains("segfil")?c.nextElementSibling:null;
+ if(f){if(!g){g=document.createElement("div");g.className="card segpro segfil";c.after(g)}const mv=[];let x=f;while(x){mv.push(x);x=x.nextElementSibling}mv.forEach(e=>g.appendChild(e))}
+ return {c,g}}
 function ajusta(){let v="";try{v=view}catch(e){return}
  if(v=="dash"){const p=document.getElementById("pfix");if(!p||!p.offsetParent||scrollY>2)return;const r=p.getBoundingClientRect();if(r.height<80)return;
   const n={y:Math.round(r.top),h:Math.round(r.height),x:Math.round(r.left),w:Math.round(r.width)};
   if(!P||P.y!=n.y||P.h!=n.h||P.x!=n.x||P.w!=n.w){P=n;try{localStorage.setItem("pfixCaja",JSON.stringify(P))}catch(e){}}return}
- if(v!="track"||!P)return;const c=document.querySelector("#app .card.segpro");if(!c||scrollY>2)return;
- if(c.style.minHeight!==P.h+"px")c.style.minHeight=P.h+"px";
+ if(v!="track")return;const pa=parte();if(!P||!pa||scrollY>2)return;const c=pa.c,g=pa.g;
+ if(c.style.minHeight)c.style.minHeight="";
  const r=c.getBoundingClientRect(),cs=getComputedStyle(c);
  const d=P.y-Math.round(r.top);if(d&&Math.abs(d)<80){const m=(parseFloat(cs.marginTop)||0)+d;c.style.setProperty("margin-top",m+"px","important")}
  const dl=P.x-Math.round(r.left),dw=P.w-Math.round(r.width);
- if((dl||dw)&&Math.abs(dl)<30&&Math.abs(dw)<60){c.style.setProperty("margin-left",((parseFloat(cs.marginLeft)||0)+dl)+"px","important");
-  c.style.setProperty("margin-right",((parseFloat(cs.marginRight)||0)-dl-dw)+"px","important")}}
+ [c,g].forEach(x=>{if(!x)return;const cx=getComputedStyle(x),rx=x.getBoundingClientRect();const a=P.x-Math.round(rx.left),b=P.w-Math.round(rx.width);
+  if((a||b)&&Math.abs(a)<30&&Math.abs(b)<60){x.style.setProperty("margin-left",((parseFloat(cx.marginLeft)||0)+a)+"px","important");x.style.setProperty("margin-right",((parseFloat(cx.marginRight)||0)-a-b)+"px","important")}});
+ /* las dos cajas juntas ocupan lo mismo que el Panel de control */
+ if(g){const top=c.getBoundingClientRect().top,falta=Math.round(P.y+P.h-(g.getBoundingClientRect().top))-0;const mh=Math.max(0,falta)+"px";if(g.style.minHeight!==mh)g.style.minHeight=mh}}
 new MutationObserver(()=>ajusta()).observe(document.getElementById("app")||document.body,{childList:true});/* antes de pintar: sin salto */
 addEventListener("resize",()=>setTimeout(ajusta,100));setInterval(ajusta,700);ajusta();
 })();
