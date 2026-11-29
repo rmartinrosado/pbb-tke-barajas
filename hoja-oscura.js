@@ -75,7 +75,15 @@ html #sheet.tkseg h4,html #sheet.tkseg .oih{font-family:${MO}!important;letter-s
 /* v947: como el resto de pantallas, la CABECERA DE LA APP (TKE Maintenance, versión, ☀ y apagado) queda fija y visible arriba:
    la hoja empieza debajo de ella y ocupa el resto de la pantalla */
 html #sheet.cabfija{top:var(--hkh,0px)!important;bottom:0!important;height:auto!important;align-items:stretch!important}
-html #sheet.cabfija>div{max-height:none!important;height:100%!important;box-sizing:border-box;border-radius:0!important}`;document.head.appendChild(st);
+html #sheet.cabfija>div{max-height:none!important;height:100%!important;box-sizing:border-box;border-radius:0!important}
+/* v986: en «Actuación» (SOS) la hoja medía 100dvh dentro de un hueco más bajo (pantalla − cabecera): al llegar la respuesta de la IA,
+   el salto automático a los resultados desplazaba también la capa exterior (sin scroll propio) y la parte de arriba quedaba
+   oculta sin poder volver a ella. Ahora la hoja ocupa justo el hueco bajo la cabecera */
+html #sheet.cabfija.sost>#sheetc{height:100%!important;max-height:100%!important}`;document.head.appendChild(st);
+/* v986: la capa exterior de la hoja nunca se queda desplazada (solo hace scroll el contenido) */
+(function(){let ok=null;const fija=()=>{const s=document.getElementById("sheet");if(!s)return;
+ if(ok!==s){ok=s;s.addEventListener("scroll",fija,{passive:true})}if(s.scrollTop||s.scrollLeft){s.scrollTop=0;s.scrollLeft=0}};
+ setInterval(fija,500);fija()})();
 const DI=["dom","lun","mar","mié","jue","vie","sáb"],z2=n=>String(n).padStart(2,"0");let rl=0;
 function reloj(){const p=()=>{const f=document.querySelector("#sheetc .hsub .hf");if(!f){clearInterval(rl);rl=0;return}const d=new Date();
  f.textContent=`${DI[d.getDay()]} ${z2(d.getDate())}/${z2(d.getMonth()+1)}`;document.querySelector("#sheetc .hsub .hh").textContent=`${z2(d.getHours())}:${z2(d.getMinutes())}:${z2(d.getSeconds())}`};p();if(!rl)rl=setInterval(p,1000)}
