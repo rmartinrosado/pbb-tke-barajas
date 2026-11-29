@@ -8,23 +8,34 @@
 const st=document.createElement("style");st.textContent=`
 #app .card.ot .otres>.orl~.orl{justify-content:flex-start!important}
 #app .card.ot .otres .orl .galar{border:0!important;box-shadow:none!important;background:transparent!important}
-#app .card.ot:has(.ohb2) .otres [data-ort]{display:none!important}
-#app .card.ot:has(.ohb2) .otres .orl>.otreab,#app .card.ot:has(.ohb2) .otres .orl>.otcerr{margin-left:auto!important}
-#app .card.ot .ohb2>small.ohsub.ohrep{display:none!important}
-#app .card.ot .ohb2>small.ohsub.ohtim{font-weight:800!important;color:var(--tx)!important;letter-spacing:.3px}
-#app .card.ot .ohb2>small.ohsub.ohtim.tw{color:#f59e0b!important}
-#app .card.ot .ohb2>small.ohsub.ohtim.tx{color:#ef4444!important}
+#app .card.ot:has(.ohsubs) .otres [data-ort]{display:none!important}
+#app .card.ot:has(.ohsubs) .otres .orl>.otreab,#app .card.ot:has(.ohsubs) .otres .orl>.otcerr{margin-left:auto!important}
+#app .card.ot small.ohsub.ohrep{display:none!important}
+#app .card.ot small.ohsub.ohtim{font-weight:800!important;color:var(--tx)!important;letter-spacing:.3px}
+#app .card.ot small.ohsub.ohtim.tw{color:#f59e0b!important}
+#app .card.ot small.ohsub.ohtim.tx{color:#ef4444!important}
+#app .card.ot .ohb2 small.ohtim{display:none!important}
+/* v989: Nº de orden sin «Nº» */
+.orc.orden>.ordp{display:none}
+/* v989: el botón de ALARMA con la misma caja que la llave (sin borde visible) */
+#app .card.ot .otres .orl .galar{padding:2px 10px!important;border:2px solid transparent!important;border-radius:999px!important;align-self:stretch!important}
+#app .card.ot .otres .orl .galar img{width:24px!important;height:24px!important}
+/* v989: en el PANEL DE CONTROL las fichas de OT son solo de consulta: se actúa desde Seguimiento */
+html.otdash #app .card.ot,html.otdash #app .card.ot *{pointer-events:none!important}
 .pactcroq{margin:6px 0 4px}.pactcroq .ppl{margin:6px 0}`;
 document.head.appendChild(st);
 
 /* tiempo: se copia del reloj de la fila de datos (seg-resumen.js lo mantiene al día) */
-function tiempo(){document.querySelectorAll("#app .card.ot").forEach(c=>{const b=c.querySelector(".ohb2");if(!b)return;
- const rp=b.querySelector('small.ohsub[title="Reportado por"]');if(rp&&!rp.classList.contains("ohrep"))rp.classList.add("ohrep");
- const t=c.querySelector(".otres [data-ort]");let s=b.querySelector("small.ohtim");
- if(!t){if(s)s.remove();return}
- if(!s){s=document.createElement("small");s.className="ohsub ohtim";b.append(s)}
+function tiempo(){let d=false;try{d=view=="dash"}catch(e){}document.documentElement.classList.toggle("otdash",d);
+ document.querySelectorAll("#app .card.ot").forEach(c=>{
+ const rp=c.querySelector('small.ohsub[title="Reportado por"]');if(rp&&!rp.classList.contains("ohrep"))rp.classList.add("ohrep");
+ c.querySelectorAll(".ohb2 small.ohtim").forEach(x=>x.remove());
+ const t=c.querySelector(".otres [data-ort]");const dest=rp?rp.parentNode:c.querySelector(".ohsubs");let s=c.querySelector("small.ohtim");
+ if(!t||!dest){if(s)s.remove();return}
+ if(!s){s=document.createElement("small");s.className="ohsub ohtim"}
  const tx=t.textContent,cl="ohsub ohtim"+(t.classList.contains("tx")?" tx":t.classList.contains("tw")?" tw":"");
- if(s.textContent!==tx)s.textContent=tx;if(s.className!==cl)s.className=cl;if(b.lastElementChild!==s)b.append(s)})}
+ if(s.textContent!==tx)s.textContent=tx;if(s.className!==cl)s.className=cl;
+ if(rp){if(rp.nextElementSibling!==s)rp.after(s)}else if(s.parentNode!==dest)dest.append(s)})}
 let tm=null;new MutationObserver(()=>{if(tm)return;tm=setTimeout(()=>{tm=null;tiempo()},120)}).observe(document.body,{childList:true,subtree:true});
 setInterval(tiempo,5000);
 

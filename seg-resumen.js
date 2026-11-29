@@ -47,7 +47,7 @@ function chips(i){const out=[];
  return out}
 function html(i){const T=tiempo(i);const ord=String(i.orden||"").trim();
  let ter="";try{ter=typeof termDe=="function"?termDe(i.pos):""}catch(e){}
- const l1=[T?`<span class="orc t ${T.c}" data-ort="1">${E(T.t)}</span>`:"",ord&&!/^sos$/i.test(ord)?`<span class="orc">Nº ${E(ord)}</span>`:"",ter?`<span class="orc">${E(ter)}</span>`:""].filter(Boolean);
+ const l1=[T?`<span class="orc t ${T.c}" data-ort="1">${E(T.t)}</span>`:"",ord&&!/^sos$/i.test(ord)?`<span class="orc orden"><i class="ordp">Nº </i>${E(ord)}</span>`:"",ter?`<span class="orc">${E(ter)}</span>`:""].filter(Boolean);
  const l2=chips(i);
  return `${l1.length?`<div class="orl">${l1.join("")}</div>`:""}${l2.length?`<div class="orl">${l2.join("")}</div>`:""}`}
 function pinta(){try{if(!SEGV()||typeof inc=="undefined")return;
