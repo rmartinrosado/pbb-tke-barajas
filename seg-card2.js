@@ -35,7 +35,11 @@ html.otdash #app .card.ot .ohd>span::after{display:none!important}
 #seghd>h3{text-align:center;margin:0 0 4px!important;font:900 17px/1.2 var(--tkmo,ui-monospace,monospace)!important;letter-spacing:4px!important;text-transform:uppercase;
  background:linear-gradient(90deg,var(--tkor,#ff7a1a),#ffb020 40%,var(--tkpu,#9b3dff));-webkit-background-clip:text;background-clip:text;color:transparent!important}
 #app>.card.segpro.conhd>h3,#app>.card.segpro.conhd>.spk,#app>.card.segpro.conhd>.spsc{display:none!important}
-#app>.card.segpro.conhd>.spt.f:first-of-type{margin-top:2px!important}`;
+#app>.card.segpro.conhd{padding:10px 12px 12px!important;margin-top:0!important;margin-bottom:10px!important}
+#app>.card.segpro.conhd>.spt.f{margin:0 0 6px!important}
+#app>.card.segpro.conhd .bqw{margin:0 0 6px!important}#app>.card.segpro.conhd #bq_res:empty{display:none!important}
+#app>.card.segpro.conhd .grid label{margin-top:4px!important}
+#seghd .spk{margin:6px 0 4px!important}#seghd .spk>div{padding:6px 4px!important}`;
 document.head.appendChild(st);
 
 /* tiempo: se copia del reloj de la fila de datos (seg-resumen.js lo mantiene al día) */
@@ -100,8 +104,11 @@ function ajusta(){let v="";try{v=view}catch(e){return}
  const s=cabSeg();if(v!="track"||!s||!P||scrollY>2)return;const {hd,c}=s;
  /* misma posición y ancho que el Panel; entre las dos cajas, su mismo alto (solo se escribe si cambia: sin temblores) */
  const set=(el,k,val)=>{if(el.style.getPropertyValue(k)!==val)el.style.setProperty(k,val,"important")};
+ /* v1001: la cabecera fija se para justo a la altura del Panel (top = P.y). Antes se fijaba más abajo y el ajuste de margen la
+    perseguía sin fin (cada 0,7 s 4 px más): ese era el temblor */
+ set(hd,"top",P.y+"px");
  const r=hd.getBoundingClientRect(),cs=getComputedStyle(hd);
- const d=P.y-Math.round(r.top);if(d&&Math.abs(d)<80)set(hd,"margin-top",Math.round((parseFloat(cs.marginTop)||0)+d)+"px");
+ const d=P.y-Math.round(r.top);if(d&&Math.abs(d)<80){const m=Math.round((parseFloat(cs.marginTop)||0)+d);if(m>-80&&m<80)set(hd,"margin-top",m+"px")}
  [hd,c].forEach(x=>{const cx=getComputedStyle(x),rx=x.getBoundingClientRect();const a=P.x-Math.round(rx.left),b=P.w-Math.round(rx.width);
   if((a||b)&&Math.abs(a)<30&&Math.abs(b)<60){set(x,"margin-left",Math.round((parseFloat(cx.marginLeft)||0)+a)+"px");set(x,"margin-right",Math.round((parseFloat(cx.marginRight)||0)-a-b)+"px")}});
  if(c.style.minHeight)c.style.minHeight=""}
@@ -127,7 +134,8 @@ function coloca(){if(scrollY>2)return;let pri=true;
   const dl=m.x-Math.round(r.left),dw=m.w-Math.round(r.width);
   if((dl||dw)&&Math.abs(dl)<30&&Math.abs(dw)<60){c.style.setProperty("margin-left",(px(cs.marginLeft)+dl)+"px","important");c.style.setProperty("margin-right",(px(cs.marginRight)-dl-dw)+"px","important");r=c.getBoundingClientRect();cs=getComputedStyle(c)}
   /* v997: solo la PRIMERA ficha se alinea en altura (en el Panel las fichas son más bajas: alinear las demás las montaría) */
-  if(es1){const d=m.y-Math.round(r.top);if(d&&Math.abs(d)<120)c.style.setProperty("margin-top",(px(cs.marginTop)+d)+"px","important")}})}
+  /* v1001: ya no se alinea en altura (con la cabecera fija de Seguimiento las fichas quedaban montadas sobre los filtros) */
+  if(es1&&c.style.marginTop)c.style.removeProperty("margin-top")})}
 function va(){let v="";try{v=view}catch(e){return}if(v=="dash")mide();else if(v=="track")coloca()}
 new MutationObserver(()=>va()).observe(document.getElementById("app")||document.body,{childList:true,subtree:true});
 setInterval(va,800);
