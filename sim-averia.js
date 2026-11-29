@@ -162,9 +162,9 @@ function pinta(){const box=$("#sim");if(!box)return;const {r,s,d}=vista();const 
   <div class="nota">${S.dst==="auto"?(d?`Trazado solo hasta <b>${E(N[d].nm)}</b>, la protección más alta que salta: se analiza todo lo que cuelga de ella (${s.length} elementos).`:"Marca en el bloque 1 qué protección salta y el recorrido se traza solo."):"Destino elegido a mano: úsalo solo si sabes qué elemento no funciona."}</div></div>
  <div class="sbx"><div class="sh"><b>3</b>Circuito · activos y averiados</div>`;
  if(!d)h+=`<div class="nota">Instalación de alimentación completa (${s.length} componentes). Marca en el bloque 1 qué salta y el recorrido se acota solo; o haz fallar aquí lo que quieras y prueba con MARCHA.</div>`;
- r.forEach((id,i)=>{h+=(i?`<div class="lnk"></div>`:"")+nodo(id);if(CTRL[id])h+=`<div class="ctl"><div class="ctlh">Mando de ${E(N[id].nm)}</div>${CTRL[id].map(c=>nodo(c.id)).join("")}</div>`});
+ r.forEach((id,i)=>{h+=(i?`<div class="lnk"></div>`:"")+nodo(id);if(CTRL[id]&&S.caso==="586")h+=`<div class="ctl"><div class="ctlh">Mando de ${E(N[id].nm)}</div>${CTRL[id].map(c=>nodo(c.id)).join("")}</div>`});
  if(s.length){if(d)h+=`<div class="lnk"></div>`;s.forEach(id=>{if(!d&&!N[id].p)h+=`<div class="ctlh" style="margin:10px 0 4px">${id==="red"?"RED 400 V · fuerza y servicios":"SAI 230 V · frenos, retorno y 24 V"}</div>`;
-  const k=d?anc(id).indexOf(d):anc(id).length-1;h+=nodo(id,"",d?14+Math.min(k,4)*14:(k<0?0:Math.min(k,5)*12));if(CTRL[id])h+=`<div class="ctl">${CTRL[id].map(c=>nodo(c.id)).join("")}</div>`})}
+  const k=d?anc(id).indexOf(d):anc(id).length-1;h+=nodo(id,"",d?14+Math.min(k,4)*14:(k<0?0:Math.min(k,5)*12));if(CTRL[id]&&S.caso==="586")h+=`<div class="ctl">${CTRL[id].map(c=>nodo(c.id)).join("")}</div>`})}
  h+=`</div><div class="sbx ana"><div class="sh"><b>4</b>Analizar</div><div class="nota" style="margin:-2px 0 4px">Busca en el recorrido las averías que dan lo observado y marca el punto sospechoso.</div>
   <div class="sbt"><button class="bana" id="s_ana">🔍 ANALIZAR</button></div>${S.ana?anaHTML():""}</div>
  <div class="sbx man"><div class="sh"><b>5</b>Comprobar con MARCHA <small class="ntx">(opcional)</small></div>
@@ -211,7 +211,7 @@ function chk(id,m){const n=N[id],cons="Con E-Q15.1 abierto y el circuito consign
 
 /* ---------- análisis por hipótesis ---------- */
 function analiza(){const O=S.obs,ks=Object.keys(O.trip);const {r,s,d}=vista();if(!d){S.ana={L:[],G:[],top:[],sig:"",sin:1};return}
- const cand=[...r,...s,...Object.values(CTRL).flat().map(c=>c.id).filter(c=>[...r,...s].includes(N[c].de))].filter(id=>N[id].tipo!=="fuente");
+ const cand=[...r,...s,...(S.caso==="586"?Object.values(CTRL).flat().map(c=>c.id).filter(c=>[...r,...s].includes(N[c].de)):[])].filter(id=>N[id].tipo!=="fuente");
  const iguales=R=>{const T=R.trip;if(!ks.every(k=>T[k]&&+T[k]===+O.trip[k]))return false;if(Object.keys(T).some(k=>!O.trip[k]))return false;if(O.fog&&!R.fog)return false;return true};
  const man={act:true,p291:false,rato:ks.some(k=>+O.trip[k]===3),mover:ks.some(k=>+O.trip[k]===4)};
  const prueba=F=>{if(!iguales(simula(F,man)))return false;
@@ -223,7 +223,7 @@ function analiza(){const O=S.obs,ks=Object.keys(O.trip);const {r,s,d}=vista();if
  const GL=Object.values(G).sort((a,b)=>b.w-a.w);const top=GL.length?GL.filter(g=>g.w>=GL[0].w*.6).map(g=>g.id):[];
  /* siguiente prueba: la que mejor separa las hipótesis */
  let sig="";const zonas=new Set(GL.map(g=>sub("k15").includes(g.id)&&g.id!=="k15"?"focos":g.id));
- if(!O.p291&&GL.some(g=>sub("k15").includes(g.id)))sig=`Suelta el <b>hilo 291 en E-A0 2.4</b> y activa la PBB . <b>No salta</b> → la avería está detrás de E-K15 (focos o ramales). <b>Salta</b> → entre E-Q15.1 y E-K15, o en E-K15.`;
+ if(S.caso==="586"&&!O.p291&&GL.some(g=>sub("k15").includes(g.id)))sig=`Suelta el <b>hilo 291 en E-A0 2.4</b> y activa la PBB . <b>No salta</b> → la avería está detrás de E-K15 (focos o ramales). <b>Salta</b> → entre E-Q15.1 y E-K15, o en E-K15.`;
  else if(zonas.has("focos"))sig=`Separa los ramales en <b>E-X54</b> (túnel), <b>E-X59</b> (bajo cabina) y <b>E-X57</b> (exterior cabina) y conéctalos de uno en uno activando la PBB: el que hace saltar E-Q15.1 es el averiado; dentro, quita lámparas de una en una.`;
  S.ana={L,G:GL,top,sig}}
 
