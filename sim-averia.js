@@ -40,11 +40,11 @@ Object.entries(CTRL).forEach(([k,L])=>L.forEach(c=>N[c.id]=Object.assign({tipo:"
 const anc=id=>{const r=[];let n=N[id];while(n&&n.p){r.push(n.p);n=N[n.p]}return r};
 const sub=id=>{const r=[id];(HIJ[id]||[]).forEach(h=>r.push(...sub(h)));return r};
 const MODOS={fuente:{sin:"Sin tensión"},prot:{disp:"Disparado / abierto",aver:"Averiado (dispara sin carga)"},trafo:{abierto:"Bobinado cortado",corto:"Corto en el bobinado"},
- cont:{nocierra:"No cierra (bobina o contactos)",corto:"Corto entre polos (en el contactor)"},cond:{corte:"Corte (hilo suelto o roto)",corto:"Corto franco entre conductores",deriv:"Derivación a tierra",pell:"Pellizco: corto solo al mover"},
- carga:{abierto:"Fundido / abierto",corto:"Corto franco (lámpara o portalámparas)",deriv:"Derivación a la carcasa"},ctrl:{sin:"Sin orden / cortado"}};
+ cont:{nocierra:"No cierra (bobina o contactos)",corto:"Corto entre polos (en el contactor)"},cond:{corte:"Corte (hilo suelto o roto)",corto:"Corto franco entre conductores",cortoT:"Corto franco con fogonazo (cae también la protección de arriba)",deriv:"Derivación a tierra",pell:"Pellizco: corto solo al mover"},
+ carga:{abierto:"Fundido / abierto",corto:"Corto franco (lámpara o portalámparas)",cortoT:"Corto franco con fogonazo (cae también la protección de arriba)",deriv:"Derivación a la carcasa"},ctrl:{sin:"Sin orden / cortado"}};
 const modos=n=>{const m=Object.assign({},MODOS[n.tipo]||{});if(n.tipo==="cond"&&!n.mov)delete m.pell;return m};
 /* probabilidad previa de cada avería (orden de las hipótesis) */
-const PESO=(n,m)=>m==="corto"?(n.foco?6:n.tipo==="carga"?4:n.tipo==="cond"?(n.mov?3:1.2):n.tipo==="cont"?1.5:1):m==="pell"?2.5:m==="deriv"?(n.foco?2:1.5):m==="aver"?.8:1;
+const PESO=(n,m)=>m==="cortoT"?PESO(n,"corto")*.9:m==="corto"?(n.foco?6:n.tipo==="carga"?4:n.tipo==="cond"?(n.mov?3:1.2):n.tipo==="cont"?1.5:1):m==="pell"?2.5:m==="deriv"?(n.foco?2:1.5):m==="aver"?.8:1;
 const MOM={1:"al rearmar",2:"al activar la PBB",3:"al cabo de un rato",4:"al mover la pasarela"};
 
 /* ---------- simulación ---------- */
@@ -71,8 +71,9 @@ function simula(F,man){const trip={},ev=[],flags={fog:false};let fase=0;
    for(const [id,m] of fallos){const n=N[id];if(!n||trip["_"+id])continue;
     let sale=false,fr=false;
     if(m==="aver"&&entra(id)){sale=true}
-    else if(m==="corto"){if(n.tipo==="cond"||n.tipo==="carga"||n.tipo==="trafo")sale=entra(id);else if(n.tipo==="cont")sale=entra(id);fr=true}
-    else if(m==="pell"&&fase===4)sale=entra(id),fr=true;
+    /* v978: «corto» dispara solo la protección más cercana; «cortoT» (con fogonazo) arrastra también la de arriba del trafo */
+    else if(m==="corto"||m==="cortoT"){sale=entra(id);fr=m==="cortoT"}
+    else if(m==="pell"&&fase===4)sale=entra(id);
     else if(m==="deriv"&&(fase>=3||N[id]&&anc(id).some(a=>N[a].dif)))sale=entra(id)&&(fase>=3||anc(id).some(a=>N[a].dif&&!trip[a]));
     if(sale){trip["_"+id]=1;dispara(id,m,fr);otra=true}}}}
  const T={};Object.keys(trip).forEach(k=>{if(k[0]!=="_")T[k]=trip[k]});
@@ -153,8 +154,8 @@ function pinta(){const box=$("#sim");if(!box)return;const {r,s,d}=vista();const 
   <div class="nota">Ya cargado en «1 · Observado en campo».</div>`:""}</div>
  <div class="sbx obs"><div class="sh"><b>1</b>Observado en campo</div><div class="nota" style="margin:-2px 0 6px">Marca las protecciones que saltan y cuándo.</div>
   ${obsH}
-  <label>Con el hilo 291 suelto (prueba del PDF): <select data-p291><option value="" ${!S.obs.p291?"selected":""}>sin hacer</option><option value="no" ${S.obs.p291==="no"?"selected":""}>no salta nada</option><option value="si" ${S.obs.p291==="si"?"selected":""}>sigue saltando</option></select></label>
-  <label><input type="checkbox" data-fog ${S.obs.fog?"checked":""}> Fogonazo en E-Q15</label></div>
+  ${S.caso==="586"?`<label>Con el hilo 291 suelto (prueba del PDF): <select data-p291><option value="" ${!S.obs.p291?"selected":""}>sin hacer</option><option value="no" ${S.obs.p291==="no"?"selected":""}>no salta nada</option><option value="si" ${S.obs.p291==="si"?"selected":""}>sigue saltando</option></select></label>
+  <label><input type="checkbox" data-fog ${S.obs.fog?"checked":""}> Fogonazo en E-Q15</label>`:""}</div>
  <div class="sbx"><div class="sh"><b>2</b>Recorrido</div>
   <div class="srow"><label>Origen</label><select id="s_org">${orgs.map(n=>`<option value="${n.id}" ${n.id===S.org?"selected":""}>${E(n.t)}</option>`).join("")}</select></div>
   <div class="srow"><label>Hasta</label><select id="s_dst"><option value="auto" ${S.dst==="auto"?"selected":""}>🔎 Automático · según lo que salta (recomendado)</option>${dsts.map(n=>`<option value="${n.id}" ${n.id===S.dst?"selected":""}>${E(n.nm)} · ${E((n.t||"").replace(/^\+\S+\s*/,"").slice(0,60))}</option>`).join("")}</select></div>
@@ -168,8 +169,8 @@ function pinta(){const box=$("#sim");if(!box)return;const {r,s,d}=vista();const 
   <div class="sbt"><button class="bana" id="s_ana">🔍 ANALIZAR</button></div>${S.ana?anaHTML():""}</div>
  <div class="sbx man"><div class="sh"><b>5</b>Comprobar con MARCHA <small class="ntx">(opcional)</small></div>
   <div class="nota" style="margin:-2px 0 4px">Haz fallar uno o varios elementos en el bloque 3 (quita «funciona») y simula la maniobra.</div>
-  <label><input type="checkbox" data-man="act" ${S.man.act?"checked":""}> Activar la PBB (el PLC da la orden de iluminación exterior → E-K15)</label>
-  <label><input type="checkbox" data-man="p291" ${S.man.p291?"checked":""}> Prueba: hilo 291 suelto en E-A0 2.4 (E-K15 sin orden)</label>
+  <label><input type="checkbox" data-man="act" ${S.man.act?"checked":""}> Activar la PBB (seguridades OK: entran los contactores con orden del PLC)</label>
+  ${S.caso==="586"?`<label><input type="checkbox" data-man="p291" ${S.man.p291?"checked":""}> Prueba: hilo 291 suelto en E-A0 2.4 (E-K15 sin orden)</label>`:""}
   <label><input type="checkbox" data-man="rato" ${S.man.rato?"checked":""}> Dejar en servicio un rato</label>
   <label><input type="checkbox" data-man="mover" ${S.man.mover?"checked":""}> Mover la pasarela (telescopar / girar cabina)</label>
   <div class="sbt"><button class="bmar" id="s_mar">▶ MARCHA</button><button class="bsec" id="s_lim">Todo funciona</button></div>
@@ -182,7 +183,7 @@ function resHTML(){const r=S.res;const o=S.obs.trip,ks=Object.keys(o);
  /* v971: avisos de configuración y comparación solo cuando la maniobra es la misma que en campo */
  const nF=Object.keys(S.F).length;
  if(!nF)h+=`<div class="nota">ℹ️ No has marcado ninguna avería en el bloque 2: el circuito está sano y por eso no salta nada. Quita «funciona» en el elemento que quieras probar.</div>`;
- if(!S.man.act)h+=`<div class="nota">ℹ️ «Activar la PBB» está sin marcar: solo se ha simulado el rearme. En la 586 salta al activar.</div>`;
+ if(!S.man.act)h+=`<div class="nota">ℹ️ «Activar la PBB» está sin marcar: solo se ha simulado el rearme. ${S.caso==="586"?"En la 586 salta al activar.":""}</div>`;
  const salta=Object.keys(r.trip).length>0;
  if(S.man.p291){if(S.obs.p291)h+=`<div class="ver ${(S.obs.p291==="si")===salta?"ok":"no"}">${(S.obs.p291==="si")===salta?"✅ Coincide con tu prueba del hilo 291 en campo":"✖ No coincide con tu prueba del hilo 291 en campo"}</div>`;
   else h+=`<div class="ver" style="background:var(--deadBg)">🔎 Así debería quedar la prueba del hilo 291 con esta avería: ${salta?"seguiría saltando":"no salta nada"}. Cuando la hagas en campo, márcala en el bloque 4.</div>`}
@@ -216,13 +217,13 @@ function analiza(){const O=S.obs,ks=Object.keys(O.trip);const {r,s,d}=vista();if
  const prueba=F=>{if(!iguales(simula(F,man)))return false;
   if(O.p291){const R2=simula(F,Object.assign({},man,{p291:true}));const salta=Object.keys(R2.trip).length>0;if((O.p291==="si")!==salta)return false}return true};
  const L=[];cand.forEach(id=>Object.keys(modos(N[id])).forEach(m=>{const F={[id]:m};if(prueba(F))L.push({ids:[id],m:[m],w:PESO(N[id],m)})}));
- if(!L.length){const sh=cand.filter(id=>modos(N[id]).corto||modos(N[id]).deriv);for(let i=0;i<sh.length&&L.length<30;i++)for(let j=i+1;j<sh.length;j++){
+ if(!L.length){const sh=cand.filter(id=>modos(N[id]).corto||modos(N[id]).deriv);/* v978 */for(let i=0;i<sh.length&&L.length<30;i++)for(let j=i+1;j<sh.length;j++){
   for(const m1 of Object.keys(modos(N[sh[i]])))for(const m2 of Object.keys(modos(N[sh[j]]))){const F={[sh[i]]:m1,[sh[j]]:m2};if(prueba(F))L.push({ids:[sh[i],sh[j]],m:[m1,m2],w:PESO(N[sh[i]],m1)*PESO(N[sh[j]],m2)/4})}}}
  const G={};L.forEach(x=>x.ids.forEach((id,k)=>{const g=G[id]=G[id]||{id,nm:N[id].nm+" · "+(N[id].t||"").replace(/^\+\S+\s*/,""),w:0,modos:[],chk:chk(id,x.m[k])};g.w+=x.w;const mm=MODOS[N[id].tipo][x.m[k]];if(!g.modos.includes(mm))g.modos.push(mm)}));
  const GL=Object.values(G).sort((a,b)=>b.w-a.w);const top=GL.length?GL.filter(g=>g.w>=GL[0].w*.6).map(g=>g.id):[];
  /* siguiente prueba: la que mejor separa las hipótesis */
  let sig="";const zonas=new Set(GL.map(g=>sub("k15").includes(g.id)&&g.id!=="k15"?"focos":g.id));
- if(!O.p291&&GL.some(g=>sub("k15").includes(g.id)))sig=`Suelta el <b>hilo 291 en E-A0 2.4</b> y activa la PBB (PDF de la prueba). <b>No salta</b> → la avería está detrás de E-K15 (focos o ramales). <b>Salta</b> → entre E-Q15.1 y E-K15, o en E-K15.`;
+ if(!O.p291&&GL.some(g=>sub("k15").includes(g.id)))sig=`Suelta el <b>hilo 291 en E-A0 2.4</b> y activa la PBB . <b>No salta</b> → la avería está detrás de E-K15 (focos o ramales). <b>Salta</b> → entre E-Q15.1 y E-K15, o en E-K15.`;
  else if(zonas.has("focos"))sig=`Separa los ramales en <b>E-X54</b> (túnel), <b>E-X59</b> (bajo cabina) y <b>E-X57</b> (exterior cabina) y conéctalos de uno en uno activando la PBB: el que hace saltar E-Q15.1 es el averiado; dentro, quita lámparas de una en una.`;
  S.ana={L,G:GL,top,sig}}
 
@@ -233,10 +234,10 @@ function marcha(){S.ana=null;S.res=null;pinta();const {r,s}=vista();const orden=
 
 /* ---------- eventos ---------- */
 document.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closest("#sim"))return;
- if(t.id==="s_caso"){if(t.value==="586")caso586();else fresco();pinta();return}
+ if(t.id==="s_caso"){if(t.value==="586")caso586();else fresco();if(G.on&&G.set==="sim"&&G.i>0)G.i=Math.min(G.i,NMg()-1);pinta();return}
  if(t.id==="s_org"){S.org=t.value;if(S.dst!=="auto"&&!sub(S.org).includes(S.dst))S.dst="auto";S.res=S.ana=null;pinta();return}
  if(t.id==="s_dst"){S.dst=t.value;S.res=S.ana=null;pinta();return}
- if(t.dataset.ok){const id=t.dataset.ok;if(t.checked)delete S.F[id];else S.F[id]=Object.keys(modos(N[id]))[N[id].foco||N[id].tipo==="cond"?1:0]||Object.keys(modos(N[id]))[0];S.res=null;pinta();return}
+ if(t.dataset.ok){const id=t.dataset.ok;if(t.checked)delete S.F[id];else{const M=Object.keys(modos(N[id]));S.F[id]=(S.caso==="586"&&M.includes("cortoT"))?"cortoT":(M[N[id].foco||N[id].tipo==="cond"?1:0]||M[0])}S.res=null;pinta();return}
  if(t.dataset.mo){S.F[t.dataset.mo]=t.value;S.res=null;pinta();return}
  if(t.dataset.man){S.man[t.dataset.man]=t.checked;S.res=null;pinta();return}
  if(t.dataset.ob){if(t.checked)S.obs.trip[t.dataset.ob]=2;else delete S.obs.trip[t.dataset.ob];S.ana=null;S.res=null;pinta();return}
@@ -255,17 +256,17 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 const G={on:false,i:0,b:0};
 const PASOS=[
  {sel:"#s_caso",t:"Elige el caso",x:()=>"Toca el desplegable y elige <b>«PBB 586 · OT 611200…»</b> (avería real de campo) o <b>«Simulación libre»</b> para una avería nueva. Si ya aparece el que quieres, pulsa <b>Siguiente</b>.",ok:()=>!!S.caso},
- {sel:"#sim .obs",t:"Marca lo que viste en campo",x:()=>"En <b>1 · Observado en campo</b> marca las protecciones que <b>saltan</b> y elige <b>cuándo</b>. En la 586: <b>E-Q15</b> y <b>E-Q15.1</b> → «al activar la PBB», y <b>Fogonazo en E-Q15</b>.",ok:()=>Object.keys(S.obs.trip).length>0,falta:"Marca al menos una protección que salta."},
- {sel:"[data-p291]",t:"Prueba del hilo 291",x:()=>"Si ya soltaste el <b>hilo 291 en E-A0 2.4</b> y activaste la PBB, elige el resultado. Si no la has hecho, deja <b>«sin hacer»</b> y pulsa <b>Siguiente</b>.",ok:()=>true},
+ {sel:"#sim .obs",t:"Marca lo que viste en campo",x:()=>"En <b>1 · Observado en campo</b> marca las protecciones que <b>saltan</b> y elige <b>cuándo</b> (al rearmar, al activar la PBB, al cabo de un rato o al mover la pasarela)."+(S.caso==="586"?" En la 586: <b>E-Q15</b> y <b>E-Q15.1</b> → «al activar la PBB», y <b>Fogonazo en E-Q15</b>.":""),ok:()=>Object.keys(S.obs.trip).length>0,falta:"Marca al menos una protección que salta."},
+ {si:()=>S.caso==="586",sel:"[data-p291]",t:"Prueba del hilo 291",x:()=>"Si ya soltaste el <b>hilo 291 en E-A0 2.4</b> y activaste la PBB, elige el resultado. Si no la has hecho, deja <b>«sin hacer»</b> y pulsa <b>Siguiente</b>.",ok:()=>true},
  {sel:"#s_dst",t:"Recorrido automático",x:()=>{const d=dstEf();return `<b>No hace falta saber dónde está la avería.</b> Deja «Hasta» en <b>🔎 Automático</b>: el recorrido se traza solo hasta la protección más alta que salta${d?` (<b>${E(N[d].nm)}</b>)`:""} y se analiza todo lo que cuelga de ella. Pulsa <b>Siguiente</b>.`},ok:()=>!!dstEf(),falta:"Marca en el bloque 1 qué protección salta."},
  {sel:"#s_ana",t:"Pulsa ANALIZAR",x:()=>"Pulsa el botón naranja <b>🔍 ANALIZAR</b>: el simulador prueba todas las averías posibles y se queda con las que dan lo que has visto.",ok:()=>S.nA>G.b,auto:1},
  {sel:"#sim .hip.top, #sim .ana .ver",t:"Resultado del análisis",fin:1,x:()=>{const a=S.ana;if(!a||!a.L.length)return "Ninguna avería del recorrido encaja con lo marcado. Revisa el paso 3 (qué salta y cuándo).";
   const tops=a.top.map(id=>N[id].nm);return `<b>Punto sospechoso</b> (en naranja en el circuito, bloque 3): <b>${E(tops.join(", "))}</b>. Abajo tienes las <b>comprobaciones de campo</b> de cada uno.${a.sig?"<br><b>Siguiente prueba:</b> "+a.sig:""}`}},
- {sel:"#sim .nod.sos",t:"Simula la avería sospechosa",x:()=>"Opcional, para comprobarla: en el circuito (bloque 3) quita <b>«funciona»</b> al elemento marcado en naranja (por ejemplo <b>C-E7</b>) y elige cómo falla: <b>«Corto franco»</b>.",ok:()=>Object.keys(S.F).length>0,auto:1,falta:"Quita «funciona» en un elemento."},
+ {m:1,sel:"#sim .nod.sos",t:"Simula la avería sospechosa",x:()=>"Opcional, para comprobarla: en el circuito (bloque 3) quita <b>«funciona»</b> al elemento marcado en naranja y elige <b>cómo falla</b> (por ejemplo «Corto franco»).",ok:()=>Object.keys(S.F).length>0,auto:1,falta:"Quita «funciona» en un elemento."},
  {sel:"[data-man=act]",t:"Prepara la maniobra",x:()=>"En <b>5 · Comprobar con MARCHA</b> deja marcado <b>solo «Activar la PBB»</b>. Lo demás, sin marcar.",ok:()=>S.man.act&&!S.man.p291&&!S.man.rato&&!S.man.mover,falta:"Solo «Activar la PBB» marcado."},
  {sel:"#s_mar",t:"Pulsa MARCHA",x:()=>"Pulsa <b>▶ MARCHA</b> y mira cómo llega la tensión elemento a elemento y qué protección dispara.",ok:()=>S.nM>G.b,auto:1},
  {sel:"#sim .man .ver, #sim .man .log",t:"Resultado de la simulación",fin:2,x:()=>{const r=S.res;const ok=r&&Object.keys(S.obs.trip).every(k=>r.trip[k]&&+r.trip[k]===+S.obs.trip[k])&&Object.keys(r.trip).every(k=>S.obs.trip[k]);
-  return (ok?"✅ <b>La avería simulada da lo mismo que en campo.</b>":"✖ <b>La avería simulada no da lo mismo que en campo</b>: prueba con otro elemento o con otra forma de fallo.")+"<br>Para ver qué pasaría en la <b>prueba del hilo 291</b>, marca «hilo 291 suelto» y pulsa MARCHA otra vez."}}];
+  return (ok?"✅ <b>La avería simulada da lo mismo que en campo.</b>":"✖ <b>La avería simulada no da lo mismo que en campo</b>: prueba con otro elemento o con otra forma de fallo.")+(S.caso==="586"?"<br>Para ver qué pasaría en la <b>prueba del hilo 291</b>, marca «hilo 291 suelto» y pulsa MARCHA otra vez.":"")}}];
 /* v975: guías también en las otras tres pestañas del Check */
 const PASOS_POT=[
  {sel:"#pot [data-man]",wrap:".esc",t:"Elige una maniobra",x:()=>"En <b>Maniobra</b> toca cómo está la pasarela (por ejemplo <b>PBB en marcha</b>). Las tensiones de cada punto se recalculan solas.",ok:()=>!!document.querySelector("#pot [data-man].sel"),auto:1},
@@ -299,25 +300,26 @@ const gst=document.createElement("style");gst.textContent=`
 #gtab{position:fixed;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 190px);z-index:9998;background:#f59e0b;color:#111;border:0;border-radius:12px 0 0 12px;
  padding:10px 7px;font:800 12px/1.15 var(--f-mono);writing-mode:vertical-rl;transform:rotate(180deg);box-shadow:0 6px 16px rgba(0,0,0,.35);letter-spacing:1px;cursor:pointer}
 #gtab[hidden]{display:none}`;document.head.appendChild(gst);
-const gList=()=>SETS[G.set]||PASOS;
+const gList=()=>{const L=SETS[G.set]||PASOS;return L.filter(p=>!p.si||p.si())};
+const NMg=()=>{const L=gList();const k=L.findIndex(p=>p.m);return k<0?L.length:k};
 function guia(i,set){if(set)G.set=set;const L=gList(),P=L[i];const ins=document.getElementById("ins");if(ins)ins.open=false;G.on=true;G.min=false;G.i=i;G.pend=false;G.b=P&&P.sel==="#s_mar"?S.nM:S.nA;guiaMarca(true)}
 function guiaFin(){G.on=false;const p=document.getElementById("gpop");if(p)p.remove();document.querySelectorAll(".gobj").forEach(x=>x.classList.remove("gobj"));gTab()}
 function gTab(){let b=document.getElementById("gtab");if(!b){b=document.createElement("button");b.id="gtab";b.type="button";document.body.appendChild(b);b.onclick=()=>{if(G.on){G.min=false;guiaMarca(true)}else guia(0,G.set)}}
- const v=typeof pview!=="undefined"?pview:"";b.hidden=!v||(G.on&&!G.min);const L=gList();b.textContent=G.on?`🧭 PASO ${G.set==="sim"&&G.i>=6?G.i-5:G.i+1}`:"🧭 GUÍA"}
+ const v=typeof pview!=="undefined"?pview:"";b.hidden=!v||(G.on&&!G.min);const L=gList();const nm=NMg();b.textContent=G.on?`🧭 PASO ${G.set==="sim"&&G.i>=nm?G.i-nm+1:G.i+1}`:"🧭 GUÍA"}
 function guiaMarca(mover){if(!G.on){gTab();return}const L=gList(),P=L[G.i];if(!P)return guiaFin();
  if(P.auto&&P.ok()&&!G.pend){G.pend=true;const yo=G.i;setTimeout(()=>{if(G.on&&G.i===yo)guia(yo+1)},P.sel==="#s_ana"||P.sel==="#s_mar"?150:500)}
  document.querySelectorAll(".gobj").forEach(x=>x.classList.remove("gobj"));
  const els=[...document.querySelectorAll(P.sel)].map(x=>P.wrap&&x.closest(P.wrap)?x.closest(P.wrap):x.tagName==="INPUT"&&x.type!=="search"||x.tagName==="SELECT"?(x.closest("label")||x):x).filter((x,k,a)=>a.indexOf(x)===k);
  if(!G.min)els.forEach(x=>x.classList.add("gobj"));if(mover&&!G.min&&els[0])setTimeout(()=>{els[0].scrollIntoView({block:"start"});const sc=document.getElementById("scr");if(sc&&sc.contains(els[0]))sc.scrollTop=Math.max(0,sc.scrollTop-24)},60);
  let p=document.getElementById("gpop");if(!p){p=document.createElement("div");p.id="gpop";document.body.appendChild(p)}p.classList.toggle("min",!!G.min);
- const sim=G.set==="sim",n=sim?(G.i<6?G.i+1:G.i-5):G.i+1,de=sim?(G.i<6?6:4):L.length,ok=P.ok?P.ok():true;
- const pre=sim?(G.i<6?"":"COMPROBAR CON MARCHA · "):({pot:"POTENCIA · ",es:"E/S DEL PLC · ",bor:"BORNEROS · "}[G.set]||"");
+ const sim=G.set==="sim",nm=NMg(),n=sim?(G.i<nm?G.i+1:G.i-nm+1):G.i+1,de=sim?(G.i<nm?nm:L.length-nm):L.length,ok=P.ok?P.ok():true;
+ const pre=sim?(G.i<nm?"":"COMPROBAR CON MARCHA · "):({pot:"POTENCIA · ",es:"E/S DEL PLC · ",bor:"BORNEROS · "}[G.set]||"");
  p.innerHTML=`<div class="gn">${pre}PASO ${n} DE ${de}<button class="ghd" data-g="min" title="Ocultar a un lado">Ocultar ⇥</button></div><div class="gd">${Array.from({length:de},(_,k)=>`<i class="${k<n?"on":""}"></i>`).join("")}</div><div class="gt">${E(P.t)}</div><div>${P.x()}</div>
   ${!ok&&P.falta?`<div class="gf">Falta: ${E(P.falta)}</div>`:""}
-  <div class="gb">${G.i>0&&!(sim&&G.i===6)?`<button class="gno" data-g="atr">◀</button>`:""}
+  <div class="gb">${G.i>0&&!(sim&&G.i===nm)?`<button class="gno" data-g="atr">◀</button>`:""}
   ${P.fin===1?`<button class="gsi" data-g="mar">Comprobar con MARCHA</button><button class="gno" data-g="fin">Terminar</button>`:P.fin===2?`<button class="gsi" data-g="fin">Terminar guía</button>`:P.auto?`<button class="gno" data-g="fin">Cerrar guía</button>`:`<button class="gsi" data-g="sig" ${ok?"":"disabled"}>Siguiente ▶</button><button class="gno" data-g="fin">✕</button>`}</div>`;gTab()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#gpop button");if(!b)return;const a=b.dataset.g;
- if(a==="sig")guia(G.i+1);else if(a==="atr")guia(G.set==="sim"&&G.i===7?6:G.i-1);else if(a==="mar")guia(6);else if(a==="fin")guiaFin();else if(a==="min"){G.min=true;guiaMarca()}});
+ if(a==="sig")guia(G.i+1);else if(a==="atr")guia(G.i-1);else if(a==="mar")guia(NMg());else if(a==="fin")guiaFin();else if(a==="min"){G.min=true;guiaMarca()}});
 /* en las otras pestañas no hay gancho de pintado: se revisa el paso al cambiar su contenido o al tocar/escribir */
 let gT=0;const gRe=()=>{clearTimeout(gT);gT=setTimeout(()=>{if(G.on&&G.set!=="sim")guiaMarca()},120)};
 document.addEventListener("input",gRe,true);document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("#gpop,#gtab")))gRe()},true);
