@@ -2,7 +2,7 @@
    · «Puente puesto» e «IA» justificados a la IZQUIERDA de su línea.
    · Botón del icono de ALARMA (SOS de la OT) sin el borde rojo.
    · El TIEMPO (⏱) pasa debajo de la fecha, donde ponía quién reporta (CGA); sigue con sus colores (ámbar / rojo sin llegada).
-   · PRIMERA ACTUACIÓN EN CAMPO con puente provisional: debajo de la franja roja, el CROQUIS DEL PUENTE EN EL PLC si existe. ===== */
+   · PRIMERA ACTUACIÓN EN CAMPO con puente provisional o soltar y aislar el hilo: debajo de la franja roja, su CROQUIS EN EL PLC si existe. ===== */
 (function(){
 "use strict";
 const st=document.createElement("style");st.textContent=`
@@ -28,12 +28,19 @@ function tiempo(){document.querySelectorAll("#app .card.ot").forEach(c=>{const b
 let tm=null;new MutationObserver(()=>{if(tm)return;tm=setTimeout(()=>{tm=null;tiempo()},120)}).observe(document.body,{childList:true,subtree:true});
 setInterval(tiempo,5000);
 
-/* croquis del puente en el PLC bajo la franja de la primera actuación */
-function croquis(i){if(!i||i.estado!="abierta"||typeof window.puentePLCHTML!="function")return "";
- const its=[],vis=new Set();const add=it=>{const k=it[0]+"|"+it[1];if(vis.has(k))return;vis.add(k);its.push(it)};
- try{(typeof puentesOT=="function"?puentesOT(i)||[]:[]).forEach(p=>{if(!p||p.suelta||!p.b||!p.id)return;add([p.id,p.b.in,p.b.v,p.nom||"",p.nom||""])})}catch(e){}
- try{const S=typeof segOT=="function"?segOT(i):null;if(S&&S.sen)S.sen.forEach(x=>{if(Array.isArray(x)&&x[0]&&x[1])add(x)})}catch(e){}
- let h="";its.slice(0,3).forEach(it=>{try{h+=window.puentePLCHTML(it)||""}catch(e){}});return h}
+/* croquis en el PLC bajo la franja de la primera actuación: puentes provisionales y (v988) SOLTAR Y AISLAR el hilo */
+const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const caja=o=>{let svg="";try{svg=croquisPuente(o,5)}catch(e){return ""}if(!svg)return "";
+ const t=o.suelta?`✂️ Soltar y aislar el hilo · ${E(o.mod)} borna ${E(o.b1)}`:`🔌 Croquis del puente en el PLC · ${E(o.mod)} · ${E(o.b1)} ↔ ${E(o.b2)}`;
+ return `<div class="ppl"><div class="ppt">${t}${o.d?` · ${E(o.d)}`:""}</div><div class="ppsvg">${svg}</div></div>`};
+function croquis(i){if(!i||i.estado!="abierta")return "";const out=[],vis=new Set();const k=(m,b)=>m+"|"+b;
+ if(typeof croquisPuente=="function"){
+  try{(typeof window._croqLista=="function"?window._croqLista(i)||[]:[]).forEach(o=>{if(!o||!o.mod||!o.b1||vis.has(k(o.mod,o.b1)))return;const h=caja(o);if(h){vis.add(k(o.mod,o.b1));out.push(h)}})}catch(e){}
+  try{(typeof puentesOT=="function"?puentesOT(i)||[]:[]).forEach(p=>{if(!p||!p.b||!p.id||vis.has(k(p.id,p.b.in)))return;
+   const h=p.suelta?caja({mod:p.id,b1:p.b.in,b2:p.b.in,k1:"IN · "+(p.nom||""),k2:"",d:p.nom||"",suelta:true}):(typeof window.puentePLCHTML=="function"?window.puentePLCHTML([p.id,p.b.in,p.b.v,p.nom||"",p.nom||""]):"");
+   if(h){vis.add(k(p.id,p.b.in));out.push(h)}})}catch(e){}}
+ try{const S=typeof segOT=="function"?segOT(i):null;if(S&&S.sen&&typeof window.puentePLCHTML=="function")S.sen.forEach(x=>{if(!Array.isArray(x)||!x[0]||!x[1]||vis.has(k(x[0],x[1])))return;const h=window.puentePLCHTML(x);if(h){vis.add(k(x[0],x[1]));out.push(h)}})}catch(e){}
+ return out.slice(0,4).join("")}
 if(typeof card=="function"){const o=card;card=function(i){let h=o.apply(this,arguments);try{
   if(!i||!/class="pact"/.test(h)||/class="pactcroq"/.test(h))return h;
   const c=croquis(i);if(!c)return h;
