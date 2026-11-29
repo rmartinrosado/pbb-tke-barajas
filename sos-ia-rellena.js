@@ -139,14 +139,14 @@ function guardaOT(S,o){if(!o)return "";const prev=o.iaAct||{};
 function aplica(S){if(!S||!S.res||!S.md||S.err||S.__rel)return;S.__rel=1;if(!sinAlarma(S))return;
  const sec=secciones(S.md);if(!Object.keys(sec).length)return;
  const pos=String(S.pos||"").toUpperCase(),ob=otBoton(pos);
- R={S,pos,sec,comp:componentes(S.md,sec,S.croquis),motor:/Gemini/i.test(S.motor||window.__motorSOS||"")?"Gemini IA":"Claude IA",ot:"",otId:ob&&ob.id,dec:""};
+ R={S,pos,sec,comp:componentes(S.md,sec,S.croquis),motor:S.mt==="gemini"||(S.mt!=="claude"&&/Gemini/i.test(S.motor||""))?"Gemini IA":"Claude IA",ot:"",otId:ob&&ob.id,dec:""};
  try{const lp=$("lp_res");if(lp){lp.querySelector("#ia_rep")&&lp.querySelector("#ia_rep").remove()}$("ia_cmpb")&&$("ia_cmpb").remove()}catch(_){}
  pon();if(typeof msg=="function")msg(R.otId?"Análisis IA listo: ¿aceptas la actuación más eficaz?":"Actuación más eficaz rellenada con el análisis IA");
  /* aviso: la pregunta se enseña en cuanto se vuelve a la hoja (el PDF se abre aparte) */
  if(R.otId)setTimeout(()=>{const q=$("ia_preg");if(q)q.scrollIntoView({block:"center",behavior:"smooth"})},700)}
 const oC=window.sosObClaude;
 if(typeof oC=="function")window.sosObClaude=async function(){R=null;const r=await oC.apply(this,arguments);
- try{aplica(window.__sosIaST&&window.__sosIaST())}catch(e){console.warn("sos-ia-rellena",e)}return r};
+ try{aplica((r&&typeof r==="object"&&"md" in r)?r:(window.__sosIaST&&window.__sosIaST()))}catch(e){console.warn("sos-ia-rellena",e)}return r};
 /* SOS nuevo o reiniciado: se olvida lo aplicado */
 const oRe=window.sosReinicia;if(typeof oRe=="function")window.sosReinicia=function(){R=null;return oRe.apply(this,arguments)};
 window.__sosIaRellena={secciones,componentes,aplica,estado:()=>R};

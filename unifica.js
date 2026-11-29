@@ -260,13 +260,16 @@ window.sosIaPDF=function(motor){motor=motor=="claude"?"claude":"gemini";envuelve
  const t=document.getElementById("sr_ob");
  if(t&&!t.value.trim()){const am=((document.getElementById("sr_t")||{}).value||"").trim();if(am)t.value="Analizar la alarma: "+am.replace(/\n+/g," · ")}
  const y=window.scrollY;const el=document.activeElement;
- try{window.sosObClaude&&window.sosObClaude()}catch(e){console.warn(e)}
+ /* v985: cada botón llama SOLO a su motor y su consulta es independiente de la del otro */
+ try{window.sosObClaude&&window.sosObClaude(motor)}catch(e){console.warn(e)}
  try{if(el&&el.blur)el.blur();if(t&&document.activeElement===t)t.blur()}catch(e){}
- fija();clearInterval(vigila);let n=0;
- vigila=setInterval(()=>{fija();n++;const c=document.getElementById("sr_ia");
+ fija();clearInterval(VIG[motor]);let n=0;
+ const vg=VIG[motor]=setInterval(()=>{fija();n++;const c=document.getElementById("sr_ia_"+motor);
   if(c&&(c.querySelector("a[download]")||c.querySelector(".gav"))&&n>2){window.__motorSOS="";}
-  if(c&&c.querySelector("a[download]")){clearInterval(vigila);fija();setTimeout(()=>{fija();c.scrollIntoView({block:"center",behavior:"smooth"});
+  if(c&&c.querySelector("a[download]")){clearInterval(vg);fija();setTimeout(()=>{fija();c.scrollIntoView({block:"center",behavior:"smooth"});
    /* v819b: el PDF se abre solo al terminar (si el navegador lo bloquea, queda el botón Abrir) */
-   try{window.sosIaAbre&&window.sosIaAbre()}catch(e){}},150)}
-  if(n>900)clearInterval(vigila)},400)};
+   try{window.sosIaAbre&&window.sosIaAbre(motor)}catch(e){}},150)}
+  if(c&&c.querySelector(".sia.err"))clearInterval(vg);
+  if(n>900)clearInterval(vg)},400)};
+const VIG={};
 })();

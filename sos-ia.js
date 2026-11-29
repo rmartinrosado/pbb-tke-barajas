@@ -13,6 +13,8 @@ const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036
 const cmp=s=>String(s||"").toUpperCase().replace(/[\s']/g,"");
 const html2txt=h=>{const d=document.createElement("div");d.innerHTML=h||"";d.querySelectorAll("button,svg,img,style,script").forEach(x=>x.remove());return (d.innerText||d.textContent||"").replace(/\n{3,}/g,"\n\n").trim()};
 let ST=null; /* estado de la consulta en curso / última terminada */
+/* v985: cada motor (Gemini · Claude) tiene SU consulta, independiente: se pueden lanzar los dos, cada uno con su progreso y su PDF */
+const STM={};const MNOM={gemini:"Gemini",claude:"Claude",def:"Claude"};
 window.__sosIaST=()=>ST; /* v959: sos-ia-rellena.js lee la consulta terminada */
 
 /* ---------- términos de búsqueda ---------- */
@@ -116,39 +118,41 @@ const css=document.createElement("style");css.textContent=`#sr_ia{margin-top:10p
 .siabt{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.siabt>*{flex:1 1 30%;margin:0!important;padding:9px 6px!important;font-size:13px!important;text-align:center;text-decoration:none;box-sizing:border-box}
 .siav{margin-top:8px;background:#6b6b6b;border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto;-webkit-overflow-scrolling:touch}
 .siav img{width:100%;display:block;background:#fff;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.35)}`;document.head.appendChild(css);
-function pinta(){const c=document.getElementById("sr_ia");if(!c||!ST)return;
- const s=ST,pc=Math.round(s.pct||0),seg=Math.round(((s.fin||Date.now())-s.ini)/1000);
- if(s.res){c.innerHTML=`<div class="sia"><div class="siah"><img src="claude-logo.png" alt=""><span>PDF de la actuación · PBB ${E(s.pos)}</span><span class="mu" style="flex:none;font-weight:400;font-size:12px">${seg} s</span></div>
+function pinta(S){if(!S){Object.values(STM).forEach(x=>pinta(x));return}const box=document.getElementById("sr_ia");if(!box)return;
+ let c=document.getElementById("sr_ia_"+S.mt);if(!c){c=document.createElement("div");c.id="sr_ia_"+S.mt;c.className="siaw";if(S.mt==="gemini")box.prepend(c);else box.appendChild(c)}
+ const s=S,mt=S.mt,mn=MNOM[mt]||"IA",pc=Math.round(s.pct||0),seg=Math.round(((s.fin||Date.now())-s.ini)/1000);
+ if(s.res){c.innerHTML=`<div class="sia"><div class="siah"><img src="claude-logo.png" alt=""><span>PDF de la actuación · ${mn} · PBB ${E(s.pos)}</span><span class="mu" style="flex:none;font-weight:400;font-size:12px">${seg} s</span></div>
   <div class="mu" style="font-size:12px;margin-top:4px">${E(s.motor||"")}${s.ot?` · guardado en la OT ${E(s.ot)} (Resolución Claude)`:""}</div>
-  ${s.otProp?`<div class="siaot"><b>Orden de trabajo solicitada</b><div>PBB ${E(s.otProp.pos||"-")} · ${E(s.otProp.tipo)} · ${E(s.otProp.desc)}</div><button class="pri" onclick="sosRegOT()">📝 Registrar la OT</button></div>`:""}
+  ${s.otProp?`<div class="siaot"><b>Orden de trabajo solicitada</b><div>PBB ${E(s.otProp.pos||"-")} · ${E(s.otProp.tipo)} · ${E(s.otProp.desc)}</div><button class="pri" onclick="sosRegOT('${mt}')">📝 Registrar la OT</button></div>`:""}
   ${s.memo?`<div class="mu" style="font-size:12px;margin-top:4px">📁 ${E(s.memo)}</div>`:""}
-  <div class="siabt"><a class="pri" href="${s.res.url}" download="${E(s.res.nom)}">⬇ Descargar PDF</a><button class="sec" onclick="sosIaAbre()">Abrir</button>${navigator.canShare?`<button class="sec" onclick="sosIaComparte()">Compartir</button>`:""}</div>
-  <div class="siav" id="sia_v">${s.res.imgs?s.res.imgs.map(u=>`<img src="${u}" alt="Página del PDF">`).join(""):`<div class="mu" style="color:#fff;padding:10px">Preparando la vista…</div>`}</div>${chatHTML(s)}</div>`;return}
- c.innerHTML=`<div class="sia${s.err?" err":""}"><div class="siah"><img src="claude-logo.png" alt=""><span>${s.err?"No se ha podido completar la consulta":/Gemini/.test(s.motor||"")?"Consultando a Gemini (reserva: falta la clave de Claude)":"Consultando a Claude en segundo plano"}</span></div>
+  <div class="siabt"><a class="pri" href="${s.res.url}" download="${E(s.res.nom)}">⬇ Descargar PDF</a><button class="sec" onclick="sosIaAbre('${mt}')">Abrir</button>${navigator.canShare?`<button class="sec" onclick="sosIaComparte('${mt}')">Compartir</button>`:""}</div>
+  <div class="siav" id="sia_v_${mt}">${s.res.imgs?s.res.imgs.map(u=>`<img src="${u}" alt="Página del PDF">`).join(""):`<div class="mu" style="color:#fff;padding:10px">Preparando la vista…</div>`}</div>${chatHTML(s)}</div>`;return}
+ c.innerHTML=`<div class="sia${s.err?" err":""}"><div class="siah"><img src="claude-logo.png" alt=""><span>${s.err?`${mn}: no se ha podido completar la consulta`:`Consultando a ${mt==="def"&&/Gemini/.test(s.motor||"")?"Gemini":mn} en segundo plano`}</span></div>
  <div class="siab"><i style="width:${pc}%"></i></div><div class="siam"><span>${E(s.fase||"")}</span><b>${pc}% · ${seg} s</b></div>
- ${s.err?`<div class="gav" style="margin-top:6px;font-size:13px">${E(s.err)}</div><div class="siabt"><button class="sec" onclick="sosObClaude()">Reintentar</button><button class="sec" onclick="sosIaGemini()">Gemini AI Studio</button></div>`
- :`<div class="siat">${E(s.vista||"")}</div><div class="siabt"><button class="sec" onclick="sosIaCancela()">Cancelar</button></div>`}</div>`}
+ ${s.err?`<div class="gav" style="margin-top:6px;font-size:13px">${E(s.err)}</div><div class="siabt"><button class="sec" onclick="${mt==="def"?"sosObClaude()":`sosIaPDF('${mt}')`}">Reintentar</button><button class="sec" onclick="sosIaGemini('${mt}')">Gemini AI Studio</button></div>`
+ :`<div class="siat">${E(s.vista||"")}</div><div class="siabt"><button class="sec" onclick="sosIaCancela('${mt}')">Cancelar</button></div>`}</div>`}
 /* ---------- v466: preguntas de seguimiento a Claude sobre la misma avería (respuesta en la pantalla) ---------- */
 const mdl=t=>E(t).replace(/^#{1,4}\s*(.+)$/gm,"<b>$1</b>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
-function chatHTML(s){const C=s.chat||[];return `<div class="siach"><div class="siachh">💬 Pregunta a Claude sobre esta avería</div>
+function chatHTML(s){const C=s.chat||[],mt=s.mt;return `<div class="siach"><div class="siachh">💬 Pregunta a ${MNOM[mt]||"Claude"} sobre esta avería</div>
  ${C.map(m=>`<div class="siam${m.r=="u"?"u":"c"}">${m.r=="u"?E(m.t):mdl(m.t)}${m.vivo?' <span class="mu">…</span>':""}</div>`).join("")}
- <div class="siachf"><textarea id="sia_q" rows="2" oninput="sosIaQ(this.value)" placeholder="Ej. ¿qué mido si en E-X62:4 no llegan 4 mA? · ¿cómo alineo el láser?">${E(s.qtmp||"")}</textarea><button class="pri" onclick="sosIaPregunta()"${C.some(m=>m.vivo)?" disabled":""}>Enviar</button></div></div>`}
-window.sosIaQ=v=>{if(ST)ST.qtmp=v};
-window.sosIaPregunta=async function(){const S=ST;const q=(document.getElementById("sia_q")||{}).value;if(!S||!S.res||!q||!q.trim())return;
- S.chat=S.chat||[];S.qtmp="";S.chat.push({r:"u",t:q.trim()});const m={r:"c",t:"",vivo:1};S.chat.push(m);pinta();
+ <div class="siachf"><textarea id="sia_q_${mt}" class="siaq" rows="2" oninput="sosIaQ(this.value,'${mt}')" placeholder="Ej. ¿qué mido si en E-X62:4 no llegan 4 mA? · ¿cómo alineo el láser?">${E(s.qtmp||"")}</textarea><button class="pri" onclick="sosIaPregunta('${mt}')"${C.some(m=>m.vivo)?" disabled":""}>Enviar</button></div></div>`}
+const deM=m=>(m&&STM[m])||ST;
+window.sosIaQ=(v,m)=>{const s=deM(m);if(s)s.qtmp=v};
+window.sosIaPregunta=async function(mo){const S=deM(mo);const q=(document.getElementById("sia_q_"+(S&&S.mt))||{}).value;if(!S||!S.res||!q||!q.trim())return;
+ S.chat=S.chat||[];S.qtmp="";S.chat.push({r:"u",t:q.trim()});const m={r:"c",t:"",vivo:1};S.chat.push(m);pinta(S);
  try{const ses=await sb.auth.getSession(),tok=ses&&ses.data&&ses.data.session&&ses.data.session.access_token;if(!tok)throw new Error("Inicia sesión para consultar a Claude.");
   const prev=S.chat.slice(0,-2).map(x=>(x.r=="u"?"TÉCNICO: ":"CLAUDE: ")+x.t).join("\n\n");
   const pregunta=`${S.pregunta}\n\n--- TU RESPUESTA ANTERIOR (resumen de la actuación) ---\n${String(S.md||"").slice(0,9000)}\n${prev?`\n--- CONVERSACIÓN ---\n${prev}\n`:""}\n--- NUEVA PREGUNTA DEL TÉCNICO (responde SOLO a esto, breve, directo y con medidas y referencias de plano si aplica; sin repetir la actuación completa) ---\n${q.trim()}`;
-  const r=await fetch(SUPABASE_URL+"/functions/v1/consulta-sos",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY,Authorization:"Bearer "+tok},body:JSON.stringify({pregunta,contexto:S.ctx||""})});
+  const r=await fetch(SUPABASE_URL+"/functions/v1/consulta-sos",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY,Authorization:"Bearer "+tok},body:JSON.stringify(Object.assign({pregunta,contexto:S.ctx||""},S.mt!=="def"?{motor:S.mt}:{}))});
   if(!r.ok){let t="";try{const j=await r.json();t=j.mensaje||j.error||""}catch(e){}throw new Error("La consulta ha fallado ("+r.status+") "+t)}
-  const rd=r.body.getReader(),dec=new TextDecoder();for(;;){const {done,value}=await rd.read();if(done)break;m.t+=dec.decode(value,{stream:true});if(ST===S)pinta()}
- }catch(e){m.t="⚠️ "+String((e&&e.message)||e)}m.vivo=0;if(ST===S){pinta();const c=document.querySelector(".siach .siamc:last-of-type");if(c)c.scrollIntoView({block:"nearest"})}};
-let tic=null;const avanza=(fase,pct)=>{if(!ST)return;if(fase)ST.fase=fase;if(pct!=null)ST.pct=Math.max(ST.pct||0,Math.min(99,pct));pinta()};
-window.sosIaCancela=()=>{if(ST&&ST.ac)ST.ac.abort()};
-window.sosIaAbre=()=>{if(!ST||!ST.res)return;const w=window.open(ST.res.url,"_blank");if(!w){const a=document.createElement("a");a.href=ST.res.url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}};
-window.sosIaComparte=async()=>{if(!ST||!ST.res)return;try{const f=new File([ST.res.blob],ST.res.nom,{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:ST.res.nom});else sosIaAbre()}catch(e){}};
+  const rd=r.body.getReader(),dec=new TextDecoder();for(;;){const {done,value}=await rd.read();if(done)break;m.t+=dec.decode(value,{stream:true});pinta(S)}
+ }catch(e){m.t="⚠️ "+String((e&&e.message)||e)}m.vivo=0;pinta(S);{const c=document.querySelector("#sr_ia_"+S.mt+" .siach .siamc:last-of-type");if(c)c.scrollIntoView({block:"nearest"})}};
+let tic=null;const avanzaS=(S,fase,pct)=>{if(!S)return;if(fase)S.fase=fase;if(pct!=null)S.pct=Math.max(S.pct||0,Math.min(99,pct));pinta(S)};
+window.sosIaCancela=m=>{const s=deM(m);if(s&&s.ac)s.ac.abort()};
+window.sosIaAbre=m=>{const s=deM(m);if(!s||!s.res)return;const w=window.open(s.res.url,"_blank");if(!w){const a=document.createElement("a");a.href=s.res.url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}};
+window.sosIaComparte=async m=>{const s=deM(m);if(!s||!s.res)return;try{const f=new File([s.res.blob],s.res.nom,{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:s.res.nom});else sosIaAbre(m)}catch(e){}};
 window.sosIaClaudeAi=()=>{if(ST&&ST.pregunta&&typeof abreClaude=="function")abreClaude(ST.pregunta)};
-window.sosIaGemini=()=>{if(ST&&ST.pregunta&&window.iaGeminiStudio)iaGeminiStudio(ST.pregunta)};
+window.sosIaGemini=m=>{const s=deM(m);if(s&&s.pregunta&&window.iaGeminiStudio)iaGeminiStudio(s.pregunta)};
 
 /* el SOS conserva la consulta: al volver a abrir la hoja se ve el progreso o el PDF */
 const oR=window.sosRap;if(typeof oR=="function")window.sosRap=function(){const r=oR.apply(this,arguments);
@@ -163,13 +167,13 @@ function propOT(md,ob,pos,tipo){const sec=(String(md).split(/\n(?=##\s)/).find(x
  let p=(v("Posici[oó]n").match(/T?\d{3}/i)||[])[0]||pos||"";const t=(v("Tipo").toUpperCase().match(/PAS|AAA|AAP|HZ|SVGA/)||[])[0]||(ob.toUpperCase().match(/\b(PAS|AAA|AAP|HZ|SVGA)\b/)||[])[1]||tipo||"PAS";
  let d=v("Descripci[oó]n");if(!d){d=ob.split(/(?<=[.!?])\s+/).filter(x=>!OTRE.test(x)&&!/^dame|^lista|^quiero|^necesito/i.test(x.trim())).join(" ").trim()||ob}
  return{pos:String(p).toUpperCase(),tipo:t,desc:d.slice(0,240)}}
-window.sosRegOT=function(){if(!ST||!ST.otProp)return;const o=ST.otProp;closeSheet();go("new");
+window.sosRegOT=function(m){const s=deM(m);if(!s||!s.otProp)return;const o=s.otProp;closeSheet();go("new");
  const pon=()=>{const n=document.getElementById("f_posn");if(n&&o.pos){n.value=o.pos;try{n.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){}}
   const sp=document.getElementById("f_pos");if(sp&&o.pos&&[...sp.options].some(x=>x.value==o.pos))sp.value=o.pos;
   document.querySelectorAll(".eqc").forEach(c=>c.checked=c.value==o.tipo);if(typeof pintaEq=="function")pintaEq();
   const d=document.getElementById("f_desc");if(d)d.value=o.desc;const f=document.getElementById("f_ord");if(f){try{f.focus({preventScroll:true})}catch(e){f.focus()}}};
  setTimeout(pon,150);setTimeout(pon,600);msg("OT preparada: introduce el nº de orden CGA y guarda")};
-window.sosReinicia=function(){if(ST){try{ST.ac&&ST.ac.abort()}catch(e){}try{ST.res&&URL.revokeObjectURL(ST.res.url)}catch(e){}}ST=null;clearInterval(tic);
+window.sosReinicia=function(){Object.keys(STM).forEach(k=>{const s=STM[k];try{s.ac&&s.ac.abort()}catch(e){}try{s.res&&URL.revokeObjectURL(s.res.url)}catch(e){}delete STM[k]});ST=null;clearInterval(tic);
  try{closeSheet()}catch(e){}if(typeof window.sosRap=="function")window.sosRap();msg("SOS reiniciado")};
 /* toda actuación SOS se guarda en «Casos» (carpeta Resoluciones) con su PDF y su texto, para tomarla de referencia en averías futuras */
 async function memoriza(S){if(typeof sb=="undefined"||!sb||!S.res||!S.md)return;
@@ -180,12 +184,13 @@ async function memoriza(S){if(typeof sb=="undefined"||!sb||!S.res||!S.md)return;
   notas:`Actuación SOS memorizada automáticamente · ${S.motor||"Claude"} · ${d.toLocaleDateString("es-ES")}`,contenido:S.md,
   registro:{pos:S.pos||"",tipo:S.tipo||"",orden:S.orden||"",fecha:d.toISOString().slice(0,10),desc:S.obs,obs:S.al||"",act:pri.slice(0,4000)},autor:(typeof tecNombre!="undefined"&&tecNombre)||(typeof user!="undefined"&&user&&user.email)||null};
  const r=await sb.from("docs_claude").insert(fila).select();if(r.error)throw r.error;
- S.memo="Actuación guardada en Casos para futuras averías";if(ST===S)pinta();try{window.docsCarga&&window.docsCarga(true)}catch(e){}}
+ S.memo="Actuación guardada en Casos para futuras averías";pinta(S);try{window.docsCarga&&window.docsCarga(true)}catch(e){}}
 
 /* ---------- consulta ---------- */
-window.sosObClaude=async function(){const t=document.getElementById("sr_ob"),ob=(t&&t.value.trim())||"";
+window.sosObClaude=async function(motor){const t=document.getElementById("sr_ob"),ob=(t&&t.value.trim())||"";
+ const mt=/^(gemini|claude)$/.test(motor||"")?motor:(/^(gemini|claude)$/.test(window.__motorSOS||"")?window.__motorSOS:"def");
  if(!ob){msg("Escribe en Observaciones lo que has detectado");if(t)t.focus();return}
- if(ST&&ST.ac&&!ST.res&&!ST.err){msg("Ya hay una consulta en marcha");return}
+ {const P=STM[mt];if(P&&P.ac&&!P.res&&!P.err){msg(`${MNOM[mt]||"La IA"} ya está consultando: espera a que termine`);return}}
  let pos=(($("#sr_p")||{}).value||"").trim().toUpperCase();const sa=$("#sr_a");const al=sa&&sa.value?sa.options[sa.selectedIndex].text:"",am=(($("#sr_t")||{}).value||"").trim();
  /* v372: si no se ha puesto la posición, se toma la que se nombra en las observaciones (p. ej. «en la 546») */
  if(!pos){const PS=new Set((typeof POS!="undefined"?POS:[]).map(x=>String(x).toUpperCase()));const m=(ob.toUpperCase().match(/\bT?\d{3}\b/g)||[]).find(x=>PS.has(x));if(m){pos=m;const pe=$("#sr_p");if(pe)pe.value=m}}
@@ -204,45 +209,46 @@ Si el mensaje describe una avería, analiza minuciosamente lo detectado y cotéj
 3. Medida a medida, con las comprobaciones de cada una, hasta acotar la avería.
 4. Termina con la reparación propuesta y la comprobación final de funcionamiento.
 Si algo no se puede confirmar con la documentación, dilo y pide el dato o la medida que falta.`;
- if(ST&&ST.res)try{URL.revokeObjectURL(ST.res.url)}catch(e){}
- ST={pos,tipo,al:al||am,obs:ob,ot:null,otId:ot&&ot.id,orden:ot&&ot.orden,pregunta,ini:Date.now(),pct:1,fase:"Preparando la consulta…",ac:new AbortController()};
- const S=ST;pinta();clearInterval(tic);tic=setInterval(()=>{if(ST!==S||S.res||S.err){clearInterval(tic);return}if(S.esperando)S.pct=Math.min(S.pct+.25,24);pinta()},1000);
+ {const P=STM[mt];if(P&&P.res)try{URL.revokeObjectURL(P.res.url)}catch(e){}}
+ ST=STM[mt]={mt,pos,tipo,al:al||am,obs:ob,ot:null,otId:ot&&ot.id,orden:ot&&ot.orden,pregunta,ini:Date.now(),pct:1,fase:"Preparando la consulta…",ac:new AbortController()};
+ const S=ST;pinta(S);const tk=setInterval(()=>{if(STM[S.mt]!==S||S.res||S.err){clearInterval(tk);return}if(S.esperando)S.pct=Math.min(S.pct+.25,24);pinta(S)},1000);
  let wl=null;try{if(navigator.wakeLock)wl=await navigator.wakeLock.request("screen")}catch(e){}
  try{
   const busca=[ob,al,am,ot&&ot.desc].filter(Boolean).join(" · ");
-  avanza("Reuniendo la guía de campo…",4);
+  avanzaS(S,"Reuniendo la guía de campo…",4);
   const g=guiaCtx(tipo,busca),pa=primeraCtx(pos,[al,am,ob].filter(Boolean).join(" · "));
-  avanza("Buscando casos parecidos…",7);const ca=await casosCtx(busca);
-  avanza("Cotejando planos…",9);
-  const pl=await planosCtx(pos,tipo,busca,(f,x)=>avanza(f,9+9*(x||0)));
+  avanzaS(S,"Buscando casos parecidos…",7);const ca=await casosCtx(busca);
+  avanzaS(S,"Cotejando planos…",9);
+  const pl=await planosCtx(pos,tipo,busca,(f,x)=>avanzaS(S,f,9+9*(x||0)));
   S.docs=pl.usados;if(S.ac.signal.aborted)throw new DOMException("x","AbortError");
   /* v466: historial de averías de esa PBB (últimas OT) para que Claude vea reincidencias y lo que ya se hizo */
   const hi=(()=>{try{if(!pos||typeof inc=="undefined")return"";const L=inc.filter(x=>String(x.pos).toUpperCase()==pos&&x.id!==(ot&&ot.id)).sort((a,b)=>String(b.fecha||b.ts||"").localeCompare(String(a.fecha||a.ts||""))).slice(0,12);
    if(!L.length)return"";return "HISTORIAL DE AVERÍAS DE LA PBB "+pos+" (últimas OT):\n"+L.map(x=>`- ${x.fecha||""} · ${x.tipo||""} · ${x.estado||""} · ${x.desc||""}${x.act||x.actuacion?` → actuación: ${String(x.act||x.actuacion).slice(0,200)}`:""}`).join("\n")}catch(e){return""}})();
   const contexto=[g,pa,ca,hi,pl.txt].filter(Boolean).join("\n\n");S.ctx=contexto;
-  avanza("Enviando a Claude ("+Math.round(contexto.length/1024)+" KB de documentación)…",19);
+  avanzaS(S,"Enviando a Claude ("+Math.round(contexto.length/1024)+" KB de documentación)…",19);
   const ses=await sb.auth.getSession(),tok=ses&&ses.data&&ses.data.session&&ses.data.session.access_token;
   if(!tok)throw new Error("Inicia sesión en la app para consultar a Claude.");
   S.esperando=true;
-  const r=await fetch(SUPABASE_URL+"/functions/v1/consulta-sos",{method:"POST",signal:S.ac.signal,headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY,Authorization:"Bearer "+tok},body:JSON.stringify({pregunta,contexto})});
+  const r=await fetch(SUPABASE_URL+"/functions/v1/consulta-sos",{method:"POST",signal:S.ac.signal,headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY,Authorization:"Bearer "+tok},body:JSON.stringify(Object.assign({pregunta,contexto},S.mt!=="def"?{motor:S.mt}:{}))});
   if(!r.ok){let m="",jj={};try{jj=await r.json();m=jj.mensaje||jj.error||""}catch(e){}if(window.iaErrCorto&&(jj.sinCupo||/quota|exceeded|RESOURCE_EXHAUSTED|rate.?limit/i.test(m)))throw new Error(iaErrCorto(m,jj.claude));throw new Error(r.status==503&&/clave/i.test(m)?m:`La consulta ha fallado (${r.status}) ${m}`)}
-  S.motor=(r.headers.get("x-motor")||"Claude").replace(" - "," · ");S.esperando=false;avanza((/Gemini/.test(S.motor)?"Gemini":"Claude")+" está redactando la actuación…",25);
+  S.motor=(r.headers.get("x-motor")||"Claude").replace(" - "," · ");S.esperando=false;avanzaS(S,(/Gemini/.test(S.motor)?"Gemini":"Claude")+" está redactando la actuación…",25);
   const rd=r.body.getReader(),dec=new TextDecoder();let txt="";
   for(;;){const {done,value}=await rd.read();if(done)break;txt+=dec.decode(value,{stream:true});
-   S.pct=Math.max(S.pct,25+65*(1-Math.exp(-txt.length/7000)));S.vista=txt.split("\n").filter(l=>l.trim()).slice(-2).join("\n").replace(/[#*|`]/g,"").slice(-180);S.fase=`Recibiendo respuesta · ${txt.length} caracteres`;pinta()}
+   S.pct=Math.max(S.pct,25+65*(1-Math.exp(-txt.length/7000)));S.vista=txt.split("\n").filter(l=>l.trim()).slice(-2).join("\n").replace(/[#*|`]/g,"").slice(-180);S.fase=`Recibiendo respuesta · ${txt.length} caracteres`;pinta(S)}
   txt=txt.trim();if(txt.length<200)throw new Error("Respuesta vacía o incompleta de Claude. Vuelve a intentarlo.");
-  S.md=txt;S.vista="";avanza("Dibujando el croquis de conexión…",90);try{S.croquis=await window.iaCroquis(txt,pos,S.tipo);if(!(S.croquis&&S.croquis.nodos&&S.croquis.nodos.length>=2))S.croquis=null}catch(e){S.croquis=null;try{const c=window.croquisLocal&&window.croquisLocal(txt,pos,S.tipo,ob);if(c&&c.nodos&&c.nodos.length>=2){S.croquis=c;avanza("Dibujando el croquis de conexión…",91);await new Promise(z=>setTimeout(z,1200))}}catch(x){}}
-  avanza("Generando el PDF A4…",94);
+  S.md=txt;S.vista="";avanzaS(S,"Dibujando el croquis de conexión…",90);try{S.croquis=await window.iaCroquis(txt,pos,S.tipo,S.mt);if(!(S.croquis&&S.croquis.nodos&&S.croquis.nodos.length>=2))S.croquis=null}catch(e){S.croquis=null;try{const c=window.croquisLocal&&window.croquisLocal(txt,pos,S.tipo,ob);if(c&&c.nodos&&c.nodos.length>=2){S.croquis=c;avanzaS(S,"Dibujando el croquis de conexión…",91);await new Promise(z=>setTimeout(z,1200))}}catch(x){}}
+  avanzaS(S,"Generando el PDF A4…",94);
   const blob=await haceePdf(S);const url=URL.createObjectURL(blob);
   const d=new Date(),f2=n=>String(n).padStart(2,"0");
   S.res={blob,url,nom:`SOS_PBB${pos||"X"}_${d.getFullYear()}-${f2(d.getMonth()+1)}-${f2(d.getDate())}_${f2(d.getHours())}${f2(d.getMinutes())}.pdf`};
   if(S.otId){const o=inc.find(x=>x.id==S.otId);if(o){o.resClaude={txt,ts:Date.now(),por:"SOS · "+(S.motor||"Claude"),croquis:S.croquis||undefined};try{sv("pbb_inc",inc)}catch(e){}S.ot=o.orden||o.id}}
   if(pideOT)S.otProp=propOT(txt,ob,pos,tipo);
-  S.pct=100;S.fin=Date.now();pinta();msg("PDF de la actuación listo");
+  S.pct=100;S.fin=Date.now();pinta(S);msg(`PDF de ${MNOM[S.mt]||"la IA"} listo`);
   memoriza(S).catch(e=>console.warn("memoriza SOS",e));
   vista(S)}
- catch(e){S.esperando=false;S.fin=Date.now();S.err=e&&e.name=="AbortError"?"Consulta cancelada.":String((e&&e.message)||e);pinta()}
- finally{clearInterval(tic);try{wl&&wl.release()}catch(e){}}};
+ catch(e){S.esperando=false;S.fin=Date.now();S.err=e&&e.name=="AbortError"?"Consulta cancelada.":String((e&&e.message)||e);pinta(S)}
+ finally{clearInterval(tk);try{wl&&wl.release()}catch(e){}}
+ return S};
 
 /* páginas del PDF como imágenes dentro de la hoja (en iPhone un PDF en iframe solo enseña la 1ª página) */
 async function vista(S){try{await cargaLib();const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await S.res.blob.arrayBuffer())}).promise;const out=[];
@@ -250,7 +256,7 @@ async function vista(S){try{await cargaLib();const pdf=await pdfjsLib.getDocumen
  for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n);const b=pg.getViewport({scale:1}),v=pg.getViewport({scale:w/b.width});
   const c=document.createElement("canvas");c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext("2d"),viewport:v}).promise;
   out.push(await new Promise(r=>c.toBlob(b=>r(URL.createObjectURL(b)),"image/jpeg",.9)))}
- S.res.imgs=out;if(ST===S)pinta()}catch(e){if(S.res){S.res.imgs=[];const v=document.getElementById("sia_v");if(v)v.innerHTML=`<iframe src="${S.res.url}" style="width:100%;height:65vh;border:0;background:#fff"></iframe>`}}}
+ S.res.imgs=out;pinta(S)}catch(e){if(S.res){S.res.imgs=[];const v=document.getElementById("sia_v_"+S.mt);if(v)v.innerHTML=`<iframe src="${S.res.url}" style="width:100%;height:65vh;border:0;background:#fff"></iframe>`}}}
 
 /* ---------- PDF A4 (jsPDF) ---------- */
 const MAP={"●":"(enc.)","○":"(apag.)","◐":"(var.)","→":"->","⇒":"=>","←":"<-","↔":"<->","≥":">=","≤":"<=","≈":"~","≠":"!=","Ω":" ohm","–":"-","—":"-","…":"...","‘":"'","’":"'","“":'"',"”":'"',"✔":"OK","✓":"OK","✘":"NO","✗":"NO","⚠":"ATENCION:","•":"-","▸":"-","►":"-","△":"","Δ":"Delta ","√":"raiz ","─":"-","━":"-","│":"|","┃":"|","└":"'","┘":"'","├":"|","┤":"|","┌":".","┐":".","┬":"-","┴":"-","┼":"+","▶":">","▼":"v","▲":"^"};
@@ -322,10 +328,10 @@ async function haceePdf(S){await cargaJsPDF();const {jsPDF}=window.jspdf;const d
  return d.output("blob")}
 window.sosIaPdf=haceePdf;
 /* v364: croquis de conexión (JSON) a partir de la resolución, con la función consulta-sos en modo «croquis» */
-window.iaCroquis=async(md,pos,tipo)=>{const ses=await sb.auth.getSession(),tok=ses&&ses.data&&ses.data.session&&ses.data.session.access_token;if(!tok)throw new Error("sin sesión");
+window.iaCroquis=async(md,pos,tipo,motor)=>{const ses=await sb.auth.getSession(),tok=ses&&ses.data&&ses.data.session&&ses.data.session.access_token;if(!tok)throw new Error("sin sesión");
  const ac=new AbortController();const t=setTimeout(()=>ac.abort(),200000);
  try{const r=await fetch(SUPABASE_URL+"/functions/v1/consulta-sos",{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY,Authorization:"Bearer "+tok},
-   body:JSON.stringify({modo:"croquis",pregunta:String(md||"").slice(0,30000),contexto:`PBB ${pos||"-"} · ${tipo||"PAS"}${esAla(md)?" · LÁSER DETECTOR DE ALA (radar de ala): solo elementos del plano Laser_detector_de_ala y P-A6 7.1/8.1; nada de bordes de ruedas T-B5/T-B6 ni bumpers de cabina/brazo":""}`})});
+   body:JSON.stringify({...(/^(gemini|claude)$/.test(motor||"")?{motor}:{}),modo:"croquis",pregunta:String(md||"").slice(0,30000),contexto:`PBB ${pos||"-"} · ${tipo||"PAS"}${esAla(md)?" · LÁSER DETECTOR DE ALA (radar de ala): solo elementos del plano Laser_detector_de_ala y P-A6 7.1/8.1; nada de bordes de ruedas T-B5/T-B6 ni bumpers de cabina/brazo":""}`})});
   const j=await r.json().catch(()=>({}));if(!r.ok||!j.croquis)throw new Error(j.mensaje||("croquis "+r.status));return j.croquis}finally{clearTimeout(t)}};
 /* v352: la Resolución IA de la OT reutiliza la misma documentación (res-claude.js) */
 window.iaCtx={guiaCtx,primeraCtx,casosCtx,planosCtx};
