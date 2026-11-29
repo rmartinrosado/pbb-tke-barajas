@@ -12,13 +12,18 @@ html body #nav button.nvz1,html body #navd button.nvz1{transform:scale(1.14)!imp
 html body #nav button.nvz2,html body #navd button.nvz2{transform:scale(1.06)!important;position:relative;z-index:2}
 @media (prefers-reduced-motion:reduce){html body #nav button,html body #navd button{transition:none}}`;
 document.head.appendChild(st);
+/* v994: VIBRACIÓN al pasar de un icono a otro. Android: navigator.vibrate. iPhone (Safari no tiene vibrate): pulsar por código un
+   interruptor nativo oculto (<input type="checkbox" switch>, iOS 17.4+) produce el toque háptico del sistema */
+let HL=null;const haptico=()=>{try{if(navigator.vibrate&&navigator.vibrate(12))return}catch(e){}
+ try{if(!HL){HL=document.createElement("label");HL.setAttribute("aria-hidden","true");HL.style.cssText="position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden";
+   HL.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(HL);HL.addEventListener("click",e=>e.stopPropagation())}HL.click()}catch(e){}};
 const abierta=n=>!!n&&n.classList.contains("abre");
 const barra=t=>{const n=t&&t.closest&&t.closest("#nav,#navd");return n&&abierta(n)?n:null};
 let N=null,x0=0,y0=0,mov=false,act=null,raf=0,dy=0;
 const botones=n=>[...n.querySelectorAll("button")].filter(b=>b.offsetParent);
 function limpia(){if(N)N.querySelectorAll(".nvz1,.nvz2").forEach(b=>b.classList.remove("nvz1","nvz2"))}
 function marca(b){if(b===act)return;act=b;limpia();if(!b)return;const L=botones(N),k=L.indexOf(b);b.classList.add("nvz1");
- [L[k-1],L[k+1]].forEach(v=>{if(v)v.classList.add("nvz2")});try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}}
+ [L[k-1],L[k+1]].forEach(v=>{if(v)v.classList.add("nvz2")});haptico();}
 function bajo(x,y){const e=document.elementFromPoint(x,y);const b=e&&e.closest&&e.closest("button");return b&&N&&N.contains(b)?b:null}
 function auto(){raf=0;if(!N||!dy)return;N.scrollTop+=dy;raf=requestAnimationFrame(auto)}
 document.addEventListener("touchstart",e=>{if(e.touches.length!==1){N=null;return}const n=barra(e.target);if(!n){N=null;return}
