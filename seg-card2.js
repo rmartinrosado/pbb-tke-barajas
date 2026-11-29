@@ -57,3 +57,24 @@ if(typeof card=="function"){const o=card;card=function(i){let h=o.apply(this,arg
   const c=croquis(i);if(!c)return h;
   return h.replace(/(<div class="pact"[\s\S]*?<span class="pactv">›<\/span><\/div>)/,`$1<div class="pactcroq" onclick="event.stopPropagation()">${c}</div>`)}catch(e){return h}}}
 })();
+/* ===== v990: la caja de SEGUIMIENTO OT del MISMO TAMAÑO y en la MISMA POSICIÓN que la del PANEL DE CONTROL =====
+   Se mide la caja del Panel (arriba, alto) y la de Seguimiento se coloca a la misma altura de la pantalla con el mismo alto
+   mínimo (el sobrante queda abajo, dentro de la caja): al pasar de una a otra no se aprecia salto. ===== */
+(function(){
+"use strict";
+let P=null;try{P=JSON.parse(localStorage.getItem("pfixCaja")||"null")}catch(e){}
+const st=document.createElement("style");st.textContent=`#app .card.segpro{box-sizing:border-box!important}`;document.head.appendChild(st);
+function ajusta(){let v="";try{v=view}catch(e){return}
+ if(v=="dash"){const p=document.getElementById("pfix");if(!p||!p.offsetParent||scrollY>2)return;const r=p.getBoundingClientRect();if(r.height<80)return;
+  const n={y:Math.round(r.top),h:Math.round(r.height),x:Math.round(r.left),w:Math.round(r.width)};
+  if(!P||P.y!=n.y||P.h!=n.h||P.x!=n.x||P.w!=n.w){P=n;try{localStorage.setItem("pfixCaja",JSON.stringify(P))}catch(e){}}return}
+ if(v!="track"||!P)return;const c=document.querySelector("#app .card.segpro");if(!c||scrollY>2)return;
+ if(c.style.minHeight!==P.h+"px")c.style.minHeight=P.h+"px";
+ const r=c.getBoundingClientRect(),cs=getComputedStyle(c);
+ const d=P.y-Math.round(r.top);if(d&&Math.abs(d)<80){const m=(parseFloat(cs.marginTop)||0)+d;c.style.setProperty("margin-top",m+"px","important")}
+ const dl=P.x-Math.round(r.left),dw=P.w-Math.round(r.width);
+ if((dl||dw)&&Math.abs(dl)<30&&Math.abs(dw)<60){c.style.setProperty("margin-left",((parseFloat(cs.marginLeft)||0)+dl)+"px","important");
+  c.style.setProperty("margin-right",((parseFloat(cs.marginRight)||0)-dl-dw)+"px","important")}}
+new MutationObserver(()=>ajusta()).observe(document.getElementById("app")||document.body,{childList:true});/* antes de pintar: sin salto */
+addEventListener("resize",()=>setTimeout(ajusta,100));setInterval(ajusta,700);ajusta();
+})();
