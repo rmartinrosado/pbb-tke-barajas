@@ -78,3 +78,25 @@ function ajusta(){let v="";try{v=view}catch(e){return}
 new MutationObserver(()=>ajusta()).observe(document.getElementById("app")||document.body,{childList:true});/* antes de pintar: sin salto */
 addEventListener("resize",()=>setTimeout(ajusta,100));setInterval(ajusta,700);ajusta();
 })();
+/* ===== v991: las FICHAS DE OT de Seguimiento en la MISMA POSICIÓN y con el MISMO TAMAÑO que en el Panel de control =====
+   En el Panel (con la lista arriba del todo) se mide cada ficha visible: arriba, izquierda, ancho y alto. En Seguimiento cada
+   ficha con medida se coloca en el mismo sitio de la pantalla y con el mismo ancho y alto mínimo, antes de pintarse. ===== */
+(function(){
+"use strict";
+let M={};try{M=JSON.parse(localStorage.getItem("fichasPanel")||"{}")||{}}catch(e){M={}}
+const px=v=>parseFloat(v)||0;
+function mide(){const w=document.getElementById("otsc");if(w&&w.scrollTop>2)return;if(scrollY>2)return;
+ const N={};document.querySelectorAll("#app .card.ot[data-oid]").forEach(c=>{if(!c.offsetParent)return;const r=c.getBoundingClientRect();if(r.top>innerHeight||r.height<40)return;
+  N[c.dataset.oid]={y:Math.round(r.top),x:Math.round(r.left),w:Math.round(r.width),h:Math.round(r.height)}});
+ const s=JSON.stringify(N);if(s!==JSON.stringify(M)&&Object.keys(N).length){M=N;try{localStorage.setItem("fichasPanel",s)}catch(e){}}}
+function coloca(){if(scrollY>2)return;
+ document.querySelectorAll("#app .card.ot[data-oid]").forEach(c=>{const m=M[c.dataset.oid];if(!m)return;
+  if(c.style.minHeight!==m.h+"px"){c.style.boxSizing="border-box";c.style.minHeight=m.h+"px"}
+  let r=c.getBoundingClientRect(),cs=getComputedStyle(c);
+  const dl=m.x-Math.round(r.left),dw=m.w-Math.round(r.width);
+  if((dl||dw)&&Math.abs(dl)<30&&Math.abs(dw)<60){c.style.setProperty("margin-left",(px(cs.marginLeft)+dl)+"px","important");c.style.setProperty("margin-right",(px(cs.marginRight)-dl-dw)+"px","important");r=c.getBoundingClientRect();cs=getComputedStyle(c)}
+  const d=m.y-Math.round(r.top);if(d&&Math.abs(d)<120)c.style.setProperty("margin-top",(px(cs.marginTop)+d)+"px","important")})}
+function va(){let v="";try{v=view}catch(e){return}if(v=="dash")mide();else if(v=="track")coloca()}
+new MutationObserver(()=>va()).observe(document.getElementById("app")||document.body,{childList:true,subtree:true});
+setInterval(va,800);
+})();
