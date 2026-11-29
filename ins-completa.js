@@ -199,7 +199,7 @@ function cajaHTML(i){const cons=window.insCons(i.id);
  if(!S.length)h+=`<div class="gav">No hay recorridos de cableado en la app para lo que describe la OT. Usa los tramos de la IA de abajo y los planos elegidos.</div>`;
  const grupos=[];S.forEach(d=>{const g=d.g||"OT";let G=grupos.find(x=>x.g==g);if(!G){G={g,a:[]};grupos.push(G)}G.a.push(d)});
  let ix=0;grupos.forEach(G=>{const rel=G.a.some(d=>d.rel);
-  h+=`<details class="icg"${rel||grupos.length==1?" open":""}><summary><b>${esc(GRP[G.g]||"Señales relacionadas con la OT")}</b> <span class="mu" style="font-weight:400">(${G.a.length})</span></summary>${G.a.map(d=>senalHTML(d,ix++,i)).join("")}</details>`});
+  h+=`<details class="icg"><summary><b>${esc(GRP[G.g]||"Señales relacionadas con la OT")}</b> <span class="mu" style="font-weight:400">(${G.a.length})</span></summary>${G.a.map(d=>senalHTML(d,ix++,i)).join("")}</details>`});
  h+=tramosIA(o);
  if(!(o&&o.tramos&&o.tramos.length))h+=`<div class="mu" style="font-size:12px;margin:8px 0">${o&&o.modo=="completa"?"La IA no ha devuelto tramos del lado de los equipos.":"Los tramos del lado de los equipos (dentro del CBTH, AAA y HZ) los da la IA con los planos elegidos en «📐 Cotejo entre planos»."}</div>`;
  return h}
