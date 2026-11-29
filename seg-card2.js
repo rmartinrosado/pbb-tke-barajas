@@ -27,12 +27,15 @@ html.otdash #app .card.ot,html.otdash #app .card.ot *{pointer-events:none!import
 html.otdash #app .card.ot .otres,html.otdash #app .card.ot small.ohtim,html.otdash #app .card.ot .ohsubw>.pactt,html.otdash #app .card.ot .obd{display:none!important}
 html.otdash #app .card.ot .ohd>span::after{display:none!important}
 .pacont .gpap{margin:8px 0 0}
-/* v999: los FILTROS van en su propia caja, debajo, y se desplazan con las fichas; solo título y contadores quedan fijos */
-#app .card.segpro.segfil{margin-top:8px!important}
-#app .card.segpro:not(.segfil){padding-bottom:8px!important}
-/* v998: SEGUIMIENTO OT · la caja de arriba (título, contadores y filtros) queda FIJA bajo la cabecera de la app, como el Panel de
-   control: al desplegar una ficha solo se desplazan las fichas por debajo */
-#app .card.segpro:not(.segfil){position:-webkit-sticky!important;position:sticky!important;top:calc(var(--hkh,0px) + 6px)!important;z-index:4!important;box-shadow:0 -40px 0 6px var(--bg),0 12px 14px -12px #000c!important}`;
+/* v1000: cabecera FIJA de Seguimiento (#seghd): título y contadores copiados de la caja de Seguimiento (que no se toca:
+   filtros y botones siguen en ella y se desplazan con las fichas) */
+#seghd{position:-webkit-sticky;position:sticky;top:calc(var(--hkh,0px) + 6px);z-index:4;margin:0 0 8px;padding:10px 10px 8px;border-radius:16px;
+ background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,var(--tkor,#ff7a1a),var(--tkpu,#9b3dff) 55%,#1e88e5) border-box;border:1.5px solid transparent;
+ box-shadow:0 -40px 0 6px var(--bg),0 12px 14px -12px #000c}
+#seghd>h3{text-align:center;margin:0 0 4px!important;font:900 17px/1.2 var(--tkmo,ui-monospace,monospace)!important;letter-spacing:4px!important;text-transform:uppercase;
+ background:linear-gradient(90deg,var(--tkor,#ff7a1a),#ffb020 40%,var(--tkpu,#9b3dff));-webkit-background-clip:text;background-clip:text;color:transparent!important}
+#app>.card.segpro.conhd>h3,#app>.card.segpro.conhd>.spk,#app>.card.segpro.conhd>.spsc{display:none!important}
+#app>.card.segpro.conhd>.spt.f:first-of-type{margin-top:2px!important}`;
 document.head.appendChild(st);
 
 /* tiempo: se copia del reloj de la fila de datos (seg-resumen.js lo mantiene al día) */
@@ -82,25 +85,28 @@ document.addEventListener("click",e=>{const p=e.target.closest&&e.target.closest
 "use strict";
 let P=null;try{P=JSON.parse(localStorage.getItem("pfixCaja")||"null")}catch(e){}
 const st=document.createElement("style");st.textContent=`#app .card.segpro{box-sizing:border-box!important}`;document.head.appendChild(st);
-/* v999: la caja de Seguimiento se parte en dos: arriba (fija) título y contadores; debajo, los filtros */
-function parte(){const c=document.querySelector("#app>.card.segpro:not(.segfil)");if(!c)return null;const f=c.querySelector(":scope>.spt.f");
- let g=c.nextElementSibling&&c.nextElementSibling.classList.contains("segfil")?c.nextElementSibling:null;
- if(f){if(!g){g=document.createElement("div");g.className="card segpro segfil";c.after(g)}const mv=[];let x=f;while(x){mv.push(x);x=x.nextElementSibling}mv.forEach(e=>g.appendChild(e))}
- return {c,g}}
+/* v1000: cabecera fija de Seguimiento (copia de título y contadores; la caja original sigue entera con sus funciones) */
+function cabSeg(){let v="";try{v=view}catch(e){}const hd0=document.getElementById("seghd");
+ const c=v=="track"?document.querySelector("#app>.card.segpro"):null;if(!c){if(hd0)hd0.remove();return null}
+ let hd=hd0;if(!hd){hd=document.createElement("div");hd.id="seghd";hd.className="segpro"}
+ if(c.previousElementSibling!==hd)c.before(hd);if(!c.classList.contains("conhd"))c.classList.add("conhd");
+ const h3=c.querySelector(":scope>h3"),k=c.querySelector(":scope>.spk");
+ const html=`<h3>${h3?h3.innerHTML:"Seguimiento OT"}</h3>${k?`<div class="spk">${k.innerHTML}</div>`:""}<div class="spsc"></div>`;
+ if(hd.dataset.h!==html){hd.dataset.h=html;hd.innerHTML=html}return {hd,c}}
 function ajusta(){let v="";try{v=view}catch(e){return}
  if(v=="dash"){const p=document.getElementById("pfix");if(!p||!p.offsetParent||scrollY>2)return;const r=p.getBoundingClientRect();if(r.height<80)return;
   const n={y:Math.round(r.top),h:Math.round(r.height),x:Math.round(r.left),w:Math.round(r.width)};
   if(!P||P.y!=n.y||P.h!=n.h||P.x!=n.x||P.w!=n.w){P=n;try{localStorage.setItem("pfixCaja",JSON.stringify(P))}catch(e){}}return}
- if(v!="track")return;const pa=parte();if(!P||!pa||scrollY>2)return;const c=pa.c,g=pa.g;
- if(c.style.minHeight)c.style.minHeight="";
- const r=c.getBoundingClientRect(),cs=getComputedStyle(c);
- const d=P.y-Math.round(r.top);if(d&&Math.abs(d)<80){const m=(parseFloat(cs.marginTop)||0)+d;c.style.setProperty("margin-top",m+"px","important")}
- const dl=P.x-Math.round(r.left),dw=P.w-Math.round(r.width);
- [c,g].forEach(x=>{if(!x)return;const cx=getComputedStyle(x),rx=x.getBoundingClientRect();const a=P.x-Math.round(rx.left),b=P.w-Math.round(rx.width);
-  if((a||b)&&Math.abs(a)<30&&Math.abs(b)<60){x.style.setProperty("margin-left",((parseFloat(cx.marginLeft)||0)+a)+"px","important");x.style.setProperty("margin-right",((parseFloat(cx.marginRight)||0)-a-b)+"px","important")}});
- /* las dos cajas juntas ocupan lo mismo que el Panel de control */
- if(g){const top=c.getBoundingClientRect().top,falta=Math.round(P.y+P.h-(g.getBoundingClientRect().top))-0;const mh=Math.max(0,falta)+"px";if(g.style.minHeight!==mh)g.style.minHeight=mh}}
-new MutationObserver(()=>ajusta()).observe(document.getElementById("app")||document.body,{childList:true});/* antes de pintar: sin salto */
+ const s=cabSeg();if(v!="track"||!s||!P||scrollY>2)return;const {hd,c}=s;
+ /* misma posición y ancho que el Panel; entre las dos cajas, su mismo alto (solo se escribe si cambia: sin temblores) */
+ const set=(el,k,val)=>{if(el.style.getPropertyValue(k)!==val)el.style.setProperty(k,val,"important")};
+ const r=hd.getBoundingClientRect(),cs=getComputedStyle(hd);
+ const d=P.y-Math.round(r.top);if(d&&Math.abs(d)<80)set(hd,"margin-top",Math.round((parseFloat(cs.marginTop)||0)+d)+"px");
+ [hd,c].forEach(x=>{const cx=getComputedStyle(x),rx=x.getBoundingClientRect();const a=P.x-Math.round(rx.left),b=P.w-Math.round(rx.width);
+  if((a||b)&&Math.abs(a)<30&&Math.abs(b)<60){set(x,"margin-left",Math.round((parseFloat(cx.marginLeft)||0)+a)+"px");set(x,"margin-right",Math.round((parseFloat(cx.marginRight)||0)-a-b)+"px")}});
+ if(c.style.minHeight)c.style.minHeight=""}
+new MutationObserver(()=>ajusta()).observe(document.getElementById("app")||document.body,{childList:true});
+{let tq=0;new MutationObserver(()=>{if(tq)return;tq=requestAnimationFrame(()=>{tq=0;cabSeg()})}).observe(document.getElementById("app")||document.body,{childList:true,subtree:true,characterData:true})}/* antes de pintar: sin salto */
 addEventListener("resize",()=>setTimeout(ajusta,100));setInterval(ajusta,700);ajusta();
 })();
 /* ===== v991: las FICHAS DE OT de Seguimiento en la MISMA POSICIÓN y con el MISMO TAMAÑO que en el Panel de control =====
