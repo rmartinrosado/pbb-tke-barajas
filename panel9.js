@@ -43,7 +43,10 @@ function foto(){let v="";try{v=view}catch(e){return}if(v!="dash"||scrollY>2)retu
   if(s.nodeType===1){const k="pfs"+(n++);c.setAttribute("class",((s.getAttribute("class")||"")+" "+k).trim());css.push(`${B} .${k}{${decl(getComputedStyle(s),s.classList&&s.classList.contains("tkled")?["opacity","animation-name","animation-duration","animation-timing-function","animation-iteration-count","animation-delay","animation-direction","background-color","box-shadow"]:null)}}`);pse(s,k)}
   s.childNodes.forEach(x=>{if(x.nodeType===1||x.nodeType===3)c.appendChild(x.nodeType===3?x.cloneNode():cl(x))});return c};
  const cf=getComputedStyle(f);css.unshift(`${B}{${decl(cf,SKIPC)};position:-webkit-sticky!important;position:sticky!important;display:grid!important}`);
- ["::before","::after"].forEach(p=>{const ps=getComputedStyle(f,p);if(ps.content&&ps.content!="none"&&ps.display!="none")css.push(`${B}${p}{content:${ps.content}!important;${decl(ps)}}`)});
+ /* v1018: el fondo (::before) del Panel medía el alto del Panel entero y en Seguimiento tapaba los filtros (el toque iba a la
+    caja de arriba y volvía al Panel). Ahora se ajusta a la caja copiada y no recibe toques */
+ ["::before","::after"].forEach(p=>{const ps=getComputedStyle(f,p);if(ps.content&&ps.content!="none"&&ps.display!="none")css.push(`${B}${p}{content:${ps.content}!important;${decl(ps,["height","width","min-height","max-height","min-width","max-width"])};pointer-events:none!important}`)});
+ css.push(`${B}{overflow:hidden!important}`,`${B} *::before,${B} *::after{pointer-events:none!important}`);
  const html=[t,k1,k2,k3].map(x=>cl(x).outerHTML).join("");
  const fp={html,css:css.join("\n"),k:html.length+":"+css.length};
  if(!window.__pfSnap||window.__pfSnap.k!==fp.k||window.__pfSnap.css!==fp.css){window.__pfSnap=fp;try{localStorage.setItem("pfSnap",JSON.stringify(fp))}catch(e){}}}

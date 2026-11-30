@@ -84,6 +84,7 @@ html body #app .card.ot .pactrow{clear:none!important}
 #seghd>h3{text-align:center;margin:0 0 4px!important;font:900 17px/1.2 var(--tkmo,ui-monospace,monospace)!important;letter-spacing:4px!important;text-transform:uppercase;
  background:linear-gradient(90deg,var(--tkor,#ff7a1a),#ffb020 40%,var(--tkpu,#9b3dff));-webkit-background-clip:text;background-clip:text;color:transparent!important}
 #app>.card.segpro.conhd>h3,#app>.card.segpro.conhd>.spk,#app>.card.segpro.conhd>.spsc{display:none!important}
+#seghd{overflow:hidden}#seghd::before,#seghd::after,#seghd *::before,#seghd *::after{pointer-events:none!important}
 #app>.card.segpro.conhd{padding:10px 12px 12px!important;margin-top:0!important;margin-bottom:10px!important}
 #app>.card.segpro.conhd>.spt.f{margin:0 0 6px!important}
 #app>.card.segpro.conhd .bqw{margin:0 0 6px!important}#app>.card.segpro.conhd #bq_res:empty{display:none!important}
