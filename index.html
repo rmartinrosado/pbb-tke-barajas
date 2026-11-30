@@ -2,13 +2,13 @@
 <html lang="es"><head><meta charset="utf-8">
 <script>/* v394: versión de esta página + comprobación inmediata con version.json (sin caché) ANTES de mostrar nada.
  Si GitHub ya tiene una versión más nueva, se recarga al momento detrás de la pantalla de carga: nunca se ve una versión anterior. */
-window.__APPV=1055;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
+window.__APPV=1056;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
  try{const sp=new URLSearchParams(location.search);const yaTry=+(sessionStorage.getItem("pbb_vtry")||0);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const v=j?parseInt(String(j.v).replace(/\D/g,""),10):0;
    if(v>window.__APPV&&yaTry!==v){try{sessionStorage.setItem("pbb_vtry",String(v))}catch(e){}
     const go=()=>location.replace(location.pathname+"?v="+Date.now()+(sp.get("recupera")?"&recupera=1":"")+location.hash);
     /* v1053: se pide el index.html nuevo (el service worker lo guarda) y se recarga; mientras, la pantalla de carga tapa la versión anterior */
-    Promise.race([fetch("index.html",{cache:"no-store"}).catch(()=>{}),new Promise(r=>setTimeout(r,15000))]).then(go,go);return}
+    Promise.race([fetch("index.html?t="+Date.now(),{cache:"no-store"}).catch(()=>{}),new Promise(r=>setTimeout(r,15000))]).then(go,go);return}
    fin(window.__APPV)}).catch(()=>fin(window.__APPV));setTimeout(()=>fin(window.__APPV),2500)}catch(e){fin(window.__APPV)}});
 window.__vOK.then(()=>{window.__vListo=true});</script>
 <script src="mo-filtro.js?v=884"></script>
@@ -6057,5 +6057,5 @@ html body #app .kpi.kpi.kesp.kesp{white-space:nowrap!important;letter-spacing:0!
 <script src="hoja-oscura.js?v=1004"></script>
 <script src="reg-flujo.js?v=950"></script>
 <script src="sos-ot.js?v=1030"></script><script src="sos-ia-rellena.js?v=1030"></script><script src="teclado-visible.js?v=961"></script><script src="guia-niveles.js?v=966"></script>
-<script src="iconos-linea.js?v=956"></script><script src="seg-card2.js?v=1030"></script><script src="nav-dedo.js?v=1005"></script><script src="cierre-pro.js?v=1008"></script><script src="panel9.js?v=1030"></script><script src="plano-plc.js?v=1047"></script><script src="planos-orden.js?v=1043"></script><script src="armario-ao.js?v=1047"></script><script src="login-fix.js?v=1055"></script>
+<script src="iconos-linea.js?v=956"></script><script src="seg-card2.js?v=1030"></script><script src="nav-dedo.js?v=1005"></script><script src="cierre-pro.js?v=1008"></script><script src="panel9.js?v=1030"></script><script src="plano-plc.js?v=1047"></script><script src="planos-orden.js?v=1043"></script><script src="armario-ao.js?v=1047"></script><script src="login-fix.js?v=1056"></script>
 </body></html>

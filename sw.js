@@ -24,18 +24,19 @@ self.addEventListener("fetch", e => {
       try{const r=await fetch(q.url,{cache:"no-store",credentials:"same-origin"});if(r&&r.ok&&r.type!=="opaqueredirect")c.put(k,r.clone());return r}
       catch(x){const m=await c.match(k);return m||Response.error()}})());return}
   if(q.mode==="navigate"||(mismo&&(f===""||f==="index.html"))){
-    /* v1053: ARRANQUE INMEDIATO. La app abre al momento con el index.html guardado (sin esperar a la red ni a version.json).
+    /* v1056: GitHub Pages guarda index.html en su CDN hasta 10 min: se pide siempre con ?t= para recibir la versión publicada.
+       v1053: ARRANQUE INMEDIATO. La app abre al momento con el index.html guardado (sin esperar a la red ni a version.json).
        Por detrás se mira version.json y, si hay versión nueva, se descarga y se guarda. La página comprueba la versión al
        empezar (detrás de la pantalla de carga): si es anterior, pide el index.html nuevo (fetch, abajo) y se recarga sin enseñarse.
        Una petición NO de navegación a index.html (la hace la propia página) va siempre a la red y se guarda. */
     const vDe=t=>{const m=/window\.__APPV=(\d+)/.exec(t||"");return m?m[1]:""};
     const guarda=async(c,r)=>{if(r&&r.ok&&r.type!=="opaqueredirect"){const t=await r.clone().text();await c.put("./index.html",new Response(t,{headers:{"Content-Type":"text/html; charset=utf-8"}}));await c.put("./__iv",new Response(vDe(t)))}return r};
-    if(q.mode!=="navigate"){e.respondWith((async()=>{const c=await caches.open(C);const r=await fetch(q.url,{cache:"no-store",credentials:"same-origin"});await guarda(c,r.clone());return r})());return}
+    if(q.mode!=="navigate"){e.respondWith((async()=>{const c=await caches.open(C);const u2=q.url+(q.url.includes("?")?"&":"?")+"t="+Date.now();const r=await fetch(u2,{cache:"no-store",credentials:"same-origin"});await guarda(c,r.clone());return r})());return}
     e.respondWith((async()=>{const c=await caches.open(C);const m=await c.match("./index.html");
-      const red=()=>fetch(q.url,{cache:"no-store",credentials:"same-origin"}).then(r=>{e.waitUntil(guarda(c,r.clone()));return r});
+      const red=()=>fetch(q.url+(q.url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store",credentials:"same-origin"}).then(r=>{e.waitUntil(guarda(c,r.clone()));return r});
       if(m){e.waitUntil((async()=>{try{const v=await fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null);
          const nv=v?String(v.v).replace(/\D/g,""):"";const ivR=await c.match("./__iv");const iv=ivR?await ivR.text():"";
-         if(nv&&nv!==iv){const r=await fetch("./index.html",{cache:"no-store",credentials:"same-origin"});await guarda(c,r)}}catch(x){}})());
+         if(nv&&nv!==iv){const r=await fetch("./index.html?t="+Date.now(),{cache:"no-store",credentials:"same-origin"});if(vDe(await r.clone().text())===nv)await guarda(c,r)}}catch(x){}})());
        return m}
       try{return await red()}catch(x){return ERR()}})());return}
   if(mismo&&(f==="version.json"||f==="sw.js"))return;
