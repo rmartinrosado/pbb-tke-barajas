@@ -130,10 +130,13 @@ function fix(c){const id=(c.querySelector('[onclick*="gFotoOT("]')||c.querySelec
  /* v931: OT CERRADA (Administrador) → papelera «Eliminar OT» a la vista en la fila de abajo, al lado del candado de reabrir,
     sin tener que desplegar la tarjeta (pide confirmación) */
  {let o=null;try{o=oid&&inc.find(x=>x.id==oid)}catch(_){}const rw=c.querySelector(".otres .orl");let ad=false;try{ad=!!admin}catch(_){}
-  let b=c.querySelector(".otdelr");const quiere=!!(ad&&o&&o.estado=="cerrada"&&rw);
-  if(!quiere){if(b)b.remove()}else{if(!b){b=document.createElement("button");b.type="button";b.className="otdelr";b.title="Eliminar OT";
-    b.setAttribute("aria-label","Eliminar OT "+(o.orden||""));b.innerHTML=(typeof IC=="function"?IC("trash"):"🗑️");b.onclick=e=>{e.stopPropagation();e.preventDefault();borrar(oid)}}
-   if(b.parentNode!==rw||rw.lastElementChild!==b)rw.append(b)}}
+  /* v1010: ya no es papelera: caja roja «ELIMINAR» bajo «ABRIR», en la columna del estado (CERRADA) */
+  const ce=c.querySelector(".row span.ce");
+  let b=c.querySelector(".otdelr");const quiere=!!(ad&&o&&o.estado=="cerrada"&&ce);
+  if(!quiere){if(b)b.remove()}else{if(!b){b=document.createElement("button");b.type="button";b.className="otdelr otpill";b.title="Eliminar OT";
+    b.setAttribute("aria-label","Eliminar OT "+(o.orden||""));b.innerHTML=(typeof IC=="function"?IC("trash"):"🗑️")+"<span>ELIMINAR</span>";b.onclick=e=>{e.stopPropagation();e.preventDefault();borrar(oid)}}
+   ce.classList.add("reabw");let box=ce.querySelector(":scope>.otacc");if(!box){box=document.createElement("span");box.className="otacc";ce.appendChild(box)}
+   if(b.parentNode!==box||box.lastElementChild!==b)box.append(b)}}
  const sos=c.querySelector(".sosb:not(.sosc)"),orl=c.querySelector(".otres .orl");
  if(sos&&orl){const w=sos.parentElement;sos.classList.add("sosc");orl.prepend(sos);if(w&&/sosmid|sosw/.test(w.className)&&!w.children.length)w.remove()}
  else if(!sos&&orl){const s2=c.querySelector(".sosc");if(s2&&orl.firstElementChild!==s2)orl.prepend(s2)}

@@ -28,7 +28,18 @@ html.lt #app .card.ot .otreab{background:#e8f5e9;color:#1b7a2f}
  background:#d32f2f!important;color:#fff!important;border:0!important;box-shadow:0 4px 12px -6px #d32f2f!important;white-space:nowrap;z-index:3}
 #app .card.ot .reabw>.otpill svg{width:1.05em!important;height:1.05em!important;flex:none}
 #app .card.ot .reabw>.otpill:active{transform:scale(.94)!important}
-html.otdash #app .card.ot .reabw>.otpill.otpill.otpill{display:none!important}`;
+html.otdash #app .card.ot .reabw>.otpill.otpill.otpill{display:none!important}
+#app .card.ot .reabw>.otacc{position:absolute;left:0;right:0;top:calc(100% + 7px);display:flex;flex-direction:column;gap:6px;z-index:3}
+html body #app .card.ot .reabw>.otacc>.otpill{position:static!important;transform:none!important;width:auto!important;height:auto!important;margin:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;border:0!important;white-space:nowrap;color:#fff!important}
+html body #app .card.ot .reabw>.otacc>.otcerr,html body #app .card.ot .reabw>.otacc>.otreab{background:#f57c00!important;box-shadow:0 4px 12px -6px #f57c00!important}
+html body #app .card.ot .reabw>.otacc>.otdelr{background:#d32f2f!important;box-shadow:0 4px 12px -6px #d32f2f!important}
+html body #app .card.ot .reabw>.otacc>.otpill svg{width:1.05em!important;height:1.05em!important;flex:none}
+html body #app .card.ot .reabw>.otacc>.otpill:active{transform:scale(.94)!important}
+html.otdash body #app .card.ot .reabw>.otacc{display:none!important}
+/* la línea que solo tenía el reloj (que ya va arriba) y la papelera desaparece: «IA» sube a su sitio, a la izquierda */
+#app .card.ot:has(.ohsubs) .otres>.orl:has(>[data-ort]:only-child){display:none!important}
+#app .card.ot .otres>.orl{justify-content:flex-start}`;
 document.head.appendChild(st);
 const puede=()=>{try{return !!(admin||tecnico)}catch(e){return false}};
 function pon(){
@@ -38,13 +49,14 @@ function pon(){
   const ce=c.querySelector(".row span.ce"),ab=c.querySelector(".row span.ab");
   const orl=c.querySelector(".otres .orl");/* v774: en la línea de 🔌/✂️ y llave, a la derecha */
   const quiere=!ok||!o?null:o.estado=="cerrada"&&ce?{el:ce,cl:"otreab",ico:CAND,t:"Reabrir OT",tx:"ABRIR"}:o.estado=="abierta"&&ab?{el:ab,cl:"otcerr",ico:CERR,t:"Cerrar OT",tx:"CERRAR"}:null;
-  c.querySelectorAll(".otreab,.otcerr").forEach(b=>{if(!quiere||b.parentNode!==quiere.el||!b.classList.contains(quiere.cl))b.remove()});
-  if(quiere&&orl&&quiere.el===orl){const b0=orl.querySelector(":scope>."+quiere.cl);if(b0){if(orl.lastElementChild!==b0)orl.append(b0);return}}
-  if(!quiere||quiere.el.querySelector("."+quiere.cl))return;
-  if(quiere.el!==orl)quiere.el.classList.add("reabw");
-  quiere.el.insertAdjacentHTML("beforeend",`<button type="button" class="${quiere.cl} otpill" title="${quiere.t}" aria-label="${quiere.t}" data-reab="${String(id).replace(/"/g,"")}">${quiere.ico}<span>${quiere.tx}</span></button>`)});
+  /* v1010: CERRAR / ABRIR (y ELIMINAR, card-ot.js) en una columna de cajas (.otacc) bajo la caja de estado */
+  c.querySelectorAll(".otreab,.otcerr").forEach(b=>{if(!quiere||!b.parentNode||b.parentNode.parentNode!==quiere.el||!b.classList.contains(quiere.cl))b.remove()});
+  if(!quiere)return;quiere.el.classList.add("reabw");
+  let box=quiere.el.querySelector(":scope>.otacc");if(!box){box=document.createElement("span");box.className="otacc";quiere.el.appendChild(box)}
+  if(box.querySelector("."+quiere.cl))return;
+  box.insertAdjacentHTML("afterbegin",`<button type="button" class="${quiere.cl} otpill" title="${quiere.t}" aria-label="${quiere.t}" data-reab="${String(id).replace(/"/g,"")}">${quiere.ico}<span>${quiere.tx}</span></button>`)});
  /* misma letra, relleno y esquinas que la caja de estado (ABIERTA / CERRADA) */
- app.querySelectorAll(".reabw>.otpill").forEach(b=>{const s=getComputedStyle(b.parentElement);
+ app.querySelectorAll(".reabw>.otacc>.otpill").forEach(b=>{const s=getComputedStyle(b.parentElement.parentElement);
   const v={fontFamily:s.fontFamily,fontSize:s.fontSize,fontWeight:s.fontWeight,letterSpacing:s.letterSpacing,borderRadius:s.borderRadius,padding:s.padding,lineHeight:s.lineHeight};
   for(const k in v)if(b.style[k]!==v[k])b.style[k]=v[k]})}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".otcerr");if(!b)return;e.stopPropagation();e.preventDefault();
