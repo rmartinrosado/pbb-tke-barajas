@@ -37,8 +37,14 @@ function tiempo(i){
  const t0=inicio(i);if(t0==null)return null;const m=Math.max(0,Math.floor((Date.now()-t0)/60000));const L=llegMin(i);
  const c=!i.hLle&&!i.espera?(m>=2*L?"tx":m>=L?"tw":""):"";
  return{t:`⏱ ${dur(m)}${i.espera?" · en espera":i.hLle?"":" sin llegada"}`,c}}
-function puente(i){const a=nrm(i.act||"");if(!/puente/.test(a))return false;
- const k=a.lastIndexOf("puente");const tras=a.slice(k);return !/(retir|quit|elimin|desmont)/.test(tras)}
+/* v1026: «Puente puesto» también cuando la OT LLEVA PUENTE en su primera actuación (puente provisional en el PLC / seguridades),
+   aunque la actuación aún no lo escriba; desaparece si la actuación dice que se retiró */
+function lleva(i){try{if(typeof puentesOT=="function"&&(puentesOT(i)||[]).some(p=>p&&!p.suelta))return true}catch(e){}
+ try{if(typeof window._croqLista=="function"&&(window._croqLista(i)||[]).some(o=>o&&!o.suelta))return true}catch(e){}
+ try{const S=typeof segOT=="function"?segOT(i):null;if(S&&S.sen&&S.sen.length)return true}catch(e){}return false}
+function puente(i){const a=nrm(i.act||"");
+ if(/puente/.test(a)){const k=a.lastIndexOf("puente");const tras=a.slice(k);return !/(retir|quit|elimin|desmont)/.test(tras)}
+ return lleva(i)}
 function chips(i){const out=[];
  if(i.estado=="abierta"&&puente(i))out.push(`<span class="orc pte">🔌 Puente puesto</span>`);
  try{if(typeof reincidencias=="function"){const n=reincidencias(i.pos,i.desc,i.id,30).length;if(n)out.push(`<span class="orc rnc">🔁 ${n+1}ª en 30 días</span>`)}}catch(e){}
