@@ -1,0 +1,134 @@
+[
+ {
+  "id": "RC-001",
+  "fecha": "2026-11-30",
+  "modulo": "E-A1",
+  "led": "2.1",
+  "borna": "3.1",
+  "origen": "Cotejo PLC_RCS ↔ esquema rev. J",
+  "estado": "pendiente",
+  "nota": "PLC_RCS: «válvula SUBIR elevación»; rev. J: «BAJA 1 ELEVACIÓN» (DON09, hilo 600). Se deja la rev. J.",
+  "comprobar": "Etiqueta y destino del hilo de E-A1 3.1: ¿válvula de subida o primera válvula de bajada? Mirar qué LED se enciende al subir y al bajar la PBB."
+ },
+ {
+  "id": "RC-002",
+  "fecha": "2026-11-30",
+  "modulo": "E-A1",
+  "led": "2.2",
+  "borna": "4.1",
+  "origen": "Cotejo PLC_RCS ↔ esquema rev. J",
+  "estado": "pendiente",
+  "nota": "PLC_RCS: «válvula BAJAR elevación»; rev. J: «BAJA 2 ELEVACIÓN» (DON10, hilo 601). Se deja la rev. J.",
+  "comprobar": "Junto con RC-001: al BAJAR la PBB, ¿se encienden los LED 1 y 2 del módulo 2 de E-A1, o solo el 2?"
+ },
+ {
+  "id": "RC-003",
+  "fecha": "2026-11-30",
+  "modulo": "E-A1",
+  "led": "4.4",
+  "borna": "8.2",
+  "origen": "Cotejo PLC_RCS ↔ esquema rev. J",
+  "estado": "pendiente",
+  "nota": "PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: reserva sin hilo (DON28). Se deja reserva.",
+  "comprobar": "¿Hay hilo en la borna 8.2 de E-A1 (módulo 4)? Si lo hay, número de hilo y a dónde va."
+ },
+ {
+  "id": "RC-004",
+  "fecha": "2026-11-30",
+  "modulo": "E-A9",
+  "led": "1.1",
+  "borna": "1.1",
+  "origen": "Cotejo PLC_RCS ↔ esquema rev. J",
+  "estado": "pendiente",
+  "nota": "PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: «pulsador luminoso OK retirada PBB H-S11» (DIS01, hilo 680). Se deja la rev. J (no se puentea).",
+  "comprobar": "Etiqueta del hilo de E-A9 1.1 y si el LED 1 del módulo 1 se enciende al pulsar «OK retirada PBB» en el pupitre."
+ },
+ {
+  "id": "RC-005",
+  "fecha": "2026-11-30",
+  "modulo": "E-A10",
+  "led": "4.1",
+  "borna": "7.1",
+  "origen": "Cotejo PLC_RCS",
+  "estado": "pendiente",
+  "nota": "PLC_RCS: modo LOCAL/REMOTO APAGADO en reposo (antes la app lo tenía como «cambia»). Se aplica el PLC_RCS.",
+  "comprobar": "LED 1 del módulo 4 de E-A10: apagado en LOCAL y encendido en REMOTO (o al revés)."
+ },
+ {
+  "id": "RC-006",
+  "fecha": "2026-11-30",
+  "modulo": "COM",
+  "led": "",
+  "borna": "",
+  "origen": "Cotejo PLC_RCS",
+  "estado": "pendiente",
+  "nota": "Módulo de comunicación con el pupitre P-A0 al final del carril, después de E-A10. En el PLC_RCS está rotulado «E-A5», que ya es la alimentación de seguridades.",
+  "comprobar": "Etiqueta real de ese módulo en el armario (¿E-A11?) y LED de estado en servicio."
+ },
+ {
+  "id": "RC-007",
+  "fecha": "2026-11-30",
+  "modulo": "P-A5",
+  "led": "1.3",
+  "borna": "1.4",
+  "origen": "Tabla de puentes (actuación sin validar)",
+  "estado": "pendiente",
+  "nota": "Suelo sube derecha → soltar hilo (folio 85). Sale de la regla del estado en reposo, sin validar en campo.",
+  "comprobar": "Confirmar con la PBB en servicio el estado del LED y que la actuación saca la pasarela."
+ },
+ {
+  "id": "RC-008",
+  "fecha": "2026-11-30",
+  "modulo": "P-A5",
+  "led": "1.4",
+  "borna": "2.4",
+  "origen": "Tabla de puentes (actuación sin validar)",
+  "estado": "pendiente",
+  "nota": "Suelo sube izquierda → soltar hilo (folio 85). Sale de la regla del estado en reposo, sin validar en campo.",
+  "comprobar": "Confirmar con la PBB en servicio el estado del LED y que la actuación saca la pasarela."
+ },
+ {
+  "id": "RC-009",
+  "fecha": "2026-11-30",
+  "modulo": "P-A5",
+  "led": "2.1",
+  "borna": "3.1",
+  "origen": "Tabla de puentes (actuación sin validar)",
+  "estado": "pendiente",
+  "nota": "Sensores presencia de avión → soltar hilo (folio 85). Sale de la regla del estado en reposo, sin validar en campo.",
+  "comprobar": "Confirmar con la PBB en servicio el estado del LED y que la actuación saca la pasarela."
+ },
+ {
+  "id": "RC-010",
+  "fecha": "2026-11-30",
+  "modulo": "P-A5",
+  "led": "3.1",
+  "borna": "5.1",
+  "origen": "Tabla de puentes (actuación sin validar)",
+  "estado": "pendiente",
+  "nota": "Brazo autonivelador contacto → soltar hilo (folio 86). Sale de la regla del estado en reposo, sin validar en campo.",
+  "comprobar": "Confirmar con la PBB en servicio el estado del LED y que la actuación saca la pasarela."
+ },
+ {
+  "id": "RC-011",
+  "fecha": "2026-11-30",
+  "modulo": "P-A5",
+  "led": "3.2",
+  "borna": "6.1",
+  "origen": "Tabla de puentes (actuación sin validar)",
+  "estado": "pendiente",
+  "nota": "Brazo autonivelador arriba 2 → puente 6.1 ↔ 6.2 (+24 V) (folio 86). Sale de la regla del estado en reposo, sin validar en campo.",
+  "comprobar": "Confirmar con la PBB en servicio el estado del LED y que la actuación saca la pasarela."
+ },
+ {
+  "id": "RC-012",
+  "fecha": "2026-11-30",
+  "modulo": "P-A5",
+  "led": "3.3",
+  "borna": "5.4",
+  "origen": "Tabla de puentes (actuación sin validar)",
+  "estado": "pendiente",
+  "nota": "Brazo autonivelador arriba 1 → puente 5.4 ↔ 5.5 (+24 V) (folio 86). Sale de la regla del estado en reposo, sin validar en campo.",
+  "comprobar": "Confirmar con la PBB en servicio el estado del LED y que la actuación saca la pasarela."
+ }
+]

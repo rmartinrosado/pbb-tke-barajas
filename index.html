@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <script>/* v394: versión de esta página + comprobación inmediata con version.json (sin caché) ANTES de mostrar nada.
  Si GitHub ya tiene una versión más nueva, se recarga al momento detrás de la pantalla de carga: nunca se ve una versión anterior. */
-window.__APPV=1037;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
+window.__APPV=1038;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
  try{const sp=new URLSearchParams(location.search);const yaTry=+(sessionStorage.getItem("pbb_vtry")||0);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const v=j?parseInt(String(j.v).replace(/\D/g,""),10):0;
    if(v>window.__APPV&&yaTry!==v){try{sessionStorage.setItem("pbb_vtry",String(v))}catch(e){}
@@ -849,7 +849,7 @@ const PLC=[
   [["Disyuntor portón E-Q8",1],["Protector sobretensiones E-F19/20/21",1],["Inductivo 1 giro rotonda",2],["Inductivo 2 giro rotonda",2]]]},
  {id:"E-A1",n:"Salidas digitales armario E",t:"DO",f:[54,55,56,57],p:"E-Q30.2 (hilo 215 · E-X68:4)",m:[
   [["Variador U1 adelante",0],["Variador U1 atrás",0],["Variador U2 adelante",0],["Variador U2 atrás",0],["Variador U1 velocidad 1",0],["Variador U1 velocidad 2",0],["Variador U2 velocidad 1",0],["Variador U2 velocidad 2",0]],
-  [["Válvula subir elevación",0],["Válvula bajar elevación",0],["Reserva",0],["Capota izq desplegar",0],["Capota izq recoger",0],["Capota dcha desplegar",0],["Capota dcha recoger",0],["Test barrera seguridad rotonda",1]],
+  [["Válvula elevación BAJA 1 (rev. J · revisar en campo)",0],["Válvula elevación BAJA 2 (rev. J · revisar en campo)",0],["Reserva",0],["Capota izq desplegar",0],["Capota izq recoger",0],["Capota dcha desplegar",0],["Capota dcha recoger",0],["Test barrera seguridad rotonda",1]],
   [["Señal pasarela activada",1],["Señal pasarela en servicio",0],["Señal pasarela mantenimiento",0],["Reserva",0],["Señal pasarela alarma",0],["Reserva",0],["Luces flash",1],["Reserva",0]],
   [["Resistencia caldeo armario y pupitre",0],["Reserva",0],["Lunetas térmicas",0],["Reserva",0],["Autorización rotonda",0],["Iluminación escalera servicio",0],["Subir portón",0],["Bajar portón",0]]]},
  {id:"E-A2",n:"Entradas digitales armario E",t:"DI",f:[58,58,59,59],p:"E-Q30.3 (común de entradas, hilo 189 · E-X68:1) y E-Q30.2 (módulo, hilo 215)",m:[
@@ -885,7 +885,7 @@ const PLC=[
   [["Bumper brazo autonivelador",1],["Bumper lateral izquierdo cabina",1]],
   [["Barrera seguridad rotonda",1],["Inductivo puerta de servicio SS-B15",1]],
   [["Modo AUTO",0],["Modo MANUAL",1]],
-  [["Modo LOCAL/REMOTO",2],["Zapata",1]]]},
+  [["Modo LOCAL/REMOTO",0],["Zapata",1]]]},
  {id:"P-A0",n:"Cabecera PLC pupitre",t:"PWR",f:[72,72,72,72],p:"P-Q30.1",m:[
   [["Comunicación con armario E",1]],[["Reserva",0]],[["Alimentación desde P-Q30.1",1]],[["Alimentación 24 VDC desde pupitre P-X92:1 (los dos)",1]]]},
  {id:"P-A1",n:"Salidas digitales pupitre",t:"DO",f:[73,74,75,76],p:"P-Q30.2",m:[
@@ -6038,5 +6038,5 @@ html body #app .kpi.kpi.kesp.kesp{white-space:nowrap!important;letter-spacing:0!
 <script src="hoja-oscura.js?v=1004"></script>
 <script src="reg-flujo.js?v=950"></script>
 <script src="sos-ot.js?v=1030"></script><script src="sos-ia-rellena.js?v=1030"></script><script src="teclado-visible.js?v=961"></script><script src="guia-niveles.js?v=966"></script>
-<script src="iconos-linea.js?v=956"></script><script src="seg-card2.js?v=1030"></script><script src="nav-dedo.js?v=1005"></script><script src="cierre-pro.js?v=1008"></script><script src="panel9.js?v=1030"></script><script src="plano-plc.js?v=1037"></script>
+<script src="iconos-linea.js?v=956"></script><script src="seg-card2.js?v=1030"></script><script src="nav-dedo.js?v=1005"></script><script src="cierre-pro.js?v=1008"></script><script src="panel9.js?v=1030"></script><script src="plano-plc.js?v=1038"></script>
 </body></html>

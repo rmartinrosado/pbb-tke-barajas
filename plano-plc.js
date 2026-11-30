@@ -4,7 +4,7 @@
    v1037: el PDF se regenera con tools/plc-pdf/pdf.py cada vez que cambia un croquis de puentes (cableado rev. J, puentes-lista,
           puentePlanos). REV = fecha de esa versión del PDF: si la copia de Planos es más antigua se sube la nueva.
           En la lista de Planos solo se ve la copia más nueva; si entra un admin se borran las anteriores. ===== */
-(function(){const NOM="PLC_armario_electrico_conjunto.pdf",REV="2026-11-30T10:37:00Z",V="1037",K="pbb_planoPLC_"+V;let enCurso=false;
+(function(){const NOM="PLC_armario_electrico_conjunto.pdf",REV="2026-11-30T11:02:58Z",V="1038",K="pbb_planoPLC_"+V;let enCurso=false;
  const fin=n=>typeof n=="string"&&n.endsWith("_"+NOM);
  const aviso=t=>{try{if(typeof msg=="function")msg(t);else console.log(t)}catch(e){}};
  /* solo la copia más nueva del plano del PLC en las listas de planos */
