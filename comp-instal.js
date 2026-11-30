@@ -29,6 +29,9 @@ function cable(v){if(!v||!v.length)return "";const x=v[0];
 
 function bloque(n,cs,i){const t=nt(n.t);const dest=cs.has(t);
  const bornas=n.ps&&n.ps.length?n.ps.join("-"):(n.p||(String(n.t||"").includes(":")?String(n.t).split(":")[1]:""));
+ /* v1067: bornero / clema → se puede tocar (ver todas sus bornas con esta marcada) y se listan los componentes conectados a esa borna */
+ if(/-X\d/.test(t)&&bornas){const con=typeof window.conBorna=="function"?window.conBorna(t,bornas):[];
+  return `<div class="cib cibor" data-bor="${E(t)}" data-mk="${E(t+":"+bornas)}"><small>Bornero</small><b>${E(t)}</b> <span class="cip">borna ${E(bornas)}</span><span class="cibver">ver bornas ›</span>${con.length?`<div class="cicon"><span>Conectado:</span>${con.map(x=>`<button type="button" class="cict" data-ct="${E(x)}" data-mk="${E(t+":"+bornas)}">${E(x)}</button>`).join("")}</div>`:""}</div>`}
  const tipo=/-X\d/.test(t)?"Bornero":n.k=="M"?"Módulo PLC":n.k=="E"?(dest?"DESTINO · componente":"Elemento"):n.k=="P"?"Punto":"";
  return `<div class="cib${dest?" cidest":""}"><small>${E(tipo)}</small><b>${E(t)}</b>${bornas?` <span class="cip">${/-X\d/.test(t)?"borna":"bornas"} ${E(bornas)}</span>`:""}${n.l?` <span class="cip">${E(n.l)}</span>`:""}</div>`}
 

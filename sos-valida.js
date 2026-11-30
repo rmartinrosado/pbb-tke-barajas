@@ -188,10 +188,13 @@ function croquisSerie(g){const CB=window.CABLEADO||{},e=g.e;
  let wAnt="";filas.forEach((f,i)=>{const yy=y(i);
   if(i>0)s+=`<line x1="${X0+BW/2}" y1="${y(i-1)+12}" x2="${X0+BW/2}" y2="${yy-12}" stroke="#d64545" stroke-width="2"/>`;
   if(f.w&&i>0&&f.w!=wAnt)s+=`<text x="${X0+BW/2+5}" y="${yy-H/2+3}" font-size="8" fill="#8a94a6">${E(f.w)}</text>`;if(f.w)wAnt=f.w;
+  /* v1067: cada caja se puede tocar: elemento → su ficha con el origen → destino y las bornas marcadas; bornero → sus bornas */
+  {let mk="";if(f.k=="E"){let a=i-1,b=i+1;while(a>=0&&filas[a].k=="E")a--;while(b<filas.length&&filas[b].k=="E")b++;mk=[a,b].filter(j=>j>=0&&j<filas.length&&filas[j].k=="B").map(j=>filas[j].id).join(",")}else if(f.k=="B")mk=f.id;
+   s+=`<g class="svtap" data-k="${f.k}" data-t="${E(f.k=="S"?f.id.split(" ")[0]:f.k=="B"?f.bor:f.id)}" data-mk="${E(mk)}" data-ch="${E(f.k=="S"?f.id:e.m+" "+e.b)}">`}
   const col=f.k=="S"?"#f2b705":f.k=="E"?"#ff7a1a":"#6b7a90",bg=f.k=="E"?"rgba(255,122,26,.16)":f.k=="S"?"rgba(242,183,5,.16)":"rgba(107,122,144,.14)";
   s+=`<rect x="${X0}" y="${yy-12}" width="${BW}" height="24" rx="${f.k=="B"?3:7}" fill="${bg}" stroke="${col}" stroke-width="${f.k=="B"?1:1.6}"/>`;
   s+=`<text x="${X0+8}" y="${yy+4}" font-size="11" font-weight="800" fill="${col}">${E(f.id)}</text>`;
-  if(f.sub)s+=`<text x="${X0+BW-6}" y="${yy+4}" text-anchor="end" font-size="9" fill="${col}">${E(f.k=="S"?f.sub:f.sub.replace(/^FC\s+/,"").replace(/^inclinación\s+/i,""))}</text>`});
+  if(f.sub)s+=`<text x="${X0+BW-6}" y="${yy+4}" text-anchor="end" font-size="9" fill="${col}">${E(f.k=="S"?f.sub:f.sub.replace(/^FC\s+/,"").replace(/^inclinación\s+/i,""))}</text>`;s+=`</g>`});
  /* puentes en el bornero de campo que anulan SOLO un elemento */
  const pu=[];filas.forEach((f,i)=>{if(f.k!="E"||!g.ids.includes(f.id))return;let a=i-1,b=i+1;while(a>=0&&filas[a].k!="B")a--;while(b<filas.length&&filas[b].k!="B")b++;
   if(a>=0&&b<filas.length&&filas[a].bor&&filas[a].bor==filas[b].bor){pu.push({id:f.id,sub:f.sub,a,b,bor:filas[a].bor,pa:filas[a].id.split(":")[1],pb:filas[b].id.split(":")[1]})}});
