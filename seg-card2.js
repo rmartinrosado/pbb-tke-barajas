@@ -95,8 +95,21 @@ function cabSeg(){let v="";try{v=view}catch(e){}const hd0=document.getElementByI
  let hd=hd0;if(!hd){hd=document.createElement("div");hd.id="seghd";hd.className="segpro"}
  if(c.previousElementSibling!==hd)c.before(hd);if(!c.classList.contains("conhd"))c.classList.add("conhd");
  const h3=c.querySelector(":scope>h3"),k=c.querySelector(":scope>.spk");
+ /* v1006: con la «foto» del Panel (panel9.js) se pintan arriba las MISMAS cajas que en el Panel de control */
+ const F=window.__pfSnap;
+ if(F&&F.html){let cs=document.getElementById("pfsnapcss");if(!cs){cs=document.createElement("style");cs.id="pfsnapcss";document.head.appendChild(cs)}
+  if(cs.textContent!==F.css)cs.textContent=F.css;
+  if(hd.dataset.snap!==F.k){hd.dataset.snap=F.k;hd.dataset.h="";hd.className="segpro snap";hd.innerHTML=F.html;
+   const w=document.createTreeWalker(hd,NodeFilter.SHOW_TEXT);let x;while((x=w.nextNode()))if(/panel\s+de\s+control/i.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/panel\s+de\s+control/i,"SEGUIMIENTO OT")}
+  const num=s=>{const b=k&&k.querySelector(s+">b");return b?b.textContent:"00"};const ks=hd.querySelectorAll(".kpi");
+  [".a",".c",".e"].forEach((s,j)=>{const b=ks[j]&&ks[j].querySelector(":scope>b");const v=num(s);if(b&&b.textContent!==v)b.textContent=v});
+  const d=new Date(),D=["dom","lun","mar","mié","jue","vie","sáb"],p2=x=>String(x).padStart(2,"0");
+  const f1=hd.querySelector(".dpf"),f2=hd.querySelector(".dph");const a1=`${D[d.getDay()]} ${p2(d.getDate())}/${p2(d.getMonth()+1)}`,a2=`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+  if(f1&&f1.textContent!==a1)f1.textContent=a1;if(f2&&f2.textContent!==a2)f2.textContent=a2;
+  return {hd,c}}
  const html=`<h3>${h3?h3.innerHTML:"Seguimiento OT"}</h3>${k?`<div class="spk">${k.innerHTML}</div>`:""}<div class="spsc"></div>`;
- if(hd.dataset.h!==html){hd.dataset.h=html;hd.innerHTML=html}return {hd,c}}
+ if(hd.dataset.h!==html){hd.dataset.h=html;hd.dataset.snap="";hd.className="segpro";hd.innerHTML=html}return {hd,c}}
+setInterval(()=>{if(document.getElementById("seghd"))cabSeg()},1000);
 function ajusta(){let v="";try{v=view}catch(e){return}
  if(v=="dash"){const p=document.getElementById("pfix");if(!p||!p.offsetParent||scrollY>2)return;const r=p.getBoundingClientRect();if(r.height<80)return;
   const n={y:Math.round(r.top),h:Math.round(r.height),x:Math.round(r.left),w:Math.round(r.width)};
