@@ -16,16 +16,22 @@ let CTX=null;
 const vis=el=>!!(el&&el.offsetParent);
 const hoja=()=>{const s=document.getElementById("sheet");return !!(s&&s.style.display!="none"&&getComputedStyle(s).display!="none")};
 function toma(){let v="";try{v=view}catch(e){}const sel=document.getElementById("t_sel");
- const c={view:v,sos:hoja()&&!!document.getElementById("sr_p"),sosOT:window.__sosOT||null,res:hoja()&&!!sel,resId:sel&&sel.value||null};
+ const c={view:v,sos:hoja()&&!!document.getElementById("sr_p"),sosOT:window.__sosOT||null,res:hoja()&&!!sel,resId:sel&&sel.value||null,btn:ULT};
  if(!CTX||c.sos||c.res||!(CTX.sos||CTX.res))CTX=c}
-const BARRAS=["#sr_ia_gemini .siab","#sr_ia_claude .siab","#sr_ia_def .siab","#sr_ia .siab",".sia","#rc_prog","#gpcot .pcbar","[class*=prog]"];
-function baja(){for(const s of BARRAS){const e=[...document.querySelectorAll(s)].find(vis);if(e){e.scrollIntoView({block:"center",behavior:"smooth"});return true}}return false}
+const BARRAS=["#sr_ia_gemini .siab","#sr_ia_claude .siab","#sr_ia_def .siab","#sr_ia .siab",".sia","#rc_prog","#oi_pg:not([hidden])","#gpcot .pcbar",".pcbar","[class*=prog]","[id*=prog]",".inbar"];
+/* v1057: si no hay barra conocida, va al botón con el que se lanzó la consulta (la barra sale junto a él) y lo marca */
+let ULT=null;document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("button,[onclick],summary");if(b&&!b.closest("#iaCons"))ULT=b},true);
+function marca(e){e.scrollIntoView({block:"center",behavior:"smooth"});try{e.animate([{outline:"3px solid #1e88e5",outlineOffset:"3px"},{outline:"3px solid transparent",outlineOffset:"3px"}],{duration:900,iterations:3})}catch(x){}}
+function baja(){for(const s of BARRAS){const e=[...document.querySelectorAll(s)].find(vis);if(e){marca(e);return true}}
+ const b=CTX&&CTX.btn;if(b&&b.isConnected&&vis(b)){marca(b);return true}return false}
 function irA(){const c=CTX||{};let espera=60;
  try{if(c.sos){if(!(hoja()&&document.getElementById("sr_p"))){if(c.sosOT&&typeof abreSosOT=="function")abreSosOT(c.sosOT);else if(typeof sosRap=="function")sosRap();espera=700}}
   else if(c.res){if(!vis(document.getElementById("rc_prog"))){if(typeof resTec=="function")resTec(c.resId||undefined);espera=700}}
   else if(c.view){let v="";try{v=view}catch(e){}if(v!=c.view&&typeof go=="function"){go(c.view);espera=600}}}catch(e){console.warn("consultando",e)}
- setTimeout(()=>{if(!baja())setTimeout(baja,700)},espera)}
-box.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();irA()});
+ setTimeout(()=>{if(!baja())setTimeout(()=>{if(!baja()){try{msg("🤖 La consulta sigue en marcha; el resultado saldrá en su pantalla")}catch(x){}}},700)},espera)}
+/* v1057: en el iPhone el toque se recoge al levantar el dedo (touchend) además del click, sin repetirse */
+let tUlt=0;const toca=e=>{e.preventDefault();e.stopPropagation();const t=Date.now();if(t-tUlt<600)return;tUlt=t;try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}irA()};
+box.addEventListener("touchend",toca,{passive:false});box.addEventListener("click",toca);
 const mas=()=>{toma();n++;pinta()},menos=()=>{n=Math.max(0,n-1);if(!n)setTimeout(()=>{if(!n)CTX=null},1500);pinta()};
 window.iaConsultando=v=>{v?mas():menos()};
 const of=window.fetch;
