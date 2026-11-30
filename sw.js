@@ -7,7 +7,7 @@
    Además: notificaciones push. */
 const C="pbb-tke-v537"; /* v1051: misma caché (los scripts ya guardados siguen valiendo) */ /* v537: caché nueva → se borra la copia de «index.html» que en realidad era el simulador */
 self.addEventListener("install", e => self.skipWaiting());
-self.addEventListener("activate", e => e.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)));await self.clients.claim()})()));
+self.addEventListener("activate", e => e.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==C&&k!=="pbb-th").map(k=>caches.delete(k)));await self.clients.claim()})()));
 /* v656: sin red y sin copia guardada, en vez de una pantalla en blanco (Response.error) se muestra un aviso con «Reintentar» */
 const ERR=()=>new Response('<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PBB TKE</title></head><body style="margin:0;background:#0e1014;color:#fff;font:16px -apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:14px;text-align:center;padding:24px"><b style="font-size:19px">TKE MAINTENANCE</b><div>Sin conexión con el servidor de la app.</div><button onclick="location.replace(location.pathname.replace(/[^/]*$/,\'\')+\'?v=\'+Date.now())" style="font-size:17px;padding:12px 22px;border-radius:10px;border:0;background:#f60;color:#fff;font-weight:800">Reintentar</button></body></html>',{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
 const CDN=/^(cdn\.jsdelivr\.net|unpkg\.com)$/;
