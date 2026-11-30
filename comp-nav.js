@@ -293,6 +293,11 @@ html.cnInc #sheet{z-index:70!important}
 #compCapa .cnrt{font-weight:800;color:var(--ac,#ff7a1a);margin-bottom:4px}
 #compCapa .cnrep table{width:100%;border-collapse:collapse;font-size:13px}#compCapa .cnrep th{text-align:left;vertical-align:top;padding:3px 8px 3px 0;white-space:nowrap;color:var(--mu,#8a93a3);font-weight:700}
 #compCapa .cnrep td{padding:3px 0;vertical-align:top}
+/* v1060: tablas de Repuesto y Especificaciones ajustadas a sus textos y centradas: la columna del nombre ya no ocupa media
+   pantalla con el texto en una sola línea ni empuja los valores fuera de la caja */
+#compCapa .cnrep table,#compCapa table.cmpe,#compCapa table.cmpp{width:auto!important;max-width:100%!important;margin:6px auto!important;table-layout:auto!important}
+#compCapa .cnrep th,#compCapa .cnrep td,#compCapa table.cmpe th,#compCapa table.cmpe td,#compCapa table.cmpp th,#compCapa table.cmpp td{white-space:normal!important;overflow-wrap:break-word;word-break:normal;text-align:center!important;vertical-align:middle!important;padding:6px 10px!important}
+#compCapa .cnrep th,#compCapa table.cmpe th{width:auto!important;max-width:38vw;overflow-wrap:normal!important;word-break:keep-all!important;hyphens:manual}
 #compCapa .cni .cmpf>.cmpt,#compCapa .cni .cmpf>.cmpm{display:none}#compCapa .cni .cmpf{border:0;padding:0}
 #compCapa .cnsolo{display:flex;align-items:center;gap:8px;margin:8px 0 2px;padding:7px 9px;border:1.5px solid #d32f2f;border-radius:8px;font-size:13px;font-weight:700}#compCapa .cnsolo span{flex:1;min-width:0}#compCapa .cnsolo button{width:auto!important;margin:0!important;padding:5px 10px!important;font-size:12.5px!important;flex:none}
 #compCapa .cnvac{text-align:center;color:var(--mu,#8a93a3);margin-top:30px;line-height:1.5}`;
