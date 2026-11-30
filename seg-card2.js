@@ -32,6 +32,11 @@ html.otdash #app .card.ot .ohd>span::after{display:none!important}
 #app .card.ot .pactrow>.pact{flex:1 1 auto;min-width:0;margin:0!important}
 #app .card.ot .pactrow>button.gbdel{flex:none;width:44px!important;min-width:44px;height:44px!important;padding:0!important;margin:0!important;align-self:center;display:flex;align-items:center;justify-content:center}
 #app .card.ot .gblqf:empty{display:none!important}
+/* v1013: columna de botones (lápiz, papelera de la OT, WhatsApp) en HORIZONTAL arriba a la derecha: sin hueco y textos a todo el ancho */
+html body #app .card.ot .obd>.otcol{float:none!important;display:flex!important;flex-direction:row!important;justify-content:flex-end!important;align-items:center!important;
+ gap:10px!important;margin:4px 0 8px!important;width:100%;box-sizing:border-box}
+html body #app .card.ot .obd>.otcol button{width:48px!important;height:44px!important}
+html body #app .card.ot .pactrow{clear:none!important}
 /* v1000: cabecera FIJA de Seguimiento (#seghd): título y contadores copiados de la caja de Seguimiento (que no se toca:
    filtros y botones siguen en ella y se desplazan con las fichas) */
 #seghd{position:-webkit-sticky;position:sticky;top:calc(var(--hkh,0px) + 6px);z-index:4;margin:0 0 8px;padding:10px 10px 8px;border-radius:16px;
