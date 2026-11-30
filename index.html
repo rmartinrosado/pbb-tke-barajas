@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <script>/* v394: versión de esta página + comprobación inmediata con version.json (sin caché) ANTES de mostrar nada.
  Si GitHub ya tiene una versión más nueva, se recarga al momento detrás de la pantalla de carga: nunca se ve una versión anterior. */
-window.__APPV=1062;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
+window.__APPV=1063;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
  try{const sp=new URLSearchParams(location.search);const yaTry=+(sessionStorage.getItem("pbb_vtry")||0);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const v=j?parseInt(String(j.v).replace(/\D/g,""),10):0;
    if(v>window.__APPV&&yaTry!==v){try{sessionStorage.setItem("pbb_vtry",String(v))}catch(e){}
@@ -11,6 +11,19 @@ window.__APPV=1062;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{
     Promise.race([fetch("index.html?t="+Date.now(),{cache:"no-store"}).catch(()=>{}),new Promise(r=>setTimeout(r,15000))]).then(go,go);return}
    fin(window.__APPV)}).catch(()=>fin(window.__APPV));setTimeout(()=>fin(window.__APPV),2500)}catch(e){fin(window.__APPV)}});
 window.__vOK.then(()=>{window.__vListo=true});</script>
+<script>/* v1063: LIMPIEZA DEL RASTRO ANTIGUO al arrancar (una vez por versión, 3 s después de cargar, sin tocar datos ni sesión):
+ · borra todas las cachés de versiones anteriores (solo se conservan la actual del service worker y las miniaturas «pbb-th»);
+ · en la caché actual borra los scripts con ?v= que ya no usa esta versión y las copias de páginas guardadas;
+ · da de baja cualquier service worker que no sea sw.js y actualiza el bueno (las notificaciones push se mantienen). */
+(function(){try{var V=String(window.__APPV),ACT="pbb-tke-v1063";if(localStorage.getItem("pbb_limpio")===V)return;
+ addEventListener("load",function(){setTimeout(async function(){try{
+  if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==ACT&&k!=="pbb-th").map(k=>caches.delete(k)));
+   if(ks.includes(ACT)){const c=await caches.open(ACT);const usa=new Set([...document.scripts].map(x=>x.src).filter(Boolean).map(x=>new URL(x,location.href).href));
+    const es=await c.keys();await Promise.all(es.filter(r=>{try{const u=new URL(r.url);if(u.origin!==location.origin)return false;
+     return (/[?&]v=\d/.test(u.search)&&!usa.has(u.href))||u.pathname.includes("/__pg/")}catch(e){return false}}).map(r=>c.delete(r)))}}
+  if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();
+   rs.forEach(r=>{try{const w=r.active||r.waiting||r.installing;if(w&&!/\/sw\.js(\?|$)/.test(w.scriptURL))r.unregister();else r.update().catch(()=>{})}catch(e){}})}
+  localStorage.setItem("pbb_limpio",V)}catch(e){}},3000)})}catch(e){}})();</script>
 <script src="mo-filtro.js?v=884"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>/* v973: el iPhone agrandaba la letra al girar a horizontal y no la devolvía al volver a vertical */html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}</style>
@@ -122,7 +135,18 @@ html.arrc #devtag,html.arrc #nvBar,html.arrc #fab,html.arrc #fabb,html.arrc #fab
      (si no, aparecían de golpe después de quitar la pantalla de carga: destellos) */
   var comp=document.readyState!="loading"&&window.__vListo&&cabOK&&fntOK;
   var hay=comp&&(!!document.getElementById("pfix")||!!(document.querySelector("#hk .hk1"))&&!!document.querySelector("#app>*")||(lk&&getComputedStyle(lk).display!="none")||!!lg||!!document.querySelector("#sheet[style*=flex]"));
-  if((hay&&Date.now()-ult>300)||Date.now()-t0>12000){clearInterval(iv);fin()}},60);})();</script>
+  /* v1063: con la app a medio cargar (4G lenta) NUNCA se retira la pantalla de carga: antes, a los 12 s, se quitaba igual y
+     aparecía la pantalla base antigua (cabecera v100, A·O·T, «Planos y esquemas»). Ahora solo se retira con todo cargado;
+     si tarda, avisa de conexión lenta y a los 30 s ofrece Recargar o Reparar dentro de la misma pantalla de carga. */
+  var dt=Date.now()-t0,cargada=document.readyState!="loading";
+  if(!cargada&&dt>10000&&!a.dataset.lenta){a.dataset.lenta=1;try{document.getElementById("arrv").textContent="Cargando · v"+window.__APPV+" · conexión lenta"}catch(e){}}
+  if(!cargada&&dt>30000&&!a.dataset.bot){a.dataset.bot=1;var bx=document.createElement("div");bx.style.cssText="position:absolute;left:0;right:0;top:calc(50% + 50px);display:flex;flex-direction:column;align-items:center;gap:10px";
+   bx.innerHTML='<button type="button" style="font:800 16px -apple-system,sans-serif;padding:11px 22px;border-radius:10px;border:0;background:#f60;color:#fff">Recargar</button><button type="button" style="font:600 14px -apple-system,sans-serif;padding:9px 18px;border-radius:10px;border:1px solid #888;background:transparent;color:#8b93a1">Reparar (borrar caché y recargar)</button>';
+   var go=function(){location.replace(location.pathname+"?v="+Date.now())};bx.children[0].onclick=go;
+   bx.children[1].onclick=function(){var p=[];try{if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!=="pbb-th"}).map(function(x){return caches.delete(x)}))}))}catch(e){}
+    try{if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.update().catch(function(){})}))}))}catch(e){}
+    Promise.all(p).then(go,go)};a.style.pointerEvents="auto";a.appendChild(bx)}
+  if((hay&&Date.now()-ult>300)||(cargada&&dt>12000)){clearInterval(iv);fin()}},60);})();</script>
 <div id="splash"><img src="splash.jpg" alt="TKE MAINTENANCE"><div class="spr"><span class="spv" id="spv"></span><div class="spb"><i id="spi"></i></div><span class="spp" id="spp">0%</span></div></div>
 <script>try{if(/[?&]recupera=1/.test(location.search)||/type=recovery/.test(location.hash))sessionStorage.setItem("pbb_recupera",String(Date.now()))}catch(e){}window.__recupera=(()=>{try{const t=+sessionStorage.getItem("pbb_recupera")||0;return t&&Date.now()-t<15*60000}catch(e){return false}})();</script><script>/* v394: pantalla de carga rápida: dura lo que tarda en cargar la app (5 s de progreso) y la versión solo se muestra
  cuando está confirmada que es la última (window.__vOK), así nunca aparece un número de versión anterior. */

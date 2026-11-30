@@ -5,7 +5,7 @@
      Al guardar un ?v= nuevo se borran las copias anteriores de ese mismo archivo.
    · Imágenes/iconos → caché y refresco en segundo plano. Supabase (API, storage, funciones) no pasa por aquí.
    Además: notificaciones push. */
-const C="pbb-tke-v537"; /* v1051: misma caché (los scripts ya guardados siguen valiendo) */ /* v537: caché nueva → se borra la copia de «index.html» que en realidad era el simulador */
+const C="pbb-tke-v1063"; /* v1063: caché nueva → al activarse se borra TODO lo guardado por versiones anteriores */ /* v1051: misma caché (los scripts ya guardados siguen valiendo) */ /* v537: caché nueva → se borra la copia de «index.html» que en realidad era el simulador */
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==C&&k!=="pbb-th").map(k=>caches.delete(k)));await self.clients.claim()})()));
 /* v656: sin red y sin copia guardada, en vez de una pantalla en blanco (Response.error) se muestra un aviso con «Reintentar» */
@@ -32,13 +32,16 @@ self.addEventListener("fetch", e => {
     const vDe=t=>{const m=/window\.__APPV=(\d+)/.exec(t||"");return m?m[1]:""};
     const guarda=async(c,r)=>{if(r&&r.ok&&r.type!=="opaqueredirect"){const t=await r.clone().text();await c.put("./index.html",new Response(t,{headers:{"Content-Type":"text/html; charset=utf-8"}}));await c.put("./__iv",new Response(vDe(t)))}return r};
     if(q.mode!=="navigate"){e.respondWith((async()=>{const c=await caches.open(C);const u2=q.url+(q.url.includes("?")?"&":"?")+"t="+Date.now();const r=await fetch(u2,{cache:"no-store",credentials:"same-origin"});await guarda(c,r.clone());return r})());return}
-    e.respondWith((async()=>{const c=await caches.open(C);const m=await c.match("./index.html");
-      const red=()=>fetch(q.url+(q.url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store",credentials:"same-origin"}).then(r=>{e.waitUntil(guarda(c,r.clone()));return r});
-      if(m){e.waitUntil((async()=>{try{const v=await fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null);
-         const nv=v?String(v.v).replace(/\D/g,""):"";const ivR=await c.match("./__iv");const iv=ivR?await ivR.text():"";
-         if(nv&&nv!==iv){const r=await fetch("./index.html?t="+Date.now(),{cache:"no-store",credentials:"same-origin"});if(vDe(await r.clone().text())===nv)await guarda(c,r)}}catch(x){}})());
-       return m}
-      try{return await red()}catch(x){return ERR()}})());return}
+    /* v1063: RED PRIMERO. Antes se abría al momento con el index.html guardado, que podía ser de una versión anterior
+       (pantallazos antiguos al arrancar). Ahora se pide siempre el publicado; la copia guardada solo se usa sin cobertura
+       o si la red tarda más de 4 s (y en ese caso la comprobación de version.json de la página recarga a la última). */
+    e.respondWith((async()=>{const c=await caches.open(C);
+      const red=fetch(q.url+(q.url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store",credentials:"same-origin"}).then(async r=>{await guarda(c,r.clone());return r});
+      const m=await c.match("./index.html");
+      if(!m){try{return await red}catch(x){return ERR()}}
+      const r=await Promise.race([red.catch(()=>null),new Promise(res=>setTimeout(()=>res(null),4000))]);
+      if(r&&r.ok)return r;
+      e.waitUntil(red.catch(()=>{}));return m})());return}
   if(mismo&&(f==="version.json"||f==="sw.js"))return;
   const verU=mismo?/[?&]v=\d/.test(u.search):/@\d/.test(u.pathname);
   if(verU){
