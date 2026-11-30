@@ -76,7 +76,7 @@ const croqO=(r,tipo)=>/^E-X/.test(r[3])?{mod:r[0],b1:r[2],b2:r[3],k1:"IN "+r[2],
 function filas(L,tipo){return L.filter(r=>F=="todas"||(F=="rev"?r[6]=="rev":r[6]=="pwa")).map((r,i)=>`<details class="pzr${r[6]=="rev"?" pzrev":""}" data-t="${tipo}" data-i="${L.indexOf(r)}" data-q="${E(NRM([r[0],"bloque "+String(r[1]).split(".")[0],"led "+r[1],"in "+r[2],r[3],bor(r[0],r[2]),r[4],"folio "+r[5],r[6]=="rev"?"revisar campo":"pwa",TIPO[tipo]].join(" ")))}"><summary>
  <span class="pzm">${E(r[0])}<i class="pzbq">bloque ${E(String(r[1]).split(".")[0])}</i><small>LED ${E(r[1])}</small>${(b=>b?`<span class="pzbor">${E(b)}</span>`:"")(bor(r[0],r[2]))}</span>
  <span class="pzb">${tipo=="sol"?"✂️ IN "+E(r[2]):"🔌 "+E(r[2])+" ↔ "+E(r[3])}</span>
- <span class="pzs">${E(r[4])}<small>folio ${r[5]}${r[6]=="rev"?' · <b class="pzrv">⚠️ REVISAR EN CAMPO'+(x=>x?" · "+E(x.id):"")(rcDe(r[0],r[2]))+'</b>':" · en la PWA"}</small></span></summary><div class="pzc"></div></details>`).join("")||`<div class="mu" style="padding:8px">Nada con este filtro.</div>`}
+ <span class="pzs">${E(r[4])}<small>folio ${r[5]}${r[6]=="rev"?' · <b class="pzrv">⚠️ REVISAR EN CAMPO'+(x=>x?" · "+E(x.id):"")(rcDe(r[0],r[2]))+'</b>':" · en la PWA"+(x=>x?' · <b class="pzrv">🔎 '+E(x.id)+'</b>':"")(rcDe(r[0],r[2]))}</small></span></summary><div class="pzc"></div></details>`).join("")||`<div class="mu" style="padding:8px">Nada con este filtro.</div>`}
 /* v1041: «Revisiones pendientes en campo» (docs/revisiones-campo.json, el mismo listado del PDF de Planos). Se va actualizando con cada cambio de croquis. */
 let RC=null;const rcPend=()=>(RC||[]).filter(r=>r.estado=="pendiente");
 const rcDe=(m,b)=>rcPend().find(r=>r.modulo==m&&r.borna==b);

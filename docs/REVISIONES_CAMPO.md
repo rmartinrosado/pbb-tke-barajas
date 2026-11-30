@@ -1,6 +1,6 @@
 # Revisiones en campo · PWA PBB TKE
 
-Pendientes: 12 · Hechas: 0
+Pendientes: 15 · Hechas: 0
 
 ## RC-001 · E-A1 · LED 2.1 · borna 3.1 · PENDIENTE
 - Origen: Cotejo PLC_RCS ↔ esquema rev. J (2026-11-30)
@@ -61,3 +61,18 @@ Pendientes: 12 · Hechas: 0
 - Origen: Tabla de puentes (actuación sin validar) (2026-11-30)
 - Qué pasa: Brazo autonivelador arriba 1 → puente 5.4 ↔ 5.5 (+24 V) (folio 86). Sale de la regla del estado en reposo, sin validar en campo.
 - Qué comprobar: Confirmar con la PBB en servicio el estado del LED y que la actuación saca la pasarela.
+
+## RC-013 · P-A6 · LED 4.1 · borna 7.1 · PENDIENTE
+- Origen: Cotejo PLC_RCS ↔ esquema rev. J (pupitre) (2026-11-30)
+- Qué pasa: PLC_RCS: «PULSADOR LUMINOSO OK RETIRADA PBB» (apagado); rev. J: láser detector de ala DIG OUT 3 «velocidad lenta» (DIN13). Se deja la rev. J. Va con RC-004 (en el PLC_RCS el OK retirada está aquí y E-A9 1.1 es «autorización columna»).
+- Qué comprobar: Qué hay cableado en P-A6 borna 7.1: el pulsador OK retirada PBB (H-S11) o la salida del láser de ala. Pulsar «OK retirada PBB» y ver si se enciende P-A6 mód. 4 LED 1 o E-A9 mód. 1 LED 1.
+
+## RC-014 · P-A6 · LED 4.2 · borna 8.1 · PENDIENTE
+- Origen: Cotejo PLC_RCS ↔ esquema rev. J (pupitre) (2026-11-30)
+- Qué pasa: PLC_RCS: reserva (apagado); rev. J: láser detector de ala DIG OUT 1 «paro» (DIN14, encendido = sin ala). Se deja la rev. J.
+- Qué comprobar: ¿Hay hilo en P-A6 borna 8.1? Si la PBB tiene láser de ala, el LED debe estar encendido sin ala delante.
+
+## RC-015 · P-A6 · LED 2.4 · borna 4.4 · PENDIENTE
+- Origen: Cotejo PLC_RCS ↔ planos PBB 504 (2026-11-30)
+- Qué pasa: PLC_RCS: reserva (apagado); la PWA: bypass AKS E-S7 solo en 504/508 (planos PBB 504), reserva en el resto.
+- Qué comprobar: En 504 o 508: hilo del bypass AKS E-S7 en P-A6 borna 4.4. En otra posición: borna libre.

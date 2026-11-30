@@ -6,9 +6,10 @@ D = json.load(open(os.path.join(AQUI, 'datos.json')))
 CAB = D['cab']; PLC = {m['id']: m for m in D['PLC']}; PL = D['pl']
 E = lambda s: html.escape(str(s if s is not None else ''))
 
-ORDER = ['E-A0', 'E-A1', 'E-A2', 'E-A3', 'E-A4', 'E-A5', 'E-A6', 'E-A7', 'E-A8', 'E-A9', 'E-A10', 'COM']
+ARM = os.environ.get('PLC_ARM', 'E')
+ORDER = ['E-A0', 'E-A1', 'E-A2', 'E-A3', 'E-A4', 'E-A5', 'E-A6', 'E-A7', 'E-A8', 'E-A9', 'E-A10', 'COM'] if ARM == 'E' else ['P-A0', 'P-A1', 'P-A2', 'P-A3', 'P-A4', 'P-A5', 'P-A6']
 SAFE = {'E-A6', 'E-A7', 'E-A8', 'E-A9', 'E-A10'}
-FACE = {'COM': '#f39a2b', 'E-A0': '#f39a2b', 'E-A1': '#ec6fa8', 'E-A2': '#5cc2ec', 'E-A3': '#5cc2ec', 'E-A4': '#7fd36b', 'E-A5': '#26282c',
+FACE = {'P-A0': '#f39a2b', 'P-A1': '#ec6fa8', 'P-A2': '#ec6fa8', 'P-A3': '#5cc2ec', 'P-A4': '#5cc2ec', 'P-A5': '#5cc2ec', 'P-A6': '#5cc2ec', 'COM': '#f39a2b', 'E-A0': '#f39a2b', 'E-A1': '#ec6fa8', 'E-A2': '#5cc2ec', 'E-A3': '#5cc2ec', 'E-A4': '#7fd36b', 'E-A5': '#26282c',
         'E-A6': '#f39a2b', 'E-A7': '#ec6fa8', 'E-A8': '#5cc2ec', 'E-A9': '#5cc2ec', 'E-A10': '#5cc2ec'}
 TIPO = {'COM': 'Comunicación con el pupitre P-A0', 'DI': 'Entradas digitales', 'DO': 'Salidas digitales', 'SDI': 'Entradas de seguridad', 'SDO': 'Salidas de seguridad',
         'AI': 'Entradas analógicas', 'PWR': 'Alimentación módulos de seguridad'}
@@ -50,6 +51,8 @@ def canales(mid):
         v = cab('E-A5', 'US') or {}
         return [[dict(led='PWR', txt=v.get('d', ''), st=1, borna='1.1 · 1.2 · 2.1', code='US / UM', hilo='', folio=v.get('f', ''), kind='PWR')]], 'PWR'
     M = PLC[mid]; t = M['t']; subs = []
+    if t == 'PWR' and ARM == 'P':  # cabecera del pupitre P-A0: un LED por módulo
+        return [[dict(led='%d.1' % (k + 1), txt=sub[0][0], st=sub[0][1], borna='', code='bus' if k == 0 else ('—' if 'Reserva' in sub[0][0] else 'US / UM' if k == 3 else 'UL'), hilo='', folio=(M.get('f') or [''])[k], kind='PWR', nota=NOTA.get((mid, '%d.1' % (k + 1))))] for k, sub in enumerate(M['m'])], 'PWR'
     nIn = nOut = 0
     for k, sub in enumerate(M['m']):
         ch = []
@@ -83,7 +86,7 @@ DEFS = '''<defs><linearGradient id="half" x1="0" x2="1"><stop offset="50%" stop-
 def slice_svg(x, y, w, mid, k, sub, scale=1.0, bornas=True):
     """un submódulo: tapa de color con LED + bornero debajo"""
     s = scale; base = '#f2cf1d' if mid in SAFE else '#4fae58'
-    face = FACE[mid] if not (mid == 'E-A0' and k == 0) else '#26282c'
+    face = FACE[mid] if not ((mid == 'E-A0' and k == 0) or (mid == 'P-A0' and k == 3)) else '#26282c'
     fh = 92 * s; bh = 120 * s
     o = [f'<rect x="{x}" y="{y}" width="{w}" height="{fh+bh}" rx="{3*s}" fill="{base}" stroke="#1b1b1b" stroke-width="{1*s}"/>',
          f'<rect x="{x+3*s}" y="{y+4*s}" width="{w-6*s}" height="{fh-8*s}" rx="{3*s}" fill="{face}" stroke="#0005" stroke-width="{1*s}"/>']
@@ -156,7 +159,8 @@ def conjunto():
         out.append(f'<path d="M{xs+2} {y0+222} v8 h{mw-4} v-8" fill="none" stroke="#9aa3ad" stroke-width="1.5"/>'
                    f'<text x="{xs+mw/2}" y="{y0+246}" font-size="10.5" font-weight="800" text-anchor="middle" fill="#e8eaed">{E(t)}</text>')
         x += gap + 4
-    out.append(f'<text x="{x0}" y="{y0+275}" font-size="11" fill="#aeb4bb">Carril DIN del armario eléctrico (E): módulos estándar en verde (E-A0 … E-A4) · alimentación de seguridades E-A5 (negro) · módulos de seguridad en amarillo (E-A6 … E-A10). LED según el estado en reposo con la PBB en servicio.</text>')
+    if ARM == 'P': out.append(f'<text x="{x0}" y="{y0+275}" font-size="11" fill="#aeb4bb">Carril DIN del pupitre (P): cabecera P-A0 (comunicación con el armario E, alimentaciones P-Q30.1 y P-X92:1 en negro) · salidas P-A1 / P-A2 (rosa) · entradas P-A3 … P-A6 (azul). LED según el estado en reposo con la PBB en servicio.</text>')
+    else: out.append(f'<text x="{x0}" y="{y0+275}" font-size="11" fill="#aeb4bb">Carril DIN del armario eléctrico (E): módulos estándar en verde (E-A0 … E-A4) · alimentación de seguridades E-A5 (negro) · módulos de seguridad en amarillo (E-A6 … E-A10). LED según el estado en reposo con la PBB en servicio.</text>')
     out.append('</svg>')
     return ''.join(out)
 
@@ -195,7 +199,7 @@ def detalle(mid, sc=1.15):
             elif a: act = f'<span class="tg {a[0]}">{E(a[1])}</span>' + (' <small class="rev">revisar en campo</small>' if a[2] == 'rev' else '')
             else: act = '<span class="tg nun">—</span>'
             st = {1: '<b class="on">● enc.</b>', 0: '<b class="off">○ apag.</b>', 2: '<b class="var">◐ varía</b>'}[c['st']]
-            rows.append(f'<tr><td>{E(c["led"])}</td><td class="mono">{E(c.get("borna",""))}</td><td class="mono">{E(c.get("code",""))}</td><td>{E(c["txt"])}{('<div class="rvn">🔎 REVISAR EN CAMPO · ' + E(c['nota']['nota']) + '</div>') if c.get('nota') else ''}</td><td class="mono">{E(c.get("hilo",""))}</td><td>{st}</td><td>{act}</td><td class="mono">{E(c.get("folio",""))}</td></tr>')
+            rows.append(f'<tr><td>{E(c["led"])}</td><td class="mono">{E(c.get("borna",""))}</td><td class="mono">{E(c.get("code",""))}</td><td>{E(c["txt"])}{('<div class="rvn">🔎 REVISAR EN CAMPO · ' + E(c['nota']['id']) + ('' if 'Tabla de puentes' in c['nota']['origen'] else ' · ' + E(c['nota']['nota'])) + '</div>') if c.get('nota') else ''}</td><td class="mono">{E(c.get("hilo",""))}</td><td>{st}</td><td>{act}</td><td class="mono">{E(c.get("folio",""))}</td></tr>')
     nombre = PLC[mid]['n'] if mid in PLC else ('Módulo de comunicación con el pupitre (P-A0)' if mid == 'COM' else TIPO.get(t, ''))
     return f'''<section class="mod"><div class="mh"><span class="tag">{mid}</span><div><h2>{E(nombre)}</h2><small>{E(TIPO.get(t,t))}{(" · " + E(PLC[mid].get("p",""))) if mid in PLC and PLC[mid].get("p") else ""}</small></div></div>
 <div class="mb"><div class="ms">{"".join(svg)}</div><table><thead><tr><th>LED</th><th>Borna</th><th>Código</th><th>Señal</th><th>Hilo</th><th>Reposo</th><th>Actuación para sacar la PBB</th><th>Folio</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>'''
@@ -221,12 +225,15 @@ td{padding:2px 6px;line-height:16px;border-bottom:1px solid #ffffff14;vertical-a
 b.on,b.off,b.var{white-space:nowrap}b.on{color:#3dff72}b.off{color:#8b949e}b.var{color:#ffd23f}.rev{color:#ffb000;font-weight:700}.rvn{margin-top:2px;color:#ffb000;font-weight:800;font-size:10.5px;line-height:13px;white-space:normal}
 .pb{page-break-before:always}.foot{color:#7d848c;font-size:11px;margin-top:6px}'''
 
-HD = lambda t: f'<div class="hd"><div class="bar"></div><div><h1>{t}</h1><small>TKE MAINTENANCE · Passenger Boarding Bridges · PLC armario eléctrico E · módulos E-A0 … E-A10 (rev. J)</small></div></div>'
-body = ['<div class="pg">' + HD('PLC ARMARIO ELÉCTRICO · VISTA DE CONJUNTO'),
+SUB = 'PLC armario eléctrico E · módulos E-A0 … E-A10 (rev. J)' if ARM == 'E' else 'PLC del pupitre P · módulos P-A0 … P-A6 (rev. J)'
+HD = lambda t: f'<div class="hd"><div class="bar"></div><div><h1>{t}</h1><small>TKE MAINTENANCE · Passenger Boarding Bridges · {SUB}</small></div></div>'
+if ARM == 'P':
+    REGLA = REGLA.replace('Ej.: límite giro traslación izquierda H-B3 → E-A3 7.2 → 7.1.', 'Ej.: límite cabina izquierda → P-A6 1.1 → 1.2.').replace('Ej.: bloqueo PBB carro A/A → E-A2 5.1.', 'Ej.: contacto avión derecho C-B51 → P-A5 1.1.').replace('Las salidas (E-A1, E-A6, E-A7) no se puentean.', 'Las salidas (P-A1, P-A2) no se puentean. Los mandos del pupitre (P-A3) no sacan la PBB: si queda pegado se cambia el mando.').replace(' Las bornas .2 de E-A3 no llevan hilo.', '')
+body = ['<div class="pg">' + HD('PLC ARMARIO ELÉCTRICO · VISTA DE CONJUNTO' if ARM == 'E' else 'PLC DEL PUPITRE · VISTA DE CONJUNTO'),
         f'<div class="card">{conjunto()}{leyenda()}</div>', f'<div class="card">{REGLA}</div>',
-        '<div class="foot">Datos de la PWA PBB TKE (cableado rev. J, folios 52–70, tabla de puentes validados). Las marcadas «revisar en campo» salen de la regla del estado en reposo sin actuación validada. Comprobar siempre en campo con el plano antes de actuar.</div></div>']
-GR = [['E-A0'],['E-A1'],['E-A2','E-A3'],['E-A4','E-A5'],['E-A6','E-A7'],['E-A8','E-A9'],['E-A10','COM']]
+        f'<div class="foot">Datos de la PWA PBB TKE (cableado rev. J, folios {"52–70" if ARM == "E" else "72–88"}, tabla de puentes validados). Las marcadas «revisar en campo» salen de la regla del estado en reposo sin actuación validada. Comprobar siempre en campo con el plano antes de actuar.</div></div>']
+GR = [['E-A0'],['E-A1'],['E-A2','E-A3'],['E-A4','E-A5'],['E-A6','E-A7'],['E-A8','E-A9'],['E-A10','COM']] if ARM == 'E' else [['P-A0','P-A1'],['P-A2','P-A3'],['P-A4'],['P-A5'],['P-A6']]
 for i,g in enumerate(GR):
-    body.append('<div class="pg">' + HD('DETALLE DE MÓDULOS · ' + ' · '.join(g)) + ''.join(detalle(m, (1.7 if m in ('E-A0','E-A1') else 2.4) if len(g)==1 else (1.45 if g==['E-A4','E-A5'] else 1.55)) for m in g) + f'<div class="foot">Hoja {i+2} de {len(GR)+1} · LED/borna: bloque k → bornas (2k-1).x y (2k).x · el puente va siempre en el mismo módulo de la entrada.</div></div>')
-open(os.path.join(AQUI, 'plc.html'), 'w').write(f'<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>PLC armario eléctrico · vista de conjunto</title><style>{CSS}</style></head><body>{"".join(body)}</body></html>')
+    body.append('<div class="pg">' + HD('DETALLE DE MÓDULOS · ' + ' · '.join(g)) + ''.join(detalle(m, (1.7 if m in ('E-A0','E-A1') else 2.4) if len(g)==1 else (1.45 if g==['E-A4','E-A5'] else (1.3 if ARM=='P' else 1.55))) for m in g) + f'<div class="foot">Hoja {i+2} de {len(GR)+1} · LED/borna: bloque k → bornas (2k-1).x y (2k).x · el puente va siempre en el mismo módulo de la entrada.</div></div>')
+open(os.path.join(AQUI, 'plc_%s.html' % ARM), 'w').write(f'<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>{"PLC armario eléctrico" if ARM == "E" else "PLC del pupitre"} · vista de conjunto</title><style>{CSS}</style></head><body>{"".join(body)}</body></html>')
 print('ok')

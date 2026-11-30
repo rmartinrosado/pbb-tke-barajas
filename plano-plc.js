@@ -3,10 +3,12 @@
    v1035: avisa del resultado y se reintenta al abrir Planos.
    v1037: el PDF se regenera con tools/plc-pdf/pdf.py cada vez que cambia un croquis de puentes. rev = fecha de esa versión:
           si la copia de Planos es más antigua se sube la nueva. En Planos solo se ve la copia más nueva; un admin borra las viejas.
+   v1042: también «PLC del pupitre · vista de conjunto» (docs/PLC_pupitre_conjunto.pdf, tools/plc-pdf/pdf.py P).
    v1038: también «Revisiones en campo · pendientes» (docs/Revisiones_en_campo_pendientes.pdf, tools/plc-pdf/revisiones.py). ===== */
-(function(){const V="1040",K="pbb_planosApp_"+V;let enCurso=false;
- const DOCS=[{nom:"PLC_armario_electrico_conjunto.pdf",rev:"2026-11-30T11:02:58Z",t:"PLC armario eléctrico · vista de conjunto"},
-             {nom:"Revisiones_en_campo_pendientes.pdf",rev:"2026-11-30T11:03:00Z",t:"Revisiones en campo · pendientes"}];
+(function(){const V="1042",K="pbb_planosApp_"+V;let enCurso=false;
+ const DOCS=[{nom:"PLC_armario_electrico_conjunto.pdf",rev:"2026-11-30T11:41:12Z",t:"PLC armario eléctrico · vista de conjunto"},
+             {nom:"Revisiones_en_campo_pendientes.pdf",rev:"2026-11-30T11:41:12Z",t:"Revisiones en campo · pendientes"},
+             {nom:"PLC_pupitre_conjunto.pdf",rev:"2026-11-30T11:41:12Z",t:"PLC del pupitre · vista de conjunto"}];
  const es=(n,d)=>typeof n=="string"&&n.endsWith("_"+d.nom),deQuien=n=>DOCS.find(d=>es(n,d));
  const aviso=t=>{try{if(typeof msg=="function")msg(t);else console.log(t)}catch(e){}};
  /* solo la copia más nueva de cada documento en las listas de planos */
