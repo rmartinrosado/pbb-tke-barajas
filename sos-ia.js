@@ -129,7 +129,7 @@ function pinta(S){if(!S){Object.values(STM).forEach(x=>pinta(x));return}const bo
   <div class="siav" id="sia_v_${mt}">${s.res.imgs?s.res.imgs.map(u=>`<img src="${u}" alt="Página del PDF">`).join(""):`<div class="mu" style="color:#fff;padding:10px">Preparando la vista…</div>`}</div>${chatHTML(s)}</div>`;return}
  c.innerHTML=`<div class="sia${s.err?" err":""}"><div class="siah"><img src="claude-logo.png" alt=""><span>${s.err?`${mn}: no se ha podido completar la consulta`:`Consultando a ${mt==="def"&&/Gemini/.test(s.motor||"")?"Gemini":mn} en segundo plano`}</span></div>
  <div class="siab"><i style="width:${pc}%"></i></div><div class="siam"><span>${E(s.fase||"")}</span><b>${pc}% · ${seg} s</b></div>
- ${s.err?`<div class="gav" style="margin-top:6px;font-size:13px">${E(s.err)}</div><div class="siabt"><button class="sec" onclick="${mt==="def"?"sosObClaude()":`sosIaPDF('${mt}')`}">Reintentar</button><button class="sec" onclick="sosIaGemini('${mt}')">Gemini AI Studio</button></div>`
+ ${s.err?`<div class="gav" style="margin-top:6px;font-size:13px">${E(s.err)}</div><div class="siabt"><button class="sec" onclick="${mt==="def"?"sosObClaude()":`sosIaPDF('${mt}')`}">Reintentar</button><button class="sec" onclick="sosIaGemini('${mt}')">Gemini AI Studio</button>${mt==="gemini"?`<button class="sec" onclick="sosIaPDF('claude')">Probar con Claude (con coste)</button>`:""}</div>`
  :`<div class="siat">${E(s.vista||"")}</div><div class="siabt"><button class="sec" onclick="sosIaCancela('${mt}')">Cancelar</button></div>`}</div>`}
 /* ---------- v466: preguntas de seguimiento a Claude sobre la misma avería (respuesta en la pantalla) ---------- */
 const mdl=t=>E(t).replace(/^#{1,4}\s*(.+)$/gm,"<b>$1</b>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");

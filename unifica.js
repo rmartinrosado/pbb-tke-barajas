@@ -255,7 +255,10 @@ let envuelto=false;window.__motorSOS="";
 function envuelve(){if(envuelto)return;envuelto=true;const of=window.fetch;
  window.fetch=function(u,o){try{if(window.__motorSOS&&/\/functions\/v1\/consulta-sos(?![\w-])/.test(String(u&&u.url||u))&&o&&typeof o.body=="string"){const b=JSON.parse(o.body);
   if(b&&typeof b=="object"&&!b.motor){b.motor=window.__motorSOS;o=Object.assign({},o,{body:JSON.stringify(b)})}}}catch(e){}return of.call(this,u,o)}}
-window.sosIaPDF=function(motor){motor=motor=="claude"?"claude":"gemini";envuelve();window.__motorSOS=motor;
+window.sosIaPDF=function(motor){motor=motor=="claude"?"claude":"gemini";
+ /* v1031: Claude tiene coste: se avisa SIEMPRE antes de lanzarlo (Gemini, gratis, es el motor por defecto) */
+ if(motor=="claude"){const k=(window.__claveIA||{}).anthropic;if(!confirm(`⚠️ CONSUMO DE CLAUDE\n\nEl análisis con Claude (API de Anthropic) tiene coste por uso${k?" y va a TU cuenta (clave ····"+k+")":""}.\nGemini es gratis.\n\n¿Aceptas lanzar el análisis con Claude?`))return}
+ envuelve();window.__motorSOS=motor;
  document.querySelectorAll("#sheetc .ub3sel .ub3b").forEach(b=>b.classList.toggle("on",b.classList.contains(motor=="claude"?"ub3c":"ub3g")));
  const t=document.getElementById("sr_ob");
  if(t&&!t.value.trim()){const am=((document.getElementById("sr_t")||{}).value||"").trim();if(am)t.value="Analizar la alarma: "+am.replace(/\n+/g," · ")}
