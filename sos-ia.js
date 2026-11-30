@@ -196,7 +196,9 @@ window.sosObClaude=async function(motor){const t=document.getElementById("sr_ob"
  if(!pos){const PS=new Set((typeof POS!="undefined"?POS:[]).map(x=>String(x).toUpperCase()));const m=(ob.toUpperCase().match(/\bT?\d{3}\b/g)||[]).find(x=>PS.has(x));if(m){pos=m;const pe=$("#sr_p");if(pe)pe.value=m}}
  const pideOT=OTRE.test(ob);
  /* v627: solo la OT abierta de esa PBB que sea de la misma avería (sos-otrel.js) */
- const ot=(typeof inc!="undefined"&&Array.isArray(inc)&&pos)?(typeof otRelacionada=="function"?otRelacionada(pos,[ob,al,am].filter(Boolean).join(" · ")):inc.find(x=>String(x.pos).toUpperCase()==pos&&x.estado=="abierta")):null;
+ /* v1032: si el SOS se abrió desde la ficha de una OT («ACTUACIÓN»), el análisis es de ESA OT y su resolución se guarda en ella */
+ const otF=(()=>{try{const id=window.__sosOT;return id?inc.find(x=>x.id==id&&x.estado=="abierta")||null:null}catch(_){return null}})();
+ const ot=otF||((typeof inc!="undefined"&&Array.isArray(inc)&&pos)?(typeof otRelacionada=="function"?otRelacionada(pos,[ob,al,am].filter(Boolean).join(" · ")):inc.find(x=>String(x.pos).toUpperCase()==pos&&x.estado=="abierta")):null);
  const tipo=(ot&&ot.tipo)||"PAS";
  const pregunta=`Contexto: pasarela de embarque PBB ${pos||"(sin indicar)"}${typeof pbbModeloTxt=="function"?pbbModeloTxt(pos):""} del Aeropuerto de Madrid Barajas (TK Elevator). Actuación directa SOS.
 ${ot?`OT abierta: tipo ${ot.tipo||"-"} · Nº de orden CGA ${ot.orden||"-"} · descripción: ${ot.desc||"(sin descripción)"}\n`:""}Alarma activada en la Magelis: ${al||"(no elegida)"}${am?`\nAlarma escrita a mano: ${am}`:""}
@@ -236,12 +238,15 @@ Si algo no se puede confirmar con la documentación, dilo y pide el dato o la me
   for(;;){const {done,value}=await rd.read();if(done)break;txt+=dec.decode(value,{stream:true});
    S.pct=Math.max(S.pct,25+65*(1-Math.exp(-txt.length/7000)));S.vista=txt.split("\n").filter(l=>l.trim()).slice(-2).join("\n").replace(/[#*|`]/g,"").slice(-180);S.fase=`Recibiendo respuesta · ${txt.length} caracteres`;pinta(S)}
   txt=txt.trim();if(txt.length<200)throw new Error("Respuesta vacía o incompleta de Claude. Vuelve a intentarlo.");
-  S.md=txt;S.vista="";avanzaS(S,"Dibujando el croquis de conexión…",90);try{S.croquis=await window.iaCroquis(txt,pos,S.tipo,S.mt);if(!(S.croquis&&S.croquis.nodos&&S.croquis.nodos.length>=2))S.croquis=null}catch(e){S.croquis=null;try{const c=window.croquisLocal&&window.croquisLocal(txt,pos,S.tipo,ob);if(c&&c.nodos&&c.nodos.length>=2){S.croquis=c;avanzaS(S,"Dibujando el croquis de conexión…",91);await new Promise(z=>setTimeout(z,1200))}}catch(x){}}
+  S.md=txt;S.vista="";
+  /* v1032: la resolución se guarda en la OT en cuanto llega el texto (antes solo tras hacer el PDF: si el PDF fallaba, se perdía) */
+  if(S.otId){try{const o=inc.find(x=>x.id==S.otId);if(o){o.resClaude={txt,ts:Date.now(),por:"SOS · "+(S.motor||"IA"),base:[o.desc,o.def,o.com].map(x=>String(x||"").trim()).join(" | ")};sv("pbb_inc",inc);if(typeof render=="function")render()}}catch(_){}}
+  avanzaS(S,"Dibujando el croquis de conexión…",90);try{S.croquis=await window.iaCroquis(txt,pos,S.tipo,S.mt);if(!(S.croquis&&S.croquis.nodos&&S.croquis.nodos.length>=2))S.croquis=null}catch(e){S.croquis=null;try{const c=window.croquisLocal&&window.croquisLocal(txt,pos,S.tipo,ob);if(c&&c.nodos&&c.nodos.length>=2){S.croquis=c;avanzaS(S,"Dibujando el croquis de conexión…",91);await new Promise(z=>setTimeout(z,1200))}}catch(x){}}
   avanzaS(S,"Generando el PDF A4…",94);
   const blob=await haceePdf(S);const url=URL.createObjectURL(blob);
   const d=new Date(),f2=n=>String(n).padStart(2,"0");
   S.res={blob,url,nom:`SOS_PBB${pos||"X"}_${d.getFullYear()}-${f2(d.getMonth()+1)}-${f2(d.getDate())}_${f2(d.getHours())}${f2(d.getMinutes())}.pdf`};
-  if(S.otId){const o=inc.find(x=>x.id==S.otId);if(o){o.resClaude={txt,ts:Date.now(),por:"SOS · "+(S.motor||"Claude"),croquis:S.croquis||undefined};try{sv("pbb_inc",inc)}catch(e){}S.ot=o.orden||o.id}}
+  if(S.otId){const o=inc.find(x=>x.id==S.otId);if(o){o.resClaude={txt,ts:Date.now(),por:"SOS · "+(S.motor||"Claude"),croquis:S.croquis||undefined,base:[o.desc,o.def,o.com].map(x=>String(x||"").trim()).join(" | ")};try{if(typeof render=="function")render()}catch(_){}try{sv("pbb_inc",inc)}catch(e){}S.ot=o.orden||o.id}}
   if(pideOT)S.otProp=propOT(txt,ob,pos,tipo);
   S.pct=100;S.fin=Date.now();pinta(S);msg(`PDF de ${MNOM[S.mt]||"la IA"} listo`);
   memoriza(S).catch(e=>console.warn("memoriza SOS",e));
