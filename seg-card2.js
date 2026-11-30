@@ -78,6 +78,10 @@ html body #app#app .card.ot:has(.ohsubs) .otres .grepc::after,html body #app#app
 html body #app .card.ot .obd>.otcol{float:none!important;display:flex!important;flex-direction:row!important;justify-content:flex-end!important;align-items:center!important;
  gap:10px!important;margin:4px 0 8px!important;width:100%;box-sizing:border-box}
 html body #app .card.ot .obd>.otcol button{width:48px!important;height:44px!important}
+/* v1022: compartir por WhatsApp con el verde original de WhatsApp */
+html body #app#app .card.ot button.gwa,html body #app#app button.gwa{background:#25D366!important;border-color:#25D366!important;color:#fff!important;box-shadow:0 6px 14px -8px #25D366!important}
+html body #app#app .card.ot button.gwa svg,html body #app#app button.gwa svg{color:#fff!important;stroke:#fff!important}
+html body #app#app button.gwa:active{background:#1ebe57!important}
 /* v1020: OT CERRADA: no se edita ni se comparte hasta reabrirla (ficha en amarillo); solo queda la papelera para borrarla */
 html body #app .card.ot.otcer .obd>.otcol{display:none!important}/* v1021: también sin papelera: se borra con «ELIMINAR» */
 html body #app .card.ot .pactrow{clear:none!important}
