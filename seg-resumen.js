@@ -39,14 +39,18 @@ function tiempo(i){
  return{t:`⏱ ${dur(m)}${i.espera?" · en espera":i.hLle?"":" sin llegada"}`,c}}
 /* v1026: «Puente puesto» también cuando la OT LLEVA PUENTE en su primera actuación (puente provisional en el PLC / seguridades),
    aunque la actuación aún no lo escriba; desaparece si la actuación dice que se retiró */
-function lleva(i){try{if(typeof puentesOT=="function"&&(puentesOT(i)||[]).some(p=>p&&!p.suelta))return true}catch(e){}
- try{if(typeof window._croqLista=="function"&&(window._croqLista(i)||[]).some(o=>o&&!o.suelta))return true}catch(e){}
- try{const S=typeof segOT=="function"?segOT(i):null;if(S&&S.sen&&S.sen.length)return true}catch(e){}return false}
+/* v1027: tipo de actuación de campo que lleva la OT: "pte" (puente) o "cor" (soltar y aislar el hilo) */
+function lleva(i){let pte=false,cor=false;
+ try{if(typeof puentesOT=="function")(puentesOT(i)||[]).forEach(p=>{if(!p)return;if(p.suelta)cor=true;else pte=true})}catch(e){}
+ try{if(typeof window._croqLista=="function")(window._croqLista(i)||[]).forEach(o=>{if(!o)return;if(o.suelta)cor=true;else pte=true})}catch(e){}
+ try{const S=typeof segOT=="function"?segOT(i):null;if(S&&S.sen&&S.sen.length)pte=true}catch(e){}
+ return pte?"pte":cor?"cor":""}
 function puente(i){const a=nrm(i.act||"");
- if(/puente/.test(a)){const k=a.lastIndexOf("puente");const tras=a.slice(k);return !/(retir|quit|elimin|desmont)/.test(tras)}
+ if(/puente|soltad|suelt|aislad|aisla/.test(a)){const k=Math.max(a.lastIndexOf("puente"),a.lastIndexOf("hilo"));const tras=a.slice(Math.max(0,k));
+  if(/(retir|quit|elimin|desmont|repuest|reconect|vuelto a conectar)/.test(tras))return "";return /puente/.test(a)?"pte":"cor"}
  return lleva(i)}
 function chips(i){const out=[];
- if(i.estado=="abierta"&&puente(i))out.push(`<span class="orc pte">🔌 Puente puesto</span>`);
+ {const k=i.estado=="abierta"?puente(i):"";if(k=="pte")out.push(`<span class="orc pte">🔌 Puente puesto</span>`);else if(k=="cor")out.push(`<span class="orc pte">✂️ Hilo aislado</span>`)}
  try{if(typeof reincidencias=="function"){const n=reincidencias(i.pos,i.desc,i.id,30).length;if(n)out.push(`<span class="orc rnc">🔁 ${n+1}ª en 30 días</span>`)}}catch(e){}
  const M=Array.isArray(i.medidas)?i.medidas:[];if(M.length){const x=M.filter(m=>m&&m.ok===false).length;out.push(`<span class="orc ${x?"medx":"med"}">📏 ${M.length} medida${M.length>1?"s":""}${x?` · ${x} ✗`:""}</span>`)}
  if(i.resClaude&&String(i.resClaude.txt||"").trim())out.push(`<span class="orc">📄 IA</span>`);
