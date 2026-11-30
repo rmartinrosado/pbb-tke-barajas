@@ -34,9 +34,14 @@ html.otdash #app .card.ot .ohd>span::after{display:none!important}
 #app .card.ot .gblqf:empty{display:none!important}
 /* v1015: la franja roja solo dice «PRIMERA ACTUACIÓN» y la papelera de la actuación pasa a ser una ✕ dentro de la franja, a la derecha */
 #app .card.ot .pactrow{position:relative}
-html body #app#app .card.ot .pact>*{display:none!important}
-html body #app#app .card.ot .pact{display:flex!important;align-items:center!important;justify-content:center!important;min-height:46px!important;padding:8px 44px!important;box-sizing:border-box}
-html body #app#app .card.ot .pact::after{content:"PRIMERA ACTUACIÓN";font:900 15px/1.1 system-ui,-apple-system,sans-serif;letter-spacing:.6px;color:inherit;text-align:center}
+/* v1016: se mantienen la línea de la alarma (debajo) y la flecha; solo cambia el título y se quita el icono */
+html body #app#app .card.ot .pact>.pacti{display:none!important}
+html body #app#app .card.ot .pact{display:flex!important;align-items:center!important;gap:8px!important;min-height:46px!important;padding:8px 44px 8px 14px!important;box-sizing:border-box}
+html body #app#app .card.ot .pact>span:not(.pacti):not(.pactv){flex:1 1 auto;min-width:0;font-size:0!important;display:flex!important;flex-direction:column;align-items:flex-start;gap:3px}
+html body #app#app .card.ot .pact>span:not(.pacti):not(.pactv)::before{content:"PRIMERA ACTUACIÓN";font:900 15px/1.1 system-ui,-apple-system,sans-serif;letter-spacing:.5px}
+html body #app#app .card.ot .pact>span:not(.pacti):not(.pactv)>small{display:block!important;font-size:12.5px!important;line-height:1.25!important}
+html body #app#app .card.ot .pact>span:not(.pacti):not(.pactv)>*:not(small){display:none!important}
+html body #app#app .card.ot .pact>.pactv{flex:none;font-size:22px!important}
 html body #app#app .card.ot .pactrow>button.gbdel{position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;width:32px!important;min-width:32px!important;height:32px!important;
  padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:#ff6b6b!important;z-index:2}
 html body #app#app .card.ot .pactrow>button.gbdel>*{display:none!important}
