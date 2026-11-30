@@ -131,7 +131,7 @@ function guardaOT(S,o){if(!o)return "";const prev=o.iaAct||{};
  try{const s=R.sec,ef=(s.rep||s.diag||s.pri).it.slice(0,6);localStorage.setItem("pc_ia_"+o.id+"_sos",JSON.stringify({t:Date.now(),lector:"Análisis IA del SOS ("+(R.motor||"IA")+")",
   resumen:((s.rep||s.pri||s.diag).it[0]||"").slice(0,300),eficaz:ef,medir:[],pasos:(s.diag?s.diag.it:ef).slice(0,8).map(a=>({accion:a})),comp:R.comp}))}catch(_){}
  o.sosAct={...(o.sosAct||{}),t:new Date().toISOString(),ia:1,ob:(S.obs||"").slice(0,400)};
- if(!o.resClaude&&S.md)o.resClaude={txt:S.md,ts:Date.now(),por:"SOS · "+(S.motor||"IA"),croquis:S.croquis||undefined};
+ if(S.md&&(!o.resClaude||!String(o.resClaude.txt||"").trim()||/^SOS/.test(o.resClaude.por||"")))o.resClaude={txt:S.md,ts:Date.now(),por:"SOS · "+(S.motor||"IA"),croquis:S.croquis||undefined,base:[o.desc,o.def,o.com].map(x=>String(x||"").trim()).join(" | ")};/* v1030 */
  try{sv("pbb_inc",inc)}catch(e){console.warn("sos-ia-rellena",e)}try{if(typeof render=="function")render()}catch(_){}
  const n=o.orden||o.pos;return pAct?`Actuación aceptada y asociada a la OT ${n} · guía de campo actualizada`:`Asociada a la OT ${n} · guía de campo actualizada (la OT ya tenía actuación escrita: no se pisa)`}
 

@@ -164,7 +164,7 @@ function cabSeg(){let v="";try{v=view}catch(e){}const hd0=document.getElementByI
  if(c.previousElementSibling!==hd)c.before(hd);if(!c.classList.contains("conhd"))c.classList.add("conhd");
  const h3=c.querySelector(":scope>h3"),k=c.querySelector(":scope>.spk");
  /* v1006: con la «foto» del Panel (panel9.js) se pintan arriba las MISMAS cajas que en el Panel de control */
- const F=window.__pfSnap;
+ const F=window.__pfSnapGet?window.__pfSnapGet():window.__pfSnap;
  if(F&&F.html){let cs=document.getElementById("pfsnapcss");if(!cs){cs=document.createElement("style");cs.id="pfsnapcss";document.head.appendChild(cs)}
   if(cs.textContent!==F.css)cs.textContent=F.css;
   if(hd.dataset.snap!==F.k){hd.dataset.snap=F.k;hd.dataset.h="";hd.className="segpro snap";hd.innerHTML=F.html;

@@ -48,9 +48,13 @@ function foto(){let v="";try{v=view}catch(e){return}if(v!="dash"||scrollY>2)retu
  ["::before","::after"].forEach(p=>{const ps=getComputedStyle(f,p);if(ps.content&&ps.content!="none"&&ps.display!="none")css.push(`${B}${p}{content:${ps.content}!important;${decl(ps,["height","width","min-height","max-height","min-width","max-width"])};pointer-events:none!important}`)});
  css.push(`${B}{overflow:hidden!important}`,`${B} *::before,${B} *::after{pointer-events:none!important}`);
  const html=[t,k1,k2,k3].map(x=>cl(x).outerHTML).join("");
- const fp={html,css:css.join("\n"),k:html.length+":"+css.length};
- if(!window.__pfSnap||window.__pfSnap.k!==fp.k||window.__pfSnap.css!==fp.css){window.__pfSnap=fp;try{localStorage.setItem("pfSnap",JSON.stringify(fp))}catch(e){}}}
-try{const s=JSON.parse(localStorage.getItem("pfSnap")||"null");if(s&&s.html)window.__pfSnap=s}catch(e){}
+ const md=modo(),fp={html,css:css.join("\n"),k:md+html.length+":"+css.length,md};
+ const prev=SN[md];if(!prev||prev.k!==fp.k||prev.css!==fp.css){SN[md]=fp;window.__pfSnap=fp;try{localStorage.setItem("pfSnap"+md,JSON.stringify(fp))}catch(e){}}}
+/* v1030: una «foto» por modo (claro / oscuro / exterior): en modo claro Seguimiento ya no pinta la caja oscura */
+const modo=()=>{const h=document.documentElement;return (h.classList.contains("lt")?"L":"D")+(h.classList.contains("ext")?"X":"")};
+const SN={};["D","L","DX","LX"].forEach(m=>{try{const s=JSON.parse(localStorage.getItem("pfSnap"+m)||"null");if(s&&s.html)SN[m]=s}catch(e){}});
+try{localStorage.removeItem("pfSnap")}catch(e){}
+window.__pfSnapGet=()=>SN[modo()]||null;window.__pfSnap=SN[modo()]||null;
 let tm=0;const pide=()=>{if(tm)return;tm=setTimeout(()=>{tm=0;foto()},400)};
 const ini=()=>{const a=document.getElementById("app");if(!a)return setTimeout(ini,300);new MutationObserver(pide).observe(a,{childList:true});setInterval(foto,3000);pide()};ini();
 })();
