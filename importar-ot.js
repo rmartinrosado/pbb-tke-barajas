@@ -22,8 +22,10 @@ function fechaTxt(t){const U=NORM(t);let m;
  return ""}
 const turnoTxt=t=>{const U=NORM(t);return /\bNOCHE\b/.test(U)?"Noche":/\bTARDE\b/.test(U)?"Tarde":/\bMANANA\b/.test(U)?"Mañana":""};
 function posDe(s,libre){const U=NORM(s).replace(/\bPBB\s*/g,"");const P=new Map((typeof POS!="undefined"?POS:[]).map(p=>[NORM(p),String(p)]));
- const re=/\b(T\s?\d{1,3}|\d{3})\b/g;let m,pri="";while((m=re.exec(U))){const k=m[1].replace(/\s/g,"");if(P.has(k))return P.get(k);if(!pri)pri=k}return libre?pri:""}
-const posReg=p=>(typeof POS!="undefined"?POS:[]).some(x=>NORM(x)==NORM(p));
+ const re=/\b(T\s?\d{1,3}[AB]?|\d{1,3}[AB]|\d{3})\b/g;let m,pri="";while((m=re.exec(U))){const k=m[1].replace(/\s/g,"");const c=posCanon(k);if(c)return c;if(P.has(k))return P.get(k);if(!pri)pri=k}return libre?pri:""}
+/* v1045: posición tal como está dada de alta: «70B» → «T70B», «t71a» → «T71A» (T123 con letra A/B) */
+const posCanon=p=>{const u=NORM(p).replace(/\s/g,"");if(!u)return "";const L=(typeof POS!="undefined"?POS:[]).map(String),f=k=>L.find(x=>NORM(x)==k);return f(u)||(!/^T/.test(u)&&f("T"+u))||(/^T/.test(u)&&f(u.slice(1)))||""};
+const posReg=p=>!!posCanon(p);
 /* Hoja TKE: Noche 22–06, Mañana 06–14, Tarde 14–22 */
 const turnoHora=h=>{if(!h)return "";const n=+h.slice(0,2);return n>=22||n<6?"Noche":n<14?"Mañana":"Tarde"};
 const limpiaInteg=t=>String(t||"").replace(/\b(INTEGRANTES?|TURNO|FECHA)\b/gi,"").replace(/\b\d{1,2}\s*[\/\.\-]\s*\d{1,2}\s*[\/\.\-]\s*\d{2,4}\b/g,"").replace(/\s*[\/+&]\s*|\s+Y\s+/gi,", ").replace(/^[\s,.:;\-|]+|[\s,.:;\-|]+$/g,"").replace(/\s{2,}/g," ")
@@ -50,7 +52,7 @@ function leeTurno(l){const U=NORM(l);const t=turnoTxt(U);if(!t||/\b[56]\d{5}\b/.
  const tt=tecsDe(l);const resto=limpiaInteg(U.replace(/\b(NOCHE|TARDE|MANANA)\b/g," ").replace(/^\W*\d?\W*/,""));const v=tt.length?tt.join(", "):resto;if(v)R.turnos[t]=v;return true}
 function deLineas(texto){leeCab(texto);const out=[];let ult=null;
  String(texto||"").split(/\r?\n/).forEach(l=>{const L=l.trim();if(!L)return;if(leeTurno(L))return;const sin=L.replace(/\b\d{1,2}[:.]\d{2}\b/g," ").replace(/\b[56]\d{5}\b/g," ");
-  const ini=/^\W*(?:PBB\s*)?(T\s?\d{1,3}|\d{3})\b/i.exec(sin);const pos=(ini&&(ordenDe(L)||/\d{1,2}[:.]\d{2}/.test(L))?ini[1].replace(/\s/g,"").toUpperCase():"")||posDe(sin);
+  const ini=/^\W*(?:PBB\s*)?(T\s?\d{1,3}[AB]?|\d{1,3}[AB]|\d{3})\b/i.exec(sin);const pos=(ini&&(ordenDe(L)||/\d{1,2}[:.]\d{2}/.test(L))?(x=>posCanon(x)||x)(ini[1].replace(/\s/g,"").toUpperCase()):"")||posDe(sin);
   const horas=[...L.matchAll(/\b(\d{1,2})\s*[:.h]\s*(\d{2})\b/g)].map(m=>hh(m[0])).filter(Boolean);
   if(!pos){if(ult&&L.length>3&&!/INTEGRANT|FECHA|TURNO|POSICI.*TIPO/i.test(NORM(L)))ult.desc=(ult.desc?ult.desc+" ":"")+L;return}
   let desc=L.replace(/\bPBB\b/ig,"").replace(new RegExp("\\b"+pos+"\\b"),"").replace(/\b[56]\d{5}\b/,"").replace(/\b\d{1,2}\s*[:.h]\s*\d{2}\b/g,"").replace(/\b(SVGA|SIGMA|PAS|AAA|AAP|AAC|AAR|HZ)\b/i,"").replace(/^[\s\-|·:,;.]+|[\s\-|·:,;]+$/g,"").replace(/\s{2,}/g," ");
@@ -64,7 +66,7 @@ function deRevision(t){const ok=[],mal=[];String(t||"").split(/\r?\n/).forEach((
   ok.push({pos,tipo:tipoOK(c[1])||"PAS",orden:ordenDe(c[2]),hIni:hs[0]||"",hLle:hs[1]||"",hCie:hs[2]||"",desc:c[4]||"",integ:c[5]||""})});return {ok,mal}}
 
 /* v250: correcciones tras la lectura IA · PAS solo cifras (J/S→5, l/I→1, O→0) · fecha nunca futura ni de años atrás · integrantes ajustados a los técnicos dados de alta */
-function posOK(p){let u=String(p||"").toUpperCase().replace(/\s/g,"");if(/^T\d/.test(u))return u;
+function posOK(p){let u=String(p||"").toUpperCase().replace(/\s/g,"");const pc=posCanon(u);if(pc)return pc;if(/^T\d/.test(u))return u;if(/^\d{1,3}[AB]$/.test(u)){const t=posCanon("T"+u);if(t)return t}
  const c=u.replace(/[JS]/g,"5").replace(/[LI|]/g,"1").replace(/O/g,"0").replace(/B/g,"8").replace(/Z/g,"2");return /^[\d\/-]+$/.test(c)?c:u}
 function fechaOK(f){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(f||"");if(!m)return f;const hoyD=new Date(),y=hoyD.getFullYear();let a=+m[1];
  if(a!=y&&a!=y-1)a=y;let d=new Date(a,+m[2]-1,+m[3]);if(d>hoyD&&a==y)a=y-1;return a+"-"+m[2]+"-"+m[3]}
@@ -161,7 +163,7 @@ window.otDescarga=()=>{if(R.ocup){msg("Ya se está leyendo la hoja…");return}
 /* «831» → 08:31 · «1215» → 12:15 · «8.31» → 08:31 */
 window.fmtH=v=>{const t=String(v||"").trim();if(!t)return "";const m=/^(\d{1,2})\D+(\d{2})$/.exec(t);if(m)return hh(m[1]+":"+m[2]);const d=t.replace(/\D/g,"");if(d.length==3||d.length==4)return hh(d.slice(0,-2)+":"+d.slice(-2));return t};
 window.otTu=(t,v)=>{R.turnos[t]=v.trim();R.rows.forEach((o,k)=>{const i=document.querySelector(`#oir${k} input[list="oi_tl"]`);if(i)i.placeholder=integDef(k)||"Los del turno"})};
-window.otC=(k,c,v,re)=>{const o=R.rows[k];if(!o)return;o[c]=c=="pos"?v.toUpperCase().replace(/\s/g,""):v;
+window.otC=(k,c,v,re)=>{const o=R.rows[k];if(!o)return;o[c]=c=="pos"?(x=>posCanon(x)||x)(v.toUpperCase().replace(/\s/g,"")):v;
  if(c=="pos"){const i=document.querySelector(`#oir${k} input[list="oi_pl"]`);if(i)i.classList.toggle("oiw",!!o.pos&&!posReg(o.pos))}
  if(c=="orden"){const i=document.querySelector(`#oir${k} input[maxlength="6"]`);if(i)i.classList.toggle("oiw",!!o.orden&&!/^\d{6}$/.test(o.orden))}
  if(re)pintaFilas();else prev()};
@@ -175,7 +177,7 @@ function prev(){const e=$("#oi_prev");if(!e)return;const ok=R.rows.filter(vale);
 /* v289: pone las OT leídas en la pantalla de revisión (común a foto, archivo y respuesta pegada de Claude) */
 function ponOts(ots,nombre,set){const fs=ots.map(o=>o.fecha).filter(Boolean);if(!R.fecha&&fs.length)R.fecha=fs[0];if(!R.fecha)R.fecha=hoy();
   if(!Object.keys(R.turnos).length&&R.integ&&R.turno)R.turnos[R.turno]=R.integ;
-  R.rows=ots.map(o=>({pos:o.pos,tipo:o.tipo||"PAS",orden:o.orden||"",hIni:o.hIni||"",hLle:o.hLle||"",hCie:o.hCie||"",desc:o.desc||"",integ:"",fecha:o.fecha||""}));
+  R.rows=ots.map(o=>({pos:posCanon(o.pos)||o.pos,tipo:o.tipo||"PAS",orden:o.orden||"",hIni:o.hIni||"",hLle:o.hLle||"",hCie:o.hCie||"",desc:o.desc||"",integ:"",fecha:o.fecha||""}));
   const a=$("#oi_f");if(a)a.value=R.fecha;pintaFilas();
   const av=[];ots.forEach((o,k)=>{const t=[o.hIni,o.hLle,o.hCie].filter(Boolean);for(let j=1;j<t.length;j++)if(t[j]<t[j-1]){av.push(`línea ${k+1}: horas desordenadas`);break}
    if(o.orden&&!/^\d{6}$/.test(o.orden))av.push(`línea ${k+1}: nº OT de ${o.orden.length} cifras`)});
@@ -185,7 +187,7 @@ function ponOts(ots,nombre,set){const fs=ots.map(o=>o.fecha).filter(Boolean);if(
 function promptCl(){const P=(typeof POS!="undefined"?POS:[]).map(String),T=[...new Set(TEC.map(n=>NORM(n).trim()).filter(Boolean))];
  return `Lee esta foto de la hoja TKE de registro de OT (pasarelas PBB, Barajas), escrita a mano. Transcribe EXACTAMENTE lo escrito, fila a fila, sin saltarte ninguna y sin mezclar celdas de filas vecinas.
 Cabecera: FECHA | TURNO (Noche, Mañana, Tarde) | INTEGRANTES (solo nombres de: ${T.join(", ")||"—"}).
-Columnas de la tabla: PAS (posición, 3 cifras o dos como 504/508; posiciones dadas de alta: ${P.join(", ")}) | TIPO (PAS, AAA, AAP, AAC, AAR, HZ, SVGA, Sigma; GUIA = SVGA; SAI = PAS) | NUMERO DE OT (6 cifras, empieza por 59, 60 o 61) | H. INICIO | H. LLEGADA | H. FINAL (HH:MM) | ACTUACION, INCIDENCIA U OBSERVACIONES (transcripción literal; si sigue en otra línea o en el margen, únela a su fila).
+Columnas de la tabla: PAS (posición, 3 cifras o dos como 504/508; en T1-T2-T3 puede llevar letra A o B al final, p. ej. 70B = T70B: no confundas la B con un 8; posiciones dadas de alta: ${P.join(", ")}) | TIPO (PAS, AAA, AAP, AAC, AAR, HZ, SVGA, Sigma; GUIA = SVGA; SAI = PAS) | NUMERO DE OT (6 cifras, empieza por 59, 60 o 61) | H. INICIO | H. LLEGADA | H. FINAL (HH:MM) | ACTUACION, INCIDENCIA U OBSERVACIONES (transcripción literal; si sigue en otra línea o en el margen, únela a su fila).
 Las notas fuera de la tabla no son OT. Si dudas de algo, pon tu mejor lectura y explícalo en "dudas".
 Si en una fila faltan casillas, devuélvela igual con esas casillas en "" (no lo comentes en dudas): lo que importa es leer bien las HORAS y las OBSERVACIONES.
 Si la hoja es «ORDENES DE TRABAJO AVISOS DE 400 HERTZIOS» pon "hoja":"HZ" y "tipo":"HZ" en TODAS las OT (nunca PAS). Cada OT son dos filas: POSICION | S. SERVICIO | FECHA | H. AVISO | H. INICIO | H. FIN | MODELO | MATRICULA | ALARMA | MANGUERAS | CONSUMO | PORTATIL | HORA PORT. y debajo OBSERVACIONES. pos = POSICION; orden = S. SERVICIO; fecha = FECHA de la fila (AAAA-MM-DD); hIni = H. AVISO; hLle = H. INICIO; hCie = H. FIN; desc = OBSERVACIONES + "Modelo … · Matrícula … · Alarma … · Mangueras … · Consumo … · Portátil …" (solo los rellenos) + la nota del pie si la observación lleva una llamada como (X). Integrantes: los NOMBRE de MAÑANA, TARDE y NOCHE.
