@@ -27,6 +27,11 @@ html.otdash #app .card.ot,html.otdash #app .card.ot *{pointer-events:none!import
 html.otdash #app .card.ot .otres,html.otdash #app .card.ot small.ohtim,html.otdash #app .card.ot .ohsubw>.pactt,html.otdash #app .card.ot .obd{display:none!important}
 html.otdash #app .card.ot .ohd>span::after{display:none!important}
 .pacont .gpap{margin:8px 0 0}
+/* v1011: la papelera de la Actuación en la misma línea que la franja «PRIMERA ACTUACIÓN EN CAMPO», a su derecha */
+#app .card.ot .pactrow{display:flex;align-items:stretch;gap:8px;margin:6px 0}
+#app .card.ot .pactrow>.pact{flex:1 1 auto;min-width:0;margin:0!important}
+#app .card.ot .pactrow>button.gbdel{flex:none;width:44px!important;min-width:44px;height:44px!important;padding:0!important;margin:0!important;align-self:center;display:flex;align-items:center;justify-content:center}
+#app .card.ot .gblqf:empty{display:none!important}
 /* v1000: cabecera FIJA de Seguimiento (#seghd): título y contadores copiados de la caja de Seguimiento (que no se toca:
    filtros y botones siguen en ella y se desplazan con las fichas) */
 #seghd{position:-webkit-sticky;position:sticky;top:calc(var(--hkh,0px) + 6px);z-index:4;margin:0 0 8px;padding:10px 10px 8px;border-radius:16px;
@@ -58,6 +63,10 @@ function tiempo(){let d=false;try{d=view=="dash"}catch(e){}document.documentElem
  const tx=t.textContent,cl="ohsub ohtim"+(t.classList.contains("tx")?" tx":t.classList.contains("tw")?" tw":"");
  if(s.textContent!==tx)s.textContent=tx;if(s.className!==cl)s.className=cl;
  if(rp){if(rp.nextElementSibling!==s)rp.after(s)}else if(s.parentNode!==dest)dest.append(s)})}
+const papelera=()=>{document.querySelectorAll("#app .card.ot").forEach(c=>{const p=c.querySelector(".pact"),b=c.querySelector('button[onclick^="delAct("]');
+ if(!p||!b||b.parentElement.classList.contains("pactrow"))return;let r=p.parentElement.classList.contains("pactrow")?p.parentElement:null;
+ if(!r){r=document.createElement("div");r.className="pactrow";p.before(r);r.appendChild(p)}r.appendChild(b)})};
+{let rq=0;new MutationObserver(()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;papelera()})}).observe(document.getElementById("app")||document.body,{childList:true,subtree:true})}
 const marcaVista=()=>{let d=false;try{d=view=="dash"}catch(e){}if(document.documentElement.classList.contains("otdash")!==d)document.documentElement.classList.toggle("otdash",d)};
 new MutationObserver(marcaVista).observe(document.getElementById("app")||document.body,{childList:true});marcaVista();
 let tm=null;new MutationObserver(()=>{if(tm)return;tm=setTimeout(()=>{tm=null;tiempo()},120)}).observe(document.body,{childList:true,subtree:true});
