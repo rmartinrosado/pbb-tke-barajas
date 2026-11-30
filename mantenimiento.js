@@ -216,10 +216,13 @@ function analizaGeo(lines,y0,m0,tipoDef){const L=lines.map(l=>({t:l.text,y:(l.bb
  return {txt:aTexto(por),sueltas:0}}
 function itTxt(x){return `${x.pos} ${x.tipo}${x.hora_ini?` ${x.hora_ini}-${x.hora_fin||""}`:""}${x.ref?` (${x.ref})`:""}${x.notas?` ${x.notas}`:""}`}
 function aTexto(por){return [...por.keys()].sort().map(f=>`${f}: ${por.get(f).map(itTxt).join("; ")}`).join("\n")}
+/* v1064: la hoja de AENA (o la IA al leerla) escribe las posiciones de la T1-T2-T3 sin la «T» («71A/71», «70B/70»),
+   pero en la app están dadas de alta como T71A, T71… Cada parte de 1 o 2 cifras (con letra o sin ella) se pasa a «T»+número. */
+const posT=p=>String(p||"").toUpperCase().replace(/\s+/g,"").split(/([\/\-])/).map(x=>/^\d{1,2}[A-Z]?$/.test(x)?"T"+x:x).join("");
 function canonico(txt){const filas=[],mal=[];String(txt||"").split(/\r?\n/).forEach((l,i)=>{if(!l.trim())return;const m=/^\s*(\d{4}-\d{2}-\d{2})\s*[:|]\s*(.*)$/.exec(l);
   if(!m){mal.push(i+1);return}const items=m[2].includes(";")||/\d{1,2}:\d{2}/.test(m[2])?m[2].split(";"):m[2].split(",");
   items.forEach(it=>{const k=/^\s*(T?\d{1,3}[A-Z]?(?:[\/\-]T?\d{1,3}[A-Z]?)*)\s*(M|S|C)?\b\s*(?:(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})?)?\s*(?:\(([^)]*)\))?\s*(.*)$/i.exec(it);if(!k)return;
-   filas.push({fecha:m[1],pos:k[1].toUpperCase(),tipo:(k[2]||"M").toUpperCase(),hora_ini:k[3]||null,hora_fin:k[4]||null,ref:k[5]?k[5].trim():null,notas:k[6]&&k[6].trim()?k[6].trim():null,origen:"importado"})})});return {filas,mal}}
+   filas.push({fecha:m[1],pos:posT(k[1]),tipo:(k[2]||"M").toUpperCase(),hora_ini:k[3]||null,hora_fin:k[4]||null,ref:k[5]?k[5].trim():null,notas:k[6]&&k[6].trim()?k[6].trim():null,origen:"importado"})})});return {filas,mal}}
 /* ---------- lectura de archivos ---------- */
 function carga(src,ok){return new Promise((res,rej)=>{if(ok()){res();return}const s=document.createElement("script");s.src=src;s.onload=()=>res();s.onerror=()=>rej(new Error("No se pudo cargar "+src));document.head.appendChild(s)})}
 function imgCanvas(file,giro){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const k=Math.min(1,2600/Math.max(im.width,im.height));
