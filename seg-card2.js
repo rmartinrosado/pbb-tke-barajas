@@ -64,6 +64,13 @@ html body #app#app .card.ot .otres .orl .galar::after{content:"ACTUACIÓN"}
 html body #app#app .card.ot .otres .grepc.grepc.grepc{background:color-mix(in srgb,#22c55e 14%,transparent)!important;color:#22c55e!important;border:1.5px solid #22c55e!important;animation:none!important}
 html body #app#app .card.ot .otres .orl .galar{background:#f57c00!important;color:#fff!important;border:0!important}
 html.lt body #app#app .card.ot .otres .grepc.grepc.grepc{color:#15803d!important;border-color:#15803d!important}
+/* v1017: «Puente puesto», «IA», «GUÍA DE CAMPO» y «ACTUACIÓN» en UNA sola línea: misma altura y letra algo menor, ajustada al ancho */
+html body #app#app .card.ot:has(.ohsubs) .otres{flex-wrap:nowrap!important;gap:clamp(3px,1vw,6px)!important}
+html body #app#app .card.ot:has(.ohsubs) .otres .orc:not([data-ort]),html body #app#app .card.ot:has(.ohsubs) .otres .grepc,html body #app#app .card.ot:has(.ohsubs) .otres .orl .galar{
+ flex:0 1 auto!important;min-width:0!important;min-height:0!important;height:auto!important;padding:5px clamp(5px,1.5vw,9px)!important;margin:0!important;
+ font-size:clamp(9.5px,2.6vw,12.5px)!important;line-height:1.15!important;white-space:nowrap!important;overflow:visible!important;letter-spacing:0!important;flex-shrink:0!important;border-radius:999px!important}
+html body #app#app .card.ot:has(.ohsubs) .otres .orc:not([data-ort]) svg,html body #app#app .card.ot:has(.ohsubs) .otres .orc:not([data-ort]) img{width:1.05em!important;height:1.05em!important}
+html body #app#app .card.ot:has(.ohsubs) .otres .grepc::after,html body #app#app .card.ot:has(.ohsubs) .otres .orl .galar::after{font-size:inherit}
 /* v1013: columna de botones (lápiz, papelera de la OT, WhatsApp) en HORIZONTAL arriba a la derecha: sin hueco y textos a todo el ancho */
 html body #app .card.ot .obd>.otcol{float:none!important;display:flex!important;flex-direction:row!important;justify-content:flex-end!important;align-items:center!important;
  gap:10px!important;margin:4px 0 8px!important;width:100%;box-sizing:border-box}
