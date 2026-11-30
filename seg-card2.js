@@ -32,6 +32,23 @@ html.otdash #app .card.ot .ohd>span::after{display:none!important}
 #app .card.ot .pactrow>.pact{flex:1 1 auto;min-width:0;margin:0!important}
 #app .card.ot .pactrow>button.gbdel{flex:none;width:44px!important;min-width:44px;height:44px!important;padding:0!important;margin:0!important;align-self:center;display:flex;align-items:center;justify-content:center}
 #app .card.ot .gblqf:empty{display:none!important}
+/* v1014: la LLAVE pasa a ser «GUÍA DE CAMPO» y el botón de ALARMA «ACTUACIÓN» (naranja), en la misma línea que «Puente puesto» e «IA»
+   (las dos filas de la ficha se unen en una sola que salta de línea si no cabe) */
+#app .card.ot:has(.ohsubs) .otres{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important}
+#app .card.ot:has(.ohsubs) .otres>.orl{display:contents!important}
+#app .card.ot:has(.ohsubs) .otres .pactt,#app .card.ot:has(.ohsubs) .otres .pactt2,#app .card.ot:has(.ohsubs) .otres .sosc{order:0}
+#app .card.ot:has(.ohsubs) .otres .orc{order:1}
+#app .card.ot:has(.ohsubs) .otres .grepc{order:2}
+#app .card.ot:has(.ohsubs) .otres .galar{order:3}
+html body #app#app .card.ot .otres .grepc,html body #app#app .card.ot .otres .orl .galar{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:auto!important;height:auto!important;min-height:0!important;padding:4px 11px!important;margin:0!important;border-radius:999px!important;align-self:center!important;
+ font:800 13px/1.15 system-ui,-apple-system,sans-serif!important;letter-spacing:.3px!important;white-space:nowrap!important;box-shadow:none!important}
+html body #app#app .card.ot .otres .grepc>*,html body #app#app .card.ot .otres .orl .galar>*{display:none!important}
+html body #app#app .card.ot .otres .grepc::after{content:"GUÍA DE CAMPO"}
+html body #app#app .card.ot .otres .orl .galar::after{content:"ACTUACIÓN"}
+html body #app#app .card.ot .otres .grepc.grepc.grepc{background:color-mix(in srgb,#22c55e 14%,transparent)!important;color:#22c55e!important;border:1.5px solid #22c55e!important;animation:none!important}
+html body #app#app .card.ot .otres .orl .galar{background:#f57c00!important;color:#fff!important;border:0!important}
+html.lt body #app#app .card.ot .otres .grepc.grepc.grepc{color:#15803d!important;border-color:#15803d!important}
 /* v1013: columna de botones (lápiz, papelera de la OT, WhatsApp) en HORIZONTAL arriba a la derecha: sin hueco y textos a todo el ancho */
 html body #app .card.ot .obd>.otcol{float:none!important;display:flex!important;flex-direction:row!important;justify-content:flex-end!important;align-items:center!important;
  gap:10px!important;margin:4px 0 8px!important;width:100%;box-sizing:border-box}
