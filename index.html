@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <script>/* v394: versión de esta página + comprobación inmediata con version.json (sin caché) ANTES de mostrar nada.
  Si GitHub ya tiene una versión más nueva, se recarga al momento detrás de la pantalla de carga: nunca se ve una versión anterior. */
-window.__APPV=1057;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
+window.__APPV=1058;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
  try{const sp=new URLSearchParams(location.search);const yaTry=+(sessionStorage.getItem("pbb_vtry")||0);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const v=j?parseInt(String(j.v).replace(/\D/g,""),10):0;
    if(v>window.__APPV&&yaTry!==v){try{sessionStorage.setItem("pbb_vtry",String(v))}catch(e){}
@@ -4762,9 +4762,16 @@ header .hb{align-self:flex-start}
 const APP_VER=window.__APPV||759;/* v394: la versión se cambia en window.__APPV (inicio del <head>) y aquí; y "v" de version.json */
 (function(){const o=cab;cab=function(){o();const h=document.querySelector("header small");if(h&&user)h.textContent=user.email+" · "+rol+" · v"+APP_VER}})();
 (function(){const st=document.createElement("style");st.textContent=`#nvBar{position:fixed;left:8px;right:8px;top:8px;z-index:99999;display:flex;align-items:center;gap:10px;background:#2e9e44;color:#fff;border-radius:10px;padding:10px 12px;box-shadow:0 4px 14px rgba(0,0,0,.3);font:600 15px system-ui,sans-serif}#nvBar span{flex:1}#nvBar button{border:0;border-radius:8px;padding:9px 14px;font:700 15px system-ui,sans-serif;background:#fff;color:#2e9e44}#nvBar .nvx{background:transparent;color:#fff;padding:9px 6px;font-size:18px}`;document.head.appendChild(st)})();
-async function nvActualiza(){try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
- try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update().catch(()=>{})))}}catch(e){}
- location.replace(location.pathname+"?v="+Date.now())}
+/* v1058: «Actualizar» no hacía nada en el iPhone: esperaba a registration.update(), que a veces no termina nunca.
+   Ahora: aviso inmediato, cada paso con un tiempo máximo y la recarga siempre ocurre (como mucho a los 3 s). */
+async function nvActualiza(){const b=document.querySelector("#nvBar button");if(b){b.disabled=true;b.textContent="Actualizando…"}
+ let hecho=false;const go=()=>{if(hecho)return;hecho=true;try{sessionStorage.removeItem("pbb_vtry")}catch(e){}location.replace(location.pathname+"?v="+Date.now())};
+ setTimeout(go,3000);
+ const lim=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
+ try{await lim(fetch("index.html?t="+Date.now(),{cache:"no-store"}),2000)}catch(e){}
+ try{if(window.caches){const ks=await lim(caches.keys(),800)||[];await lim(Promise.all(ks.filter(k=>k!=="pbb-th").map(k=>caches.delete(k))),800)}}catch(e){}
+ try{if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{try{r.update().catch(()=>{})}catch(e){}})).catch(()=>{})}}catch(e){}
+ go()}
 let nvOculta=0;
 /* v295: la comprobación era cada 10 min y solo con la app en primer plano, así que el aviso tardaba o no salía.
    Ahora: cada 60 s, al volver a la app, al recuperar la cobertura y al tocar la pantalla (como mucho una vez cada 20 s).
