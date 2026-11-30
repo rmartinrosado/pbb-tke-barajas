@@ -24,22 +24,20 @@ self.addEventListener("fetch", e => {
       try{const r=await fetch(q.url,{cache:"no-store",credentials:"same-origin"});if(r&&r.ok&&r.type!=="opaqueredirect")c.put(k,r.clone());return r}
       catch(x){const m=await c.match(k);return m||Response.error()}})());return}
   if(q.mode==="navigate"||(mismo&&(f===""||f==="index.html"))){
-    /* v1051: ARRANQUE RÁPIDO y sin «pantallazo» de la versión anterior.
-       Se pregunta primero version.json (unos bytes, máx. 2,5 s):
-       · si la copia guardada de index.html es de esa misma versión («./__iv») → arranca al momento con la copia, sin descargar los 850 kB;
-       · si hay versión nueva (o no hay copia) → se espera al index.html nuevo (máx. 20 s) y no se enseña la copia antigua
-         (antes, con 4G lenta, a los 4 s salía la versión anterior y luego se recargaba);
-       · sin cobertura → la copia guardada.
-       Ya no se borra toda la caché de scripts al cambiar de versión: cada script lleva ?v= y solo se baja lo que cambia. */
+    /* v1053: ARRANQUE INMEDIATO. La app abre al momento con el index.html guardado (sin esperar a la red ni a version.json).
+       Por detrás se mira version.json y, si hay versión nueva, se descarga y se guarda. La página comprueba la versión al
+       empezar (detrás de la pantalla de carga): si es anterior, pide el index.html nuevo (fetch, abajo) y se recarga sin enseñarse.
+       Una petición NO de navegación a index.html (la hace la propia página) va siempre a la red y se guarda. */
+    const vDe=t=>{const m=/window\.__APPV=(\d+)/.exec(t||"");return m?m[1]:""};
+    const guarda=async(c,r)=>{if(r&&r.ok&&r.type!=="opaqueredirect"){const t=await r.clone().text();await c.put("./index.html",new Response(t,{headers:{"Content-Type":"text/html; charset=utf-8"}}));await c.put("./__iv",new Response(vDe(t)))}return r};
+    if(q.mode!=="navigate"){e.respondWith((async()=>{const c=await caches.open(C);const r=await fetch(q.url,{cache:"no-store",credentials:"same-origin"});await guarda(c,r.clone());return r})());return}
     e.respondWith((async()=>{const c=await caches.open(C);const m=await c.match("./index.html");
-      const ivR=await c.match("./__iv");const iv=ivR?await ivR.text():"";
-      let vr=null;try{vr=await Promise.race([fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():null).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),2500))])}catch(x){}
-      vr=vr?vr.trim():null;
-      const red=()=>fetch(q.url,{cache:"no-store",credentials:"same-origin"}).then(r=>{if(r&&r.ok&&r.type!=="opaqueredirect"){const cp=r.clone();e.waitUntil((async()=>{await c.put("./index.html",cp);if(vr)await c.put("./__iv",new Response(vr))})())}return r});
-      if(m&&vr&&iv===vr)return m;
-      if(m&&!vr){try{const r=await Promise.race([red(),new Promise(r=>setTimeout(()=>r(null),4000))]);if(r)return r}catch(x){}return m}
-      try{const r=await Promise.race([red(),new Promise((_,no)=>setTimeout(()=>no(new Error("lento")),20000))]);if(r)return r}catch(x){}
-      return m||ERR()})());return}
+      const red=()=>fetch(q.url,{cache:"no-store",credentials:"same-origin"}).then(r=>{e.waitUntil(guarda(c,r.clone()));return r});
+      if(m){e.waitUntil((async()=>{try{const v=await fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null);
+         const nv=v?String(v.v).replace(/\D/g,""):"";const ivR=await c.match("./__iv");const iv=ivR?await ivR.text():"";
+         if(nv&&nv!==iv){const r=await fetch("./index.html",{cache:"no-store",credentials:"same-origin"});await guarda(c,r)}}catch(x){}})());
+       return m}
+      try{return await red()}catch(x){return ERR()}})());return}
   if(mismo&&(f==="version.json"||f==="sw.js"))return;
   const verU=mismo?/[?&]v=\d/.test(u.search):/@\d/.test(u.pathname);
   if(verU){

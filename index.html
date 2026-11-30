@@ -2,13 +2,15 @@
 <html lang="es"><head><meta charset="utf-8">
 <script>/* v394: versión de esta página + comprobación inmediata con version.json (sin caché) ANTES de mostrar nada.
  Si GitHub ya tiene una versión más nueva, se recarga al momento detrás de la pantalla de carga: nunca se ve una versión anterior. */
-window.__APPV=1052;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
+window.__APPV=1053;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
  try{const sp=new URLSearchParams(location.search);const yaTry=+(sessionStorage.getItem("pbb_vtry")||0);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const v=j?parseInt(String(j.v).replace(/\D/g,""),10):0;
    if(v>window.__APPV&&yaTry!==v){try{sessionStorage.setItem("pbb_vtry",String(v))}catch(e){}
     const go=()=>location.replace(location.pathname+"?v="+Date.now()+(sp.get("recupera")?"&recupera=1":"")+location.hash);
-    /* v1051: ya no se borra toda la caché (los scripts llevan ?v=; el service worker trae el index.html nuevo) */go();return}
-   fin(window.__APPV)}).catch(()=>fin(window.__APPV));setTimeout(()=>fin(window.__APPV),2500)}catch(e){fin(window.__APPV)}});</script>
+    /* v1053: se pide el index.html nuevo (el service worker lo guarda) y se recarga; mientras, la pantalla de carga tapa la versión anterior */
+    Promise.race([fetch("index.html",{cache:"no-store"}).catch(()=>{}),new Promise(r=>setTimeout(r,15000))]).then(go,go);return}
+   fin(window.__APPV)}).catch(()=>fin(window.__APPV));setTimeout(()=>fin(window.__APPV),2500)}catch(e){fin(window.__APPV)}});
+window.__vOK.then(()=>{window.__vListo=true});</script>
 <script src="mo-filtro.js?v=884"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>/* v973: el iPhone agrandaba la letra al girar a horizontal y no la devolvía al volver a vertical */html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}</style>
@@ -110,7 +112,7 @@ setTimeout(function(){try{var b=document.body;if(!b||(b.innerText||"").replace(/
      fondo se retiraba a los 8 s: ahora espera a que TODO esté cargado (readyState complete) y a la cabecera nueva; máx. 30 s */
   /* v1052: basta con que los scripts estén ejecutados (DOM listo); las imágenes terminan de cargar por detrás. Antes se esperaba a
      «complete» (todas las imágenes) y con 4G la pantalla se quedaba en negro varios segundos */
-  var comp=document.readyState!="loading";
+  var comp=document.readyState!="loading"&&window.__vListo;
   var hay=comp&&(!!document.getElementById("pfix")||!!(document.querySelector("#hk .hk1"))&&!!document.querySelector("#app>*")||(lk&&getComputedStyle(lk).display!="none")||!!lg||!!document.querySelector("#sheet[style*=flex]"));
   if((hay&&Date.now()-ult>200)||Date.now()-t0>12000){clearInterval(iv);fin()}},60);})();</script>
 <div id="splash"><img src="splash.jpg" alt="TKE MAINTENANCE"><div class="spr"><span class="spv" id="spv"></span><div class="spb"><i id="spi"></i></div><span class="spp" id="spp">0%</span></div></div>
