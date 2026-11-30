@@ -1,6 +1,6 @@
-# Revisiones pendientes en campo · PWA PBB TKE
+# Revisiones en campo · PWA PBB TKE
 
-Se añaden aquí todas las dudas que hay que comprobar en campo. Estado: pendiente / hecha (con el resultado).
+Pendientes: 12 · Hechas: 0
 
 ## RC-001 · E-A1 · LED 2.1 · borna 3.1 · PENDIENTE
 - Origen: Cotejo PLC_RCS ↔ esquema rev. J (2026-11-30)
