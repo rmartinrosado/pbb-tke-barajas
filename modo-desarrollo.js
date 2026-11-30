@@ -42,6 +42,9 @@ const parchaAlarma=()=>{try{if(typeof llegAudio!="undefined"&&llegAudio&&!llegAu
  const la=$i("llegAl");if(la)la.remove()};
 /* 5) al abrir: modo ADMINISTRADOR */
 let entrado=false;
+/* v1065: antes la app arrancaba en Técnico sin identificar → salía un instante «Identificación obligatoria» y la hoja de turno
+   (pantalla de acceso antigua) hasta que esto pasaba a Administrador. Ahora, con el administrador, se entra directo. */
+try{if(typeof lockUI=="function"&&!lockUI.__dev){const oL=lockUI;lockUI=function(){try{if(!entrado&&!admin&&typeof user!="undefined"&&user&&esAdm()){entrado=true;admin=true;tecnico=false;try{view="dash"}catch(e){}}}catch(e){}return oL.apply(this,arguments)};lockUI.__dev=true}}catch(e){}
 const arranca=()=>{parchaRPC();parchaAdmin();parchaAlarma();
  try{if(!entrado&&typeof user!="undefined"&&user&&esAdm()){entrado=true;if(!admin||view!="dash")aAdmin()}}catch(e){}};
 new MutationObserver(()=>{auto();parchaAlarma()}).observe(document.body,{childList:true,subtree:true});

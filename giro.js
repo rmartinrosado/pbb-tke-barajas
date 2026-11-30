@@ -26,4 +26,21 @@ const recentra=()=>{try{const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA
  if(window.scrollX)window.scrollTo(0,window.scrollY);document.documentElement.scrollLeft=0;document.body.scrollLeft=0;
  document.querySelectorAll("#app,#scr,.wrap").forEach(e=>{if(e.scrollLeft)e.scrollLeft=0})}catch(_){}};
 recentra.w=innerWidth;addEventListener("resize",()=>{gira();if(performance.now()<4000){recentra.w=innerWidth;return}clearTimeout(recentra.t);recentra.t=setTimeout(recentra,350)});addEventListener("orientationchange",()=>setTimeout(recentra,450));addEventListener("orientationchange",()=>setTimeout(gira,250));
+
+/* ===== v1065: GIRO SIN TEMBLOR =====
+   Al rotar, el iPhone lanza varios cambios de tamaño seguidos y la app recoloca cabecera, Panel fijo y botones en varios pasos
+   (120, 400, 900 ms): el Panel de control temblaba. Ahora, mientras dura el giro, una capa del color del fondo tapa la pantalla,
+   sin transiciones ni animaciones, y se retira con un fundido cuando todo está recolocado y quieto. */
+const st=document.createElement("style");st.textContent=`#giroc{position:fixed;inset:-50px;z-index:2147482000;background:#0e1014;pointer-events:none;opacity:0;transition:opacity .22s ease}
+html.lt #giroc{background:#eef0f3}html.girando #giroc{opacity:1;transition:none}
+html.girando *,html.girando *::before,html.girando *::after{transition:none!important;animation-play-state:paused!important}`;document.head.appendChild(st);
+let gW=innerWidth,gT0=0,gTm=null;
+const tapa=()=>{let c=document.getElementById("giroc");if(!c&&document.body){c=document.createElement("div");c.id="giroc";c.setAttribute("aria-hidden","true");document.body.appendChild(c)}
+ document.documentElement.classList.add("girando");gT0=performance.now();clearTimeout(gTm);gTm=setTimeout(destapa,1000)};
+const destapa=()=>{const q=performance.now()-gT0;if(q<950){clearTimeout(gTm);gTm=setTimeout(destapa,950-q);return}
+ requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("girando")))};
+const mira=()=>{if(performance.now()<4000){gW=innerWidth;return}const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
+ if(Math.abs(innerWidth-gW)<60){if(document.documentElement.classList.contains("girando")){clearTimeout(gTm);gTm=setTimeout(destapa,350)}return}gW=innerWidth;tapa()};
+addEventListener("orientationchange",()=>{if(performance.now()>4000){gW=-999;tapa()}});addEventListener("resize",mira);
+try{screen.orientation&&screen.orientation.addEventListener("change",()=>{if(performance.now()>4000)tapa()})}catch(_){}
 })();
