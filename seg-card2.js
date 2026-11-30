@@ -223,3 +223,8 @@ function va(){let v="";try{v=view}catch(e){return}if(v=="dash")mide();else if(v=
 new MutationObserver(()=>va()).observe(document.getElementById("app")||document.body,{childList:true,subtree:true});
 setInterval(va,800);
 })();
+/* v1024: RESOLUCIÓN IA · «Planos y documentación» abre y cierra la lista (antes solo la abría); «Foto PLC» ya abría y cerraba Cámara/Galería */
+(function(){if(typeof planosSheet!="function")return;const o=planosSheet;
+ planosSheet=async function(){const d=document.getElementById("t_docs");if(d&&d.innerHTML.trim()){d.innerHTML="";return}return o.apply(this,arguments)};
+ const o2=typeof opcFoto=="function"?opcFoto:null;
+ if(o2)opcFoto=function(){const t=document.getElementById("t_opc");if(t){const vis=getComputedStyle(t).display!="none";t.style.display=vis?"none":"grid";return}return o2.apply(this,arguments)}})();
