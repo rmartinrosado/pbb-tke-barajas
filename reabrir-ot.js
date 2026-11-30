@@ -21,7 +21,14 @@ html.lt #app .card.ot .otcerr{background:#ffebee;color:#c62828}
  display:flex;align-items:center;justify-content:center;border-radius:10px;border:1.5px solid #2e9e44;background:#2e9e4422;color:#4cd964;cursor:pointer;z-index:3}
 #app .card.ot .otreab svg{width:22px;height:22px;display:block}
 #app .card.ot .otreab:active{transform:translateX(-50%) scale(.92)}
-html.lt #app .card.ot .otreab{background:#e8f5e9;color:#1b7a2f}`;
+html.lt #app .card.ot .otreab{background:#e8f5e9;color:#1b7a2f}
+/* v1009: CERRAR / ABRIR como caja igual que la de «ABIERTA», en su misma columna y justo debajo (rojo, con su candado) */
+#app .card.ot .reabw>.otcerr.otpill,#app .card.ot .reabw>.otreab.otpill{position:absolute!important;left:0!important;right:0!important;top:calc(100% + 7px)!important;bottom:auto!important;
+ transform:none!important;width:auto!important;height:auto!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;
+ background:#d32f2f!important;color:#fff!important;border:0!important;box-shadow:0 4px 12px -6px #d32f2f!important;white-space:nowrap;z-index:3}
+#app .card.ot .reabw>.otpill svg{width:1.05em!important;height:1.05em!important;flex:none}
+#app .card.ot .reabw>.otpill:active{transform:scale(.94)!important}
+html.otdash #app .card.ot .reabw>.otpill.otpill.otpill{display:none!important}`;
 document.head.appendChild(st);
 const puede=()=>{try{return !!(admin||tecnico)}catch(e){return false}};
 function pon(){
@@ -30,12 +37,16 @@ function pon(){
   const id=c.dataset.oid;let o=null;try{o=inc.find(x=>String(x.id)==String(id))}catch(e){}
   const ce=c.querySelector(".row span.ce"),ab=c.querySelector(".row span.ab");
   const orl=c.querySelector(".otres .orl");/* v774: en la línea de 🔌/✂️ y llave, a la derecha */
-  const quiere=!ok||!o?null:o.estado=="cerrada"&&ce?{el:orl||ce,cl:"otreab",ico:CAND,t:"Reabrir OT"}:o.estado=="abierta"&&ab?{el:orl||ab,cl:"otcerr",ico:CERR,t:"Cerrar OT"}:null;
+  const quiere=!ok||!o?null:o.estado=="cerrada"&&ce?{el:ce,cl:"otreab",ico:CAND,t:"Reabrir OT",tx:"ABRIR"}:o.estado=="abierta"&&ab?{el:ab,cl:"otcerr",ico:CERR,t:"Cerrar OT",tx:"CERRAR"}:null;
   c.querySelectorAll(".otreab,.otcerr").forEach(b=>{if(!quiere||b.parentNode!==quiere.el||!b.classList.contains(quiere.cl))b.remove()});
   if(quiere&&orl&&quiere.el===orl){const b0=orl.querySelector(":scope>."+quiere.cl);if(b0){if(orl.lastElementChild!==b0)orl.append(b0);return}}
   if(!quiere||quiere.el.querySelector("."+quiere.cl))return;
   if(quiere.el!==orl)quiere.el.classList.add("reabw");
-  quiere.el.insertAdjacentHTML("beforeend",`<button type="button" class="${quiere.cl}" title="${quiere.t}" aria-label="${quiere.t}" data-reab="${String(id).replace(/"/g,"")}">${quiere.ico}</button>`)})}
+  quiere.el.insertAdjacentHTML("beforeend",`<button type="button" class="${quiere.cl} otpill" title="${quiere.t}" aria-label="${quiere.t}" data-reab="${String(id).replace(/"/g,"")}">${quiere.ico}<span>${quiere.tx}</span></button>`)});
+ /* misma letra, relleno y esquinas que la caja de estado (ABIERTA / CERRADA) */
+ app.querySelectorAll(".reabw>.otpill").forEach(b=>{const s=getComputedStyle(b.parentElement);
+  const v={fontFamily:s.fontFamily,fontSize:s.fontSize,fontWeight:s.fontWeight,letterSpacing:s.letterSpacing,borderRadius:s.borderRadius,padding:s.padding,lineHeight:s.lineHeight};
+  for(const k in v)if(b.style[k]!==v[k])b.style[k]=v[k]})}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".otcerr");if(!b)return;e.stopPropagation();e.preventDefault();
  try{resolver(b.dataset.reab)}catch(x){console.warn("cerrar OT",x)}},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".otreab");if(!b)return;e.stopPropagation();e.preventDefault();
