@@ -78,6 +78,8 @@ html body #app#app .card.ot:has(.ohsubs) .otres .grepc::after,html body #app#app
 html body #app .card.ot .obd>.otcol{float:none!important;display:flex!important;flex-direction:row!important;justify-content:flex-end!important;align-items:center!important;
  gap:10px!important;margin:4px 0 8px!important;width:100%;box-sizing:border-box}
 html body #app .card.ot .obd>.otcol button{width:48px!important;height:44px!important}
+/* v1020: OT CERRADA: no se edita ni se comparte hasta reabrirla (ficha en amarillo); solo queda la papelera para borrarla */
+html body #app .card.ot.otcer .obd>.otcol>.gedit,html body #app .card.ot.otcer .obd>.otcol>.gwa{display:none!important}
 html body #app .card.ot .pactrow{clear:none!important}
 /* v1000: cabecera FIJA de Seguimiento (#seghd): título y contadores copiados de la caja de Seguimiento (que no se toca:
    filtros y botones siguen en ella y se desplazan con las fichas) */
