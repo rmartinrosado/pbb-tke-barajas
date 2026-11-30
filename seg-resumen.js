@@ -50,7 +50,7 @@ function puente(i){const a=nrm(i.act||"");
   if(/(retir|quit|elimin|desmont|repuest|reconect|vuelto a conectar)/.test(tras))return "";return /puente/.test(a)?"pte":"cor"}
  return lleva(i)}
 function chips(i){const out=[];
- {const k=i.estado=="abierta"?puente(i):"";if(k=="pte")out.push(`<span class="orc pte">🔌 Puente puesto</span>`);else if(k=="cor")out.push(`<span class="orc pte">✂️ Hilo aislado</span>`)}
+ {const k=i.estado=="abierta"?puente(i):"";if(k=="pte")out.push(`<span class="orc pte">🔌 Puente puesto</span>`);else if(k=="cor")out.push(`<span class="orc pte">✂️ Soltar hilo</span>`)}
  try{if(typeof reincidencias=="function"){const n=reincidencias(i.pos,i.desc,i.id,30).length;if(n)out.push(`<span class="orc rnc">🔁 ${n+1}ª en 30 días</span>`)}}catch(e){}
  const M=Array.isArray(i.medidas)?i.medidas:[];if(M.length){const x=M.filter(m=>m&&m.ok===false).length;out.push(`<span class="orc ${x?"medx":"med"}">📏 ${M.length} medida${M.length>1?"s":""}${x?` · ${x} ✗`:""}</span>`)}
  if(i.resClaude&&String(i.resClaude.txt||"").trim())out.push(`<span class="orc">📄 IA</span>`);
