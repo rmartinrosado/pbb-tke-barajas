@@ -32,6 +32,16 @@ html.otdash #app .card.ot .ohd>span::after{display:none!important}
 #app .card.ot .pactrow>.pact{flex:1 1 auto;min-width:0;margin:0!important}
 #app .card.ot .pactrow>button.gbdel{flex:none;width:44px!important;min-width:44px;height:44px!important;padding:0!important;margin:0!important;align-self:center;display:flex;align-items:center;justify-content:center}
 #app .card.ot .gblqf:empty{display:none!important}
+/* v1015: la franja roja solo dice «PRIMERA ACTUACIÓN» y la papelera de la actuación pasa a ser una ✕ dentro de la franja, a la derecha */
+#app .card.ot .pactrow{position:relative}
+html body #app#app .card.ot .pact>*{display:none!important}
+html body #app#app .card.ot .pact{display:flex!important;align-items:center!important;justify-content:center!important;min-height:46px!important;padding:8px 44px!important;box-sizing:border-box}
+html body #app#app .card.ot .pact::after{content:"PRIMERA ACTUACIÓN";font:900 15px/1.1 system-ui,-apple-system,sans-serif;letter-spacing:.6px;color:inherit;text-align:center}
+html body #app#app .card.ot .pactrow>button.gbdel{position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;width:32px!important;min-width:32px!important;height:32px!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:#ff6b6b!important;z-index:2}
+html body #app#app .card.ot .pactrow>button.gbdel>*{display:none!important}
+html body #app#app .card.ot .pactrow>button.gbdel::after{content:"✕";font:900 20px/1 system-ui,sans-serif;color:inherit}
+html body #app#app .card.ot .pactrow>button.gbdel:active{background:#ff6b6b33!important}
 /* v1014: la LLAVE pasa a ser «GUÍA DE CAMPO» y el botón de ALARMA «ACTUACIÓN» (naranja), en la misma línea que «Puente puesto» e «IA»
    (las dos filas de la ficha se unen en una sola que salta de línea si no cabe) */
 #app .card.ot:has(.ohsubs) .otres{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important}
