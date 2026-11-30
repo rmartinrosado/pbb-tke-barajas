@@ -216,9 +216,13 @@ AJUSTA LA RESOLUCIÓN con estos datos: descarta lo que ya queda comprobado, conc
    const o=inc.find(x=>x.id==id);if(!o)throw new Error("La OT ya no existe");
    o.resClaude={txt,ts:Date.now(),por:J.motor||"Claude",base:[o.desc,o.def,o.com].map(x=>String(x||"").trim()).join(" | ")};sv("pbb_inc",inc);
    J.pct=100;J.fin=Date.now();pbar();
-   ab.add(id);const s=$("#t_sel");if(s&&s.value==id)closeSheet();render();msg(`Resolución lista en la OT ${o.orden||""}`);
-   setTimeout(()=>{try{const b=[...document.querySelectorAll("#app .rcBox")].find(x=>(x.getAttribute("ontoggle")||"").includes("'"+id+"'"));
-    if(b){b.open=true;const c=b.closest(".card");if(c&&c.classList.contains("ot"))c.classList.add("oab");b.scrollIntoView({behavior:"smooth",block:"start"})}}catch(e){}},120)}
+   ab.add(id);const s=$("#t_sel");if(s&&s.value==id)closeSheet();
+   /* v1025: la resolución se presenta en SEGUIMIENTO OT, con la ficha de la OT desplegada y abierta la caja de la IA
+      (en el Panel de control las fichas son solo de consulta y la caja no se veía) */
+   const vaSeg=s&&s.value==id;let vv="";try{vv=view}catch(e){}
+   if(vaSeg&&vv!="track"){try{go("track")}catch(e){render()}}else render();msg(`Resolución lista en la OT ${o.orden||""}`);
+   setTimeout(()=>{try{if(vaSeg){const cc=document.querySelector('#app .card.ot[data-oid="'+id+'"]');if(cc&&!cc.classList.contains("oab")){const hh=cc.querySelector(".ohd");hh&&hh.click()}}}catch(e){}try{const b=[...document.querySelectorAll("#app .rcBox")].find(x=>(x.getAttribute("ontoggle")||"").includes("'"+id+"'"));
+    if(b){b.open=true;const c=b.closest(".card");if(c&&c.classList.contains("ot"))c.classList.add("oab");b.scrollIntoView({block:"start"});const hd=document.getElementById("seghd");const off=(hd?hd.getBoundingClientRect().bottom:0)+8;const rb=b.getBoundingClientRect().top;if(rb<off)scrollBy(0,rb-off)}}catch(e){}},vaSeg?450:120)}
   catch(e){J.esperando=false;J.fin=Date.now();J.err=e&&e.name=="AbortError"?"Consulta cancelada.":String((e&&e.message)||e);pbar()}
   finally{clearInterval(tic);try{wl&&wl.release()}catch(e){}}}
  window.rcConsulta=rcConsulta;
