@@ -1,0 +1,7 @@
+# Croquis PDF del PLC del armario eléctrico (E-A0 … E-A10)
+
+Regla: **cada vez que cambie un croquis de puentes** (cableado.js / cableado-revj.js, puentes-lista.js, puentes-planos.js o el `PLC` de index.html):
+
+1. `python3 tools/plc-pdf/pdf.py` → regenera `docs/PLC_armario_electrico_conjunto.pdf` con los datos actuales de la PWA.
+2. En `plano-plc.js` poner `REV` (fecha UTC de ahora) y `V` (versión nueva) y subir la versión de la app.
+3. Al abrir la PWA un técnico/admin, la copia nueva se sube a Planos; en la lista solo se ve la más nueva y un admin borra las viejas.
