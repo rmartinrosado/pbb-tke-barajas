@@ -58,7 +58,15 @@ function pon(){
  /* misma letra, relleno y esquinas que la caja de estado (ABIERTA / CERRADA) */
  app.querySelectorAll(".reabw>.otacc>.otpill").forEach(b=>{const s=getComputedStyle(b.parentElement.parentElement);
   const v={fontFamily:s.fontFamily,fontSize:s.fontSize,fontWeight:s.fontWeight,letterSpacing:s.letterSpacing,borderRadius:s.borderRadius,padding:s.padding,lineHeight:s.lineHeight};
-  for(const k in v)if(b.style[k]!==v[k])b.style[k]=v[k]})}
+  for(const k in v)if(b.style[k]!==v[k])b.style[k]=v[k]});
+ /* v1054: la columna CERRAR/ABRIR · ELIMINAR va en posición absoluta y se salía por abajo del recuadro de la OT:
+    el recuadro crece lo justo para contenerla (con el mismo margen que arriba) */
+ requestAnimationFrame(()=>app.querySelectorAll(".card.ot").forEach(c=>{const acc=c.querySelector(".reabw>.otacc");
+  if(c.dataset.pb0===undefined)c.dataset.pb0=parseFloat(getComputedStyle(c).paddingBottom)||0;const pb0=+c.dataset.pb0;
+  if(!acc||!acc.offsetParent){if(c.style.paddingBottom)c.style.removeProperty("padding-bottom");return}
+  const cur=parseFloat(getComputedStyle(c).paddingBottom)||0,cr=c.getBoundingClientRect(),ar=acc.getBoundingClientRect();
+  const base=cr.bottom-cur;const need=Math.max(pb0,Math.ceil(ar.bottom-base)+Math.max(10,pb0));
+  if(Math.abs(need-cur)>1)c.style.setProperty("padding-bottom",need+"px","important")}))}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".otcerr");if(!b)return;e.stopPropagation();e.preventDefault();
  try{resolver(b.dataset.reab)}catch(x){console.warn("cerrar OT",x)}},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".otreab");if(!b)return;e.stopPropagation();e.preventDefault();
