@@ -113,7 +113,9 @@ function bloqueAlarma(A){const [ic,t0,s]=EST[A.est=="ok"&&A.cod.length>1?"okn":A
  h+=A.cod.map(cajaAl).join("");
  /* v813: simulaciones y croquis de la guía de campo de los elementos que intervienen, tras las cajas rojas (005 → almena) */
  /* v816: el croquis del puente provisional (según planos) justo después de las cajas rojas, antes de la simulación */
- if(A.cod.length){try{const S=sacarHTML(A);if(S&&S.croH)h+=`<div class="rcscro svcroal">${S.croH}</div>`}catch(e){}}
+ /* v1062: con la alarma VALIDADA no se repite aquí el croquis del puente provisional: ya está en la PRIMERA ACTUACIÓN de campo */
+ if(A.cod.length&&A.est!="ok"){try{const S=sacarHTML(A);if(S&&S.croH)h+=`<div class="rcscro svcroal">${S.croH}</div>`}catch(e){}}
+ else if(A.cod.length){try{const S=sacarHTML(A);if(S&&S.croH)h+=`<div class="svnopu">🔌 El puente provisional de esta alarma está en la <b>PRIMERA ACTUACIÓN</b> de campo${window.__sosOT?" (caja roja de la ficha de la OT)":" (1 · SACAR EN SERVICIO YA)"}.</div>`}catch(e){}}
  if(A.cod.length&&typeof rcsCroGuia=="function")h+=rcsCroGuia(A.cod.map(z=>z.x));
  /* v704: componentes de campo que intervienen (según planos), igual que al elegir la alarma */
  if((A.I||[]).length&&A.cod.length&&typeof rcsBloqueInterv=="function")h+=rcsBloqueInterv(A.cod[0].x,A.I,A.cod.length>1);
@@ -153,7 +155,8 @@ function fichaPlanos(r,A){const id=String(r[0]),I=A.Ic||A.I||[];const me=I.find(
   <button type="button" class="pri svfpi" onclick="event.stopPropagation();sosIncPend('${E(id)}')">➕ Incorporar ${E(id)} al catálogo</button></div>`}
 window.sosIncPend=function(id){if(typeof abreComp!="function")return;abreComp();setTimeout(()=>{const q=document.getElementById("cn_q");if(q){q.value=id;q.dispatchEvent(new Event("input",{bubbles:true}))}
  if(typeof msg=="function")msg("Pulsa 📷 junto a "+id+" y haz la foto de su placa")},120)};
-(function(){const st=document.createElement("style");st.textContent=`.svfpc{display:block!important}.svfpb{margin-top:6px;font-size:12.5px;line-height:1.35}
+(function(){const st=document.createElement("style");st.textContent=`.svnopu{margin:8px 0;padding:8px 10px;border-radius:10px;border:1px dashed #ff7a1a88;font-size:13px;color:var(--mu,#aeb4bb)}
+.svfpc{display:block!important}.svfpb{margin-top:6px;font-size:12.5px;line-height:1.35}
 .svfp{display:grid;grid-template-columns:86px 1fr;gap:6px;padding:3px 0;border-top:1px dashed color-mix(in srgb,var(--tx,#888) 25%,transparent)}.svfp>.svfpk{font-weight:800;opacity:.75}.svfpv{min-width:0}
 .svfpf{margin-top:6px;font-size:12px;color:#f2b705}.svfpi{width:100%;margin:8px 0 0!important;padding:9px!important;font-size:14px}`;document.head.appendChild(st)})();
 /* ---------- v900: VARIOS ELEMENTOS EN SERIE EN EL MISMO CANAL (p. ej. IT-S2 / IT-S3, FC de inclinación superior e inferior) ----------
@@ -288,7 +291,9 @@ function ponSacar(A,res){const b1=res.querySelector(".ubb1");if(!b1||!A.cod.leng
  b1.querySelectorAll(".svsac,.svcro,details.svtxt").forEach(x=>{if(x.matches("details.svtxt"))[...x.childNodes].forEach(c=>{if(c.tagName!="SUMMARY")b1.appendChild(c)});x.remove()});
  const S=sacarHTML(A);if(!S)return;
  const resto=[...b1.childNodes].filter(n=>!(n.nodeType==3&&!n.textContent.trim()));
- const d=document.createElement("div");d.innerHTML=S.croH+S.cardH;const nuevos=[...d.childNodes];
+ /* v1062: desde la ficha de una OT (su primera actuación ya enseña el croquis) y con la alarma validada, sin croquis repetido */
+ const sinCro=A.est=="ok"&&!!window.__sosOT;
+ const d=document.createElement("div");d.innerHTML=(sinCro?"":S.croH)+S.cardH;const nuevos=[...d.childNodes];
  /* lo propuesto por el texto mezclado queda plegado debajo (el croquis de texto se sustituye por el de planos) */
  if(resto.length){const det=document.createElement("details");det.className="ubfold svtxt";det.innerHTML="<summary>Más indicaciones según el texto (complementarias)</summary>";
   resto.forEach(n=>{if(S.croH&&n.classList&&n.classList.contains("ubcro"))n.remove();else det.appendChild(n)});if(det.childNodes.length>1)b1.appendChild(det)}
