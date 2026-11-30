@@ -117,8 +117,8 @@ AJUSTA LA RESOLUCIÓN con estos datos: descarta lo que ya queda comprobado, conc
   if(cb&&document.getElementById("rcMot"))cb.style.setProperty("display","none","important");
   if(cb&&!document.getElementById("rcMot")){cb.style.setProperty("display","none","important");const m=document.createElement("div");m.id="rcMot";m.className="rcMot";
    m.innerHTML=`<div class="rcMotT">Selecciona el motor de búsqueda (IA)</div><div class="rcMotG">
-    <button type="button" class="rcMotB" data-m="gemini" onclick="rcMotor('gemini')">${GEM}<b>Gemini IA</b><i></i></button>
-    <button type="button" class="rcMotB" data-m="claude" onclick="rcMotor('claude')"><img src="claude-logo.png" alt=""><b>Claude IA</b><i></i></button></div>`;
+    <button type="button" class="rcMotB" data-m="gemini" onclick="rcMotor('gemini')">${GEM.replace(/rcGg/g,"rcGg"+(++window.__rcG||(window.__rcG=1)))}<span class="rcMotN"><b>GEMINI</b><small>GRATIS</small></span><i></i></button>
+    <button type="button" class="rcMotB" data-m="claude" onclick="rcMotor('claude')"><img src="claude-logo.png" alt=""><span class="rcMotN"><b>CLAUDE</b><small>CON COSTE</small></span><i></i></button></div>`;
    cb.insertAdjacentElement("beforebegin",m)}}catch(e){}return r};
  const GEM=`<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><defs><linearGradient id="rcGg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285f4"/><stop offset=".45" stop-color="#9b72cb"/><stop offset=".75" stop-color="#d96570"/><stop offset="1" stop-color="#f2a93b"/></linearGradient></defs><path fill="url(#rcGg)" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z"/></svg>`;
  let MOT=null,MOTt=0;
@@ -373,6 +373,20 @@ input.rcDf{display:block;width:100%;margin:5px 0 2px;padding:7px 9px!important;f
 .rcMotB i{flex:none;width:18px;height:18px;border-radius:50%;border:2.5px solid #c8602a}
 .rcMotB[data-m=claude] i{border-color:#9aa0a6}
 #sheetc button.rcMotB.on{border-color:#1b5e20!important}.rcMotB.on i{background:radial-gradient(circle,#1b5e20 45%,transparent 50%);border-color:#1b5e20!important}
+/* v1023: botones de los motores IA reconstruidos con el tema de la PWA: logo, nombre y coste a la vista */
+html body #sheet #sheetc .rcMot{background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,var(--tkor,#ff7a1a),var(--tkpu,#9b3dff) 55%,#1e88e5) border-box!important;border:1.5px solid transparent!important;border-radius:16px!important;padding:12px!important}
+html body #sheet #sheetc .rcMotT{color:var(--mu)!important;font:800 11px/1.2 var(--tkmo,ui-monospace,monospace)!important;letter-spacing:1.6px!important;text-transform:uppercase;margin:0 0 10px!important}
+html body #sheet #sheetc button.rcMotB{display:flex!important;align-items:center!important;gap:10px!important;min-height:64px!important;padding:10px 12px!important;border-radius:14px!important;
+ background:color-mix(in srgb,var(--bg) 70%,var(--card))!important;color:var(--tx)!important;border:2px solid color-mix(in srgb,var(--tx) 16%,transparent)!important;box-shadow:none!important}
+html body #sheet #sheetc button.rcMotB svg{width:34px!important;height:34px!important;flex:none}
+html body #sheet #sheetc button.rcMotB img{width:34px!important;height:34px!important;flex:none;border-radius:8px}
+html body #sheet #sheetc button.rcMotB .rcMotN{flex:1;min-width:0;display:flex!important;flex-direction:column;align-items:flex-start;gap:3px;text-align:left}
+html body #sheet #sheetc button.rcMotB .rcMotN b{display:block!important;color:var(--tx)!important;-webkit-text-fill-color:currentColor!important;font:900 clamp(13px,4vw,16px)/1 var(--tkmo,ui-monospace,monospace)!important;letter-spacing:1.2px!important;white-space:nowrap;opacity:1!important;visibility:visible!important}
+html body #sheet #sheetc button.rcMotB .rcMotN small{display:block!important;font:800 10.5px/1 var(--tkmo,ui-monospace,monospace)!important;letter-spacing:1px!important;color:#22c55e!important;-webkit-text-fill-color:currentColor!important;white-space:nowrap}
+html body #sheet #sheetc button.rcMotB[data-m=claude] .rcMotN small{color:#ff9a3c!important}
+html body #sheet #sheetc button.rcMotB i{flex:none;width:20px!important;height:20px!important;border-radius:50%!important;border:2.5px solid color-mix(in srgb,var(--tx) 40%,transparent)!important;background:none!important}
+html body #sheet #sheetc button.rcMotB.on{border-color:var(--tkor,#ff7a1a)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--tkor,#ff7a1a) 25%,transparent)!important}
+html body #sheet #sheetc button.rcMotB.on i{border-color:var(--tkor,#ff7a1a)!important;background:radial-gradient(circle,var(--tkor,#ff7a1a) 45%,transparent 50%)!important}
 #sheetc button.rcBtn{display:flex!important;align-items:center;justify-content:center;width:100%;padding:12px!important}
 .rcBtnW{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:14px;padding:12px 22px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .rcBtnW img{height:40px;width:auto;display:block}
