@@ -28,7 +28,7 @@ html.otdash #app .card.ot .otres,html.otdash #app .card.ot small.ohtim,html.otda
 html.otdash #app .card.ot .ohd>span::after{display:none!important}
 .pacont .gpap{margin:8px 0 0}
 /* v1011: la papelera de la Actuación en la misma línea que la franja «PRIMERA ACTUACIÓN EN CAMPO», a su derecha */
-#app .card.ot .pactrow{display:flex;align-items:stretch;gap:8px;margin:6px 0}
+#app .card.ot .pactrow{display:flex;align-items:stretch;gap:8px;margin:8px 0 6px;clear:both;width:100%;box-sizing:border-box}
 #app .card.ot .pactrow>.pact{flex:1 1 auto;min-width:0;margin:0!important}
 #app .card.ot .pactrow>button.gbdel{flex:none;width:44px!important;min-width:44px;height:44px!important;padding:0!important;margin:0!important;align-self:center;display:flex;align-items:center;justify-content:center}
 #app .card.ot .gblqf:empty{display:none!important}
