@@ -39,6 +39,11 @@ html.otdash #app .card.ot .ohd>span::after{display:none!important}
 #app>.card.segpro.conhd>.spt.f{margin:0 0 6px!important}
 #app>.card.segpro.conhd .bqw{margin:0 0 6px!important}#app>.card.segpro.conhd #bq_res:empty{display:none!important}
 #app>.card.segpro.conhd .grid label{margin-top:4px!important}
+html body #app #seghd#seghd.snap .tkled.tkled.l0{background:#6b7280!important;box-shadow:none!important;animation:none!important;opacity:.8!important}
+html body #app #seghd#seghd.snap .tkled.tkled.lg{background:#22c55e!important;box-shadow:0 0 8px 2px #22c55eaa!important;animation:sgLed 1s steps(1,end) infinite!important}
+html body #app #seghd#seghd.snap .tkled.tkled.lr{background:#ef4444!important;box-shadow:0 0 8px 2px #ef4444aa!important;animation:none!important;opacity:1!important}
+html body #app #seghd#seghd.snap .tkled.tkled.ly{background:#eab308!important;box-shadow:0 0 8px 2px #eab308aa!important;animation:sgLed 1s steps(1,end) infinite!important}
+@keyframes sgLed{50%{opacity:.15}}
 #seghd .spk{margin:6px 0 4px!important}#seghd .spk>div{padding:6px 4px!important}`;
 document.head.appendChild(st);
 
@@ -102,7 +107,9 @@ function cabSeg(){let v="";try{v=view}catch(e){}const hd0=document.getElementByI
   if(hd.dataset.snap!==F.k){hd.dataset.snap=F.k;hd.dataset.h="";hd.className="segpro snap";hd.innerHTML=F.html;
    const w=document.createTreeWalker(hd,NodeFilter.SHOW_TEXT);let x;while((x=w.nextNode()))if(/panel\s+de\s+control/i.test(x.nodeValue))x.nodeValue=x.nodeValue.replace(/panel\s+de\s+control/i,"SEGUIMIENTO OT")}
   const num=s=>{const b=k&&k.querySelector(s+">b");return b?b.textContent:"00"};const ks=hd.querySelectorAll(".kpi");
-  [".a",".c",".e"].forEach((s,j)=>{const b=ks[j]&&ks[j].querySelector(":scope>b");const v=num(s);if(b&&b.textContent!==v)b.textContent=v});
+  [".a",".c",".e"].forEach((s,j)=>{const b=ks[j]&&ks[j].querySelector(":scope>b");const v=num(s);if(b&&b.textContent!==v)b.textContent=v;
+   /* v1007: pilotos como en el Panel: 0 gris · abiertas verde parpadeando · cerradas rojo fijo · espera amarillo parpadeando */
+   const l=ks[j]&&ks[j].querySelector(".tkled");if(l){const on=(parseInt(v,10)||0)>0,cl=on?["lg","lr","ly"][j]:"l0";["lg","lr","ly","l0"].forEach(c=>{if(l.classList.contains(c)!==(c===cl))l.classList.toggle(c,c===cl)})}});
   const d=new Date(),D=["dom","lun","mar","mié","jue","vie","sáb"],p2=x=>String(x).padStart(2,"0");
   const f1=hd.querySelector(".dpf"),f2=hd.querySelector(".dph");const a1=`${D[d.getDay()]} ${p2(d.getDate())}/${p2(d.getMonth()+1)}`,a2=`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
   if(f1&&f1.textContent!==a1)f1.textContent=a1;if(f2&&f2.textContent!==a2)f2.textContent=a2;

@@ -40,7 +40,7 @@ function foto(){let v="";try{v=view}catch(e){return}if(v!="dash"||scrollY>2)retu
  if(!t||!k1||!k2||!k3)return;let n=0;const css=[];const B="html body #app #seghd#seghd.snap";
  const pse=(s,k)=>["::before","::after"].forEach(p=>{const ps=getComputedStyle(s,p);if(ps.content&&ps.content!="none"&&ps.display!="none")css.push(`${B} .${k}${p}{content:${ps.content}!important;${decl(ps)}}`)});
  const cl=s=>{const c=s.cloneNode(false);if(c.removeAttribute){c.removeAttribute("id");c.removeAttribute("onclick");c.removeAttribute("style")}
-  if(s.nodeType===1){const k="pfs"+(n++);c.setAttribute("class",((s.getAttribute("class")||"")+" "+k).trim());css.push(`${B} .${k}{${decl(getComputedStyle(s))}}`);pse(s,k)}
+  if(s.nodeType===1){const k="pfs"+(n++);c.setAttribute("class",((s.getAttribute("class")||"")+" "+k).trim());css.push(`${B} .${k}{${decl(getComputedStyle(s),s.classList&&s.classList.contains("tkled")?["opacity","animation-name","animation-duration","animation-timing-function","animation-iteration-count","animation-delay","animation-direction","background-color","box-shadow"]:null)}}`);pse(s,k)}
   s.childNodes.forEach(x=>{if(x.nodeType===1||x.nodeType===3)c.appendChild(x.nodeType===3?x.cloneNode():cl(x))});return c};
  const cf=getComputedStyle(f);css.unshift(`${B}{${decl(cf,SKIPC)};position:-webkit-sticky!important;position:sticky!important;display:grid!important}`);
  ["::before","::after"].forEach(p=>{const ps=getComputedStyle(f,p);if(ps.content&&ps.content!="none"&&ps.display!="none")css.push(`${B}${p}{content:${ps.content}!important;${decl(ps)}}`)});
