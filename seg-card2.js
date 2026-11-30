@@ -64,6 +64,9 @@ html body #app#app .card.ot .otres .orl .galar::after{content:"ACTUACIÓN"}
 html body #app#app .card.ot .otres .grepc.grepc.grepc{background:color-mix(in srgb,#22c55e 14%,transparent)!important;color:#22c55e!important;border:1.5px solid #22c55e!important;animation:none!important}
 html body #app#app .card.ot .otres .orl .galar{background:#f57c00!important;color:#fff!important;border:0!important}
 html.lt body #app#app .card.ot .otres .grepc.grepc.grepc{color:#15803d!important;border-color:#15803d!important}
+/* v1019: fuera el icono del enchufe (🔌/✂️) de la línea: salía cuando la OT tiene un puente pendiente y empujaba «ACTUACIÓN»
+   fuera de la ficha. La primera actuación sigue en la franja roja y en «ACTUACIÓN» */
+html body #app#app .card.ot:has(.ohsubs) .otres .pactt,html body #app#app .card.ot:has(.ohsubs) .otres .pactt2{display:none!important}
 /* v1017: «Puente puesto», «IA», «GUÍA DE CAMPO» y «ACTUACIÓN» en UNA sola línea: misma altura y letra algo menor, ajustada al ancho */
 html body #app#app .card.ot:has(.ohsubs) .otres{flex-wrap:nowrap!important;gap:clamp(3px,1vw,6px)!important}
 html body #app#app .card.ot:has(.ohsubs) .otres .orc:not([data-ort]),html body #app#app .card.ot:has(.ohsubs) .otres .grepc,html body #app#app .card.ot:has(.ohsubs) .otres .orl .galar{
