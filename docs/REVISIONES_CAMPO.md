@@ -1,6 +1,6 @@
 # Revisiones en campo · PWA PBB TKE
 
-Pendientes: 15 · Hechas: 0
+Pendientes: 16 · Hechas: 0
 
 ## RC-001 · E-A1 · LED 2.1 · borna 3.1 · PENDIENTE
 - Origen: Cotejo PLC_RCS ↔ esquema rev. J (2026-11-30)
@@ -76,3 +76,8 @@ Pendientes: 15 · Hechas: 0
 - Origen: Cotejo PLC_RCS ↔ planos PBB 504 (2026-11-30)
 - Qué pasa: PLC_RCS: reserva (apagado); la PWA: bypass AKS E-S7 solo en 504/508 (planos PBB 504), reserva en el resto.
 - Qué comprobar: En 504 o 508: hilo del bypass AKS E-S7 en P-A6 borna 4.4. En otra posición: borna libre.
+
+## RC-016 · ACR · PENDIENTE
+- Origen: Foto de campo · caja Himel en el tren de rodaje (manguera ACRAO-W1 al armario AO) (2026-11-30)
+- Qué pasa: Caja de bornas de 40 bornas (1-15 + PE 16 · 17-39 + PE 40) en el tren de rodaje, unida al armario AO por la manguera ACRAO-W1. No aparece en el esquema PBB 504/508, ni en el CBTH 504, ni en el AAA (PCA RDX 1520-4UG).
+- Qué comprobar: Etiqueta de la regleta (código +ACR-X…), a qué va cada manguera que sale (cuántas y su rótulo) y la relación con las señales AO del CBTH (X3:25-43).
