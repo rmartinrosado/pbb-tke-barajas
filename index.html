@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <script>/* v394: versión de esta página + comprobación inmediata con version.json (sin caché) ANTES de mostrar nada.
  Si GitHub ya tiene una versión más nueva, se recarga al momento detrás de la pantalla de carga: nunca se ve una versión anterior. */
-window.__APPV=1035;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
+window.__APPV=1036;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
  try{const sp=new URLSearchParams(location.search);const yaTry=+(sessionStorage.getItem("pbb_vtry")||0);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const v=j?parseInt(String(j.v).replace(/\D/g,""),10):0;
    if(v>window.__APPV&&yaTry!==v){try{sessionStorage.setItem("pbb_vtry",String(v))}catch(e){}
@@ -5919,6 +5919,9 @@ html body #app .kpi.kpi.kesp.kesp{white-space:nowrap!important;letter-spacing:0!
    /* v766: «croquis de puente» incluye el de SOLTAR CABLE: entrada del PLC que no se puentea → croquis soltar y aislar el hilo (DESCONECTAR) */
    if(p.suelta){const bs=/^(\d+\.\d)/.exec(p.b.in||"");if(bs)add({mod:p.id,b1:bs[1],b2:bs[1],k1:sig(p.id,bs[1])||"IN",k2:"",d:p.nom,suelta:true,pu:1});return}const bi=/^(\d+\.\d)/.exec(p.b.in||""),bv=/(\d+\.\d)/.exec(p.b.v||"");if(!bi||!bv)return;if(+bv[1].split(".")[1]>4||+bi[1].split(".")[1]>4)return;
    const M=PLC.find(m=>m.id==p.id),sd=M&&M.t=="SDI";if(sd&&soloNor&&!S.cont&&!(S.sen&&S.sen.length))return;if(!sd&&soloSeg&&!(S.sen&&S.sen.length))return;
+   /* v1036: una entrada = un solo puente. Si esa borna ya tiene croquis no se añade otro; en módulos amarillos manda el CABLEADO rev. J (puentePlanos: UT, +24 V 613 por E-X68:6 o ninguno) */
+   if(out.some(o=>o.mod==p.id&&o.b1==bi[1]))return;
+   if(sd&&typeof window.puentePlanos=="function"){const P=window.puentePlanos(p.id,bi[1]);if(P&&P.no)return;if(P){add(Object.assign({},P,{k1:sig(p.id,bi[1])||"IN",d:p.nom}));return}}
    add({mod:p.id,b1:bi[1],b2:bv[1],k1:sig(p.id,bi[1])||"IN",k2:sig(p.id,bv[1])||(sd?"UT":"+24 V"),d:p.nom})})}catch(e){}
   try{out.sort(window.croqLado)}catch(e){}
   return out};
