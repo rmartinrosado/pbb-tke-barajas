@@ -46,9 +46,15 @@ ${P} input:not([type=checkbox]):not([type=hidden]),${P} select,${P} textarea{bor
 ${P} input:focus,${P} select:focus,${P} textarea:focus{outline:0!important;border-color:${OR}!important;box-shadow:0 0 0 4px color-mix(in srgb,${OR} 22%,transparent)!important}
 ${P} textarea#r_a{min-height:84px!important;height:84px}${P} textarea#r_o{min-height:70px!important;height:70px}
 /* horas: una sola caja por hora (la rápida, que muestra la hora puesta) */
-${P} .ciehc .hrow>input[type=time]{display:none!important}
+/* v1008: la hora se elige con el SELECTOR DE HORAS DEL TELÉFONO (rueda del iPhone): se ve la caja de hora nativa y se oculta la de teclear */
+${P} .ciehc .hrow{display:block!important}
+${P} .ciehc .hrow>.hq{display:none!important}
+${P} .ciehc .hrow>input[type=time]{display:block!important;width:100%!important;box-sizing:border-box;-webkit-appearance:none;appearance:none;height:52px!important;min-height:52px!important;
+ font:800 20px/52px ${MO}!important;letter-spacing:1px!important;text-align:center!important;padding:0 4px!important}
+${P} .ciehc .hrow>input[type=time]::-webkit-date-and-time-value{text-align:center;min-height:52px;line-height:52px}
+${P} .ciehc .hrow>input[type=time]:invalid,${P} .ciehc .hrow>input[type=time][value=""]{color:var(--mu)!important}
 ${P} .ciehc .hrow>.hq{height:52px!important;font:800 20px/1 ${MO}!important;letter-spacing:1px!important;text-align:center;padding:0!important}
-${P} .ciehc .hrow>.hq.cieerr{border-color:#e5534b!important;box-shadow:0 0 0 3px color-mix(in srgb,#e5534b 30%,transparent)!important}
+${P} .ciehc .hrow>input.cieerr,${P} .ciehc .hrow>.hq.cieerr{border-color:#e5534b!important;box-shadow:0 0 0 3px color-mix(in srgb,#e5534b 30%,transparent)!important}
 ${P} .ciehc>label{display:block!important;text-align:center;white-space:nowrap}
 ${P} .ciehc>label *:not(.hfW):not(input){display:inline!important}
 ${P} .ciehc>label::before{display:none!important}
@@ -101,7 +107,7 @@ function arregla(){borde();const sh=document.getElementById("sheet"),sc=document
   if(!q.dataset.cie){q.dataset.cie="1";q.placeholder="hh:mm";q.addEventListener("focus",()=>{if(q.value&&q.value===t.value)q.select()})}
   if(document.activeElement!==q&&!q.classList.contains("hqx")&&t.value&&q.value!==t.value)q.value=t.value;
   if(!t.value&&q.value&&document.activeElement!==q&&!q.classList.contains("hqx"))q.value="";
-  q.classList.toggle("cieerr",/d33|e5534b|red/i.test(t.style.outline||""))})}
+  q.classList.toggle("cieerr",/d33|e5534b|red/i.test(t.style.outline||""));t.classList.toggle("cieerr",/d33|e5534b|red/i.test(t.style.outline||""))})}
 const ini=()=>{const sc=document.getElementById("sheetc");if(!sc)return setTimeout(ini,300);
  new MutationObserver(arregla).observe(sc,{childList:true,subtree:true});
  const sh=document.getElementById("sheet");if(sh)new MutationObserver(arregla).observe(sh,{attributes:true,attributeFilter:["style","class"]});
