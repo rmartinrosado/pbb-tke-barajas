@@ -1,6 +1,6 @@
 # Revisiones en campo · PWA PBB TKE
 
-Pendientes: 16 · Hechas: 0
+Pendientes: 19 · Hechas: 0
 
 ## RC-001 · E-A1 · LED 2.1 · borna 3.1 · PENDIENTE
 - Origen: Cotejo PLC_RCS ↔ esquema rev. J (2026-11-30)
@@ -81,3 +81,18 @@ Pendientes: 16 · Hechas: 0
 - Origen: Foto de campo · caja Himel en el tren de rodaje (manguera ACRAO-W1 al armario AO) (2026-11-30)
 - Qué pasa: Caja de bornas de 40 bornas (1-15 + PE 16 · 17-39 + PE 40) en el tren de rodaje, unida al armario AO por la manguera ACRAO-W1. No aparece en el esquema PBB 504/508, ni en el CBTH 504, ni en el AAA (PCA RDX 1520-4UG).
 - Qué comprobar: Etiqueta de la regleta (código +ACR-X…), a qué va cada manguera que sale (cuántas y su rótulo) y la relación con las señales AO del CBTH (X3:25-43).
+
+## RC-017 · CBTH · borna X2 / X61 · PENDIENTE
+- Origen: Cotejo plano CBTH 504 (2013) ↔ esquema PBB 504/508 (2024) (2026-11-30)
+- Qué pasa: El plano del CBTH llama X2 al regletero de señales de la pasarela; el esquema PBB lo llama +CBTH-X61. Las bornas coinciden por función (8-9 seta AO, 13 desbloqueo AO, 16 bloqueo seta AO…). La PWA los trata como el mismo.
+- Qué comprobar: Etiqueta real del regletero en el armario CBTH (X2 o X61) y que la borna 13 lleva el desbloqueo AO hacia E-X61:13.
+
+## RC-018 · AO · PENDIENTE
+- Origen: Fotos de campo del armario AO · sin plano propio (2026-11-30)
+- Qué pasa: No hay plano del armario AO. La PWA deduce su cableado del CBTH (X3:25-44): selector DESBLOQUEO «400Hz-PBB-PCA» → X3:38, MARCHA/PARADA A/A → X3:32/33, selector NB/WB/1T → X3:34/35/36, ENROLLAR/DESENROLLAR manguera A/A → X3:43/44.
+- Qué comprobar: Que cada mando del AO llega a su borna del CBTH X3 (medir 24 V al accionarlo) y de dónde salen los pilotos SERVICIO/ALARMA de 400 Hz, PCA y PBB. Conseguir el plano del AO (AENA / instalador).
+
+## RC-019 · AO · PENDIENTE
+- Origen: Fotos de campo del armario AO (2026-11-30)
+- Qué pasa: Mandos del AO que no aparecen en el CBTH X3: selector REFRIGERACIÓN/CALEFACCIÓN, pilotos MANGUERA RECOGIDA / COMPLETAMENTE EXTENDIDA y pulsadores ENROLLAR/DESENROLLAR del 400 Hz. Irían directos a la PCA o al recogedor 400 Hz (quizá por la caja +ACR del tren de rodaje, RC-016).
+- Qué comprobar: A dónde van esos mandos: seguir sus hilos desde el AO (¿manguera ACRAO-W1 a la caja +ACR, a la PCA o al recogedor del 400 Hz?).
