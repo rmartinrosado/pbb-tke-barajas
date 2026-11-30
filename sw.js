@@ -5,7 +5,7 @@
      Al guardar un ?v= nuevo se borran las copias anteriores de ese mismo archivo.
    · Imágenes/iconos → caché y refresco en segundo plano. Supabase (API, storage, funciones) no pasa por aquí.
    Además: notificaciones push. */
-const C="pbb-tke-v537"; /* v537: caché nueva → se borra la copia de «index.html» que en realidad era el simulador */
+const C="pbb-tke-v537"; /* v1051: misma caché (los scripts ya guardados siguen valiendo) */ /* v537: caché nueva → se borra la copia de «index.html» que en realidad era el simulador */
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)));await self.clients.claim()})()));
 /* v656: sin red y sin copia guardada, en vez de una pantalla en blanco (Response.error) se muestra un aviso con «Reintentar» */
@@ -24,17 +24,22 @@ self.addEventListener("fetch", e => {
       try{const r=await fetch(q.url,{cache:"no-store",credentials:"same-origin"});if(r&&r.ok&&r.type!=="opaqueredirect")c.put(k,r.clone());return r}
       catch(x){const m=await c.match(k);return m||Response.error()}})());return}
   if(q.mode==="navigate"||(mismo&&(f===""||f==="index.html"))){
-    /* v667: con cobertura mala la navegación esperaba a la red sin límite (y además a version.json) → pantalla negra/blanca
-       al abrir la PWA. Ahora: red con 4 s de margen; si no llega y hay copia guardada, arranca con la copia y la red
-       la actualiza por detrás. La limpieza de caché por versión nueva ya no retrasa el arranque. */
-    e.respondWith((async()=>{const c=await caches.open(C);
-      const red=fetch(q.url,{cache:"no-store",credentials:"same-origin"}).then(r=>{if(r&&r.ok&&r.type!=="opaqueredirect")c.put("./index.html",r.clone());return r});
-      e.waitUntil((async()=>{try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const v=r.ok?await r.text():null;
-        if(v){const a=await c.match("./__ver");const va=a?await a.text():"";if(va!==v){const ks=await c.keys();await Promise.all(ks.filter(k=>!/\/index\.html$/.test(k.url)).map(k=>c.delete(k)));await c.put("./__ver",new Response(v))}}}catch(x){}
-        try{await red}catch(x){}})());
-      const m=await c.match("./index.html");
-      if(m){const t=new Promise(r=>setTimeout(()=>r(null),4000));try{const r=await Promise.race([red,t]);if(r)return r}catch(x){}return m}
-      try{return await red}catch(x){return ERR()}})());return}
+    /* v1051: ARRANQUE RÁPIDO y sin «pantallazo» de la versión anterior.
+       Se pregunta primero version.json (unos bytes, máx. 2,5 s):
+       · si la copia guardada de index.html es de esa misma versión («./__iv») → arranca al momento con la copia, sin descargar los 850 kB;
+       · si hay versión nueva (o no hay copia) → se espera al index.html nuevo (máx. 20 s) y no se enseña la copia antigua
+         (antes, con 4G lenta, a los 4 s salía la versión anterior y luego se recargaba);
+       · sin cobertura → la copia guardada.
+       Ya no se borra toda la caché de scripts al cambiar de versión: cada script lleva ?v= y solo se baja lo que cambia. */
+    e.respondWith((async()=>{const c=await caches.open(C);const m=await c.match("./index.html");
+      const ivR=await c.match("./__iv");const iv=ivR?await ivR.text():"";
+      let vr=null;try{vr=await Promise.race([fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():null).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),2500))])}catch(x){}
+      vr=vr?vr.trim():null;
+      const red=()=>fetch(q.url,{cache:"no-store",credentials:"same-origin"}).then(r=>{if(r&&r.ok&&r.type!=="opaqueredirect"){const cp=r.clone();e.waitUntil((async()=>{await c.put("./index.html",cp);if(vr)await c.put("./__iv",new Response(vr))})())}return r});
+      if(m&&vr&&iv===vr)return m;
+      if(m&&!vr){try{const r=await Promise.race([red(),new Promise(r=>setTimeout(()=>r(null),4000))]);if(r)return r}catch(x){}return m}
+      try{const r=await Promise.race([red(),new Promise((_,no)=>setTimeout(()=>no(new Error("lento")),20000))]);if(r)return r}catch(x){}
+      return m||ERR()})());return}
   if(mismo&&(f==="version.json"||f==="sw.js"))return;
   const verU=mismo?/[?&]v=\d/.test(u.search):/@\d/.test(u.pathname);
   if(verU){
