@@ -367,6 +367,10 @@ function guiaFin(){G.on=false;const p=document.getElementById("gpop");if(p)p.rem
 function gTab(){let b=document.getElementById("gtab");if(!b){b=document.createElement("button");b.id="gtab";b.type="button";document.body.appendChild(b);b.onclick=()=>{if(G.on){G.min=false;guiaMarca(true)}else guia(0,G.set)}}
  const v=typeof pview!=="undefined"?pview:"";b.hidden=!v||(G.on&&!G.min);const L=gList();const nm=NMg();b.textContent=G.on?`🧭 PASO ${G.set==="sim"&&G.i>=nm?G.i-nm+1:G.i+1}`:"🧭 GUÍA"}
 function guiaMarca(mover){if(!G.on){gTab();return}const L=gList(),P=L[G.i];if(!P)return guiaFin();
+ /* v1050: si el técnico ya hizo un paso posterior (p. ej. tocó un punto de la lista o un regletero sin escribir en el buscador),
+    la guía salta a lo siguiente en vez de quedarse bloqueada en «Falta: escribe…» */
+ if(!G.pend&&!P.fin){let j=-1;for(let k=G.i+1;k<L.length;k++){const Q=L[k];try{if(Q.auto&&Q.ok&&Q.ok())j=k}catch(_){}}
+  if(j>G.i&&L[j+1]){G.pend=true;setTimeout(()=>{if(G.on)guia(j+1)},120);return}}
  if(P.auto&&P.ok()&&!G.pend){G.pend=true;const yo=G.i;setTimeout(()=>{if(G.on&&G.i===yo)guia(yo+1)},P.sel==="#s_ana"||P.sel==="#s_mar"?150:500)}
  document.querySelectorAll(".gobj").forEach(x=>x.classList.remove("gobj"));
  const els=[...document.querySelectorAll(P.sel)].map(x=>P.wrap&&x.closest(P.wrap)?x.closest(P.wrap):x.tagName==="INPUT"&&x.type!=="search"||x.tagName==="SELECT"?(x.closest("label")||x):x).filter((x,k,a)=>a.indexOf(x)===k);
