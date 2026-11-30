@@ -55,7 +55,7 @@ const NUN=[
  ["Setas de emergencia",4,"E-A3 1.1 seta AO · E-A3 1.3 setas traslación · E-A8 2.2 setas H-S3 / H-S4 / CP-S5 · P-A3 1.1 seta pupitre","Es la parada de emergencia"],
  ["Bypass y selector",5,"E-A8 2.1 bypass CP-S33 · E-A10 3.1 / 3.2 / 4.1 selector CP-S16 · P-A6 2.4 bypass AKS","Son los propios mandos de maniobra"],
  ["Protecciones y potencia",20,"E-A0 1.1 bus · E-A0 3.1 a 4.2 (E-K0, E-Q1, E-Q3, E-Q4, E-Q8, sobretensiones) · E-A2 1.2 / 1.3 fallo variador · E-A2 4.2 y E-A3 1.4 freno perdido · E-A3 2.4 protecciones 24 V · P-A4 3.2 / 4.1 inversores cabina · P-A4 3.3 / 3.4 / 4.2 disyuntores P-Q5 / P-Q6 / P-Q7 · P-A4 4.3 P-Q30 · P-A6 1.4 / 2.1 freno cabina","Ocultaría un disparo o un freno abierto"],
- ["Seguridad sin anular",3,"E-A9 2.2 sirena seguridad cabina · E-A9 1.1 «OK retirada PBB» · E-A9 2.1 autorización rotonda R-S2","Tienen su propio rearme o los da el operador"],
+ ["Seguridad sin anular",3,"E-A9 2.2 sirena seguridad cabina · E-A9 1.1 «OK retirada PBB» (🔎 RC-004: en el PLC_RCS «autorización columna») · E-A9 2.1 autorización rotonda R-S2","Tienen su propio rearme o los da el operador"],
  ["Mandos y pulsadores",31,"P-A3 1.2 a 4.4 · P-A4 1.2 a 3.1 y 4.4 · P-A6 3.1 a 3.4 · E-A2 4.3 / 4.4 · E-A3 1.2 desbloqueo AO","Si queda pegado, soltar su hilo para la orden pero no saca la PBB: se cambia el mando"],
  ["Estados e información",24,"E-A0 2.1 a 2.4 y 4.3 / 4.4 · E-A2 1.1, 2.2, 2.3, 3.4, 4.1 · E-A3 2.1 a 2.3, 3.1, 3.3, 4.3, 4.4 · P-A5 2.2, 2.3, 3.4, 4.1 a 4.3","No bloquean o tienen su actuación propia (reset del autonivelador)"],
  ["Barrera de rotonda",1,"E-A10 3.1 · R-B1 / R-B2 · R-B3 / R-B4 (la 3.2 sin hilo)","No es una seguridad con contactores: al cortar el haz salta la advertencia de PBB en remoto y no deja la conducción remota; no queda bloqueada y al quedar libre la rotonda vuelve sola. Con un obstáculo fijo cortando el haz: retirarlo; si no se puede, conducir en local desde el pupitre"],
@@ -76,7 +76,18 @@ const croqO=(r,tipo)=>/^E-X/.test(r[3])?{mod:r[0],b1:r[2],b2:r[3],k1:"IN "+r[2],
 function filas(L,tipo){return L.filter(r=>F=="todas"||(F=="rev"?r[6]=="rev":r[6]=="pwa")).map((r,i)=>`<details class="pzr${r[6]=="rev"?" pzrev":""}" data-t="${tipo}" data-i="${L.indexOf(r)}" data-q="${E(NRM([r[0],"bloque "+String(r[1]).split(".")[0],"led "+r[1],"in "+r[2],r[3],bor(r[0],r[2]),r[4],"folio "+r[5],r[6]=="rev"?"revisar campo":"pwa",TIPO[tipo]].join(" ")))}"><summary>
  <span class="pzm">${E(r[0])}<i class="pzbq">bloque ${E(String(r[1]).split(".")[0])}</i><small>LED ${E(r[1])}</small>${(b=>b?`<span class="pzbor">${E(b)}</span>`:"")(bor(r[0],r[2]))}</span>
  <span class="pzb">${tipo=="sol"?"✂️ IN "+E(r[2]):"🔌 "+E(r[2])+" ↔ "+E(r[3])}</span>
- <span class="pzs">${E(r[4])}<small>folio ${r[5]}${r[6]=="rev"?' · <b class="pzrv">⚠️ REVISAR EN CAMPO</b>':" · en la PWA"}</small></span></summary><div class="pzc"></div></details>`).join("")||`<div class="mu" style="padding:8px">Nada con este filtro.</div>`}
+ <span class="pzs">${E(r[4])}<small>folio ${r[5]}${r[6]=="rev"?' · <b class="pzrv">⚠️ REVISAR EN CAMPO'+(x=>x?" · "+E(x.id):"")(rcDe(r[0],r[2]))+'</b>':" · en la PWA"}</small></span></summary><div class="pzc"></div></details>`).join("")||`<div class="mu" style="padding:8px">Nada con este filtro.</div>`}
+/* v1041: «Revisiones pendientes en campo» (docs/revisiones-campo.json, el mismo listado del PDF de Planos). Se va actualizando con cada cambio de croquis. */
+let RC=null;const rcPend=()=>(RC||[]).filter(r=>r.estado=="pendiente");
+const rcDe=(m,b)=>rcPend().find(r=>r.modulo==m&&r.borna==b);
+function revCard(){const P=rcPend();if(!P.length)return "";
+ return `<details class="card pzcard pzrc"${F=="rev"?" open":""}><summary><h3 class="pzh" style="display:inline">🔎 Revisiones pendientes en campo · <span class="pzrv">${P.length}</span></h3></summary>
+ <div class="mu pzx">Dudas entre planos (PLC_RCS, esquema rev. J) y actuaciones sin validar. Mientras estén pendientes, la PWA usa lo indicado en «Qué pasa». También en Planos: «Revisiones en campo · pendientes».</div>
+ ${P.map(r=>`<div class="pzng pzrci" data-q="${E(NRM([r.id,r.modulo,"led "+r.led,"in "+r.borna,r.nota,r.comprobar,"revisar campo"].join(" ")))}"><b>${E(r.id)} · ${E(r.modulo)}${r.led?" · LED "+E(r.led):""}${r.borna?" · borna "+E(r.borna):""}</b><div>${E(r.nota)}</div><small>🔎 Comprobar: ${E(r.comprobar)}</small></div>`).join("")}</details>`}
+fetch("docs/revisiones-campo.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!Array.isArray(j))return;RC=j;try{localStorage.setItem("pbb_revcampo",JSON.stringify(j))}catch(e){}
+ const a=document.getElementById("app");if(a&&typeof view!="undefined"&&view=="pte"&&!a.querySelector(".pzrc")){a.innerHTML=pagina();aplica()}}).catch(()=>{});
+try{if(!RC)RC=JSON.parse(localStorage.getItem("pbb_revcampo")||"null")}catch(e){}
+window.revisionesCampo=()=>rcPend();
 function pagina(){const n=(L)=>L.filter(r=>r[6]=="rev").length,nr=n(SOL)+n(V24)+n(UT);
  return `<div class="card pzcard"><h3 style="margin:0 0 4px">Puentes y soltar cable · entradas del PLC</h3>
  <div class="pzlead">De las <b>133 entradas digitales</b> de los dos PLC, <b>${SOL.length+V24.length+UT.length}</b> admiten actuación provisional para sacar la PBB ya: <b>${SOL.length} ✂️ soltar hilo</b>, <b>${V24.length} 🔌 IN ↔ +24 V</b> y <b>${UT.length} 🔌 en el módulo amarillo</b>. <b>${SOL.length+V24.length+UT.length-nr}</b> ya están en la PWA y <b class="pzrv">${nr} hay que revisarlas en campo</b>. Toca una fila para ver su croquis.</div>
@@ -86,7 +97,7 @@ function pagina(){const n=(L)=>L.filter(r=>r[6]=="rev").length,nr=n(SOL)+n(V24)+
  <div class="pzlg">${LEDI("#f2c200",1)}<span><b>Módulo amarillo de seguridad</b> (E-A8, E-A9, E-A10) · se apaga → <b>🔌 IN ↔ UT</b> del canal, o <b>IN ↔ +24 V hilo 613 (E-X68:6)</b> si el elemento se alimenta del +24 V común (antiatrapamientos, C-S9, SS-B15), + bypass CP-S33 antes de LOCAL</span></div>
  <div class="pzlg pzsi">Siempre: elemento comprobado, MANUAL, compañero vigilando, autorización del Responsable de Turno, hora en la OT y retirar al reparar.</div></div>
  <div class="pzf">${[["todas","Todas"],["pwa","En la PWA"],["rev","⚠️ Revisar en campo"]].map(([k,t])=>`<button type="button" class="${F==k?"on":""}" onclick="pzFiltro('${k}')">${t}</button>`).join("")}</div></div>
- <div class="card pzcard pzbus"><div class="pzqw"><span>🔍</span><input id="pzq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar: P-A5, bloque 2, LED 1.1, P-X92, hilo 320, contacto, folio 85…" value="${E(Q)}" oninput="pzBusca(this.value)"><button type="button" class="pzqx" onclick="pzBusca('');document.getElementById('pzq').value=''" aria-label="Borrar">✕</button></div><div id="pzqn" class="mu"></div></div>
+ ${revCard()}<div class="card pzcard pzbus"><div class="pzqw"><span>🔍</span><input id="pzq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar: P-A5, bloque 2, LED 1.1, P-X92, hilo 320, contacto, folio 85…" value="${E(Q)}" oninput="pzBusca(this.value)"><button type="button" class="pzqx" onclick="pzBusca('');document.getElementById('pzq').value=''" aria-label="Borrar">✕</button></div><div id="pzqn" class="mu"></div></div>
  <div class="card pzcard pzsec"><h3 class="pzh">✂️ Soltar hilo · ${SOL.length}</h3><div class="mu pzx">Entradas apagadas en reposo que se encienden en falso y bloquean: comprobar que el elemento está de verdad en reposo y soltar el hilo de la borna IN.</div>${filas(SOL,"sol")}</div>
  <div class="card pzcard pzsec"><h3 class="pzh">🔌 Puente IN ↔ +24 V · ${V24.length} <small>módulos verdes</small></h3><div class="mu pzx">Límites de trabajo y sensores de contacto cerrado: puente IN ↔ +24 V del canal y sacar la PBB en sentido contrario.</div>${filas(V24,"v24")}</div>
  <div class="card pzcard pzsec"><h3 class="pzh">🔌 Puente en el módulo amarillo · ${UT.length} <small>IN ↔ UT o IN ↔ +24 V 613</small></h3><div class="mu pzx">Entradas de seguridad: puente IN ↔ UT del canal (o IN ↔ +24 V hilo 613 en E-X68:6 donde el plano no lleva UT), bypass CP-S33 antes de encender en LOCAL y mover en sentido contrario.</div>${filas(UT,"ut")}</div>
@@ -98,7 +109,8 @@ window.pzFiltro=k=>{F=k;const a=document.getElementById("app");if(a&&view=="pte"
 function aplica(){const a=document.getElementById("app");if(!a)return;const T=NRM(Q).split(/\s+/).filter(Boolean),ok=el=>T.every(t=>(el.dataset.q||"").includes(t));
  let n=0;a.querySelectorAll(".pzr").forEach(r=>{const v=!T.length||ok(r);r.style.display=v?"":"none";if(v)n++});
  a.querySelectorAll(".pzsec").forEach(c=>{c.style.display=!T.length||c.querySelector('.pzr:not([style*="none"])')?"":"none"});
- let m=0;a.querySelectorAll(".pzng").forEach(g=>{const v=!T.length||ok(g);g.style.display=v?"":"none";if(v&&T.length)m++});
+ let m=0;a.querySelectorAll(".pzng").forEach(g=>{const v=!T.length||ok(g);g.style.display=v?"":"none";if(v&&T.length&&!g.classList.contains("pzrci"))m++});
+ const rc=a.querySelector(".pzrc");if(rc&&T.length){const k=[...rc.querySelectorAll(".pzng")].some(g=>g.style.display!="none");rc.style.display=k?"":"none";if(k)rc.open=true}else if(rc)rc.style.display="";
  const nu=a.querySelector(".pznun");if(nu){nu.style.display=!T.length||m?"":"none";if(T.length&&m)nu.open=true}
  const q=document.getElementById("pzqn");if(q)q.textContent=T.length?(n+m?`${n} entrada${n==1?"":"s"} con actuación${m?` · ${m} grupo${m==1?"":"s"} de «nunca»`:""}`:"Sin resultados"):"";
  const x=a.querySelector(".pzqx");if(x)x.style.visibility=T.length?"visible":"hidden"}
@@ -128,6 +140,7 @@ const st=document.createElement("style");st.textContent=`
 .pzr[data-t=sol]>summary{grid-template-columns:98px 80px minmax(0,1fr)}
 .pzr>summary::before,.pzr>summary::after{display:none!important;content:none!important}
 .pzs{font-size:13px;line-height:1.3}.pzs small{display:block;opacity:.75;font-size:11.5px;margin-top:2px}
+.pzrc{border:2px solid #f5a400!important}.pzrc>summary{cursor:pointer;list-style:none}.pzrci{border-left:3px solid #f5a400;padding-left:8px}
 .pzr.pzrev{border:2px solid #f5a400;background:#f5a4000f}
 .pzc{padding:0 8px 8px}.pzc svg{width:100%;height:auto;display:block}
 .pzav{font-size:12.5px;font-weight:700;color:#f5a400;margin:4px 0 8px}

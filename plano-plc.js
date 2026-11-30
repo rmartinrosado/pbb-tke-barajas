@@ -30,7 +30,7 @@
    if(algo){try{if(typeof gDocs!="undefined")gDocs=null}catch(e){}}
    if(ok){try{localStorage.setItem(K,"1")}catch(e){}}
    if(algo){try{if(document.getElementById("pl")&&typeof vPlans=="function")vPlans()}catch(e){}}
-  }catch(e){aviso("Planos: error · "+(e&&e.message||e))}enCurso=false}
+  }catch(e){console.log("Planos app:",e)}enCurso=false}
  setTimeout(sube,3000);setInterval(sube,30000);
  try{const o=window.vPlans;if(typeof o=="function")window.vPlans=function(){sube();return o.apply(this,arguments)}}catch(e){}
 })();
