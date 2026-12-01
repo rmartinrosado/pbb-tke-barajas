@@ -29,13 +29,20 @@ const CUERPO=`<div class="ptn-t">⚠️ BAJAR PORTÓN de CABINA o anular el sens
    (hilo 613, E-X68:6) y su canal NO tiene UT (E-A8 1.2 sin hilo): el puente es IN 1.1 ↔ +24 V hilo 613. */
 /* v1081: validado en campo (01/12/2026): hilo 377 soltado y puente 1.1 ↔ 1.2 (UT1) → sin 108 y LED 1 encendido */
 const CS9={mod:"E-A8",b1:"1.1",b2:"1.2",k1:"IN01S",k2:"UT1",d:"SENSOR PORTÓN C-S9 · hilo 377"};
+/* v1089: plegado (en OT de otro elemento no debe verse un segundo croquis de puente); texto reducido a lo que sirve para sacar la PBB ya (fuera la alternativa 1.1 ↔ E-X68:6, sin validar en campo) */
+const SEGUNDA=`<details class="ptn-d2"><summary>2ª opción · bornero del pupitre (para localizar el tramo)</summary>
+<div class="ptn-s">Puente <b>P-X92.1:1</b> (BN, +24 V) ↔ <b>P-X92.1:2</b> (BK, señal). Si enciende el LED 1 de E-A8 → falla el C-S9 o su cable P-W21; si no → tramo pupitre-armario (EP-W4 / E-X68.1).</div></details>`;
 function anula(){let svg="";try{if(typeof croquisPuente=="function")svg=croquisPuente(CS9,5)}catch(e){svg=""}
- return `<details class="ptn-d" open><summary>🔌 Anular el sensor del portón C-S9 (puente provisional)</summary>
-<div class="ptn-s"><b>Solo con el portón físicamente ABAJO y CERRADO</b>: el sensor es quien le dice al PLC que está cerrado; con el puente y el portón abierto la PBB maniobraría como si estuviera cerrado. Mover con un compañero vigilando y marcar «Puente puesto» en la OT.</div>
-<div class="ptn-s" style="margin-top:6px"><b>1ª opción · PLC (armario E):</b> soltar el <b>hilo 377</b> de <b>E-A8 borna 1.1</b> y aislarlo (capuchón y etiqueta); puente de <b>1.1</b> (IN01S) a <b>1.2</b> (UT1), las dos bornas juntas en el mismo módulo (validado en campo). Comprobar: <b>LED 1 de E-A8 encendido</b> y sin la 108 «Retén del portón activado». También vale 1.1 ↔ <b>E-X68:6</b> (+24 V, hilo 613), pero la UT está protegida contra cortocircuito.</div>
-${svg?`<div class="gcri">${svg}</div>`:""}
-<div class="ptn-s" style="margin-top:6px"><b>2ª opción · bornero del pupitre:</b> puente de <b>P-X92.1:1</b> (BN, +24 V) a <b>P-X92.1:2</b> (BK, señal). Si así se enciende el LED 1 de E-A8, la avería está en el C-S9 o en su cable P-W21; si no, entre el pupitre y el armario (EP-W4 / E-X68.1).</div>
-<div class="ptn-s" style="margin-top:6px"><b>Al reparar:</b> ajustar o limpiar el C-S9 (distancia, suciedad, golpe), quitar el puente y dejar la borna como estaba.</div></details>`}
+ return `<details class="ptn-d"><summary>🔌 Si falla el sensor del portón C-S9 · anularlo (puente)</summary>
+<div class="ptn-s"><b>Solo con el portón ABAJO y CERRADO.</b> Soltar el <b>hilo 377</b> de <b>E-A8 1.1</b> y aislarlo; puente <b>1.1</b> (IN01S) ↔ <b>1.2</b> (UT1). Comprobar <b>LED 1 encendido</b> y sin la 108. Mover con un compañero vigilando.</div>
+${svg?`<div class="gcri">${svg}</div>`:""}${SEGUNDA}</details>`}
+/* v1089: en la OT del PROPIO sensor del portón la caja roja ya trae el puente E-A8 1.1 ↔ 1.2 con su croquis: no se repite el
+   recuadro (salía el mismo croquis dos veces); al puente se le añade solo la condición, el hilo a soltar y la 2ª opción */
+function fusiona(box){const pu=[...box.querySelectorAll(".puit")].find(x=>!x.closest("details.pamed,.ptn")&&/C-S9/.test((x.querySelector("b")||{}).textContent||"")&&x.querySelector(".puac"));
+ if(!pu)return false;if(pu.querySelector(".ptnc"))return true;
+ const ac=pu.querySelector(".puac");ac.insertAdjacentHTML("afterend",`<div class="ptnc"><b>Solo con el portón ABAJO y CERRADO.</b> Antes, soltar el <b>hilo 377</b> de 1.1 y aislarlo. Con el puente, sin la 108 en la Magelis.</div>`);
+ const cr=pu.nextElementSibling&&pu.nextElementSibling.classList.contains("ppl")?pu.nextElementSibling:null;
+ (cr||pu).insertAdjacentHTML(cr?"afterend":"beforeend",`<div class="ptnc2">${SEGUNDA}</div>`);return true}
 function recuadro(){return `<div class="ptn ptnb">${CUERPO}${anula()}</div>`}
 /* recuadro tras el punto 1 de cada caja roja de primera actuación */
 /* v663: nunca en averías de HZ (convertidor 400 Hz): tipo HZ, equipo HZ o el aviso habla de 400 Hz / HZ / GPU */
@@ -47,8 +54,10 @@ function aplica(box,i){if(!PORTON_ON)return false;if(remota(i))return false;if(e
  /* cámaras / RCS: solo si además hay bloqueo o falta de movimiento explícitos */
  if(CAM.test(t)&&!/bloquead|bloqueo|no (se )?(trasla|mueve|maniobra)|sin movimiento/.test(t))return false;return true}
 function inserta(){const cabs=document.querySelectorAll(".pucab");let nuevo=null;
- cabs.forEach(cab=>{if(!/PRIMERA ACTUACI|1ª ACTUACI/i.test(cab.textContent))return;const box=cab.parentElement;if(!box||box.querySelector(":scope .ptnb"))return;
-  const i=otAct();if(!aplica(box,i))return;
+ cabs.forEach(cab=>{if(!/PRIMERA ACTUACI|1ª ACTUACI/i.test(cab.textContent))return;const box=cab.parentElement;if(!box||box.querySelector(":scope .ptnb,:scope .ptnc"))return;
+  const i=otAct();
+  if(fusiona(box)){if(aplica(box,i))nuevo=nuevo||i||{id:"sos"};return}
+  if(!aplica(box,i))return;
   const p1=[...box.querySelectorAll(".puac")].find(x=>/^\s*1[.)]\s/.test(x.textContent)&&/recuperar la pasarela|maniobra|trasla|bypass|cerrar|carro|manual|mover|selector|enrollar/i.test(x.textContent))
    ||[...box.querySelectorAll(".puac")].find(x=>/^\s*1[.)]\s/.test(x.textContent));
   /* v631: si hay puente provisional va SIEMPRE primero: sin punto 1 reconocible, el recuadro va al final de la caja (tras el puente), nunca delante */
@@ -68,7 +77,9 @@ const st=document.createElement("style");st.textContent=`
 @media (prefers-reduced-motion:reduce){.ptn{animation:none}}
 .ptn-t{font-weight:900;font-size:15px;line-height:1.25;letter-spacing:.01em}
 .ptn-s{font-size:13px;line-height:1.35;margin-top:3px}
-.ptn-d{margin-top:6px}.ptn-d>summary{cursor:pointer;font-weight:800;font-size:13px}
+.ptn-d{margin-top:6px}.ptn-d2{margin-top:6px}.ptn-d2>summary{cursor:pointer;font-weight:800;font-size:13px;list-style:none}.ptn-d2>summary::-webkit-details-marker{display:none}
+.ptnc{margin:6px 0;padding:6px 9px;border-left:4px solid #f2c200;background:#fff6c2;color:#3a2e00;border-radius:6px;font-size:13.5px;line-height:1.35}
+.ptnc2{margin:6px 0 8px;padding:4px 10px;border:1.5px dashed var(--bd,#999);border-radius:10px}.ptn-d>summary{cursor:pointer;font-weight:800;font-size:13px}
 .ptn-svg{display:block;width:100%;max-width:380px;margin:6px auto;background:#fffbe6;border-radius:8px}
 .ptn-z{font:800 8px sans-serif;fill:#6b5a00;letter-spacing:.04em}.ptn-zl{stroke:#b9a24a;stroke-width:1.2;stroke-dasharray:5 4}
 .ptn-plc{fill:#f2c200;stroke:#a68400}.ptn-b{font:800 9px sans-serif;fill:#111}.ptn-s2{font:600 7.5px sans-serif;fill:#4a3d00}

@@ -35,6 +35,10 @@ function arregla(box){if(!box||box.__paBusy)return;box.__paBusy=1;try{
  /* 2 · medidas (en la caja y dentro de cada final de carrera) */
  const medidas=cont=>{[...cont.querySelectorAll(":scope>.anal")].filter(a=>/\(medida\)/i.test(T(a))&&!a.closest("details.pamed")).forEach(a=>{
    const ns=[a];let n=a.nextElementSibling;while(n&&!n.classList.contains("anal")&&!n.matches("details,.lmg,.gnp,.ppl,.ptn")){if(n.classList.contains("puit"))ns.push(n);else break;n=n.nextElementSibling}
+   /* v1089: fuera las medidas que repiten el MISMO recorrido de un elemento que ya sale arriba con su puente (mismo texto dos veces) */
+   const rec=x=>{const m=[...x.querySelectorAll(".mu")].map(T).find(t=>/^Recorrido/i.test(t));return m?m.replace(/^Recorrido[^:]*:\s*/i,""):""};
+   const ya=new Set([...cont.querySelectorAll(".puit")].filter(x=>!ns.includes(x)&&!x.closest("details.pamed")).map(rec).filter(Boolean));
+   for(let k=ns.length-1;k>0;k--){const r=rec(ns[k]);if(r&&ya.has(r)){ns[k].remove();ns.splice(k,1)}}
    const c=ns.length-1;a.remove();ns.shift();if(ns.length)plegar(ns,"📏 Medidas en el PLC (comprobación)",`${c} entrada${c==1?"":"s"} · LED en reposo`,"pamed")})};
  medidas(box);box.querySelectorAll(".lmg").forEach(medidas);
  /* 3 · explicación y recuperación repetida en el final de carrera de seguridad */

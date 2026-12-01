@@ -214,7 +214,7 @@ function v5(o){
  ${!NO&&!SU&&!EX?(()=>{/* v903: hilos de campo SACADOS para meter el puente: aislados con capuchón y con etiqueta roja */
   const L=[[o.b1,HP.h1]];if(!EX&&o.b2!=o.b1&&!b2Libre(o))L.push([o.b2,HP.h2]);const ox=out+side*2;
   return L.map(([b,h],i)=>{const yE=(EX&&side<0?ya+178:Math.max(ya,yb)+66)+i*46,dd=`M${ox} ${yE+30} C ${ox} ${yE+22}, ${ox} ${yE+12}, ${ox} ${yE+2}`;
-   const tx=side>0?ox+12:2,an="start",ry=yE-(side>0?14:30),rw=side>0?80:84,rh=side>0?28:26,t1=yE-(side>0?2:19),t2=yE+(side>0?10:-8);
+   const tx=side>0?ox+12:2,an="start",ry=yE-(side>0?14:42),rw=side>0?80:84,rh=side>0?28:26,t1=yE-(side>0?2:31),t2=yE+(side>0?10:-20);/* v1089: a la izquierda la etiqueta sube para que el capuchón no tape «h.377 · aislar» */
    return `<path d="${dd}" fill="none" stroke="#00000055" stroke-width="8" stroke-linecap="round"/><path d="${dd}" fill="none" stroke="#2f6fd6" stroke-width="5" stroke-linecap="round"/>
    <rect x="${ox-7}" y="${yE-14}" width="14" height="17" rx="4" fill="#111" stroke="#e5e7eb" stroke-width="1.2"/>
    <g class="pdes"><rect x="${tx-3}" y="${ry}" width="${rw}" height="${rh}" rx="4" class="pdesr"/></g>
@@ -240,7 +240,7 @@ function dual(o){const A=v5(o),Bn=v5(Object.assign({},o,{norm:true}));
  const SU=!!o.suelta,EX=!SU&&!!o.ext;
  const rev=SU?`Revertir: volver a meter el hilo en ${esc(o.b1)} hasta el fondo, comprobar que no sale al tirar y que la alarma no vuelve.`
   :(()=>{const HP=hilosPuente(o),lib=b2Libre(o),dos=!EX&&o.b2!=o.b1&&!lib,hn=(b,h)=>`${h?"el hilo "+esc(h):"el hilo de campo"} en ${esc(b)}`;
-   return `Revertir: quitar el puente (${EX?"la puntera de "+esc(o.b1)+" y la de "+esc(o.b2):"las dos punteras"}), volver a meter ${hn(o.b1,HP.h1)}${dos?" y "+hn(o.b2,HP.h2):""}${lib?" ("+esc(o.b2)+" queda libre, sin hilo)":""} hasta el fondo (tirar suave: no sale), quitar capuchón y etiqueta, rearmar y comprobar la Magelis sin alarma. Anotarlo en la OT.`})();
+   return `Revertir: quitar el puente, volver a meter ${hn(o.b1,HP.h1)}${dos?" y "+hn(o.b2,HP.h2):""}${lib?" ("+esc(o.b2)+" queda libre, sin hilo)":""} apretado (tirar suave: no sale), quitar capuchón y etiqueta, rearmar y Magelis sin alarma.`})();
  const L=[""];rev.split(" ").forEach(w=>{const k=L.length-1;if((L[k]+" "+w).trim().length<=74)L[k]=(L[k]+" "+w).trim();else L.push(w)});
  return `<svg class="pzk pzk2" viewBox="0 0 ${WW} ${HH}" role="img" aria-label="Puente provisional ${esc(o.b1)} – ${esc(o.b2)} en ${esc(o.mod)} y estado en servicio">
  ${cab(0,"#d11a10","① CON PUENTE","provisional · lo que se hace ahora")}${cab(W+G,"#15a34a","② EN SERVICIO","sin puentes · cómo debe quedar")}
