@@ -17,7 +17,7 @@ window.compOrdenAlf=ordAlf;
 const L=()=>(window.COMP_CAMPO||[]).slice().sort(ordAlf);
 const ZONAS={E:"Armario eléctrico",P:"Pupitre",CP:"Pupitre",/*v637*/C:"Cabina",ET:"Túnel",A:"Túnel",R:"Rotonda",T:"Traslación",H:"Hidráulica",B:"Brazo"};
 /* v1073: el armario AO (código «AO», sin prefijo) va en «Elevación y tren de ruedas» */
-const zona=c=>{const u=String(c.id||"").toUpperCase();if(/^AO\b/.test(u))return "Elevación y tren de ruedas";const m=u.match(/\b([A-Z]{1,3})-/);return m?(ZONAS[m[1]]||"Otros"):"Otros"};
+const zona=c=>{const u=String(c.id||"").toUpperCase();if(/^(AO|ACR)\b/.test(u))return "Elevación y tren de ruedas"; /* v1075: + caja ACR */const m=u.match(/\b([A-Z]{1,3})-/);return m?(ZONAS[m[1]]||"Otros"):"Otros"};
 const texto=c=>nrm([c.id,c.t,c.fab,c.claves,(c.esp||[]).map(r=>r.join(" ")).join(" "),c.av].join(" "));
 /* caja «Repuesto»: lo que hace falta para pedir o cambiar la pieza */
 /* v578: orden de la ficha en la consulta de repuestos: caja Repuesto (modelo, Ficha técnica y, debajo, las ESPECIFICACIONES
