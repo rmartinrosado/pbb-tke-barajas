@@ -60,6 +60,7 @@ function puente(i){let a=nrm(i.act||"");
    · cotejo entre planos de la guía de campo (i.iaUso, y en este móvil también lo guardado antes de v1097)
    · análisis IA del SOS aceptado para la OT (i.iaAct) */
 const GEMI=`<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="oriGg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285f4"/><stop offset=".45" stop-color="#9b72cb"/><stop offset=".75" stop-color="#d96570"/><stop offset="1" stop-color="#f2a93b"/></linearGradient></defs><path fill="url(#oriGg)" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z"/></svg>`;
+window.motoresIA=i=>motoresIA(i);
 function motoresIA(i){let g=false,c=false,hay=false;const mot=t=>{t=String(t||"");if(/gemini/i.test(t))g=true;else if(/claude|anthropic/i.test(t))c=true};
  const rc=i.resClaude;if(rc&&String(rc.txt||"").trim()){hay=true;mot(rc.por)}
  const u=i.iaUso||{};if(u.gemini){hay=true;g=true}if(u.claude){hay=true;c=true}
