@@ -128,3 +128,18 @@ document.head.appendChild(st);
 const num=()=>{const n=document.getElementById("navd");if(!n)return;[...n.children].forEach((b,k)=>{if(b.style.getPropertyValue("--nvi")!==String(k))b.style.setProperty("--nvi",k)})};
 num();setInterval(num,500);
 })();
+
+/* ===== v1091: EFECTO LÁSER al ABRIR las dos barras laterales (pedido 01/12/2026): la misma línea naranja → morada de los
+   paneles (dpScan, rgScan…) recorre la barra de ARRIBA ABAJO, acompañando la cascada de los botones. Al cerrar sigue la
+   cascada de siempre. ===== */
+(function(){"use strict";
+const OR="var(--tkor,#ff7a1a)",PU="var(--tkpu,#9b3dff)";
+const st=document.createElement("style");st.textContent=`
+html body #nav#nav.abre::after,html body #navd#navd.abre::after{left:4px;right:4px;top:0;height:3px;border-radius:3px;z-index:3;opacity:0;
+ background:linear-gradient(90deg,transparent,${OR},${PU},transparent);
+ box-shadow:0 0 10px 2px color-mix(in srgb,${OR} 75%,transparent),0 -14px 18px -6px color-mix(in srgb,${PU} 45%,transparent);
+ animation:nvLaser .75s cubic-bezier(.6,0,.4,1) .08s forwards}
+@keyframes nvLaser{0%{top:0;opacity:0}8%{opacity:1}88%{opacity:1}100%{top:calc(100% - 3px);opacity:0}}
+@media (prefers-reduced-motion:reduce){html body #nav#nav.abre::after,html body #navd#navd.abre::after{animation:none;opacity:0}}`;
+document.head.appendChild(st);
+})();
