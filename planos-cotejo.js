@@ -215,6 +215,8 @@ ${JS}`;
   {const b=$q("#gpcot .pcbar>i");if(b){b.style.width="100%";await new Promise(r=>setTimeout(r,350))}}
   ST.iaRun=false;if(ST.k!==k){/* v968: la guía cambió durante la consulta: el resultado de la misma OT se guarda y se enseña igual */
    const cur=otAct();if(!cur||cur.id!==i.id){ls.s("pc_ia_"+i.id+"_"+k,JSON.stringify(o));return}}
+  /* v1097: el motor usado queda en la OT (viaja a los demás móviles) para el chip «IA» de la ficha */
+  try{const io=(typeof inc!="undefined"?inc:[]).find(x=>x.id==i.id);if(io){const m=/claude/i.test(o.lector||motor)?"claude":"gemini";io.iaUso=Object.assign({},io.iaUso,{[m]:Date.now()});if(typeof sv=="function")sv("pbb_inc",inc)}}catch(e){}
   ST.ia=o;ST.iaEst="";ST.sigC=false;ls.s(ST.iaK,JSON.stringify(o));try{window.dispatchEvent(new CustomEvent("pc-ia",{detail:{id:i.id}}))}catch(e){}}
  catch(e){ST.iaRun=false;if(ST.k!==k){const cur=otAct();if(!cur||cur.id!==i.id)return}if(motor=="gemini")ST.sigC=true;ST.iaEst=(motor=="gemini"?"Gemini (gratis) no ha dado resultado: ":"Claude no ha dado resultado: ")+(e&&e.name=="AbortError"?"no respondió a tiempo":(e.message||e))+(motor=="gemini"?". Puedes lanzarlo con Claude (tiene coste) con el botón de abajo, o reintentar con Gemini.":". Puedes volver a lanzarlo.")}
  pintaCaja()}

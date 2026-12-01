@@ -55,11 +55,25 @@ function puente(i){let a=nrm(i.act||"");
  if(/\bpuente\b|soltad|suelt|aislad|aisla/.test(a)){const k=Math.max(a.lastIndexOf("puente"),a.lastIndexOf("hilo"));const tras=a.slice(Math.max(0,k));
   if(/(retir|quit|elimin|desmont|repuest|reconect|vuelto a conectar)/.test(tras))return "";const r=/\bpuente\b/.test(a)?"pte":"cor";return seta&&r=="pte"?"":r}
  const r=lleva(i);return seta&&r=="pte"?"":r}
+/* v1097: chip «IA» en cuanto la OT ha pasado por un motor IA (pedido 01/12/2026), con el logotipo de cada motor usado:
+   · Resolución IA guardada en la OT (Panel o SOS con la OT abierta) · motor según quién la hizo
+   · cotejo entre planos de la guía de campo (i.iaUso, y en este móvil también lo guardado antes de v1097)
+   · análisis IA del SOS aceptado para la OT (i.iaAct) */
+const GEMI=`<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="oriGg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285f4"/><stop offset=".45" stop-color="#9b72cb"/><stop offset=".75" stop-color="#d96570"/><stop offset="1" stop-color="#f2a93b"/></linearGradient></defs><path fill="url(#oriGg)" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z"/></svg>`;
+function motoresIA(i){let g=false,c=false,hay=false;const mot=t=>{t=String(t||"");if(/gemini/i.test(t))g=true;else if(/claude|anthropic/i.test(t))c=true};
+ const rc=i.resClaude;if(rc&&String(rc.txt||"").trim()){hay=true;mot(rc.por)}
+ const u=i.iaUso||{};if(u.gemini){hay=true;g=true}if(u.claude){hay=true;c=true}
+ const a=i.iaAct;if(a&&a.ok){hay=true;mot(a.motor||"")}
+ try{const pre="pc_ia_"+i.id+"_";for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k);if(!n||n.indexOf(pre))continue;hay=true;try{mot((JSON.parse(localStorage.getItem(n))||{}).lector)}catch(e){}}}catch(e){}
+ return hay?{g,c}:null}
+(function(){const st=document.createElement("style");st.textContent=`.orc.oria{display:inline-flex;align-items:center;gap:4px}
+.orc.oria .oriG,.orc.oria .oriC{width:1.15em;height:1.15em;border-radius:4px;background:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(0,0,0,.1);object-fit:contain}
+.orc.oria .oriG svg{width:.95em;height:.95em;display:block}`;document.head.appendChild(st)})();
 function chips(i){const out=[];
  {const k=i.estado=="abierta"?puente(i):"";if(k=="pte")out.push(`<span class="orc pte">🔌 Puente puesto</span>`);else if(k=="cor")out.push(`<span class="orc pte">✂️ Soltar hilo</span>`)}
  try{if(typeof reincidencias=="function"){const n=reincidencias(i.pos,i.desc,i.id,30).length;if(n)out.push(`<span class="orc rnc">🔁 ${n+1}ª en 30 días</span>`)}}catch(e){}
  const M=Array.isArray(i.medidas)?i.medidas:[];if(M.length){const x=M.filter(m=>m&&m.ok===false).length;out.push(`<span class="orc ${x?"medx":"med"}">📏 ${M.length} medida${M.length>1?"s":""}${x?` · ${x} ✗`:""}</span>`)}
- if(i.resClaude&&String(i.resClaude.txt||"").trim())out.push(`<span class="orc">📄 IA</span>`);
+ {const M=motoresIA(i);if(M)out.push(`<span class="orc oria" title="Motor IA usado en la OT">IA${M.g?` <span class="oriG">${GEMI}</span>`:""}${M.c?` <img class="oriC" src="claude-logo.png" alt="Claude">`:""}${M.g||M.c?"":" 📄"}</span>`)}
  return out}
 function html(i){const T=tiempo(i);const ord=String(i.orden||"").trim();
  let ter="";try{ter=typeof termDe=="function"?termDe(i.pos):""}catch(e){}
