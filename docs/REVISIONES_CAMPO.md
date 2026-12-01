@@ -1,6 +1,6 @@
 # Revisiones en campo · PWA PBB TKE
 
-Pendientes: 25 · Hechas: 0
+Pendientes: 26 · Hechas: 0
 
 ## RC-001 · E-A1 · LED 2.1 · borna 3.1 · PENDIENTE
 - Origen: Cotejo PLC_RCS ↔ esquema rev. J (2026-11-30)
@@ -126,3 +126,8 @@ Pendientes: 25 · Hechas: 0
 - Origen: Puente del portón C-S9 a UT validado en campo (2026-12-01)
 - Qué pasa: En el portón C-S9 (E-A8 1.1, sensor de 3 hilos sin hilo en la n.2) el puente a UT funciona (hilo 377 soltado, 1.1 ↔ 1.2: sin 108 y LED 1 encendido). Los antiatrapamientos (E-A9 2.1 / 5.1 / 6.1 / 8.1) y la puerta de servicio SS-B15 (E-A10 4.1) están en la misma situación y la app sigue dibujando IN ↔ +24 V hilo 613.
 - Qué comprobar: Con el elemento activado, soltar y aislar el hilo de campo de la entrada y probar el puente IN n.1 ↔ UT n.2: anotar si se quita la alarma y se enciende el LED sin fallo. Si funciona, pasar esos puentes a UT como en el portón.
+
+## RC-026 · E-A8 · LED 1.1 · borna 1.1 / 1.3 (C-S9 sensor portón) · PENDIENTE
+- Origen: Cotejo croquis del puente ↔ esquema rev. J (folio 68) (2026-12-01)
+- Qué pasa: Según la rev. J el C-S9 (3 hilos) lleva BN +24 V por P-X92.1:1 → E-X68.1:1 → E-X68:6 (hilo 613), BK señal por P-X92.1:2 → E-X68.1:2 → hilo 377 → E-A8 1.1 y BU 0 V por P-X92.2:3 → E-X68.1:3 → hilo 620 → E-A8 1.3. El croquis «En servicio» de la app solo dibuja el hilo 377 en 1.1 (1.2 libre) y no el 620 en 1.3.
+- Qué comprobar: En E-A8 módulo 1: ¿hay hilo en la borna 1.3? Anotar el número (¿620?) y si es el 0 V (BU) del C-S9. Si lo es, se añade al croquis «En servicio»; no se toca al poner el puente 1.1 ↔ 1.2.
