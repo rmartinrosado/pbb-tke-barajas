@@ -157,6 +157,19 @@ function mini(p){const L=window.COMP_CAMPO||[];if(!L.length)return "";
   const f=F.find(x=>!/^ubicaci/i.test(x.v))||F[0];const all=esc(JSON.stringify(F.map(x=>x.src)));
   return `<figure class="icmini" onclick="event.preventDefault();event.stopPropagation();if(typeof compVer=='function')compVer('${esc(f.src)}',${all})"><img src="${esc(f.src)}" alt="${esc(c.id)}" loading="lazy"><figcaption>${esc(cd)}${p.f?` · f.${esc(p.f)}`:""}</figcaption></figure>`}
  return ""}
+/* v1084: en la inspección cable a cable SÍ van las fotos de los BORNEROS que intervienen en la señal (las medidas se hacen
+   en campo): bajo el título de cada señal, la foto frontal y la de ubicación de cada bornero del recorrido (E-X…, P-X…,
+   H-X…), en el orden en que se recorren. Un toque amplía. Sin ficha con fotos, aviso para añadirla en Componentes de campo. */
+function borFotos(pasos){const L=window.COMP_CAMPO||[];const n=x=>String(x||"").toUpperCase().replace(/[\s.+]/g,"");const vis=[],h=[];
+ pasos.forEach(p=>String(p.p||"").replace(/\+?\b([A-Z]{1,4}\d?-X\d+(?:\.\d+)?)/g,(_,c)=>{c=c.toUpperCase();if(!vis.includes(c))vis.push(c)}));
+ vis.forEach(cd=>{const c=L.find(k=>String(k.id||"").split(/\s*[\/,]\s*/).map(n).includes(n(cd)));
+  if(c&&c._fp){if(typeof compFotosAsegura=="function"&&!MPEND.has(c)){MPEND.add(c);compFotosAsegura(c).then(()=>{c._fp=false;MPEND.delete(c);try{window.insRepinta&&window.insRepinta()}catch(e){}}).catch(()=>MPEND.delete(c))}return}
+  const F=c?(c.fotos||[]).map(f=>Array.isArray(f)?{src:f[0],v:String(f[1]||"")}:{src:(f||{}).src,v:String((f||{}).vista||"")}).filter(f=>f.src):[];
+  if(!F.length){h.push(`<div class="icbf icbfx">📷 Sin fotos del bornero <b>${esc(cd)}</b> · añádelas en Componentes de campo</div>`);return}
+  const all=esc(JSON.stringify(F.map(x=>x.src)));const fr=F.find(x=>!/^ubicaci/i.test(x.v)),ub=F.find(x=>/^ubicaci/i.test(x.v));
+  const fig=(f,pie)=>`<figure class="icbf" onclick="event.preventDefault();event.stopPropagation();if(typeof compVer=='function')compVer('${esc(f.src)}',${all})"><img src="${esc(f.src)}" alt="${esc(cd)}" loading="lazy"><figcaption>${pie}</figcaption></figure>`;
+  h.push(`<div class="icbr">${fr?fig(fr,`<b>${esc(cd)}</b>${c.t?" · "+esc(c.t):""}`):""}${ub?fig(ub,`📍 Ubicación de <b>${esc(cd)}</b>`):""}</div>`)});
+ return h.length?`<div class="icbw"><div class="icbt">📷 Borneros del recorrido · donde se mide</div>${h.join("")}</div>`:""}
 function senalHTML(d,ix,i){const e=d.e,{pasos,notas}=cadena(d);let ult="";
  const tit=d.eq||e.d;const sub=e.m=="AUX"?`${d.eq?e.d+" · ":""}folio ${e.f}`:`${e.m} · ${e.c||""} IN ${e.b} · «${e.d}» · folio ${e.f}`;
  const pl=f=>f?`<button class="gpl icpl" aria-label="Ver plano folio ${f}" onclick="event.preventDefault();event.stopPropagation();gPlano('PAS',${f})">${typeof IC=="function"?IC('plans'):"📄"}<small>${f}</small></button>`:"";
@@ -170,6 +183,7 @@ function senalHTML(d,ix,i){const e=d.e,{pasos,notas}=cadena(d);let ult="";
  return `<details class="ics${d.rel?" icrel":""}"${d.rel&&ix<3?" open":""}><summary><b>${d.rel?"🎯 ":""}${esc(tit)}</b><br><small class="mu">${esc(sub)}</small></summary>
   ${d.o?`<div class="icor"><b>Origen en el equipo:</b> ${esc(d.o)}</div>`:""}
   ${alTxt(d)}
+  ${borFotos(pasos)}
   ${filas}
   ${notas.length?`<div class="mu icn">${notas.map(esc).join("<br>")}</div>`:""}
   ${d.on&&e.m!="AUX"?`<div class="icor"><b>Lectura en el PLC:</b> ${esc(d.on)}</div>`:""}</details>`}
@@ -279,4 +293,8 @@ setTimeout(()=>{try{pintaGuia()}catch(e){}},300);
 
 /* v876: estilo del árbol origen → destino */
 (function(){const st=document.createElement("style");st.textContent=`.icp.trn{border-left:4px solid #78909c!important}.icp.trn.icd{border-left-color:#f2b705!important}
-.trl{padding:2px 0 2px 6px;border-left:2px dashed #64b5f6;color:#1e88e5;font-size:11.5px;font-weight:700;margin-top:2px}`;document.head.appendChild(st)})();
+.trl{padding:2px 0 2px 6px;border-left:2px dashed #64b5f6;color:#1e88e5;font-size:11.5px;font-weight:700;margin-top:2px}
+.icbw{margin:8px 0 10px;padding:8px;border:1px solid var(--bd);border-radius:10px}.icbt{font-weight:800;font-size:13px;margin-bottom:6px}
+.icbr{display:flex;gap:8px;margin-bottom:8px}.icbf{flex:1;min-width:0;margin:0;background:#fff;border:1px solid #d0d0d0;border-radius:8px;padding:4px;text-align:center;cursor:zoom-in}
+.icbf img{display:block;width:100%;max-height:30vh;object-fit:contain;border-radius:5px;background:#fff}.icbf figcaption{font-size:12px;color:#111;margin-top:3px;line-height:1.25}
+.icbfx{cursor:default;font-size:12.5px;color:#555;padding:8px;border-style:dashed;margin-bottom:8px}`;document.head.appendChild(st)})();
