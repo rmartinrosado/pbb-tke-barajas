@@ -145,3 +145,20 @@ html body #navd#navd.abre::after{left:1px;right:auto}
 @media (prefers-reduced-motion:reduce){html body #nav#nav.abre::after,html body #navd#navd.abre::after{animation:none;opacity:0}}`;
 document.head.appendChild(st);
 })();
+
+/* ===== v1102: TEXTOS de los iconos de las DOS barras laterales más grandes (pedido 01/12/2026) y AJUSTADOS al botón:
+   base 11 px (antes 7,8) y, si un rótulo no cabe (ACTUALIZAR, OPERADOR, PUENTES…), se reduce solo lo justo para entrar
+   con 3 px de margen a cada lado. ===== */
+(function(){"use strict";
+const BASE=11,MIN=7,PAD=6;
+const st=document.createElement("style");st.textContent=`
+html body #nav#nav button{font-size:${BASE}px!important;letter-spacing:-.2px!important}
+html body #navd#navd .hki span{font-size:${BASE}px;letter-spacing:-.2px}`;document.head.appendChild(st);
+const ancho=el=>{let w=0;el.childNodes.forEach(n=>{if(n.nodeType==3&&n.textContent.trim()){const r=document.createRange();r.selectNode(n);w=Math.max(w,r.getBoundingClientRect().width)}});return w};
+function fit(){
+ document.querySelectorAll("#nav button").forEach(b=>{const bw=b.clientWidth;if(!bw)return;b.style.removeProperty("font-size");const tw=ancho(b);if(tw>bw-PAD)b.style.setProperty("font-size",Math.max(MIN,BASE*(bw-PAD)/tw).toFixed(2)+"px","important")});
+ document.querySelectorAll("#navd .hki").forEach(h=>{const bw=h.clientWidth;if(!bw)return;h.querySelectorAll(":scope>span").forEach(s=>{if(s.querySelector("svg"))return;s.style.removeProperty("font-size");const tw=s.scrollWidth;if(tw>bw-PAD)s.style.setProperty("font-size",Math.max(MIN,BASE*(bw-PAD)/tw).toFixed(2)+"px","important")})})}
+let t=0;const pide=()=>{clearTimeout(t);t=setTimeout(fit,60)};
+new MutationObserver(pide).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
+addEventListener("resize",pide);pide();
+})();
