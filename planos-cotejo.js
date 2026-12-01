@@ -271,9 +271,27 @@ function cajaHTML(){const R=ST.res,o=ST.ia;let h=`<summary><b>📐 Cotejo entre 
   <button class="sec" style="width:100%;margin-top:8px" onclick="pcCopia()">Pasar a «Actuación guiada» de la OT</button>`}
  if(!ST.iaRun&&!ST.prog){
   if(!R&&!o&&!ST.iaEst)h+=`<div class="mu" style="font-size:12px;margin:6px 0">El cotejo no empieza hasta que pulses el botón: lee los planos y consulta primero a Gemini (gratis).</div>`;
-  if(ST.sigC)h+=`<button class="pri pcre pccl" onclick="event.stopPropagation();pcRehace('claude')">🔄 RECALCULAR IA con Claude <small>(tiene coste)</small></button><button class="sec pcre2" onclick="event.stopPropagation();pcRehace('gemini')">Reintentar con Gemini (gratis)</button>`;
-  else h+=`<button class="pri pcre" onclick="event.stopPropagation();pcRehace('gemini')">🔄 RECALCULAR IA <small>(Gemini · gratis)</small></button>`+(o?`<button class="sec pcre2" onclick="event.stopPropagation();pcRehace('claude')">Consultar con Claude (tiene coste)</button>`:"")}
+  /* v1095: UNA sola presentación de la IA en toda la guía de campo (antes «RECALCULAR IA» aquí y «RECALCULAR IA COMPLETA · elige
+     el motor» en la Inspección cable a cable hacían la misma consulta): los dos motores con sus logotipos. Con la actuación más
+     eficaz consultada recalcula la inspección completa (pcCompleta: en bloqueos suma los planos de CBTH, AAA y HZ). */
+  h+=motores(ST.sigC)}
  return h}
+const GEMI=`<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pcGg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285f4"/><stop offset=".45" stop-color="#9b72cb"/><stop offset=".75" stop-color="#d96570"/><stop offset="1" stop-color="#f2a93b"/></linearGradient></defs><path fill="url(#pcGg)" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z"/></svg>`;
+window.pcMotor=function(m){const i=otAct();if(i&&window.insCons&&window.insCons(i.id))return window.pcCompleta(false,m);return window.pcRehace(m)};
+function motores(sigC){const f=m=>`event.stopPropagation();pcMotor('${m}')`;
+ return `<div class="pcmot">${sigC?`<div class="pcmotav">Gemini no ha dado resultado: repite con Gemini o usa Claude</div>`:""}<div class="pcmott">🔄 RECALCULAR IA · elige el motor</div>
+ <div class="pcmotb"><button type="button" class="pcmg" onclick="${f("gemini")}"><span class="pcmi">${GEMI}</span><span><b>Gemini</b><small>gratis</small></span></button>
+ <button type="button" class="pcmc${sigC?" on":""}" onclick="${f("claude")}"><span class="pcmi"><img src="claude-logo.png" alt=""></span><span><b>Claude</b><small>con coste</small></span></button></div></div>`}
+window.pcMotoresHTML=motores;
+(function(){const st=document.createElement("style");st.textContent=`
+.pcmot{margin:10px 0 2px}.pcmott{font-size:12px;font-weight:800;text-align:center;letter-spacing:.5px;margin-bottom:6px}
+.pcmotav{font-size:12px;font-weight:700;text-align:center;color:#b3261e;margin-bottom:6px}
+.pcmotb{display:flex;gap:8px}.pcmotb button{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;margin:0!important;padding:9px 8px!important;border-radius:12px!important;
+ background:var(--cd,#fff)!important;color:var(--tx,#111)!important;border:1.5px solid var(--bd,#ccc)!important;min-height:0!important}
+.pcmotb button>span:last-child{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}.pcmotb b{font-size:15px;font-weight:900}.pcmotb small{font-size:11px;font-weight:700;opacity:.75}
+.pcmi{width:30px;height:30px;border-radius:7px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(0,0,0,.08);flex:none}
+.pcmi svg{width:22px;height:22px;display:block}.pcmi img{width:24px;height:24px;display:block;object-fit:contain}
+.pcmotb .pcmg{border-color:#9b72cb!important}.pcmotb .pcmc{border-color:#d97757!important}.pcmotb .pcmc.on{background:#d97757!important;color:#fff!important}`;document.head.appendChild(st)})();
 /* v519: barra de progreso. Lectura: real (páginas leídas). IA: estimada por tiempo (no hay avance real), se acerca a 95 % y llega a 100 % al responder */
 const motorN=()=>ST.motor=="claude"?"Claude":"Gemini (gratis)";
 const pctIA=()=>{const t=(Date.now()-(ST.iaT0||Date.now()))/1000;return Math.min(95,Math.round(95*(1-Math.exp(-t/45))))};

@@ -205,9 +205,7 @@ function cajaHTML(i){const cons=window.insCons(i.id);
  /* v691: botones (Solo la actuación más eficaz · Pasar a la OT · Recalcular IA) arriba, tras la caja verde */
  const acc=`<div class="row" style="gap:8px;margin-top:4px;flex-wrap:nowrap"><button class="sec" style="flex:1" onclick="event.stopPropagation();insConsMarca(false)">↩ Solo la actuación más eficaz</button>
   <button class="sec" style="flex:1" onclick="event.stopPropagation();insCopia()">Pasar a la OT</button></div>
-  <div class="mu" style="font-size:12px;margin:10px 0 4px;text-align:center;font-weight:700">🔄 RECALCULAR IA COMPLETA · elige el motor</div>
-  <div class="row icmot" style="gap:8px;flex-wrap:nowrap"><button class="pri" style="flex:1" onclick="event.stopPropagation();pcCompleta&&pcCompleta(false,'gemini')">Gemini<small>gratis</small></button>
-  <button class="pri icmc" style="flex:1" onclick="event.stopPropagation();pcCompleta&&pcCompleta(false,'claude')">Claude<small>con coste</small></button></div>`;
+  <div class="mu" style="font-size:12px;margin:10px 0 4px;text-align:center">🔄 La IA se recalcula en <a href="#" onclick="event.preventDefault();event.stopPropagation();const x=document.getElementById('gpcot');if(x){x.open=true;x.scrollIntoView({block:'start',behavior:'smooth'})}">«📐 Cotejo entre planos»</a> (Gemini o Claude)</div>`;/* v1095: una sola presentación de los motores IA */
 
  h+=`<div class="icacc">${acc}</div>`;
  if(!S.length)h+=`<div class="gav">No hay recorridos de cableado en la app para lo que describe la OT. Usa los tramos de la IA de abajo y los planos elegidos.</div>`;
