@@ -13,6 +13,10 @@ const T=el=>(el&&el.textContent||"").replace(/\s+/g," ").trim();
 function plegar(nodos,tit,sub,cls){nodos=nodos.filter(Boolean);if(!nodos.length)return null;const d=document.createElement("details");d.className="paf"+(cls?" "+cls:"");
  d.innerHTML=`<summary><span class="paft">${tit}${sub?`<small>${sub}</small>`:""}</span></summary>`;nodos[0].parentNode.insertBefore(d,nodos[0]);nodos.forEach(n=>d.appendChild(n));return d}
 function arregla(box){if(!box||box.__paBusy)return;box.__paBusy=1;try{
+ /* v1087: fuera los pasos «1. Recuperar la pasarela con maniobra controlada (bypass CP-S33)» y «2. Si con el bypass no deja
+    maniobrar…»: lo cubre la caja de la llave amarilla (rescate con bypass) y los puentes van a continuación con su título */
+ box.querySelectorAll(":scope>.puac,:scope>details.pabyp>.puac").forEach(x=>{if(/^(\d+\.|➜)\s*(Recuperar la pasarela con maniobra controlada|Si con el bypass no deja maniobrar)/i.test(T(x)))x.remove()});
+ box.querySelectorAll(":scope>details.pabyp").forEach(d=>{if(!d.querySelector(".puac"))d.remove()});
  const val=[...box.querySelectorAll(":scope>.puit")].find(x=>/Procedimiento de recuperaci/i.test(T(x.querySelector("b"))));
  /* v669: la caja verde del procedimiento validado no se muestra (sus pasos ya están en los puentes, el bypass y el rescate) */
  if(val)val.classList.add("pahid");
