@@ -28,9 +28,13 @@ try{const oS=gSetDoc;gSetDoc=function(v){oS(v);try{if(gOT){ls.s("g_doc_ot_"+gOT+
 
 /* ---------- selección de planos por OT ---------- */
 window.pcSelOT=id=>{try{return (selDe(id)||[]).length}catch(e){return 0}}; /* v661: la OT tiene planos elegidos para cotejar */
-function selDe(id){try{const v=JSON.parse(ls.g("pc_docs_"+id)||"null");return Array.isArray(v)?v:null}catch(e){return null}}
-function guardaSel(id,a){ls.s("pc_docs_"+id,JSON.stringify([...new Set(a)]))}
+/* v1088: clave nueva (pc_docs2_): las OT con 4 planos elegidos antes vuelven a la selección por defecto (solo la rev. J) */
+function selDe(id){try{const v=JSON.parse(ls.g("pc_docs2_"+id)||"null");return Array.isArray(v)?v:null}catch(e){return null}}
+function guardaSel(id,a){ls.s("pc_docs2_"+id,JSON.stringify([...new Set(a)]))}
 function sugeridos(i,l){const out=[];const add=id=>{if(id&&!out.includes(id))out.push(id)};
+ /* v1088: por defecto en TODAS las guías se coteja un solo plano: el esquema de la revisión J (T87911031210ES…Rev_J).
+    El técnico puede marcar más en «📐 Planos a cotejar». Sin rev. J cargada, la sugerencia de antes. */
+ {const j=l.find(x=>/rev[_ .-]?j\b|rev[_ .-]?j_/i.test(x.name)&&!/CBTH/i.test(x.name));if(j)return [j.id]}
  /* v965: sin las observaciones rellenadas por el análisis IA (nombres de componentes: «Manguera AE → pupitre», «400/220-24 V») */
  const ia=i.iaAct||{},ob=String(i.obs||"").trim()!==String(ia.obs||"").trim()?i.obs:"";
  const t=nrm([i.desc,i.def,ob,i.com].filter(Boolean).join(" "));
