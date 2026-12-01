@@ -123,6 +123,10 @@ P("R-CON.M12",1,"ITR-W200 · BN desde IT-X50 (+24 V, hilo 332)","RR-W200 · BN �
 P("R-CON.M12",3,"ITR-W200 · BU desde IT-X50 (0 V, hilo 205)","RR-W200 · BU → R-H1 3 (−)","Semáforo en rotonda R-H1: 0 V","0 V",96,1);
 P("R-CON.M12",4,"ITR-W200 · BK desde IT-X50","RR-W200 · BK → R-H1 4 (disparo 3)","Semáforo en rotonda R-H1: disparo 3 (tercer color)","24 V al activarse",96,1);
 
+/* ---- H-X52: foto de campo del 01/12/2026 → bornas 12, 13 y 14 verde-amarillo (PE) ---- */
+P("H-X52",13,"PE GNYE","H-W5 / H-W5.1 · GNYE","Tierra (PE) de los enchufes de elevación H-X1 / H-X2 (foto: borna verde-amarillo)","0 V (PE)",23);
+P("H-X52",14,"PE GNYE","H-W13 · GNYE","Tierra (PE) del motor de la bomba hidráulica H-M1 (foto: borna verde-amarillo)","0 V (PE)",34);
+
 /* ---- se añaden solo las bornas sin datos ---- */
 const nt=t=>String(t||"").replace(/^[+-]/,"").replace(/:.*$/,"").trim().toUpperCase();
 const ya=new Set();
