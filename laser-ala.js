@@ -27,7 +27,10 @@
 if(typeof GUIA=="undefined"||!GUIA.tipos||!GUIA.tipos.PAS)return;
 const PAS=GUIA.tipos.PAS;
 const n_=t=>typeof segNorm=="function"?segNorm(t):String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
-const txt=i=>n_([i&&i.desc,i&&i.def,i&&i.com,i&&i.obs].filter(Boolean).join(" "));
+/* v1098: «bumper(s) de ala» (alarma 015) son los BORDES / BANDAS de seguridad que protegen la cabina contra el FUSELAJE, NO el
+   radar de ala: se quita del texto antes de buscar «ala» (antes llevaba la 015 al láser de ala) */
+const BA=/\b(bumpers?|bandas?|bordes?|parachoques?)\s+(del?\s+)?(las?\s+)?alas?\b/g;
+const txt=i=>n_([i&&i.desc,i&&i.def,i&&i.com,i&&i.obs].filter(Boolean).join(" ")).replace(BA,"$1 cabina");
 const RE_ALA=/\bradar\b|\blazar\b|\balas?\b|detecc\w*\s+(de\s+)?alas?\b|detect\w*\s+(el\s+|un\s+)?alas?\b/;
 const RE_LASER=/\bla[sz]er\b/;
 const RE_MED=/extensi|retracc|telescop|medid|\bmide\b|\bmedir\b|elongaci|analog|longitud|altura|ultrason/;
@@ -94,7 +97,7 @@ try{const R=window.RUTAS||RUTAS;const RP=R&&R["P-A6"];if(RP&&RP.s){
   const ix=RP.s.findIndex(x=>x.led==led);if(ix>=0)RP.s[ix]=S;else RP.s.push(S)};
  put(4,1,"7.1","Láser detector de ala · DIG OUT 3 «velocidad lenta» (DIN13)",rutaLaser(3,"Out low speed","7.1",1));
  put(4,2,"8.1","Láser detector de ala · DIG OUT 1 «paro» (DIN14)",rutaLaser(1,"Out Stop","8.1",2));}}catch(e){console.warn("laser-ala rutas",e)}
-const RE_PU=/radar|lazar|laser|\bala\b|\balas\b|deteccion de ala/;
+const RE_PU0=/radar|lazar|laser|\bala\b|\balas\b|deteccion de ala/,RE_PU={test:t=>RE_PU0.test(String(t||"").replace(BA,"$1 cabina")),toString:()=>String(RE_PU0)};
 try{
  PISTA["P-A6|4|1"]="Láser detector de ala, salida 3 «lenta» (cabina, zona derecha): ENCENDIDO sin ala; se apaga al acercarse al ala. Apagado sin ala delante: limpiar y orientar el cabezal, 24 V del módulo o hilo a 7.1.";
  PISTA["P-A6|4|2"]="Láser detector de ala, salida 1 «paro»: ENCENDIDO sin ala; se APAGA con ala detectada y la PAS se para con ese aviso; salir con traslación a zona segura. Sin ala delante: cabezal sucio o desorientado, 24 V del módulo o bus CAN.";

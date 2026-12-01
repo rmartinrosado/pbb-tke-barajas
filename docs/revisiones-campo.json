@@ -260,7 +260,7 @@
   "borna": "IN02S · P-X92.1:14-29-15",
   "origen": "Alarma Magelis del bumper lateral izquierdo de cabina",
   "estado": "pendiente",
-  "nota": "El bumper lateral izquierdo de cabina (C-B29 + C-B30 en serie, E-A10 2.1) no tiene alarma propia en el catálogo de la Magelis. Se ha asociado a 262 «Parada por detección lateral» (ya estaba) y también a 015 «Bumper del ala activado» (que la app tenía solo con el láser de ala). En la 015 la primera actuación mira el LED de E-A10 2.1 antes de ir al láser.",
+  "nota": "El bumper lateral izquierdo de cabina (C-B29 + C-B30 en serie, E-A10 2.1) no tiene alarma propia en el catálogo de la Magelis. Se ha asociado a 262 «Parada por detección lateral» (ya estaba) y también a 015 «Bumper del ala activado» (que la app tenía solo con el láser de ala). En la 015 la primera actuación mira el LED de E-A10 2.1 antes de ir al láser. 01/12/2026: confirmado el concepto (bumper de ala = bordes o bandas que protegen la cabina contra el fuselaje, no el radar de ala); en la app la 015 ya no lleva al láser de ala. Falta ver en campo que la 015 apaga el LED de E-A10 2.1.",
   "comprobar": "Pisar el bumper lateral izquierdo de cabina (con la PBB parada y segura) y anotar qué alarma da la Magelis: 015, 262 u otra. Confirmar también en el manual RCS."
  },
  {

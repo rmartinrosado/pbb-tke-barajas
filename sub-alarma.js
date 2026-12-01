@@ -87,7 +87,7 @@ const MAP={
  "004":B(/^final de carrera de seguridad pisado/),"005":B(/^final de carrera de seguridad pisado/),
  "112":B(/^limite de inclinacion superior/),"113":B(/^limite de inclinacion superior/),"252":B(/^limite de inclinacion superior/),"253":B(/^limite de inclinacion superior/),
  "114":B(/^limite de extension \/ retraccion/),"108":B(/^porton enrollable/),"242":B(/^porton enrollable/),"140":B(/^puerta de servicio abierta/),
- "138":B(/^sirena de cabina/),"139":B(/^rotonda · pulsador luminoso de autorizacion/),"015":B(/^radar de ala/),"078":B(/^radar de ala/),
+ "138":B(/^sirena de cabina/),"139":B(/^rotonda · pulsador luminoso de autorizacion/),"015":B(/^bumpers brazo y cabina/)/* v1098: bumper de ala = bordes de cabina contra el fuselaje, no el radar */,"078":B(/^radar de ala/),
  "115":B(/^atraque incorrecto/),"082":B(/^cabina \/ brazo autonivelador \/ suelo/),"111":B(/^medidas analogicas/),
  "063":B(/^fallo de autonivelacion/),"064":B(/^fallo de autonivelacion/),"068":B(/^fallo de autonivelacion/),"069":B(/^fallo de autonivelacion/),"070":B(/^fallo de autonivelacion/),"071":B(/^fallo de autonivelacion/),
  "066":B(/^hidraulica · la bomba no arranca/),"074":B(/^hidraulica · no hace bajada rapida/),"122":B(/^hidraulica · no hace bajada rapida/),

@@ -21,7 +21,7 @@ const SOL=[
  ["P-A5","3.1","5.1","","Brazo autonivelador contacto",86,"rev"]];
 const V24=[
  ["E-A2","1.4","2.4","2.5","Límite inferior inclinación",58,"pwa"],
- ["P-A6","4.2","8.1","8.2","Láser detector de ala (radar de ala) · PARO · alarmas 015 / 078 / 268: solo para sacar la PBB bloqueada a zona segura",88,"pwa"],
+ ["P-A6","4.2","8.1","8.2","Láser detector de ala (radar de ala) · PARO · alarmas 078 / 268: solo para sacar la PBB bloqueada a zona segura",88,"pwa"],
  ["P-A6","4.1","7.1","7.2","Láser detector de ala (radar de ala) · velocidad lenta (si además queda en lenta)",88,"pwa"],
  ["E-A3","4.1","7.1","7.2","Límite giro traslación izquierda",61,"pwa"],
  ["E-A3","4.2","8.1","8.2","Límite giro traslación derecha",61,"pwa"],

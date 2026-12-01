@@ -29,13 +29,14 @@ function terminos(t){const T=String(t||""),out=new Map();
    páginas y procedimientos de bumpers de cabina/brazo y de BORDES SENSIBLES DE RUEDAS (T-B5/T-B6, «bumper de traslación»)
    y el croquis de conexión salía con los bordes de ruedas. Se cambia por «láser detector de ala · radar de ala» en todo lo
    que se usa para buscar documentación, y el plano Laser_detector_de_ala va el PRIMERO (antes podía quedar fuera por tamaño). */
-const esAla=t=>{const n=nrm(t);return /\bala\b|radar|la[sz][ea]r/.test(n)&&!/\b(cabina|brazo|traslacion|ruedas?)\b/.test(n.replace(/radar de ala en la cabina/g,""))};
-const alaT=t=>{t=String(t||"");return esAla(t)?t.replace(/bumpers?\s+(del?\s+)?ala/gi,"láser detector de ala (radar de ala)"):t};
+const BA=/\b(bumpers?|bandas?|bordes?|parachoques?)\s+(del?\s+)?(las?\s+)?alas?\b/g;/* v1098: «bumper del ala» no es el radar de ala */
+const esAla=t=>{const n=nrm(t).replace(BA,"$1 cabina");return /\bala\b|radar|la[sz][ea]r/.test(n)&&!/\b(cabina|brazo|traslacion|ruedas?)\b/.test(n.replace(/radar de ala en la cabina/g,""))};
+const alaT=t=>String(t||"");/* v1098: ya no se cambia «bumper del ala» por el láser */
 const NOTA_ALA=`##### NOTA IMPORTANTE · RADAR / LÁSER DETECTOR DE ALA
-La alarma 015 «Bumper del ala activado» (y 078 / 268 / 348 detección de ala) es el LÁSER DETECTOR DE ALA (radar de ala, cabina, zona derecha), plano Laser_detector_de_ala.
+El RADAR DE ALA es el láser detector de ala (cabina, zona derecha, plano Laser_detector_de_ala): evita la aproximación cercana al ala del avión para que no haya colisión (alarmas 078 / 268 / 348 detección de ala).
 Entradas en el PLC del pupitre: P-A6 8.1 PARO (puente provisional P-A6 8.2 → 8.1, LED 2 del módulo 4) y P-A6 7.1 velocidad lenta (puente 7.2 → 7.1).
-NO tiene relación con los bumpers de cabina o de brazo (E-A10) ni con los bordes sensibles de ruedas T-B5 / T-B6: no los incluyas en el diagnóstico, en las medidas ni en el croquis.
-Saca los elementos, bornas, hilos y alimentación del documento Laser_detector_de_ala.`;
+La alarma 015 «Bumper del ala activado» NO es el radar de ala: los BUMPERS DE ALA son los bordes o bandas de seguridad que protegen la cabina contra el fuselaje del avión (bumper lateral de cabina C-B29 / C-B30 → E-A10 2.1; en la 504 / 508 / 507, bumper de ala A380 C-B25 → E-A9 7.1).
+No mezcles el radar de ala con los bumpers ni con los bordes sensibles de ruedas T-B5 / T-B6.`;
 window.iaEsAla=esAla;window.iaNotaAla=NOTA_ALA;
 function puntua(txtN,txtC,T,idf){let p=0;for(const t of T){let n=0;
   if(t.c){let i=-1;while((i=txtC.indexOf(t.c,i+1))>=0&&n<5)n++}else{let i=-1;while((i=txtN.indexOf(t.r,i+1))>=0&&n<5)n++}
@@ -62,7 +63,7 @@ function elige(pos,tipo,txt){const n=nrm(txt),P=String(pos||"").toUpperCase(),D=
   D.push({re:/^(504|508)$/.test(P)?/T87911031260|^PBB_504/i:P=="507"?/T87911031230|Esquema_507/i:/T87911031210|Rev_J|T4T4S/i,top:8,ind:1,prin:1});
   D.push({re:/PLC_RCS/i,todo:1,max:26000});
   if(/hidra|aceite|presion|bomba|valvul|limitador|no sube|no baja|cilindro/.test(n))D.push({re:/hidr/i,top:4});
-  if(/laser|lazer|lazar|radar|\bala\b/.test(n))D.unshift({re:/Laser/i,todo:1});/* v868: el primero */
+  if(/laser|lazer|lazar|radar|\bala\b/.test(n.replace(BA,"$1 cabina")))D.unshift({re:/Laser/i,todo:1});/* v868: el primero */
   if(/\bsai\b|\bct\b|centro de transf/.test(n))D.push({re:/Listado_de_Ct/i,todo:1});
   if(/^(504|508)$/.test(P)&&/cbth/.test(n))D.push({re:/Armario_CBTH_POS_504/i,top:3})}
  return D}

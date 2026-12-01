@@ -87,7 +87,8 @@ try{const d=SEN_DEF.find(x=>String(x.re).includes("bumper"));if(d){d.sub[0][0]=/
 /* v854: «Bumper del ala» (alarma 015, láser / radar detector de ala) NO es un bumper de cabina ni de brazo: no saca croquis de E-A10.
    Solo cuenta como bumper de cabina/brazo si la OT nombra cabina, brazo, autonivelador o lateral. */
 try{const d=SEN_DEF.find(x=>String(x.re).includes("bumper"));if(d){const B=/bumper|parachoque/,ALA=/\balas?\b/,GR=/cabina|brazo|autonivel|lateral|izq/;
- d.re={test:t=>{t=String(t||"");return B.test(t)&&!(ALA.test(t)&&!GR.test(t))},toString:()=>"/bumper|parachoque/"}}}catch(e){}
+ /* v1098: corregido · «bumper de ala» (015) SÍ es bumper: bordes / bandas que protegen la CABINA contra el fuselaje → grupo de cabina (E-A10 2.1) */
+ d.re={test:t=>B.test(String(t||"")),toString:()=>"/bumper|parachoque/"};d.sub[1][0]=/cabina|lateral|izq|\bala\b|fuselaje/}}catch(e){}
 const grupoDe=it=>it&&it[0]==="E-A10"?(it[1]==="1.1"?"brazo":it[1]==="2.1"?"cabina":null):null;
 /* ---------- 2. Primera actuación (v529: 1ª opción el puente en el PLC E-A10, 2ª el bornero del pupitre con croquis) ---------- */
 if(typeof segPuente=="function"){const o=segPuente;window.segPuente=segPuente=function(it){const g=grupoDe(it);if(!g)return o.apply(this,arguments);
@@ -112,10 +113,11 @@ try{const L=GUIA.tipos.PAS.s;if(!L.some(x=>x.t=="Bumpers brazo y cabina · 4 bum
   "Quitar siempre el puente, reparar el bumper y comprobar que al pisarlo la PAS se para (E-A10 LED se apaga)."],r:"pág. 70, 92 (507: 93, 116)"});
 }catch(e){}
 function inyecta(){document.querySelectorAll("details").forEach(d=>{const s=d.querySelector(":scope>summary");if(!s||d.dataset.bkok||!/Bumpers brazo y cabina/.test(s.textContent))return;
- d.dataset.bkok="1";const i=ot();const w=document.createElement("div");w.innerHTML=caja(i&&i.pos,["brazo","cabina"],"2ª opción · croquis de los bumpers de brazo y cabina en el bornero del pupitre");const bx=w.firstElementChild;s.insertAdjacentElement("afterend",bx);
+ d.dataset.bkok="1";const i=ot();const w=document.createElement("div");{const t0=String(i?[i.desc,i.def,i.obs,i.com].join(" "):"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");const b0=/brazo|autonivel/.test(t0),c0=/cabina|lateral|\bala\b|fuselaje/.test(t0);/* v1098: solo el grupo de la OT */
+  const G=b0&&!c0?["brazo"]:c0&&!b0?["cabina"]:["brazo","cabina"];w.innerHTML=caja(i&&i.pos,G,`2ª opción · croquis de los bumpers de ${G.length>1?"brazo y cabina":G[0]} en el bornero del pupitre`)}const bx=w.firstElementChild;s.insertAdjacentElement("afterend",bx);
  try{if(typeof window.puentePLCHTML=="function"){/* v531: una sola 1ª opción: la del grupo de la OT; si la OT no lo dice, selector brazo | cabina */
   const t=String(i?[i.desc,i.def,i.obs,i.com].join(" "):"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-  const br=/brazo|autonivel/.test(t),cb=/cabina|lateral/.test(t);const gs=br&&!cb?["1.1"]:cb&&!br?["2.1"]:["1.1","2.1"];
+  const br=/brazo|autonivel/.test(t),cb=/cabina|lateral|\bala\b|fuselaje/.test(t);/* v1098: bumper de ala = cabina */const gs=br&&!cb?["1.1"]:cb&&!br?["2.1"]:["1.1","2.1"];
   const h=gs.map((b,n)=>`<div class="bk-p1" data-g="${b}"${n?' hidden':''}>${window.puentePLCHTML(["E-A10",b],"1ª opción · "+(b=="1.1"?"brazo":"cabina"))}</div>`).join("");
   const sel=gs.length>1?`<div class="bk-btn bk-p1s"><b>1ª opción:</b><button class="on" onclick="event.stopPropagation();const w=this.closest('.bk-p1w');w.querySelectorAll('.bk-p1').forEach(x=>x.hidden=x.dataset.g!='1.1');w.querySelectorAll('.bk-p1s button').forEach(x=>x.classList.toggle('on',x===this))">Brazo · C-B27 / C-B28</button><button onclick="event.stopPropagation();const w=this.closest('.bk-p1w');w.querySelectorAll('.bk-p1').forEach(x=>x.hidden=x.dataset.g!='2.1');w.querySelectorAll('.bk-p1s button').forEach(x=>x.classList.toggle('on',x===this))">Cabina · C-B29 / C-B30</button></div>`:"";
   bx.insertAdjacentHTML("beforebegin",`<div class="bk-p1w">${sel}${h}</div>`)}}catch(e){}})}

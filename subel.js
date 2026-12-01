@@ -61,7 +61,7 @@ const SUB=[
   O("bum","Bumpers brazo y cabina C-B27…C-B30",/bumper|parachoq|c-?b2[7-9]|c-?b30/,/bumper|c-b27|c-b30/)]},
  {box:/^bumpers brazo y cabina/,et:"¿Qué grupo de bumpers?",op:[
   O("bra","Bumpers del BRAZO autonivelador C-B27 + C-B28",/brazo|autonivel|c-?b2[78]/,/brazo|c-b27|c-b28|cp-w60|cp-w61|12–28|28–13|12–13/),
-  O("cab","Bumpers LATERALES de CABINA C-B29 + C-B30",/cabina|lateral|c-?b29|c-?b30/,/lateral|cabina en el bornero|c-b29|c-b30|cp-w62|cp-w63|14–29|29–15|14–15/)]},
+  O("cab","Bumpers LATERALES de CABINA C-B29 + C-B30",/cabina|lateral|\bala\b|fuselaje|c-?b29|c-?b30/,/* v1098: bumper de ala = cabina *//lateral|cabina en el bornero|c-b29|c-b30|cp-w62|cp-w63|14–29|29–15|14–15/)]},
  {box:/^iluminacion, enchufes/,et:"¿Qué circuito?",op:[
   O("ilu","Iluminación interior, exterior y focos",/ilumin|\bluz|luces|luminaria|focos?\b|e-?q10|e-?k1[058]\b/,/interior:|exterior|focos|e-q10|e-k10|e-k18|e-k15/),
   O("enc","Enchufes · diferencial E-Q13",/enchufe|diferencial|e-?q13/,/enchufe|e-q13/),

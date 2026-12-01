@@ -107,7 +107,7 @@ const REG=[
  /* v457: «Fallo sensor sirena» (alarma 138) = SIRENA DE SEGURIDAD DE CABINA C-H41, no la sirena de movimiento ET-H1 del tren de ruedas */
  {q:t=>/sensor (de )?(la )?sirena|\b138\b|sirena (de )?(seguridad|(de )?cabina)|c-?h41/.test(t)&&!/sirena (de )?movimiento/.test(t),box:/^sirena de cabina/,fuera:/sirena de movimiento/},
  /* bumpers: 2 grupos × 2 (brazo C-B27/C-B28 · cabina C-B29/C-B30), puente en el bornero del pupitre */
- {q:t=>/bumper|parachoq/.test(t)&&!/\bala\b|a380/.test(t),box:/^bumpers brazo y cabina/,fuera:/^zapata \/ bordes \/ bumpers/},
+ {q:t=>/bumper|parachoq/.test(t)&&!/a380/.test(t)/* v1098: «bumper de ala» = bumper de cabina (contra el fuselaje) */,box:/^bumpers brazo y cabina/,fuera:/^zapata \/ bordes \/ bumpers/},
  /* PCA que no enfría / poco caudal → ventilador interior, variador o filtro del equipo */
  {q:t=>/no enfria|enfria poco|poco aire|no sale aire|caudal|no climatiza/.test(t),box:/^fallo ventilador interior|^filtro sucio/},
  /* v443: «Máquina off / ON remoto», «máquina autorizada» (Magelis) = la PBB, no la máquina de aire ADX */
