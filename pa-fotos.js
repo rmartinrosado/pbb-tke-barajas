@@ -38,9 +38,40 @@ function html(cod,c){const F=(c.fotos||[]).map(fo).filter(f=>f.src);const cp=F.f
  const fig=(f,pie,cl)=>`<figure class="pafig ${cl}"><img src="${E(f.src)}" data-src="${E(f.src)}" alt="${E(pie)}" loading="lazy" onclick="paFotoVer(event,this)" ondblclick="event.stopPropagation()"><figcaption>${pie}</figcaption></figure>`;
  return (cp?fig(cp,`<b>${E(cod)}</b>${c.t?` · ${E(c.t)}`:""}<small>${v(cp.v)||"Vista componente"}</small>`,"pacmp"):`<div class="pafig pafalta">Sin foto del componente <b>${E(cod)}</b> · añádela en Componentes de campo</div>`)+
   (ub?fig(ub,`📍 <b>Ubicación de ${E(cod)}</b><small>${E(String(ub.v).replace(/^ubicaci[oó]n\s*·\s*/i,""))}</small>`,"paubi"):`<div class="pafig pafalta">📍 Sin foto de ubicación de <b>${E(cod)}</b> · añádela en Componentes de campo</div>`)}
+/* ===== v1083: actuación en el PLC con un componente de campo (p. ej. «E-A8 · Sensor portón enrollable · C-S9»): las fotos son
+   las del MÓDULO del PLC y las del COMPONENTE de campo, nunca las de los borneros (E-X…) ni mangueras (-W…) del recorrido.
+   Sin foto propia del módulo, se enseña la ubicación de la fila de módulos del PLC de ese armario; sin foto del componente,
+   el aviso para añadirla en Componentes de campo. ===== */
+const MODRE=/^[EP]-A\d+$/,BORN=/^[A-Z]{1,3}\d?-(X|W)\d/;
+function plc(txt,tit,cab){const ct=codigos(txt);/* solo si el ⚡ actúa en el PLC (cita el módulo) y no en un bornero */
+ const mod=ct.find(c=>MODRE.test(c));if(!mod||(ct[0]&&BORN.test(ct[0])))return null;
+ const comp=[...codigos(tit),...codigos(txt)].find(c=>!MODRE.test(c)&&!BORN.test(c));
+ const fM=fichas(mod)[0]||null;let fila=null;
+ if(!fM){const arm=mod[0];fila=L().filter(c=>codsDe(c.id).some(x=>MODRE.test(x)&&x[0]==arm)&&((c.fotos||[]).map(fo).some(f=>esUbi(f)&&f.src)||c._fp))[0]||null}
+ return{mod,comp,fM,fila,fC:comp?(fichas(comp)[0]||null):null}}
+function htmlPLC(r){const fig=(f,pie,cl)=>`<figure class="pafig ${cl}"><img src="${E(f.src)}" data-src="${E(f.src)}" alt="" loading="lazy" onclick="paFotoVer(event,this)" ondblclick="event.stopPropagation()"><figcaption>${pie}</figcaption></figure>`;
+ const ph=c=>{const F=((c&&c.fotos)||[]).map(fo).filter(f=>f.src);return{cp:F.find(f=>!esUbi(f)),ub:F.find(esUbi)}};
+ const v=t=>E(String(t||"").replace(/\s*·.*$/,""));let h="";
+ const M=ph(r.fM);
+ if(M.cp)h+=fig(M.cp,`<b>${E(r.mod)}</b>${r.fM.t?` · ${E(r.fM.t)}`:""}<small>${v(M.cp.v)||"Módulo del PLC"}</small>`,"pacmp");
+ else if(M.ub)h+=fig(M.ub,`📍 <b>Ubicación de ${E(r.mod)}</b><small>${E(String(M.ub.v).replace(/^ubicaci[oó]n\s*·\s*/i,""))}</small>`,"paubi");
+ else{const U=ph(r.fila).ub;h+=U?fig(U,`📍 <b>${E(r.mod)}</b> · en la fila de módulos del PLC<small>Sin foto propia del módulo · añádela en Componentes de campo</small>`,"paubi")
+  :`<div class="pafig pafalta">Sin foto del módulo <b>${E(r.mod)}</b> · añádela en Componentes de campo</div>`}
+ if(r.comp){const C=ph(r.fC);const f=C.cp||C.ub;
+  h+=f?fig(f,`<b>${E(r.comp)}</b>${r.fC.t?` · ${E(r.fC.t)}`:""}<small>${C.cp?(v(C.cp.v)||"Componente de campo"):E(String(C.ub.v).replace(/^ubicaci[oó]n\s*·\s*/i,"Ubicación · "))}</small>`,C.cp?"pacmp":"paubi")
+   :`<div class="pafig pafalta">Sin foto del componente de campo <b>${E(r.comp)}</b> · añádela en Componentes de campo</div>`}
+ return h}
 const CACHE={};
 function pinta(d){const P=d.closest(".puit")||d.parentElement;if(!P)return;
  const txt=d.textContent||"";const cab=(P.textContent||"").replace(txt,"");
+ const tb=P.querySelector(":scope>b");const R=plc(txt,tb?tb.textContent:"",cab);
+ if(R){const k="plc|"+R.mod+"|"+(R.comp||"");const fs=[R.fM,R.fila,R.fC].filter(c=>c&&c._fp);
+  const pon=()=>{if(!d.isConnected||d.dataset.pf)return;const h=CACHE[k]||(CACHE[k]=htmlPLC(R));const b=document.createElement("div");b.className="pafo";b.innerHTML=h;
+   const cr=d.previousElementSibling;const ant=cr&&cr.classList.contains("pucroan")?cr:d;d.parentNode.insertBefore(b,ant);d.dataset.pf="1"};
+  if(fs.length&&typeof compFotosAsegura=="function"){d.dataset.pf="";Promise.all(fs.map(c=>compFotosAsegura(c))).then(()=>{delete CACHE[k];pon()},()=>pon());return}
+  /* fichas de Supabase aún sin cargar: se reintenta (como el resto) si no hay ninguna foto */
+  if(!R.fM&&!R.fila&&!R.fC&&L().length<5){d.dataset.pft=String(+(d.dataset.pft||0)+1);return}
+  pon();return}
  const r=elige(txt,cab);if(!r){d.dataset.pft=String(+(d.dataset.pft||0)+1);return}
  const k=r.cod+"|"+(r.c.db||r.c.id);
  const pon=()=>{if(!d.isConnected||d.dataset.pf)return;const h=CACHE[k]||(CACHE[k]=html(r.cod,r.c));if(!h){d.dataset.pf="0";return}
