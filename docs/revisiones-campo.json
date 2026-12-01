@@ -240,5 +240,16 @@
   "estado": "pendiente",
   "nota": "En el folio 61 (frenos y límites de traslación) salen H-X51:26, 27 y 30 con el +24 V (189) de las mangueras H-W19 y H-W20. Los datos llevan todos los retornos 189 a la 26; se ha añadido la 27 como +24 V común puenteado.",
   "comprobar": "¿Qué retornos 189 de H-W19 (motor izquierdo T-S5/T-S6) y H-W20 (motor derecho T-S7/T-S8) van a la 26 y cuáles a la 27?"
+ },
+ {
+  "id": "RC-023",
+  "fecha": "2026-12-01",
+  "modulo": "Borneros de servicio",
+  "led": "",
+  "borna": "varios (ver «revisar en campo» en el simulador)",
+  "origen": "Revisión de borneros (folios 10-96, circuitos que no pasan por el PLC)",
+  "estado": "pendiente",
+  "nota": "Se han añadido 193 bornas de iluminación, enchufes, focos, gálibos, lunetas, capota, portón, suelo basculante, suelo térmico, motores de cabina, bomba, frenos, megafonía, flash, semáforo y señales al CBTH (E-X53, E-X54, E-X56, E-X57, E-X59, E-X68.1, E-X70, E-X78, C-X51, C-X55, ET-X51, H-X52, IT-X50, IT-X52, MT-X51, P-X50, P-X51, P-X55, P-X60, P-X92, P-X92.1, P-X92.3, C4-X64, CBTH-X60). El circuito de cada grupo es seguro; el orden exacto de algunas bornas dentro del grupo no.",
+  "comprobar": "Al pasar por cada caja, cotejar las bornas marcadas «revisar en campo» (fases, neutro y PE de motores, capota, portón, cámara, megafonía, semáforo y señales P-X60 / CBTH-X60)."
  }
 ]
