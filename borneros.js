@@ -168,11 +168,14 @@ function fotosDe(b){const k=nrmB(b);if(!k)return[];const out=[];
  return out}
 let fIdx=0,fBor="";
 function fotoBor(b){const F=fotosDe(b);if(fBor!==b){fBor=b;fIdx=0}if(fIdx>=F.length)fIdx=0;
- if(!F.length)return '<div class="bfoto nof">Sin foto de <b>'+esc(b)+'</b> en Componentes de campo · incorpórala desde «Comp.» con el código '+esc(b.replace(/^\+/,""))+'</div>';
+ /* v1072: desde el simulador se incorpora el componente seleccionado (foto con IA) sin salir a «Comp.» */
+ const cod=b.replace(/^\+/,""),zn=(ZONA[zonaDe(b)]||["",""])[1];
+ const inc='<button type="button" class="bfinc" data-inc="'+esc(cod)+'" data-zona="'+esc(zn)+'">➕ Incorporar '+esc(cod)+' (foto)</button>';
+ if(!F.length)return '<div class="bfoto nof">Sin foto de <b>'+esc(b)+'</b> en Componentes de campo.'+inc+'</div>';
  const f=F[fIdx];
  return '<div class="bfoto" id="bfoto"><div class="bz" id="bz"><img src="'+esc(f.src)+'" alt="'+esc(b)+'" draggable="false"></div>'+
   '<span class="bfv">'+esc(f.v)+'</span>'+(F.length>1?'<span class="bfn">'+F.map((x,i)=>'<button type="button" data-bf="'+i+'" class="'+(i===fIdx?"sel":"")+'">'+(i+1)+'</button>').join("")+'</span>':'')+
-  '<button type="button" class="bfr" id="bfr" title="Pantalla completa">⤢</button></div>'}
+  '<button type="button" class="bfr" id="bfr" title="Pantalla completa">⤢</button></div>'+inc.replace('class="bfinc"','class="bfinc bfinc2"').replace('➕ Incorporar','➕ Añadir foto de')}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-bf]");if(!b)return;fIdx=+b.dataset.bf;const x=document.getElementById("bfoto");
  if(x){x.outerHTML=fotoBor(fBor);zoomIni();cabAlto()}});
 function zoomIni(){const box=document.getElementById("bz");if(!box)return;const img=box.querySelector("img");let s=1,tx=0,ty=0;const P=new Map();let g0=null;
@@ -204,6 +207,8 @@ window.addEventListener("resize",cabAlto);
 .bcab{position:sticky;top:var(--cabH,0px);z-index:5;background:var(--panel);padding:4px 0 6px;margin:0 -8px;padding-left:8px;padding-right:8px;border-bottom:1px solid var(--line)}
 .bfoto{position:relative;height:150px;border-radius:8px;border:1px solid var(--line);background:#fff;overflow:hidden;margin:4px 0 6px}
 .bfoto.nof{height:auto;background:var(--bg);color:var(--muted);font:500 12.5px var(--f-body);padding:8px 10px}
+.bfinc{display:block;width:100%;margin:8px 0 2px;padding:10px 12px;border:0;border-radius:9px;background:#ff7a1a;color:#111;font:800 14px/1.2 var(--f-body);letter-spacing:.02em;cursor:pointer}
+.bfinc.bfinc2{width:auto;margin:-2px 0 8px;padding:6px 12px;font-size:12.5px;background:transparent;color:#ff7a1a;border:1.5px solid #ff7a1a}
 .bz{position:absolute;inset:0;touch-action:none;cursor:grab;overflow:hidden}
 .bz img{width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
 .bfv{position:absolute;left:6px;bottom:6px;font:600 11px var(--f-body);color:#fff;background:rgba(0,0,0,.6);padding:2px 6px;border-radius:4px;pointer-events:none}
@@ -222,3 +227,8 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b
  else if(b.dataset.bs){bsel=bsel===b.dataset.bs?"":b.dataset.bs;render();const t=document.querySelector("#bor .tbl");if(t)t.scrollIntoView({block:"start",behavior:"smooth"})}
  else if(b.dataset.go){sel=b.dataset.go;st={};marks={};fault=false;outOn=true;pview="es";mod="";$("#q").value="";pshow();mods();list();const sc=document.getElementById("scr");if(sc)sc.scrollTop=0}});
 })();
+/* v1072: «Incorporar» → la PWA cierra el Check, abre Componentes de campo y el formulario de incorporar con el código y la ubicación ya puestos */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-inc]");if(!b)return;e.preventDefault();
+ const m={t:"incorporaComp",cod:b.dataset.inc,zona:b.dataset.zona||""};
+ if(window.parent!==window){try{window.parent.postMessage(m,location.origin)}catch(_){}}else alert("Abre el Check desde la PWA para incorporar "+m.cod+".")});
+

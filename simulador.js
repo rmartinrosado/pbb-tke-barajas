@@ -16,7 +16,7 @@
   if(capa){const f=capa.querySelector("iframe");try{f&&f.contentWindow.postMessage("resetAnalisis",location.origin)}catch(e){}}
   if(!capa){capa=document.createElement("div");capa.id="simCapa";
    capa.style.cssText="position:fixed;inset:0;z-index:60;background:var(--bg,#11161b);display:none";
-   const f=document.createElement("iframe");f.src="simulador.html?v=1050&en=pwa"+(typeof window.es507Act=="function"&&window.es507Act()?"&pbb=507":"");f.title="Análisis";
+   const f=document.createElement("iframe");f.src="simulador.html?v=1072&en=pwa"+(typeof window.es507Act=="function"&&window.es507Act()?"&pbb=507":"");f.title="Análisis";
    f.style.cssText="border:0;width:100%;height:100%;display:block;background:transparent";capa.appendChild(f);
    const x=document.createElement("button");x.type="button";x.setAttribute("aria-label","Cerrar Check");x.style.display="none";x.onclick=()=>cierra(false);capa.appendChild(x);
    document.body.appendChild(capa)}
@@ -29,6 +29,13 @@
   if(!desdeHist){try{if(history.state&&history.state.sim)history.back()}catch(e){}}}
  window.abreAnalisis=abre;window.cierraAnalisis=()=>cierra(false);
  window.addEventListener("message",ev=>{if(ev.origin===location.origin&&ev.data==="cierraAnalisis")cierra(false)});
+ /* v1072: incorporar el componente seleccionado en el Check: se cierra el Check, se abre Componentes de campo y el formulario
+    «Incorporar componente» con el código y la ubicación ya escritos. */
+ window.addEventListener("message",ev=>{const d=ev.data;if(ev.origin!==location.origin||!d||d.t!=="incorporaComp")return;cierra(false);
+  setTimeout(()=>{try{if(typeof window.abreCompTag=="function")window.abreCompTag(d.cod)}catch(_){}
+   setTimeout(()=>{const b=document.getElementById("cn_inc");if(b)b.click();else if(typeof window.compIncorpora=="function")window.compIncorpora();
+    setTimeout(()=>{const c=document.getElementById("ic_cod"),z=document.getElementById("ic_donde");if(c&&!c.value)c.value=d.cod;if(z&&!z.value&&d.zona)z.value=d.zona;
+     if(typeof msg=="function")msg("Haz o elige la foto de "+d.cod)},120)},250)},80)});
  window.addEventListener("popstate",()=>{try{if(history.state&&history.state.sim)return}catch(e){}cierra(true)});
  const o=render;render=function(){const r=o.apply(this,arguments);
   const nav=document.getElementById("nav");

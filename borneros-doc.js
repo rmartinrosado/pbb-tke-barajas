@@ -118,6 +118,11 @@ const SEN=[["1","YE · 175"],["2","BK · 174"],["3","BN · 178","Señal del relo
 SEN.forEach(([n,c,fn])=>{const f=fn||"Señales del pupitre al CBTH (contactos P-K80…P-K85): abandono operador, presencia conexión / desconexión, OK Handling, OK Retirada PBB y zapata activada";
  P("P-X60",n,"PCBTH-W1 · "+c,"→ CBTH-X60:"+n,f,"24 V",10,!fn);P("CBTH-X60",n,"PCBTH-W1 · "+c+" desde P-X60:"+n,"—",f,"24 V",10,!fn)});
 
+/* ---- R-CON.M12: conector M12 del semáforo de rotonda R-H1 (folio 96, SB-RGB-251-K-B5: 1/BN +, 2/WH disparo 1, 3/BU −, 4/BK disparo 3, 5/GY disparo 2) ---- */
+P("R-CON.M12",1,"ITR-W200 · BN desde IT-X50 (+24 V, hilo 332)","RR-W200 · BN → R-H1 1 (+)","Semáforo en rotonda R-H1: alimentación +24 V","24 V",96,1);
+P("R-CON.M12",3,"ITR-W200 · BU desde IT-X50 (0 V, hilo 205)","RR-W200 · BU → R-H1 3 (−)","Semáforo en rotonda R-H1: 0 V","0 V",96,1);
+P("R-CON.M12",4,"ITR-W200 · BK desde IT-X50","RR-W200 · BK → R-H1 4 (disparo 3)","Semáforo en rotonda R-H1: disparo 3 (tercer color)","24 V al activarse",96,1);
+
 /* ---- se añaden solo las bornas sin datos ---- */
 const nt=t=>String(t||"").replace(/^[+-]/,"").replace(/:.*$/,"").trim().toUpperCase();
 const ya=new Set();

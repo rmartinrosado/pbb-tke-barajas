@@ -72,7 +72,7 @@ window.compCatalogo=function(q){q=q||"";const t=nrm(q);const L=C().filter(c=>!t|
  $("#sheet").style.display="flex"};
 /* ---------- incorporar ---------- */
 let F=[];const VISTAS=["Vista frontal · placa","Vista lateral","Vista trasera","Vista conector"];
-window.compIncorpora=function(){F=[];GRUPO=null;PROP=null;pinta()};
+window.compIncorpora=function(P){F=[];GRUPO=null;PROP=null;pinta(P&&typeof P=="object"&&!P.target?P:undefined)}; /* v1072: admite {cod, donde, claves} ya rellenos (desde el Check) */
 function pinta(P){const p=P||{};$("#sheetc").innerHTML=`<div class="icph"><h3 style="margin:0">➕ Incorporar componente</h3><button class="sec" onclick="compCatalogo()" style="width:auto;margin:0">✕</button></div>
  <div class="mu" style="font-size:12.5px;margin:4px 0 8px">Haz fotos nítidas de la placa (texto impreso) y del componente; si puedes, también del cable o su marcado. La IA lee la placa y propone el código cruzándolo con los planos. Revisa antes de guardar.</div>
  <label class="btn" style="margin:0;justify-content:center;gap:6px;padding:12px">📷 Añadir foto<input type="file" accept="image/*" multiple hidden onchange="compFotos(this)"></label>
