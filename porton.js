@@ -50,7 +50,12 @@ const esHZ=i=>{if(!i)return false;if(String(i.tipo||"").toUpperCase()=="HZ")retu
  return /\b400 ?hz\b|\bhz\b|\bgpu\b|convertidor de frecuencia|convertidor 400/.test(otTxt(i))};
 /* v674: caja «BAJAR PORTÓN de CABINA» (y su aviso emergente) DESACTIVADA de momento. Para volver a mostrarla: PORTON_ON=true */
 const PORTON_ON=true; /* v1079: activada de nuevo, con la anulación del C-S9 */
-function aplica(box,i){if(!PORTON_ON)return false;if(remota(i))return false;if(esHZ(i))return false;if(typeof window.otSoloAlum=="function"&&window.otSoloAlum(i))return false; /* v610: no en OT de alumbrado (gálibo, luces, caldeo) */const t=i?otTxt(i):nrm((box.querySelector(".pucab")||box).textContent);if(!RE.test(t))return false;
+function aplica(box,i){if(!PORTON_ON)return false;if(remota(i))return false;if(esHZ(i))return false;if(typeof window.otSoloAlum=="function"&&window.otSoloAlum(i))return false; /* v610: no en OT de alumbrado (gálibo, luces, caldeo) */const t=i?otTxt(i):nrm((box.querySelector(".pucab")||box).textContent);
+ /* v1101 (01/12/2026): el aviso «BAJAR PORTÓN / anular C-S9» solo en las OT del PORTÓN o en un BLOQUEO SIN CAUSA localizada
+    (antes salía en cualquier bloqueo: bumper, seta, antiatrapamiento, final de carrera…) */
+ if(/porton|retenedor|retén|reten del|c-?s9|c-?ger7|\b108\b|\b242\b/.test(t))return true;
+ if(!i||typeof window.insEsBloqueo!="function"||!window.insEsBloqueo(i))return false;
+ if(!RE.test(t))return false;
  /* cámaras / RCS: solo si además hay bloqueo o falta de movimiento explícitos */
  if(CAM.test(t)&&!/bloquead|bloqueo|no (se )?(trasla|mueve|maniobra)|sin movimiento/.test(t))return false;return true}
 function inserta(){const cabs=document.querySelectorAll(".pucab");let nuevo=null;
