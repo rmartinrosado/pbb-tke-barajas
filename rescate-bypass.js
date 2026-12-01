@@ -21,7 +21,10 @@ details.rbyp>summary::after{content:"▾";margin-left:auto;opacity:.7}details.rb
 .rbyp .rbb{padding:0 12px 10px;font-size:13.5px;line-height:1.4}
 .rbyp ol{margin:6px 0 8px;padding-left:22px}.rbyp ol li{margin:3px 0}
 .rbyp .rbn{margin-top:6px;padding:6px 8px;border-radius:7px;background:color-mix(in srgb,#ef4444 14%,transparent);font-weight:700}
-.rbyp .rbq{margin-top:6px;opacity:.9}.rbyp h4{margin:8px 0 2px;font-size:13.5px}`;document.head.appendChild(st);
+.rbyp .rbq{margin-top:6px;opacity:.9}.rbyp h4{margin:8px 0 2px;font-size:13.5px}
+#app>details.rbtop{margin:0 0 10px;animation:rbBl 1s steps(1,end) infinite}
+@keyframes rbBl{50%{border-color:#ffd54a;box-shadow:0 0 0 3px #f59e0b88;background:color-mix(in srgb,#f59e0b 26%,var(--card,#fff))}}
+@media (prefers-reduced-motion:reduce){#app>details.rbtop{animation:none}}`;document.head.appendChild(st);
 const HTML=`<details class="rbyp"><summary><span class="rbt"><span>🔑 Si con la PBB encendida el bypass CP-S33 no deja trasladar</span><span>Rescate arrancando con bypass</span></span></summary><div class="rbb">
 <ol>
 <li>Selector de la PBB en <b>OFF</b>: pasarela <b>apagada</b> (se borra el disparo de seguridades enclavado).</li>
@@ -45,11 +48,22 @@ window.rescateBypassHTML=()=>HTML;
 const RX=/puente provisional|bypass|recuperar la pasarela|sacar en servicio|seguridades|antiatrap|final de carrera|bumper|borde/i;
 function pone(caja){if(!caja||caja.querySelector("details.rbyp"))return;if(!RX.test(caja.textContent||""))return;
  caja.insertAdjacentHTML("beforeend",HTML)}
+/* v1085: en la GUÍA DE CAMPO la caja de la llave amarilla va AL PRINCIPIO (justo bajo la cabecera «Guía de campo») y parpadea;
+   ya no va al final de la caja del puente. En el SOS sigue igual. */
+function guiaTop(){const app=document.getElementById("app");if(!app)return false;
+ const head=[...app.querySelectorAll(":scope>.card")].find(c=>/Guía de campo/.test((c.querySelector("h3")||{}).textContent||""));
+ const cajas=["gsegl","gpte"].map(id=>document.getElementById(id)).filter(Boolean);
+ cajas.forEach(c=>c.querySelectorAll(":scope details.rbyp:not(.rbtop)").forEach(d=>d.remove()));
+ let top=app.querySelector(":scope>details.rbtop");
+ if(!head||!cajas.some(c=>RX.test(c.textContent||""))){if(top)top.remove();return !!head}
+ if(!top){const w=document.createElement("div");w.innerHTML=HTML;top=w.firstElementChild;top.classList.add("rbtop")}
+ /* tras la caja azul de la guía filtrada por la IA si la hay (esa va siempre pegada a la cabecera) */
+ const ai=document.getElementById("aiguia"),ref=ai&&ai.parentNode===app?ai:head;if(ref.nextElementSibling!==top)ref.after(top);return true}
 function pinta(){try{
- ["gsegl","gpte"].forEach(id=>pone(document.getElementById(id)));
+ if(!guiaTop())["gsegl","gpte"].forEach(id=>pone(document.getElementById(id)));
  const u=document.querySelector("#sr_res .ubb1");if(u&&/puente|bypass|recuperar/i.test(u.textContent||""))pone(u);
  /* v635: si la caja lleva «BAJAR PORTÓN de CABINA», va justo ANTES de ese recuadro amarillo; si no, lo último de la caja */
- document.querySelectorAll("details.rbyp").forEach(d=>{const caja=d.closest("#gsegl,#gpte,.ubb1")||d.parentElement;const pt=caja&&caja.querySelector(".ptnb");
+ document.querySelectorAll("details.rbyp:not(.rbtop)").forEach(d=>{const caja=d.closest("#gsegl,#gpte,.ubb1")||d.parentElement;const pt=caja&&caja.querySelector(".ptnb");
   if(pt){if(d.nextElementSibling!==pt)pt.before(d);return}
   const p=d.parentElement;if(p&&p.lastElementChild!==d&&!p.lastElementChild.classList.contains("pbbcu"))p.appendChild(d)});
 }catch(e){}}
