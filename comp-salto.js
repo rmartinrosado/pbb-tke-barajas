@@ -22,30 +22,61 @@ window.conBorna=function(bor,borna){const B=nt(bor),P=String(borna),out=new Set(
   [N[i-1],N[i+1]].forEach(v=>{if(v&&v.k=="E")out.add(nt(v.t))})})});
  return [...out].sort((a,b)=>a.localeCompare(b,"es",{numeric:true}))};
 
-/* índice de un bornero: cada borna con sus conductores, circuitos y componentes conectados */
-function indice(bor){const B=nt(bor),R={};
- ents().forEach(e=>{const N=e.n.filter(util);N.forEach((n,i)=>{if(nt(n.t)!=B)return;const p=bornaDe(n);if(!p)return;
-  const r=R[p]||(R[p]={p,cond:new Set(),circ:new Set(),con:new Set(),ady:new Set()});
-  (n.v||[]).forEach(v=>{if(v.h!==undefined)r.cond.add("hilo "+(v.h||"s/n")+(v.c?" "+v.c:""));else if(v.m)r.cond.add(v.m+(v.d?" · cond. "+v.d:""))});
+/* v1069: índice de un bornero con TODA la documentación: cadenas de E/S (CABLEADO rev. J, corregido en cableado-fix.js) +
+   regleteros de alimentación y fuerza (BOR_ST, folios 9-48) + notas. Bornas de la primera a la última; los huecos salen como
+   «no figura en el esquema cargado» para que la numeración se vea completa. */
+const ST=()=>(window.BOR_ST||[]);
+function indice(bor){const B=nt(bor),R={};const fila=p=>R[p]||(R[p]={p,cond:new Set(),circ:new Set(),con:new Set(),ady:new Set(),ali:[]});
+ ents().forEach(e=>{const N=e.n.filter(util);N.forEach((n,i)=>{if(nt(n.t)!=B)return;const p=bornaDe(n);if(!p)return;const r=fila(p);
+  [n,N[i+1]].forEach(m=>(m&&m.v||[]).forEach(v=>{if(v.h!==undefined&&m===n)r.cond.add("hilo "+(v.h||"s/n")+(v.c?" "+v.c:""));else if(v.m)r.cond.add(v.m+(v.d?" · cond. "+v.d:""))}));
   r.circ.add((e.d||"")+(e.m&&e.m!="AUX"?" · "+e.m+" "+e.b:"")+(e.f?" · folio "+e.f:""));
   [N[i-1],N[i+1]].forEach(v=>{if(!v)return;const t=nt(v.t);if(v.k=="E")r.con.add(t);else if(v.k=="B"&&ESB(t))r.ady.add(t+":"+bornaDe(v));else if(v.k=="M")r.ady.add(t+" "+(v.p||v.l||""))})})});
- return Object.values(R).sort((a,b)=>String(a.p).localeCompare(String(b.p),"es",{numeric:true}))}
+ ST().forEach(s=>{if(nt(s[0])!=B)return;const r=fila(String(s[1]));r.ali.push(s);
+  if(s[2]&&s[2]!="—")r.cond.add(s[2]);if(s[3]&&s[3]!="—")r.cond.add(s[3]);
+  String(s[4]||"").replace(/\+?([A-Z]{1,4}\d?-[A-Z]{1,2}\d+(?:\.\d)?)(?::(\d+))?/g,(m,t,pp)=>{t=t.toUpperCase();if(t==B)return m;if(ESB(t)&&pp)r.ady.add(t+":"+pp);else if(!ESB(t))r.con.add(t);return m})});
+ /* bornas que el esquema solo cita en las notas de un circuito o de un regletero (p. ej. «E-X62:1 (+24 V, 189)») */
+ const RX=new RegExp("(?<![A-Za-z0-9])\\+?"+B.replace(/[.]/g,"\\.")+":(\\d+)","g");
+ const frase=(t,i)=>{const a=t.lastIndexOf(". ",i),b=t.indexOf(". ",i);let f=t.slice(a<0?0:a+2,b<0?t.length:b+1).trim();return f.length>200?f.slice(0,200)+"…":f};
+ ents().forEach(e=>e.n.forEach(n=>{if(n.k=="?"&&n.x){let m;RX.lastIndex=0;while((m=RX.exec(n.x))){const r=fila(m[1]);r.nota=r.nota||new Set();r.nota.add(frase(n.x,m.index)+(e.f?" (folio "+e.f+")":""))}}}));
+ ST().forEach(s=>{if(nt(s[0])==B)return;const t=[s[2],s[3],s[4]].join(" | ");let m;RX.lastIndex=0;while((m=RX.exec(t))){const r=fila(m[1]);r.nota=r.nota||new Set();r.nota.add(nt(s[0])+":"+s[1]+" · "+s[4]+(s[6]?" (folio "+s[6]+")":""))}});
+ const L=Object.values(R).sort((a,b)=>String(a.p).localeCompare(String(b.p),"es",{numeric:true}));
+ const nums=L.map(r=>+r.p).filter(x=>Number.isInteger(x)&&x>0&&x<200);
+ if(nums.length>1){const mx=Math.max(...nums);for(let k=1;k<=mx;k++)if(!R[k])L.push({p:String(k),hueco:1})}
+ return L.sort((a,b)=>String(a.p).localeCompare(String(b.p),"es",{numeric:true}))}
+window.borneroIndice=indice;
+/* todos los borneros de la documentación */
+let _bd=null;window.bornerosDoc=function(){if(_bd)return _bd;const S=new Set();ents().forEach(e=>e.n.forEach(n=>{if(n.k=="B"&&n.t){const t=nt(n.t);if(ESB(t))S.add(t)}}));ST().forEach(s=>{const t=nt(s[0]);if(ESB(t))S.add(t)});
+ return _bd=[...S].sort((a,b)=>a.localeCompare(b,"es",{numeric:true}))};
+const ZN={CBTH:"Armario CBTH (alimentación BT / SAI)",E:"Armario eléctrico (AE)",P:"Armario del pupitre",CP:"Panel del pupitre",C:"Cabina",C4:"Suelo de cabina",IT:"Túnel interior A",MT:"Túnel medio B",ET:"Túnel exterior C",CO:"Columna / rotonda",CO3:"Columna / rotonda",H:"Elevación",T:"Bogie / tren de rodaje",R:"Rotonda",SS:"Escalera de servicio"};
+const zonaB=t=>{const m=String(t).match(/^([A-Z]+\d*)-/);if(!m)return "Otros";return ZN[m[1]]||ZN[m[1].replace(/\d+$/,"")]||"Otros"};
+window.regleteroHTML=function(bor,marca){const B=nt(bor),M=new Set(String(marca||"").split(",").map(x=>x.trim().toUpperCase()).filter(Boolean));const L=indice(B);
+ if(!L.length)return `<div class="cimu" style="padding:10px">El bornero ${E(B)} no aparece en la documentación cargada. Consulta su folio en el esquema.</div>`;
+ return L.map(r=>{if(r.hueco)return `<div class="bcr bchu"><div class="bcn">${E(r.p)}</div><div class="bcd">no figura en el esquema cargado</div></div>`;
+  const on=M.has(B+":"+String(r.p).toUpperCase());
+  return `<div class="bcr${on?" bcon":""}" data-p="${E(r.p)}"><div class="bcn">${E(r.p)}</div><div class="bcd">${r.con.size?`<div class="bcc">${[...r.con].map(x=>`<button type="button" class="cict" data-ct="${E(x)}" data-mk="${E(B+":"+r.p)}">${E(x)}</button>`).join("")}</div>`:""}
+   ${r.cond.size?`<div class="bcw">${[...r.cond].map(E).join(" · ")}</div>`:""}
+   ${r.ady.size?`<div class="bcw">↔ ${[...r.ady].map(x=>ESB(x.split(":")[0])&&x.includes(":")?`<button type="button" class="bcb" data-bor="${E(x.split(":")[0])}" data-mk="${E(x)}">${E(x)}</button>`:E(x)).join(" ")}</div>`:""}
+   ${r.ali.map(s=>`<div class="bcal">⚡ ${E(s[4])}${s[5]?` · <b>${E(s[5])}</b>`:""}${s[6]?` · folio ${E(s[6])}`:""}</div>`).join("")}
+   ${r.nota&&r.nota.size?`<div class="bcal">📝 ${[...r.nota].map(E).join("<br>📝 ")}</div>`:""}
+   ${r.circ.size?`<div class="bcci">${[...r.circ].map(E).join("<br>")}</div>`:""}</div></div>`}).join("")};
 
 /* ---------- regletero: todas las bornas del bornero, con la marcada ---------- */
-window.verBornero=function(bor,marca){const B=nt(bor),M=new Set(String(marca||"").split(",").map(x=>x.trim().toUpperCase()).filter(Boolean));
- const L=indice(B);let o=document.getElementById("borCapa");if(o)o.remove();o=document.createElement("div");o.id="borCapa";
- let zona="";try{zona=typeof window.nombreElemento=="function"?String(window.nombreElemento(B)||""):""}catch(_){}
- o.innerHTML=`<div class="bcfix"><div class="bch"><button type="button" class="sec bcx" aria-label="Volver">←</button><div class="bcti"><b>Bornero ${E(B)}</b><small>${zona&&zona!=B?E(zona)+" · ":""}${L.length} bornas cableadas · esquema rev. J</small></div></div>
-  <button type="button" class="sec bcfi">Ver ficha del bornero en Componentes</button></div>
-  <div class="bcl">${L.length?L.map(r=>{const on=M.has(B+":"+String(r.p).toUpperCase());
-   return `<div class="bcr${on?" bcon":""}"><div class="bcn">${E(r.p)}</div><div class="bcd">${r.con.size?`<div class="bcc">${[...r.con].map(x=>`<button type="button" class="cict" data-ct="${E(x)}" data-mk="${E(B+":"+r.p)}">${E(x)}</button>`).join("")}</div>`:""}
-    ${r.cond.size?`<div class="bcw">${[...r.cond].map(E).join(" · ")}</div>`:""}
-    ${r.ady.size?`<div class="bcw">↔ ${[...r.ady].map(x=>ESB(x)?`<button type="button" class="bcb" data-bor="${E(x.split(":")[0])}" data-mk="${E(x)}">${E(x)}</button>`:E(x)).join(" ")}</div>`:""}
-    <div class="bcci">${[...r.circ].map(E).join("<br>")}</div></div></div>`}).join(""):`<div class="cimu" style="padding:14px">El bornero ${E(B)} no aparece en el cableado del PLC cargado. Consulta su folio en el esquema.</div>`}</div>`;
+window.verBornero=function(bor,marca){const B=nt(bor);const L=indice(B).filter(r=>!r.hueco);
+ let o=document.getElementById("borCapa");if(o)o.remove();o=document.createElement("div");o.id="borCapa";
+ let zona="";try{zona=typeof window.nombreElemento=="function"?String(window.nombreElemento(B)||""):""}catch(_){}if(!zona||zona==B)zona=zonaB(B);
+ o.innerHTML=`<div class="bcfix"><div class="bch"><button type="button" class="sec bcx" aria-label="Volver">←</button><div class="bcti"><b>Bornero ${E(B)}</b><small>${E(zona)} · ${L.length} bornas cableadas · esquema rev. J</small></div></div>
+  <button type="button" class="sec bcfi">Ver ficha del bornero en Componentes</button></div><div class="bcl">${window.regleteroHTML(B,marca)}</div>`;
  document.body.appendChild(o);
  const cierra=()=>{o.remove()};o.querySelector(".bcx").onclick=cierra;
  o.querySelector(".bcfi").onclick=()=>{cierra();if(typeof window.abreCompTag=="function")window.abreCompTag(B)};
  const m=o.querySelector(".bcon");if(m)setTimeout(()=>{try{m.scrollIntoView({block:"center"})}catch(_){}},60)};
+
+/* ---------- índice de todos los borneros de la documentación, por zona ---------- */
+window.verBorneros=function(){const T=window.bornerosDoc();const G={};T.forEach(t=>{const z=zonaB(t);(G[z]=G[z]||[]).push(t)});
+ let o=document.getElementById("borCapa");if(o)o.remove();o=document.createElement("div");o.id="borCapa";
+ o.innerHTML=`<div class="bcfix"><div class="bch"><button type="button" class="sec bcx" aria-label="Volver">←</button><div class="bcti"><b>Borneros de la documentación</b><small>${T.length} borneros y regleteros · esquema rev. J</small></div></div></div>
+  <div class="bcl">${Object.keys(G).map(z=>`<div class="bczo">${E(z)}</div><div class="bcgr">${G[z].map(t=>{const n=indice(t).filter(r=>!r.hueco).length;return `<button type="button" class="bcb bcbig" data-bor="${E(t)}" data-mk=""><b>${E(t)}</b><small>${n} borna${n==1?"":"s"}</small></button>`}).join("")}</div>`).join("")}</div>`;
+ document.body.appendChild(o);o.querySelector(".bcx").onclick=()=>o.remove()};
 
 /* ---------- ficha del componente con el origen → destino desplegado y las bornas marcadas ---------- */
 window.compSalta=function(tag,marcas,canal){const T=nt(tag);if(!T||typeof window.abreCompTag!="function")return;
@@ -95,6 +126,30 @@ svg.svsersvg g.svtap{cursor:pointer}svg.svsersvg g.svtap:active rect{stroke-widt
 #borCapa .bcon .bcn{border-color:#ffd400;color:#ffd400}
 #borCapa .bcd{min-width:0;flex:1;font-size:12.5px;line-height:1.35}#borCapa .bcc{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}
 #borCapa .bcw{opacity:.85;margin:2px 0}#borCapa .bcci{opacity:.7;font-size:11.5px;margin-top:3px}
-#borCapa .bcb{all:unset;cursor:pointer;padding:1px 6px;border-radius:6px;border:1px solid #64b5f6;color:#64b5f6;font-weight:700;font-size:11.5px}`;
+#borCapa .bchu{opacity:.45;padding:4px 8px}#borCapa .bchu .bcn{height:30px;font-size:14px;border-style:dashed}#borCapa .bchu .bcd{align-self:center;font-size:12px}
+#borCapa .bcal{font-size:12px;margin:3px 0;color:#ffcc80}#borCapa .bczo{margin:14px 2px 6px;font:800 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+#borCapa .bcgr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#borCapa .bcb.bcbig{display:flex;flex-direction:column;align-items:center;padding:8px 4px;font-size:14px;border-radius:9px}#borCapa .bcbig small{font-size:10.5px;opacity:.75;font-weight:600}
+.cibrg .bcr{display:flex;gap:10px;padding:8px;margin:6px 0;border:1px solid var(--bd,#2a2f38);border-radius:10px}.cibrg .bcr.bcon{border:3px solid #ffd400;background:#ffd40014}.cibrg .bcn{flex:none;min-width:38px;height:38px;border-radius:8px;border:2px solid #6b7a90;display:flex;align-items:center;justify-content:center;font:800 16px/1 ui-monospace,monospace}.cibrg .bchu{opacity:.45}.cibrg .bchu .bcn{height:28px;border-style:dashed;font-size:13px}.cibrg .bcd{min-width:0;flex:1;font-size:12.5px;line-height:1.35}.cibrg .bcc{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}.cibrg .bcw{opacity:.85;margin:2px 0}.cibrg .bcci{opacity:.7;font-size:11.5px;margin-top:3px}.cibrg .bcal{font-size:12px;margin:3px 0;color:#ffcc80}
+.cibrg .bcb,#borCapa .bcb{all:unset;cursor:pointer;padding:1px 6px;border-radius:6px;border:1px solid #64b5f6;color:#64b5f6;font-weight:700;font-size:11.5px}`;
 document.head.appendChild(st);
+
+/* ---------- integración en Componentes de campo ---------- */
+/* ficha de un bornero: sus bornas completas debajo de «Instalación» */
+function enganchaFicha(){const o=window.compInstalHTML;if(typeof o!="function"||o.__brg)return;
+ const f=function(c){let h=o.apply(this,arguments);try{const ids=String(c&&c.id||"").split(/[\/,;]+/).map(nt).filter(ESB);
+  const T=window.bornerosDoc();ids.filter(t=>T.includes(t)).forEach(t=>{h+=`<details class="cinst cibrg"><summary><span class="cnverde">BORNAS DEL BORNERO ${E(t)}</span> <small>${indice(t).filter(r=>!r.hueco).length} cableadas · rev. J</small></summary><div class="cimu">De la primera a la última borna, con lo que llega y sale, los componentes conectados y el circuito. Toca un componente para ir a su ficha.</div>${window.regleteroHTML(t,"")}</details>`})}catch(e){}return h};
+ f.__brg=1;f.__ci=o.__ci;window.compInstalHTML=f}
+enganchaFicha();setTimeout(enganchaFicha,0);setTimeout(enganchaFicha,1500);
+/* chip «Borneros» en la fila de ubicaciones y tarjeta del bornero al buscarlo (H-X51, Hx51, x51…) */
+const cq=q=>String(q||"").toUpperCase().replace(/[\s\-+]/g,"");
+function decora(){const capa=document.getElementById("compCapa");if(!capa)return;
+ const z=capa.querySelector("#cn_z");if(z&&!z.querySelector(".cnzbor")){const b=document.createElement("button");b.type="button";b.className="cnzbor";b.innerHTML=`🔌 Borneros <small>${window.bornerosDoc().length}</small>`;b.onclick=e=>{e.preventDefault();e.stopPropagation();window.verBorneros()};z.insertBefore(b,z.firstChild)}
+ const l=capa.querySelector("#cn_l"),q=cq((capa.querySelector("#cn_q")||{}).value);if(!l)return;const ya=l.querySelector(".cnbrc");
+ const hits=q.length>=3&&/X\d/.test(q)?window.bornerosDoc().filter(t=>cq(t).includes(q)||cq(t).endsWith(q)).slice(0,4):[];
+ const key=hits.join(",");if(ya&&ya.dataset.k==key)return;if(ya)ya.remove();if(!hits.length)return;
+ const d=document.createElement("div");d.className="cnbrc";d.dataset.k=key;
+ d.innerHTML=hits.map(t=>`<button type="button" class="bcb cnbrb" data-bor="${E(t)}" data-mk=""><b>🔌 Bornero ${E(t)}</b><small>${E(zonaB(t))} · ${indice(t).filter(r=>!r.hueco).length} bornas · ver todas las bornas ›</small></button>`).join("");l.insertBefore(d,l.firstChild)}
+let _dq=0;new MutationObserver(()=>{if(_dq||!document.getElementById("compCapa"))return;_dq=requestAnimationFrame(()=>{_dq=0;try{decora()}catch(_){}})}).observe(document.documentElement,{childList:true,subtree:true});
+const st2=document.createElement("style");st2.textContent=`#compCapa .cnzbor{flex:none;border:2px solid #64b5f6;background:rgba(100,181,246,.14);color:#90caf9;border-radius:999px;padding:6px 14px;font:800 15px/1.2 system-ui,sans-serif;margin-right:6px;white-space:nowrap}#compCapa .cnzbor small{opacity:.75;margin-left:4px}
+#compCapa .cnbrc{display:flex;flex-direction:column;gap:6px;margin:6px 0}#compCapa .cnbrb{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;border:2px solid #64b5f6;background:rgba(100,181,246,.10);color:#90caf9}#compCapa .cnbrb b{font-size:15px}#compCapa .cnbrb small{font-size:11.5px;opacity:.85}`;document.head.appendChild(st2);
 })();
