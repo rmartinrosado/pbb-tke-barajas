@@ -88,13 +88,13 @@ function mapaModulo(c,cs){const C=window.CABLEADO||{};
 window.compInstalHTML=function(c){if(!c)return "";const cs=new Set(cods(c.id));
  const mm=mapaModulo(c,cs);
  if(mm){const CL=circuitos(c),C=window.CABLEADO||{};const D=Object.values(C).filter(e=>cs.has(String(e.m).toUpperCase())&&(e.n||[]).length).sort((a,b)=>String(a.b).localeCompare(String(b.b),"es",{numeric:true}));
-  return `<details class="cinst"><summary><span class="cnverde">INSTALACIÓN · ORIGEN → DESTINO</span> <small class="cimod">CROQUIS DEL MÓDULO</small></summary>
+  return `<details class="cinst"><summary><span class="cnverde">INSTALACIÓN · ORIGEN → DESTINO PLC</span> <small class="cimod">CROQUIS DEL MÓDULO</small></summary>
   <div class="cimu">Esquema rev. J (504/508 y 507: mismos elementos, puede cambiar el hilo). Origen = módulo; destino = elemento de campo; en medio, borneros (bornero:borna) y mangueras (🧵 · c. = conductor). Bandas 📍 = ubicación en campo.</div>${mm}
   <details class="cic"><summary><b>Detalle canal a canal (ida y retorno)</b> <small>${D.length} canales cableados</small></summary>${D.map(e=>`<details class="cic"><summary><b>${E(e.d||e.b)}</b> <small>${E(e.m+" "+e.b)} · folio ${E(e.f)}</small></summary><div class="cicr">${croquis(e,cs)}</div></details>`).join("")}</details></details>`}
  const L=circuitos(c);
  const pl=(window.COMP_PLANOS||[]).find(r=>cs.has(String(r[0]).toUpperCase()));
- if(!L.length)return `<details class="cinst"><summary><span class="cnverde">INSTALACIÓN · ORIGEN → DESTINO</span></summary><div class="cimu">Este componente no aparece en el cableado del PLC cargado (suele pasar con potencia, protecciones, transformadores y borneros sueltos).${pl&&pl[3]?` Ver el <b>folio ${E(pl[3])}</b> del esquema rev. J.`:" Ver su folio en el esquema."}</div></details>`;
- return `<details class="cinst"><summary><span class="cnverde">INSTALACIÓN · ORIGEN → DESTINO</span> <small>${L.length} circuito${L.length>1?"s":""}</small></summary>
+ if(!L.length)return `<details class="cinst"><summary><span class="cnverde">INSTALACIÓN · ORIGEN → DESTINO PLC</span></summary><div class="cimu">Este componente no aparece en el cableado del PLC cargado (suele pasar con potencia, protecciones, transformadores y borneros sueltos).${pl&&pl[3]?` Ver el <b>folio ${E(pl[3])}</b> del esquema rev. J.`:" Ver su folio en el esquema."}</div></details>`;
+ return `<details class="cinst"><summary><span class="cnverde">INSTALACIÓN · ORIGEN → DESTINO PLC</span> <small>${L.length} circuito${L.length>1?"s":""}</small></summary>
  <div class="cimu">Esquema rev. J (504/508 y 507 tienen esquema propio: mismos elementos, puede cambiar el hilo). Bandas 📍 = ubicación en campo.</div>`+
  L.map(e=>`<details class="cic"><summary><b>${E(e.d||e.b)}</b> <small>${e.m!="AUX"?E(e.m+" "+e.b):"circuito auxiliar"} · folio ${E(e.f)}</small></summary><div class="cicr">${croquis(e,cs)}</div></details>`).join("")+`</details>`};
 
