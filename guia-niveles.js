@@ -16,8 +16,11 @@ function etiqueta(el,n,sel){if(!el)return;const s=el.querySelector(sel);if(!s)re
 function ordena(){if(ocupado||typeof view=="undefined"||view!="tec")return;const cab=cabG();if(!cab)return;ocupado=true;
  try{const ef=$("#app details.gd.gef"),an=$("#anag"),ic=$("#ginsc"),pc=$("#gpcot");
   const seg=$('#app details.gd[data-k="SEG"]'),red=$("#gsegl")||$("#gpte");
-  let ult=(red&&red.isConnected?red:null)||(seg&&seg.isConnected?seg:null)||cab;
-  [ef,an,ic,pc].forEach(x=>{if(x&&x.isConnected){pon(ult,x);ult=x}});
+  /* v1086: el «Cotejo entre planos» va justo tras «📐 Planos a cotejar» (cabecera de la guía y, si la hay, la caja azul de la IA) */
+  const app=$("#app"),ai=$("#aiguia"),top=$("#app>details.rbtop");let ref=ai&&ai.parentNode===app?ai:cab;
+  if(pc&&pc.isConnected){pon(ref,pc);ref=pc}if(top&&top.isConnected)ref=top;
+  let ult=(red&&red.isConnected?red:null)||(seg&&seg.isConnected?seg:null)||ref;
+  [ef,an,ic].forEach(x=>{if(x&&x.isConnected){pon(ult,x);ult=x}});
   document.querySelectorAll('#app .gniv').forEach(x=>x.remove()); /* v966: etiquetas por CSS (sin tocar el DOM) */
   /* el resto, plegado al entrar en la OT (una vez por OT y apartado) */
   const ot=typeof gOT!="undefined"?gOT:"";if(!ot)return;

@@ -58,7 +58,7 @@ function guiaTop(){const app=document.getElementById("app");if(!app)return false
  if(!head||!cajas.some(c=>RX.test(c.textContent||""))){if(top)top.remove();return !!head}
  if(!top){const w=document.createElement("div");w.innerHTML=HTML;top=w.firstElementChild;top.classList.add("rbtop")}
  /* tras la caja azul de la guía filtrada por la IA si la hay (esa va siempre pegada a la cabecera) */
- const ai=document.getElementById("aiguia"),ref=ai&&ai.parentNode===app?ai:head;if(ref.nextElementSibling!==top)ref.after(top);return true}
+ const ai=document.getElementById("aiguia"),pc=document.getElementById("gpcot"),ref=pc&&pc.parentNode===app?pc:ai&&ai.parentNode===app?ai:head; /* v1086: tras el cotejo entre planos */if(ref.nextElementSibling!==top)ref.after(top);return true}
 function pinta(){try{
  if(!guiaTop())["gsegl","gpte"].forEach(id=>pone(document.getElementById(id)));
  const u=document.querySelector("#sr_res .ubb1");if(u&&/puente|bypass|recuperar/i.test(u.textContent||""))pone(u);
