@@ -51,7 +51,7 @@ function sai(){document.querySelectorAll("#app .gotdesc").forEach(dsc=>{const ca
 /* v671: la caja «Resolución IA» (INSTRUCCIONES) va después de la caja azul de la guía filtrada; si no hay filtro, tras la cabecera de la guía */
 function resIA(){const app=document.getElementById("app");if(!app)return;const r=[...app.querySelectorAll(":scope>.card")].find(c=>/^Resolución IA$/.test(T(c.querySelector("h3"))));if(!r)return;
  const ai=document.getElementById("aiguia");const head=[...app.querySelectorAll(":scope>.card")].find(c=>/Guía de campo/.test(T(c.querySelector("h3"))));
- const ref=ai&&ai.parentNode===app?ai:head;if(ref&&ref.nextElementSibling!==r)ref.after(r)}
+ const ref=head;/* v1094: la caja azul va delante de la cabecera */if(ref&&ref.nextElementSibling!==r)ref.after(r)}
 /* v672: el croquis del puente en el PLC lleva el título «PRIMERA ACTUACIÓN EN CAMPO · <avería>», amarillo si el puente
    visible es de un módulo de seguridad (safety, amarillo) y verde si es de entradas normales (límite de trabajo); al
    deslizar entre las opciones, cambia de color */

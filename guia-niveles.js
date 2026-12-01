@@ -17,7 +17,7 @@ function ordena(){if(ocupado||typeof view=="undefined"||view!="tec")return;const
  try{const ef=$("#app details.gd.gef"),an=$("#anag"),ic=$("#ginsc"),pc=$("#gpcot");
   const seg=$('#app details.gd[data-k="SEG"]'),red=$("#gsegl")||$("#gpte");
   /* v1086: el «Cotejo entre planos» va justo tras «📐 Planos a cotejar» (cabecera de la guía y, si la hay, la caja azul de la IA) */
-  const app=$("#app"),ai=$("#aiguia"),top=$("#app>details.rbtop");let ref=ai&&ai.parentNode===app?ai:cab;
+  const app=$("#app"),ai=$("#aiguia"),top=$("#app>details.rbtop");let ref=cab;/* v1094: la caja azul de la IA va ya delante de la cabecera de la guía */
   if(pc&&pc.isConnected){pon(ref,pc);ref=pc}if(top&&top.isConnected)ref=top;
   let ult=(red&&red.isConnected?red:null)||(seg&&seg.isConnected?seg:null)||ref;
   [ef,an,ic].forEach(x=>{if(x&&x.isConnected){pon(ult,x);ult=x}});

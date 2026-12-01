@@ -184,7 +184,8 @@ function filtraGuia(){if(typeof view=="undefined"||view!="tec")return;const app=
   K.oc=oc;cands.forEach(d=>d.__ai=sig)}
  const cab=[...app.querySelectorAll(":scope > .card")].find(x=>/Guía de campo/.test((x.querySelector("h3")||{}).textContent||""));if(!cab)return;
  if(!av){av=document.createElement("div");av.id="aiguia";av.className="aiof aigv"}
- if(cab.nextElementSibling!==av)cab.insertAdjacentElement("afterend",av);
+ /* v1094: la caja azul de la IA va SIEMPRE lo primero de la guía, justo después de la cabecera de la app (01/12/2026) */
+ if(app.firstElementChild!==av)app.insertAdjacentElement("afterbegin",av);
  const h=todo?`Se ve toda la guía. <a href="#" onclick="event.preventDefault();anaIATodo(false)">Solo lo de la OT (IA)</a>`:
   (K.o.lector=="componentes afectados"?`🔩 Guía filtrada con los posibles componentes afectados (sin resultado de la IA)`:`🤖 Guía filtrada con la IA (${esc(K.o.lector||"IA")})`)+`: solo lo de la OT${K.oc?` · ${K.oc} apartado(s) ocultos`:""}. <a href="#" onclick="event.preventDefault();anaIATodo(true)">Ver todo</a>`+
   `<div style="font-size:11.5px;margin-top:3px;opacity:.85">Componentes que filtran: ${[...new Set((K.resU||K.res).map(r=>r.lab).filter(Boolean))].map(esc).join(", ")||"—"}</div>`;
