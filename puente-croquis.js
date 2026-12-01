@@ -153,7 +153,7 @@ function v5(o){
  const pa=/^(\d+)\.(\d)/.exec(o.b1)||[0,8,1],pb=/^(\d+)\.(\d)/.exec(o.b2)||[0,8,2];
  const n1=+pa[1],r1=+pa[2],n2=+pb[1],r2=+pb[2],blk=Math.ceil(n1/2),c1=(n1-1)%2,c2=(n2-1)%2;
  const safe=bk=="y",nR=safe&&r1<=4&&r2<=4?4:6;/* v328: los módulos de entradas normales (verdes) tienen 6 bornas por fila: IN · + · − · IN · + · − */
- const SW=150,X0=70,TOP=58,W=X0+SW+130,HM=nR==6?624:462,H=HM+22,F=c=>`style="fill:${c}"`;
+ const PADX=EX?120:0,SW=150,X0=70+(EX&&!c1?PADX:0),TOP=58,W=X0+SW+130+(EX&&c1?PADX:0),HM=nR==6?624:462,H=HM+22,F=c=>`style="fill:${c}"`;
  const n0=2*blk-1,cols=[n0,n0+1],cx=c=>X0+40+c*70,rowY=nR==6?[0,254,314,374,434,494,554]:[0,250,310,368,414];
  const nLed=safe?2:4,ledIn=safe?0:(r1==1?1:3)+(n1%2?0:1);
  /* bloques vecinos (cortados) */
@@ -189,7 +189,29 @@ function v5(o){
  ${g}
  ${NO?"":`<circle class="ring" cx="${(xa+xb)/2}" cy="${(ya+yb)/2}" r="${Math.max(48,Math.abs(yb-ya)/2+30)}"/>`}
  ${lead(Math.max(xa,xb),ya)}${lead(Math.max(xa,xb),yb)}
- ${!NO&&!SU?(()=>{/* v903: hilos de campo SACADOS para meter el puente: aislados con capuchón y con etiqueta roja */
+ ${EX?(()=>{/* v1080: bornero exterior del +24 V común (E-X68): regleta con las bornas 5 · 6 · 7, la 6 (hilo 613) marcada; el hilo 613 sigue en su sitio */
+  const sx=side<0?12:W-82,sy=ya+30,ty=k=>sy+18+k*28,tn=String(X2).split(":"),nb=+tn[1]||6,R=[nb-1,nb,nb+1],hx=side<0?sx:sx+70;
+  let r=`<text x="${sx+35}" y="${sy-8}" text-anchor="middle" font-size="12" font-weight="900" class="hi">${esc(tn[0])}</text>
+  <rect x="${sx}" y="${sy}" width="70" height="90" rx="4" fill="#9aa3b2" stroke="#4b5563" stroke-width="1.5"/>`;
+  R.forEach((n,k)=>{const on=n==nb,y=ty(k)+6;r+=`<rect x="${sx+4}" y="${y-11}" width="62" height="22" rx="2" fill="${on?"#e5e7eb":"#c3c8d0"}" stroke="#4b5563"/>
+   <circle cx="${sx+(side<0?52:18)}" cy="${y}" r="7" fill="#15130a" stroke="${on&&!NO?"var(--pk-w)":"#4b5563"}" stroke-width="${on&&!NO?3:1.2}"/>
+   <text x="${sx+(side<0?20:50)}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="900" style="fill:#111">${n}</text>`});
+  const y6=ty(1)+6;
+  r+=`<path d="M${hx} ${y6} h${side<0?-8:8}" stroke="#2f6fd6" stroke-width="5" stroke-linecap="round"/>
+  <text x="${sx+35}" y="${sy+104}" text-anchor="middle" font-size="10.5" font-weight="800">${esc(String(o.k2).split(" · ")[0]||"+24 V")}</text>
+  <text x="${sx+35}" y="${sy+116}" text-anchor="middle" font-size="9.5" class="mu">${esc(String(o.k2).split(" · ")[1]||"")}</text>`;
+  if(!NO){const ix=side<0?sx+70:sx,ex=xa+side*26,ey=ya+16,dd=`M${ex} ${ey} C ${ex+side*60} ${ey+50}, ${ix-side*60} ${y6}, ${ix+side*-14} ${y6}`;
+   r+=`<path class="wire2" d="${dd}"/><path class="wire" d="${dd}"/>${fer(xa+side*8,ya+6)}
+   <g class="pin" style="transform-box:fill-box"><g transform="translate(${ix-side*2},${y6}) rotate(${side<0?-90:90})"><rect x="-4.5" y="3" width="9" height="18" fill="var(--pk-cu)"/><rect x="-7" y="19" width="14" height="20" rx="3" fill="var(--pk-w)"/></g></g>
+   <text x="${(ix+ex)/2}" y="${y6+30}" text-anchor="middle" font-size="11" font-weight="900" style="fill:var(--pk-w)">PUENTE</text>`;
+   /* hilo de campo de la entrada SOLTADO y aislado (capuchón + etiqueta roja), bajo la regleta */
+   const hx2=sx+35,yl=sy+128;r+=`<g class="pdes"><rect x="${sx-6}" y="${yl}" width="82" height="28" rx="4" class="pdesr"/></g>
+   <text x="${hx2}" y="${yl+12}" text-anchor="middle" style="fill:#fff;font-size:9.5px;font-weight:900">SOLTAR ${esc(o.b1)}</text>
+   <text x="${hx2}" y="${yl+23}" text-anchor="middle" style="fill:#fff;font-size:9px;font-weight:700">${HP.h1?"h."+esc(HP.h1):"campo"} · aislar</text>
+   <rect x="${hx2-7}" y="${yl+33}" width="14" height="16" rx="4" fill="#111" stroke="#e5e7eb" stroke-width="1.2"/>
+   <path d="M${hx2} ${yl+49} V${yl+70}" stroke="#00000055" stroke-width="8" stroke-linecap="round"/><path d="M${hx2} ${yl+49} V${yl+70}" stroke="#2f6fd6" stroke-width="5" stroke-linecap="round"/>`}
+  return r})():""}
+ ${!NO&&!SU&&!EX?(()=>{/* v903: hilos de campo SACADOS para meter el puente: aislados con capuchón y con etiqueta roja */
   const L=[[o.b1,HP.h1]];if(!EX&&o.b2!=o.b1&&!b2Libre(o))L.push([o.b2,HP.h2]);const ox=out+side*2;
   return L.map(([b,h],i)=>{const yE=(EX&&side<0?ya+178:Math.max(ya,yb)+66)+i*46,dd=`M${ox} ${yE+30} C ${ox} ${yE+22}, ${ox} ${yE+12}, ${ox} ${yE+2}`;
    const tx=side>0?ox+12:2,an="start",ry=yE-(side>0?14:30),rw=side>0?80:70,rh=side>0?28:26,t1=yE-(side>0?2:19),t2=yE+(side>0?10:-8);
@@ -203,9 +225,7 @@ function v5(o){
   const hs=[HP.h1,HP.h2].filter(Boolean);return (lib?`<text x="${lx}" y="${yb+33}" font-size="10" font-weight="800" style="fill:#16a34a">libre</text><text x="${lx}" y="${yb+45}" font-size="10" font-weight="800" style="fill:#16a34a">sin hilo</text>`:"")+hc(xa,ya,dos?"":(HP.h1?"hilo "+HP.h1:"hilo de campo"))+(dos?hc(xb,yb,hs.length?"hilos "+hs.join(" / ")+(hs.length<2?" + campo":""):"hilos de campo"):"")})():SU?(()=>{const ox=out+side*4,oy=ya+86,dd=`M${xa+side*30} ${ya+22} C ${xa+side*58} ${ya+40}, ${ox} ${ya+44}, ${ox} ${oy}`;
   return `<path class="wire2" d="${dd}"/><path class="wire" d="${dd}"/><g class="pin" style="transform-box:fill-box"><g transform="translate(${xa+side*30},${ya+22}) rotate(${side*-60})"><rect x="-4.5" y="3" width="9" height="18" fill="var(--pk-cu)"/><rect x="-7" y="19" width="14" height="20" rx="3" fill="var(--pk-w)"/></g></g>
   <text x="${xa+side*22}" y="${ya+64}" text-anchor="middle" font-size="18" class="hi">✂</text><g class="pdes"><path d="M${xa+side*14} ${ya+4} L${xa+side*44} ${ya+34}" class="pdesa"/><path d="M${xa+side*44-side*12} ${ya+34} L${xa+side*44} ${ya+34} L${xa+side*44} ${ya+22}" class="pdesa"/>
-  <rect x="${X0+SW/2-62}" y="${TOP+132}" width="124" height="17" rx="4" class="pdesr"/><text x="${X0+SW/2}" y="${TOP+145}" text-anchor="middle" class="pdest">⬅ DESCONECTAR</text></g><text x="${ox}" y="${oy+18}" text-anchor="middle" font-size="11" font-weight="800" class="hi">AISLAR</text>`})():EX?(()=>{const ox=out+side*4,oy=ya+96,dd=`M${xa+side*30} ${ya+22} C ${xa+side*58} ${ya+40}, ${ox} ${ya+44}, ${ox} ${oy}`,bx=side>0?X0+SW+10:2;
-  return `<path class="wire2" d="${dd}"/><path class="wire" d="${dd}"/>${fer(xa+side*8,ya+6)}<rect x="${bx}" y="${oy}" width="66" height="50" rx="5" fill="#0b0d12" stroke="var(--pk-hi)" stroke-width="2"/>
-  <text x="${bx+33}" y="${oy+16}" text-anchor="middle" font-size="11.5" font-weight="800" class="hi">${esc(X2)}</text>${String(o.k2).split(" · ").map((t,i)=>`<text x="${bx+33}" y="${oy+30+i*12}" text-anchor="middle" font-size="9.5" style="fill:#c9ced6">${esc(t)}</text>`).join("")}`})()
+  <rect x="${X0+SW/2-62}" y="${TOP+132}" width="124" height="17" rx="4" class="pdesr"/><text x="${X0+SW/2}" y="${TOP+145}" text-anchor="middle" class="pdest">⬅ DESCONECTAR</text></g><text x="${ox}" y="${oy+18}" text-anchor="middle" font-size="11" font-weight="800" class="hi">AISLAR</text>`})():EX?""
   :`<path class="wire2" d="${d}"/><path class="wire" d="${d}"/>${fer(xa+side*8,ya+6)}${fer(xb+side*8,yb+6)}`}
  <g font-weight="800"><text x="${lx}" y="${ya+3}" font-size="15" class="hi">${esc(o.b1)}</text><text x="${lx}" y="${ya+19}" font-size="10.5" class="mu">${esc(o.k1)}</text>
  ${SU||EX?"":`<text x="${lx}" y="${yb+3}" font-size="15" class="hi">${esc(o.b2)}</text><text x="${lx}" y="${yb+19}" font-size="10.5" class="mu">${esc(o.k2)}</text>`}</g>
