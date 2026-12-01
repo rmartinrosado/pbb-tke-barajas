@@ -45,10 +45,16 @@ function lleva(i){let pte=false,cor=false;
  try{if(typeof window._croqLista=="function")(window._croqLista(i)||[]).forEach(o=>{if(!o)return;if(o.suelta)cor=true;else pte=true})}catch(e){}
  try{const S=typeof segOT=="function"?segOT(i):null;if(S&&S.sen&&S.sen.length)pte=true}catch(e){}
  return pte?"pte":cor?"cor":""}
-function puente(i){const a=nrm(i.act||"");
- if(/puente|soltad|suelt|aislad|aisla/.test(a)){const k=Math.max(a.lastIndexOf("puente"),a.lastIndexOf("hilo"));const tras=a.slice(Math.max(0,k));
-  if(/(retir|quit|elimin|desmont|repuest|reconect|vuelto a conectar)/.test(tras))return "";return /puente/.test(a)?"pte":"cor"}
- return lleva(i)}
+/* v1068: el texto del SOS dice «1ª actuación: Sin puente provisional ni reset» (p. ej. setas de emergencia) y salía «Puente puesto»
+   porque solo se buscaba la palabra «puente». Ahora se quitan antes las negaciones (sin / ni / no se pone / no puentear / nunca…)
+   y los verbos «puentear, puentean…», y las SETAS DE EMERGENCIA nunca llevan «Puente puesto»: no se puentean nunca. */
+function puente(i){let a=nrm(i.act||"");
+ a=a.replace(/\b(sin|ni|no (se )?(pone|ponen|coloca|colocan|lleva|hace|hay)|nunca|prohibido)\s+(un |el |los |ningun |ningún )?puentes?( provisional(es)?)?/g," ")
+  .replace(/\bpuente(a|an|ar|o|ado|ados|ada|adas|amos)\b/g," ").replace(/\b(sin|no|nunca|ni)\s+(soltar|aislar)\b/g," ");
+ const seta=/\bsetas?\b|parada de emergencia|paro de emergencia/.test(nrm([i.desc,i.def,i.com,i.obs,i.act].filter(Boolean).join(" ")));
+ if(/\bpuente\b|soltad|suelt|aislad|aisla/.test(a)){const k=Math.max(a.lastIndexOf("puente"),a.lastIndexOf("hilo"));const tras=a.slice(Math.max(0,k));
+  if(/(retir|quit|elimin|desmont|repuest|reconect|vuelto a conectar)/.test(tras))return "";const r=/\bpuente\b/.test(a)?"pte":"cor";return seta&&r=="pte"?"":r}
+ const r=lleva(i);return seta&&r=="pte"?"":r}
 function chips(i){const out=[];
  {const k=i.estado=="abierta"?puente(i):"";if(k=="pte")out.push(`<span class="orc pte">🔌 Puente puesto</span>`);else if(k=="cor")out.push(`<span class="orc pte">✂️ Soltar hilo</span>`)}
  try{if(typeof reincidencias=="function"){const n=reincidencias(i.pos,i.desc,i.id,30).length;if(n)out.push(`<span class="orc rnc">🔁 ${n+1}ª en 30 días</span>`)}}catch(e){}
