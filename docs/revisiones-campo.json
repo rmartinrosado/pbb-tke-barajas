@@ -207,5 +207,16 @@
   "estado": "pendiente",
   "nota": "Mandos del AO que no aparecen en el CBTH X3: selector REFRIGERACIÓN/CALEFACCIÓN, pilotos MANGUERA RECOGIDA / COMPLETAMENTE EXTENDIDA y pulsadores ENROLLAR/DESENROLLAR del 400 Hz. Irían directos a la PCA o al recogedor 400 Hz (quizá por la caja +ACR del tren de rodaje, RC-016).",
   "comprobar": "A dónde van esos mandos: seguir sus hilos desde el AO (¿manguera ACRAO-W1 a la caja +ACR, a la PCA o al recogedor del 400 Hz?)."
+ },
+ {
+  "id": "RC-020",
+  "fecha": "2026-12-01",
+  "modulo": "E-A8",
+  "led": "3.1",
+  "borna": "5.1 / 5.2",
+  "origen": "Revisión de borneros (cableado rev. J ↔ convenio de EH-W1)",
+  "estado": "pendiente",
+  "nota": "El plano se leyó como H-X51:3 y H-X51:12 con los conductores 12/13 cruzados. Se corrige a H-X51:12 (EH-W1 cond. 12, H-W11 BK) y H-X51:13 (EH-W1 cond. 13, H-W11 GY 285), como el resto de la manguera EH-W1 (mismo número de conductor y de borna en E-X55 y H-X51).",
+  "comprobar": "En la caja de elevación H-X51: ¿el F.C. de traslación H-S1 (manguera H-W11) entra por las bornas 12 (BK) y 13 (GY, hilo 285)? ¿Llegan a E-X55:12 y E-X55:13?"
  }
 ]
