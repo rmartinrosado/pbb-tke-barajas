@@ -37,7 +37,7 @@ const V24=[
  ["P-A5","3.2","6.1","6.2","Brazo autonivelador arriba 2",86,"rev"],
  ["P-A5","3.3","5.4","5.5","Brazo autonivelador arriba 1",86,"rev"]];
 const UT=[
- ["E-A8","1.1","1.1","E-X68:6","Sensor portón C-S9 · hilo 377 (solo con el portón abajo y cerrado)",68,"pwa"],
+ ["E-A8","1.1","1.1","1.2","Sensor portón C-S9 · soltar y aislar el hilo 377 · puente a UT1 (validado en campo 01/12/2026; solo con el portón abajo y cerrado)",68,"pwa"],
  ["E-A8","1.2","2.1","2.2","Bandas carro ruedas T-B5 / T-B6",68,"pwa"],
  ["E-A8","3.1","5.1","5.2","FC traslación H-S1 (hilo 285)",68,"pwa"],
  ["E-A8","3.2","6.1","6.2","FC extensión ET-S1 (hilo 270)",68,"pwa"],

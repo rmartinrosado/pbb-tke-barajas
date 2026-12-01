@@ -214,7 +214,7 @@ function v5(o){
  ${!NO&&!SU&&!EX?(()=>{/* v903: hilos de campo SACADOS para meter el puente: aislados con capuchón y con etiqueta roja */
   const L=[[o.b1,HP.h1]];if(!EX&&o.b2!=o.b1&&!b2Libre(o))L.push([o.b2,HP.h2]);const ox=out+side*2;
   return L.map(([b,h],i)=>{const yE=(EX&&side<0?ya+178:Math.max(ya,yb)+66)+i*46,dd=`M${ox} ${yE+30} C ${ox} ${yE+22}, ${ox} ${yE+12}, ${ox} ${yE+2}`;
-   const tx=side>0?ox+12:2,an="start",ry=yE-(side>0?14:30),rw=side>0?80:70,rh=side>0?28:26,t1=yE-(side>0?2:19),t2=yE+(side>0?10:-8);
+   const tx=side>0?ox+12:2,an="start",ry=yE-(side>0?14:30),rw=side>0?80:84,rh=side>0?28:26,t1=yE-(side>0?2:19),t2=yE+(side>0?10:-8);
    return `<path d="${dd}" fill="none" stroke="#00000055" stroke-width="8" stroke-linecap="round"/><path d="${dd}" fill="none" stroke="#2f6fd6" stroke-width="5" stroke-linecap="round"/>
    <rect x="${ox-7}" y="${yE-14}" width="14" height="17" rx="4" fill="#111" stroke="#e5e7eb" stroke-width="1.2"/>
    <g class="pdes"><rect x="${tx-3}" y="${ry}" width="${rw}" height="${rh}" rx="4" class="pdesr"/></g>

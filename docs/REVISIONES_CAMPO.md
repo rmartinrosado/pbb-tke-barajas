@@ -1,6 +1,6 @@
 # Revisiones en campo · PWA PBB TKE
 
-Pendientes: 19 · Hechas: 0
+Pendientes: 25 · Hechas: 0
 
 ## RC-001 · E-A1 · LED 2.1 · borna 3.1 · PENDIENTE
 - Origen: Cotejo PLC_RCS ↔ esquema rev. J (2026-11-30)
@@ -96,3 +96,33 @@ Pendientes: 19 · Hechas: 0
 - Origen: Fotos de campo del armario AO (2026-11-30)
 - Qué pasa: Mandos del AO que no aparecen en el CBTH X3: selector REFRIGERACIÓN/CALEFACCIÓN, pilotos MANGUERA RECOGIDA / COMPLETAMENTE EXTENDIDA y pulsadores ENROLLAR/DESENROLLAR del 400 Hz. Irían directos a la PCA o al recogedor 400 Hz (quizá por la caja +ACR del tren de rodaje, RC-016).
 - Qué comprobar: A dónde van esos mandos: seguir sus hilos desde el AO (¿manguera ACRAO-W1 a la caja +ACR, a la PCA o al recogedor del 400 Hz?).
+
+## RC-020 · E-A8 · LED 3.1 · borna 5.1 / 5.2 · PENDIENTE
+- Origen: Revisión de borneros (cableado rev. J ↔ convenio de EH-W1) (2026-12-01)
+- Qué pasa: El plano se leyó como H-X51:3 y H-X51:12 con los conductores 12/13 cruzados. Se corrige a H-X51:12 (EH-W1 cond. 12, H-W11 BK) y H-X51:13 (EH-W1 cond. 13, H-W11 GY 285), como el resto de la manguera EH-W1 (mismo número de conductor y de borna en E-X55 y H-X51).
+- Qué comprobar: En la caja de elevación H-X51: ¿el F.C. de traslación H-S1 (manguera H-W11) entra por las bornas 12 (BK) y 13 (GY, hilo 285)? ¿Llegan a E-X55:12 y E-X55:13?
+
+## RC-021 · H-X51 · borna H-X51:24 / 25 · PENDIENTE
+- Origen: Revisión de borneros (simulador Check) (2026-12-01)
+- Qué pasa: En el folio 44 (electroválvulas) el texto del plano cita H-X51:24 y H-X51:25 junto al 0 V (205) y la tierra GNYE de las mangueras H-W6…H-W10. Se han puesto 24 = 0 V común de las electroválvulas (continúa a H-X51:23) y 25 = PE. Foto de la caja de elevación (01/12/2026): la regleta H-X51 tiene bornas verde-amarillo (PE) en la zona 24-25; comprobar si la 24 también es PE.
+- Qué comprobar: En la caja de elevación: ¿a qué bornas llegan los BU (0 V) y los GNYE (PE) de las electroválvulas H-Y1…H-Y5? ¿Hay puente 24 → 23?
+
+## RC-022 · H-X51 · borna H-X51:27 · PENDIENTE
+- Origen: Revisión de borneros (simulador Check) (2026-12-01)
+- Qué pasa: En el folio 61 (frenos y límites de traslación) salen H-X51:26, 27 y 30 con el +24 V (189) de las mangueras H-W19 y H-W20. Los datos llevan todos los retornos 189 a la 26; se ha añadido la 27 como +24 V común puenteado.
+- Qué comprobar: ¿Qué retornos 189 de H-W19 (motor izquierdo T-S5/T-S6) y H-W20 (motor derecho T-S7/T-S8) van a la 26 y cuáles a la 27?
+
+## RC-023 · Borneros de servicio · borna varios (ver «revisar en campo» en el simulador) · PENDIENTE
+- Origen: Revisión de borneros (folios 10-96, circuitos que no pasan por el PLC) (2026-12-01)
+- Qué pasa: Se han añadido 193 bornas de iluminación, enchufes, focos, gálibos, lunetas, capota, portón, suelo basculante, suelo térmico, motores de cabina, bomba, frenos, megafonía, flash, semáforo y señales al CBTH (E-X53, E-X54, E-X56, E-X57, E-X59, E-X68.1, E-X70, E-X78, C-X51, C-X55, ET-X51, H-X52, IT-X50, IT-X52, MT-X51, P-X50, P-X51, P-X55, P-X60, P-X92, P-X92.1, P-X92.3, C4-X64, CBTH-X60). El circuito de cada grupo es seguro; el orden exacto de algunas bornas dentro del grupo no.
+- Qué comprobar: Al pasar por cada caja, cotejar las bornas marcadas «revisar en campo» (fases, neutro y PE de motores, capota, portón, cámara, megafonía, semáforo y señales P-X60 / CBTH-X60).
+
+## RC-024 · E-A10 · LED 2.1 · borna IN02S · P-X92.1:14-29-15 · PENDIENTE
+- Origen: Alarma Magelis del bumper lateral izquierdo de cabina (2026-12-01)
+- Qué pasa: El bumper lateral izquierdo de cabina (C-B29 + C-B30 en serie, E-A10 2.1) no tiene alarma propia en el catálogo de la Magelis. Se ha asociado a 262 «Parada por detección lateral» (ya estaba) y también a 015 «Bumper del ala activado» (que la app tenía solo con el láser de ala). En la 015 la primera actuación mira el LED de E-A10 2.1 antes de ir al láser.
+- Qué comprobar: Pisar el bumper lateral izquierdo de cabina (con la PBB parada y segura) y anotar qué alarma da la Magelis: 015, 262 u otra. Confirmar también en el manual RCS.
+
+## RC-025 · E-A9 · LED 2.1 · borna IN02S · 5.1 · 6.1 · 8.1 (antiatrapamientos) y E-A10 4.1 (SS-B15) · PENDIENTE
+- Origen: Puente del portón C-S9 a UT validado en campo (2026-12-01)
+- Qué pasa: En el portón C-S9 (E-A8 1.1, sensor de 3 hilos sin hilo en la n.2) el puente a UT funciona (hilo 377 soltado, 1.1 ↔ 1.2: sin 108 y LED 1 encendido). Los antiatrapamientos (E-A9 2.1 / 5.1 / 6.1 / 8.1) y la puerta de servicio SS-B15 (E-A10 4.1) están en la misma situación y la app sigue dibujando IN ↔ +24 V hilo 613.
+- Qué comprobar: Con el elemento activado, soltar y aislar el hilo de campo de la entrada y probar el puente IN n.1 ↔ UT n.2: anotar si se quita la alarma y se enciende el LED sin fallo. Si funciona, pasar esos puentes a UT como en el portón.

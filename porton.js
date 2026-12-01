@@ -27,11 +27,12 @@ const CUERPO=`<div class="ptn-t">⚠️ BAJAR PORTÓN de CABINA o anular el sens
 /* v1079: vuelve la ANULACIÓN del sensor del portón C-S9 (pedido 01/12/2026) con su croquis en el PLC (1ª opción) y el puente
    en el bornero del pupitre (2ª opción). Datos rev. J: C-S9 → E-A8 IN 1.1 (IN01S, hilo 377); se alimenta del +24 V común
    (hilo 613, E-X68:6) y su canal NO tiene UT (E-A8 1.2 sin hilo): el puente es IN 1.1 ↔ +24 V hilo 613. */
-const CS9={mod:"E-A8",b1:"1.1",b2:"E-X68:6",k1:"IN 1.1 · IN01S",k2:"+24 V · hilo 613",d:"SENSOR PORTÓN C-S9 · hilo 377",ext:1};
+/* v1081: validado en campo (01/12/2026): hilo 377 soltado y puente 1.1 ↔ 1.2 (UT1) → sin 108 y LED 1 encendido */
+const CS9={mod:"E-A8",b1:"1.1",b2:"1.2",k1:"IN01S",k2:"UT1",d:"SENSOR PORTÓN C-S9 · hilo 377"};
 function anula(){let svg="";try{if(typeof croquisPuente=="function")svg=croquisPuente(CS9,5)}catch(e){svg=""}
  return `<details class="ptn-d" open><summary>🔌 Anular el sensor del portón C-S9 (puente provisional)</summary>
 <div class="ptn-s"><b>Solo con el portón físicamente ABAJO y CERRADO</b>: el sensor es quien le dice al PLC que está cerrado; con el puente y el portón abierto la PBB maniobraría como si estuviera cerrado. Mover con un compañero vigilando y marcar «Puente puesto» en la OT.</div>
-<div class="ptn-s" style="margin-top:6px"><b>1ª opción · PLC (armario E):</b> puente de <b>E-A8 borna 1.1</b> (IN01S, hilo 377) a <b>E-X68:6</b> (+24 V, hilo 613). No vale IN ↔ UT: la 1.2 de E-A8 no tiene hilo. Comprobar: <b>LED 1 de E-A8 encendido</b> y sin la 108 «Retén del portón activado».</div>
+<div class="ptn-s" style="margin-top:6px"><b>1ª opción · PLC (armario E):</b> soltar el <b>hilo 377</b> de <b>E-A8 borna 1.1</b> y aislarlo (capuchón y etiqueta); puente de <b>1.1</b> (IN01S) a <b>1.2</b> (UT1), las dos bornas juntas en el mismo módulo (validado en campo). Comprobar: <b>LED 1 de E-A8 encendido</b> y sin la 108 «Retén del portón activado». También vale 1.1 ↔ <b>E-X68:6</b> (+24 V, hilo 613), pero la UT está protegida contra cortocircuito.</div>
 ${svg?`<div class="gcri">${svg}</div>`:""}
 <div class="ptn-s" style="margin-top:6px"><b>2ª opción · bornero del pupitre:</b> puente de <b>P-X92.1:1</b> (BN, +24 V) a <b>P-X92.1:2</b> (BK, señal). Si así se enciende el LED 1 de E-A8, la avería está en el C-S9 o en su cable P-W21; si no, entre el pupitre y el armario (EP-W4 / E-X68.1).</div>
 <div class="ptn-s" style="margin-top:6px"><b>Al reparar:</b> ajustar o limpiar el C-S9 (distancia, suciedad, golpe), quitar el puente y dejar la borna como estaba.</div></details>`}
