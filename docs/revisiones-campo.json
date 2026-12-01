@@ -218,5 +218,27 @@
   "estado": "pendiente",
   "nota": "El plano se leyó como H-X51:3 y H-X51:12 con los conductores 12/13 cruzados. Se corrige a H-X51:12 (EH-W1 cond. 12, H-W11 BK) y H-X51:13 (EH-W1 cond. 13, H-W11 GY 285), como el resto de la manguera EH-W1 (mismo número de conductor y de borna en E-X55 y H-X51).",
   "comprobar": "En la caja de elevación H-X51: ¿el F.C. de traslación H-S1 (manguera H-W11) entra por las bornas 12 (BK) y 13 (GY, hilo 285)? ¿Llegan a E-X55:12 y E-X55:13?"
+ },
+ {
+  "id": "RC-021",
+  "fecha": "2026-12-01",
+  "modulo": "H-X51",
+  "led": "",
+  "borna": "H-X51:24 / 25",
+  "origen": "Revisión de borneros (simulador Check)",
+  "estado": "pendiente",
+  "nota": "En el folio 44 (electroválvulas) el texto del plano cita H-X51:24 y H-X51:25 junto al 0 V (205) y la tierra GNYE de las mangueras H-W6…H-W10. Se han puesto 24 = 0 V común de las electroválvulas (continúa a H-X51:23) y 25 = PE.",
+  "comprobar": "En la caja de elevación: ¿a qué bornas llegan los BU (0 V) y los GNYE (PE) de las electroválvulas H-Y1…H-Y5? ¿Hay puente 24 → 23?"
+ },
+ {
+  "id": "RC-022",
+  "fecha": "2026-12-01",
+  "modulo": "H-X51",
+  "led": "",
+  "borna": "H-X51:27",
+  "origen": "Revisión de borneros (simulador Check)",
+  "estado": "pendiente",
+  "nota": "En el folio 61 (frenos y límites de traslación) salen H-X51:26, 27 y 30 con el +24 V (189) de las mangueras H-W19 y H-W20. Los datos llevan todos los retornos 189 a la 26; se ha añadido la 27 como +24 V común puenteado.",
+  "comprobar": "¿Qué retornos 189 de H-W19 (motor izquierdo T-S5/T-S6) y H-W20 (motor derecho T-S7/T-S8) van a la 26 y cuáles a la 27?"
  }
 ]

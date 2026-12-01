@@ -50,6 +50,18 @@ window.BOR_ST=[
  ["+E-X57","2","hilo 205 WH","EC-W1 · 2","0 V a la cabina (C-X51:2)","0 V",48],
  ["+E-X55","1","hilo 189 RD","EH-W1 H07RN-F 24x1,5 · 1","+24 V a la elevación (H-X51:1) y común PBB al CBTH (E-X61:10)","24 V",48],
  ["+E-X55","2","hilo 205 WH","EH-W1 · 2","0 V a la elevación (H-X51:2 → H-X51:30) y al CBTH (E-X61:21)","0 V",48],
+ /* v1070: bornas de E-X55 / H-X51 que solo salen en folios de potencia y señalización (no en las cadenas de E/S del PLC).
+    Revisión del 01/12/2026 sobre el esquema rev. J, folios 44, 46, 48 y 61. Las marcadas «revisar en campo» están en docs/revisiones-campo.json. */
+ ["+E-X55","3","hilo 298 RD (relé E-K60.1)","EH-W1 · 3","Luces flash de elevación: +24 V → H-X51:3 → H-H1 / H-H2","24 V con el flash activo",46],
+ ["+E-X55","23","hilo 205 WH","EH-W1 · 23","0 V de las luces flash de elevación → H-X51:23","0 V",46],
+ ["+H-X51","1","EH-W1 · 1 desde E-X55:1 (hilo 189)","—","+24 V a la elevación: común de frenos T-S5…T-S8, sensores H-B1…H-B4 y setas (puente a H-X51:26 / 27)","24 V",48],
+ ["+H-X51","2","EH-W1 · 2 desde E-X55:2 (hilo 205)","—","0 V a la elevación (puente a H-X51:30)","0 V",48],
+ ["+H-X51","3","EH-W1 · 3 desde E-X55:3 (hilo 298)","H-W1 · BN → H-H1 (+) y H-W2 · BN → H-H2 (+)","Luces flash elevación izquierda H-H1 y derecha H-H2 (+24 V)","24 V con el flash activo",46],
+ ["+H-X51","23","EH-W1 · 23 desde E-X55:23 (hilo 205)","H-W1 · BU → H-H1 (−) y H-W2 · BU → H-H2 (−)","0 V de las luces flash de elevación; también recibe el 0 V de las electroválvulas (H-X51:24, folio 44)","0 V",46],
+ ["+H-X51","24","hilo 205 WH","H-W6…H-W10 · BU (−) de H-Y1…H-Y5","0 V común de las electroválvulas H-Y1…H-Y5 (continúa en H-X51:23, folio 46) · revisar en campo","0 V",44],
+ ["+H-X51","25","PE GNYE 1,5","H-W6…H-W10 · GNYE","Tierra (PE) de las electroválvulas H-Y1…H-Y5 · revisar en campo","0 V (PE)",44],
+ ["+H-X51","27","puente desde H-X51:26 (hilo 189)","H-W19 / H-W20 · 4 y 6 (189)","+24 V común de los frenos de traslación (sensores T-S5…T-S8) y límites / contaje H-B1…H-B4 · revisar en campo","24 V",61],
+ ["+H-X51","30","puente desde H-X51:2 (hilo 205)","H-W14…H-W17 · BU","0 V común de los inductivos de traslación H-B1…H-B4 (− / BU)","0 V",61],
  ["+E-X61","1","hilo 182 RD","ECBTH-W 25x · 1","24 V común del CBTH (señales de estado al CBTH y P-K80..K84)","24 V (del CBTH)",11],
  ["+E-X61","10","hilo 189 RD","ECBTH-W · 10","24 V común PBB hacia el CBTH (contactos de bloqueo externos)","24 V",11],
  ["+E-X61","19","hilo 15","ECBTH-W · 19","Caja sonda Tra PCAIR → C1'-X100:1 (E-W12 BK)","—",11],
