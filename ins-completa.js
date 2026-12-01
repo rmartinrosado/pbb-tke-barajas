@@ -49,7 +49,18 @@ function textoOT(i){const o=iaDe(i.id);return nrm([window.otTextoAveria?window.o
 const CONSIG=/\b(bloque\w*|candad\w*|consign\w*)\b[^.\n;]{0,60}\b(e-?s0|interruptor|seccionador|general|ausencia de tension|tension|candado|etiqueta|loto)\b|\b(e-?s0|interruptor general|seccionador)\b[^.\n;]{0,40}\bbloque\w*/g;
 function textoAveria(i){const o=iaDe(i.id),ia=i.iaAct||{};const ob=String(i.obs||"").trim()&&String(i.obs).trim()!==String(ia.obs||"").trim()?i.obs:"";
  return nrm([i.desc,i.def,ob,i.com,(i.alarmas||[]).join(" "),typeof i.alMag=="string"?i.alMag:"",o&&o.resumen].filter(Boolean).join(" ")).replace(CONSIG," ")}
-const esBloqueo=i=>/bloque|enclavam|interbloq|no traslad|no se mueve|no bloquea/.test(textoAveria(i));
+const esBloqueo0=i=>/bloque|enclavam|interbloq|no traslad|no se mueve|no bloquea/.test(textoAveria(i));
+/* v1096: el interbloqueo COMPLETO (CBTH → PBB, AAA, HZ, AO y señales al CBTH) solo cuando el bloqueo NO tiene causa
+   identificada. Si la OT trae alarma de la Magelis o nombra un elemento de la PBB (p. ej. 108 «Retén del portón activado»),
+   la causa está localizada: solo salen su grupo de interbloqueo (si lo tiene) y las señales de la OT. Antes cualquier
+   «bloqueo» (incluso el «bloqueo de traslación» del resumen de la IA) desplegaba también 400 Hz, AAA, AO… sin relación. */
+const otPlano=i=>nrm([i.desc,i.def,i.com,String(i.obs||"").trim()!==String((i.iaAct||{}).obs||"").trim()?i.obs:"",typeof i.alMag=="string"?i.alMag:""].filter(Boolean).join(" ")).replace(CONSIG," ");
+const alCods=i=>{try{return (window.rcsAlMagDe?window.rcsAlMagDe(i):[]).map(x=>String(x.c))}catch(e){return []}};
+/* causa localizada: alarma de la Magelis, código de un componente en el texto o un elemento concreto nombrado
+   (otRelSig no vale: con «no traslada» devuelve todo el sistema de traslación aunque no se sepa la causa) */
+const CAUSA=/porton|bumper|antiatrap|\bseta|final de carrera|\bfc\b|banda|radar|inductiv|sensor|detector|fotocel|laser|limite|encoder|variador|freno|joystick|hombre muerto|disyuntor|magnetotermic|diferencial/;
+function especifico(i){if(alCods(i).length||i.alCod)return true;const t=otPlano(i);return /\b[a-z]{1,3}-[a-z]{1,3}\d/.test(t)||CAUSA.test(t)}
+const esBloqueo=i=>esBloqueo0(i)&&!especifico(i);
 window.insEsBloqueo=i=>{try{return esBloqueo(i)}catch(e){return false}};
 
 /* ---------- cableado (rev. J; 507 con el suyo) ---------- */
@@ -96,6 +107,9 @@ function senales(i){const C=CAB(i),t=textoOT(i),out=[],vis=new Set();
   nom.forEach(d=>add(d,busca(C,d.m,d.b),true));
   BLQ.forEach(d=>add(d,busca(C,d.m,d.b),false));
   EST.forEach(d=>add(d,busca(C,d.m,d.b),false))}
+ else if(esBloqueo0(i)){/* v1096: causa localizada → solo el interbloqueo que cita su alarma o su texto (sin el resumen de la IA) */
+  const cs=alCods(i).concat(i.alCod?[String(i.alCod)]:[]),tp=otPlano(i);
+  BLQ.filter(d=>(d.al||[]).some(c=>cs.includes(c))||d.re.test(tp)).forEach(d=>add(d,busca(C,d.m,d.b),true))}
  /* resto de OT (y además en bloqueos): todas las señales relacionadas con la OT y las que cita la IA */
  try{if(typeof otRelSig=="function"){const A=otRelSig(i);(A&&A.rel||[]).forEach(x=>{const b=x.S&&(x.S.led||x.S.b);if(b)add({g:"OT",eq:x.S.t||""},busca(C,x.mod,b),true)})}}catch(e){}
  const o=iaDe(i.id);if(o){const T=JSON.stringify([o.resumen,o.eficaz,o.medir,o.tramos,o.pasos]).toUpperCase();
