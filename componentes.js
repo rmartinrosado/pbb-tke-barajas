@@ -24,7 +24,8 @@ const COMP=[
  {id:"C-R10",t:"Potenciómetro de giro de cabina",fab:"VISHAY Spectrol · MOD 132-2-0-103",
   /* fallo de la medida analógica de giro de cabina (medidor de cabina, AIN03) */
   re:t=>/c-?r10|e-?r10|potenciometro (de )?(giro )?(de )?(la )?cabina/.test(t)||/(medida|medidor|analog|potenciom)/.test(t)&&/cabina/.test(t)&&!/extensi|retracc|altura|ultrason|rotonda/.test(t),
-  fotos:[["componentes/cr10-frontal.jpg","Vista frontal · placa (modelo y resistencia) y cables 1-2-3"],["componentes/cr10-lateral.jpg","Vista lateral · eje, rosca de fijación y terminales"]],
+  fotos:[["componentes/cr10-frontal.jpg","Vista frontal · placa (modelo y resistencia) y cables 1-2-3"],["componentes/cr10-lateral.jpg","Vista lateral · eje, rosca de fijación y terminales"],
+   /* v1076: foto de ubicación de campo (01/12/2026) */["componentes/cr10-ubicacion.jpg","Ubicación · caja de aluminio bajo la cabina, en el eje de giro (dentro, C-R10 con su acoplamiento elástico); sale la manguera E-W9 hacia E-X65"]],
   esp:[["Función","Mide el giro de la cabina: el eje va acoplado al giro y el cursor da una tensión proporcional al ángulo"],
    ["Resistencia","10 kΩ ± 3 % (entre extremos 1 y 3)"],["Linealidad","± 0,5 %"],
    ["Montaje","Casquillo roscado con tuerca, tetón antigiro y eje con ranura"],["Placa","MOD 132-2-0-103 · código 0331 · México"],
