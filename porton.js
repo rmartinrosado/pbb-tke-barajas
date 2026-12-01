@@ -22,16 +22,26 @@ const otAct=()=>{try{return typeof gOT!="undefined"&&gOT&&typeof inc!="undefined
 const LIMP=t=>typeof window.segLimpia=="function"?window.segLimpia(t):t;
 const otTxt=i=>i?nrm([i.desc,i.def,LIMP(i.obs),LIMP(i.com)].filter(Boolean).join(" ")):""; /* v610: sin las frases que descartan */
 const remota=i=>i&&/^(538|539|580|581|582)$/.test(String(i.pos));
-const CUERPO=`<div class="ptn-t">⚠️ BAJAR PORTÓN de CABINA</div>
+const CUERPO=`<div class="ptn-t">⚠️ BAJAR PORTÓN de CABINA o anular el sensor del portón C-S9</div>
 <div class="ptn-s">Permite la <b>traslación HACIA ATRÁS</b> de la PBB con los servicios auxiliares <b>AAA</b> y <b>HZ</b> conectados al avión.</div>`;
-/* v530: de momento solo «BAJAR PORTÓN de CABINA» (sin la anulación del inductivo C-S9 ni su croquis) */
-function recuadro(){return `<div class="ptn ptnb">${CUERPO}</div>`}
+/* v1079: vuelve la ANULACIÓN del sensor del portón C-S9 (pedido 01/12/2026) con su croquis en el PLC (1ª opción) y el puente
+   en el bornero del pupitre (2ª opción). Datos rev. J: C-S9 → E-A8 IN 1.1 (IN01S, hilo 377); se alimenta del +24 V común
+   (hilo 613, E-X68:6) y su canal NO tiene UT (E-A8 1.2 sin hilo): el puente es IN 1.1 ↔ +24 V hilo 613. */
+const CS9={mod:"E-A8",b1:"1.1",b2:"E-X68:6",k1:"IN 1.1 · IN01S",k2:"+24 V · hilo 613",d:"SENSOR PORTÓN C-S9 · hilo 377",ext:1};
+function anula(){let svg="";try{if(typeof croquisPuente=="function")svg=croquisPuente(CS9,5)}catch(e){svg=""}
+ return `<details class="ptn-d" open><summary>🔌 Anular el sensor del portón C-S9 (puente provisional)</summary>
+<div class="ptn-s"><b>Solo con el portón físicamente ABAJO y CERRADO</b>: el sensor es quien le dice al PLC que está cerrado; con el puente y el portón abierto la PBB maniobraría como si estuviera cerrado. Mover con un compañero vigilando y marcar «Puente puesto» en la OT.</div>
+<div class="ptn-s" style="margin-top:6px"><b>1ª opción · PLC (armario E):</b> puente de <b>E-A8 borna 1.1</b> (IN01S, hilo 377) a <b>E-X68:6</b> (+24 V, hilo 613). No vale IN ↔ UT: la 1.2 de E-A8 no tiene hilo. Comprobar: <b>LED 1 de E-A8 encendido</b> y sin la 108 «Retén del portón activado».</div>
+${svg?`<div class="gcri">${svg}</div>`:""}
+<div class="ptn-s" style="margin-top:6px"><b>2ª opción · bornero del pupitre:</b> puente de <b>P-X92.1:1</b> (BN, +24 V) a <b>P-X92.1:2</b> (BK, señal). Si así se enciende el LED 1 de E-A8, la avería está en el C-S9 o en su cable P-W21; si no, entre el pupitre y el armario (EP-W4 / E-X68.1).</div>
+<div class="ptn-s" style="margin-top:6px"><b>Al reparar:</b> ajustar o limpiar el C-S9 (distancia, suciedad, golpe), quitar el puente y dejar la borna como estaba.</div></details>`}
+function recuadro(){return `<div class="ptn ptnb">${CUERPO}${anula()}</div>`}
 /* recuadro tras el punto 1 de cada caja roja de primera actuación */
 /* v663: nunca en averías de HZ (convertidor 400 Hz): tipo HZ, equipo HZ o el aviso habla de 400 Hz / HZ / GPU */
 const esHZ=i=>{if(!i)return false;if(String(i.tipo||"").toUpperCase()=="HZ")return true;if((i.equipos||[]).some(e=>String(e).toUpperCase()=="HZ"))return true;
  return /\b400 ?hz\b|\bhz\b|\bgpu\b|convertidor de frecuencia|convertidor 400/.test(otTxt(i))};
 /* v674: caja «BAJAR PORTÓN de CABINA» (y su aviso emergente) DESACTIVADA de momento. Para volver a mostrarla: PORTON_ON=true */
-const PORTON_ON=false;
+const PORTON_ON=true; /* v1079: activada de nuevo, con la anulación del C-S9 */
 function aplica(box,i){if(!PORTON_ON)return false;if(remota(i))return false;if(esHZ(i))return false;if(typeof window.otSoloAlum=="function"&&window.otSoloAlum(i))return false; /* v610: no en OT de alumbrado (gálibo, luces, caldeo) */const t=i?otTxt(i):nrm((box.querySelector(".pucab")||box).textContent);if(!RE.test(t))return false;
  /* cámaras / RCS: solo si además hay bloqueo o falta de movimiento explícitos */
  if(CAM.test(t)&&!/bloquead|bloqueo|no (se )?(trasla|mueve|maniobra)|sin movimiento/.test(t))return false;return true}
