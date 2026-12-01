@@ -705,6 +705,7 @@ function otPicker(anchor,pre,X0,tit){const d=document.createElement("div");d.cla
  q.addEventListener("keyup",e=>{if(e.key=="Enter"){const R=busca(q.value);if(R.length==1)elige(R[0])}});sinTeclado(q,l);
  l.addEventListener("click",e=>{const b=e.target.closest(".rcsit");if(!b)return;const x=porCod(b.dataset.c);if(x)elige(x)});
  (anchor.closest("#sheetc,#app")||document.body).addEventListener("click",e=>{if(!e.target.closest("#"+pre))cierra()});
+ /* v1093: para rellenarlo desde fuera (Histórico → OT nueva) */d.ponSel=X=>{(X||[]).forEach(x=>{if(x&&!d.sel.some(z=>z.c==x.c))d.sel.push(x)});pintaSel()};
  pintaSel();return d}
 const ponAl=(i,X)=>{if(!i)return;const vieja=alMagDe(i).map(x=>x.c);
  if(X.length){i.alMag=X.map(x=>`${x.c} ${x.t}`).join("\n");i.alCod=X[0].c}

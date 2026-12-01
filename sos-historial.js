@@ -76,10 +76,34 @@ function reabre(h){sosRap();setTimeout(()=>{const set=(id,v)=>{const x=document.
  /* v447: la foto sigue siendo complementaria al reabrir (no pasa a «alarma a mano») */
  window.__sosFotoReabre=h.foto||"";const man=h.alM||"";if(man){set("sr_t",man);const d=document.querySelector("#sheetc details.srtx");if(d)d.open=true}
  window.__sosReabre=1;try{sosAnaliza()}catch(e){window.__sosReabre=0}},120)}
-function selOT(box,h){const L=otsAbiertas();if(!L.length){box.innerHTML=`<div class="gav">No hay OT abiertas a las que asociar el SOS.</div>`;return}
+/* v1093: ASOCIAR A UNA OT NUEVA (pedido 01/12/2026). Sin OT abiertas pasa directo a «Registrar OT»; con OT abiertas, botón
+   «➕ OT nueva» bajo el desplegable. El registro sale relleno con la ficha del histórico:
+   · Reportado por = Responsable Turno · Descripción = síntoma de campo + alarma Magelis · Alarma de la Magelis = la del histórico
+   · PBB tecleada si el histórico la trae. Cursor en «Teclear nº» (PBB); al aceptar la PBB → nº de orden → con los 3 dígitos se
+     guarda sola (flujo de reg-flujo.js). Al guardar, el SOS queda asociado a la OT nueva (como «Asociar»). */
+const $i=id=>document.getElementById(id);
+let NUEVA=null;
+function enganches(){
+ if(typeof guardar=="function"&&!guardar.__sosH){const og=guardar;guardar=function(){const n0=Array.isArray(inc)?inc.length:0,h=NUEVA;const r=og.apply(this,arguments);/* guardar vuelve al Panel (go) y eso borra NUEVA: se coge antes */
+   try{if(h&&Array.isArray(inc)&&inc.length>n0&&inc[0]){NUEVA=null;asocia(h,inc[0].id)}}catch(e){console.warn("sos→OT nueva",e)}return r};guardar.__sosH=1;window.guardar=guardar}
+ if(typeof go=="function"&&!go.__sosH){const og=go;go=function(v){if(v!="new")NUEVA=null;return og.apply(this,arguments)};go.__sosH=1;window.go=go}}
+function nuevaOT(h){enganches();NUEVA=null;try{closeSheet()}catch(e){}go("new");NUEVA=h;
+ const al=[h.alL,h.alM].filter(Boolean).join(" · ");
+ const rep=$i("f_rep");if(rep){rep.value="Responsable Turno";try{rep.dispatchEvent(new Event("change"))}catch(e){}}
+ const d=$i("f_desc");if(d)d.value=[h.ob,al].filter(Boolean).join(" · ");
+ const n=$i("f_posn"),p=String(h.pos||"").replace(/\D/g,"");if(n&&p){n.value=p;try{posTeclea()}catch(e){}}
+ if(n){try{n.focus({preventScroll:true})}catch(e){n.focus()}try{const l=n.value.length;n.setSelectionRange(l,l)}catch(e){}}
+ /* la alarma de la Magelis: el buscador #otrcs se crea al pintar el registro */
+ const X=typeof window.rcsListaAl=="function"?window.rcsListaAl([h.alL,h.alM,h.foto].filter(Boolean).join("\n")):[];
+ let k=0;const pon=()=>{const w=$i("otrcs");if(w&&w.ponSel){if(X.length)w.ponSel(X);return}if(++k<30)setTimeout(pon,80)};pon();
+ if(typeof msg=="function")msg("OT nueva con los datos del histórico: teclea la PBB y después el nº de orden")}
+/* PBB aceptada con la tecla OK/Intro (o la PBB ya venía puesta) → nº de orden */
+document.addEventListener("keydown",e=>{const n=e.target;if(!NUEVA||!n||n.id!=="f_posn"||e.key!=="Enter")return;const s=$i("f_pos"),o=$i("f_ord");
+ if(s&&String(s.value).replace(/\s*·.*$/,"")===n.value.trim()&&o){e.preventDefault();try{o.focus({preventScroll:true})}catch(_){o.focus()}try{o.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}}},true);
+function selOT(box,h){const L=otsAbiertas();if(!L.length){nuevaOT(h);return}
  const p=String(h.pos||"").toUpperCase();L.sort((a,b)=>(String(b.pos).toUpperCase()==p)-(String(a.pos).toUpperCase()==p)||(b.ts||0)-(a.ts||0));
  box.innerHTML=`<select class="shot1"><option value="">— Elige la OT —</option>${L.map(o=>`<option value="${e_(o.id)}"${String(o.pos).toUpperCase()==p&&L.filter(x=>String(x.pos).toUpperCase()==p).length==1?" selected":""}>${String(o.pos).toUpperCase()==p?"★ ":""}PBB ${e_(o.pos)} · ${e_(o.tipo||"")} · OT ${e_(o.orden||"s/n")} · ${e_(String(o.desc||"").slice(0,40))}</option>`).join("")}</select>
- <button type="button" class="pri" data-sh="okot">Asociar</button>`}
+ <button type="button" class="pri" data-sh="okot">Asociar</button><button type="button" class="sec" data-sh="nuevaot">➕ OT nueva con este SOS</button>`}
 function asocia(h,otId){const ot=otsAbiertas().find(x=>String(x.id)==String(otId));if(!ot){msg("Elige una OT");return false}
  const lin=[`🆘 SOS ${fh(h.ts)}`,h.ob&&`Avería: ${h.ob}`,(h.alL||h.alM)&&`Alarma: ${[h.alL,h.alM].filter(Boolean).join(" · ")}`,h.foto&&`Foto Magelis: ${h.foto}`,h.b1&&`1ª actuación: ${h.b1}`,h.b2&&`Actuación más eficaz: ${h.b2}`].filter(Boolean).join(" · ");
  ot.act=((ot.act||"").trim()?ot.act.trim()+"\n":"")+lin;(ot.sos=ot.sos||[]).push({id:h.id,ts:h.ts,ob:h.ob,al:[h.alL,h.alM,h.foto].filter(Boolean).join(" · "),b1:h.b1,b2:h.b2});
@@ -90,6 +114,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  const it=b.closest(".shi"),L=lee(),h=L.find(x=>x.id==it.dataset.id);if(!h)return;const a=b.dataset.sh;
  if(a=="ver")reabre(h);
  else if(a=="ot")selOT(it.querySelector(".shsel"),h);
+ else if(a=="nuevaot")nuevaOT(h);
  else if(a=="okot"){const s=it.querySelector(".shot1");if(s&&asocia(h,s.value))pinta(1)}
  else if(a=="del"){if(!confirm("¿Borrar este SOS del historial?"))return;graba(L.filter(x=>x.id!=h.id));borraDB(h.id);pinta(1)}},true);
 
