@@ -90,6 +90,8 @@ function fichaCod(cd){const L0=window.COMP_CAMPO||[];cd=NC(cd).replace(/\./g,"")
  const r=L0.filter(c=>cods(c.id).map(x=>x.replace(/\./g,"")).includes(cd));return r.find(c=>c._fp||(c.fotos||[]).length)||null}
 function citados(t){t=String(t||"");const out=[];let m;RX.lastIndex=0;
  while((m=RX.exec(t))){const cd=NC(m[1]);if(out.includes(cd))continue;if(NEGA.test(t.slice(Math.max(0,m.index-45),m.index)))continue;out.push(cd)}return out}
+/* v1104: fotos del componente para la hoja del bornero (comp-salto.js · verBornero) */
+window.pciFotosDe=function(cd){const c=fichaCod(cd);return{c,html:c?fotos(c):falta(NC(cd))}};
 function falta(cd){const r=(window.COMP_PLANOS||[]).find(z=>NC(z[0])==cd);const nom=r?r[1]:"";
  return`<div class="pcifs"><figure class="pcifo pcifalta" onclick="event.stopPropagation();pciIncorpora('${E(cd)}')"><div class="pcifx">📷</div>
  <figcaption><b>${E(cd)}</b>${nom?`<small>${E(nom)}</small>`:""}<span class="pcifm">Falta foto · por incorporar</span></figcaption></figure></div>`}

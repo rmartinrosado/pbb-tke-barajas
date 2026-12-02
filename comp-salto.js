@@ -64,12 +64,19 @@ window.regleteroHTML=function(bor,marca){const B=nt(bor),M=new Set(String(marca|
 window.verBornero=function(bor,marca){const B=nt(bor);const L=indice(B).filter(r=>!r.hueco);
  let o=document.getElementById("borCapa");if(o)o.remove();o=document.createElement("div");o.id="borCapa";
  let zona="";try{zona=typeof window.nombreElemento=="function"?String(window.nombreElemento(B)||""):""}catch(_){}if(!zona||zona==B)zona=zonaB(B);
+ /* v1104 (02/12/2026): al tocar un bornero en un croquis → FOTO del componente de campo, su UBICACIÓN y debajo el bornero numerado */
+ let FT={c:null,html:""};try{if(typeof window.pciFotosDe=="function")FT=window.pciFotosDe(B)}catch(_){}
+ const mk=String(marca||"").split(",").map(x=>x.trim()).filter(Boolean);
  o.innerHTML=`<div class="bcfix"><div class="bch"><button type="button" class="sec bcx" aria-label="Volver">←</button><div class="bcti"><b>Bornero ${E(B)}</b><small>${E(zona)} · ${L.length} bornas cableadas · esquema rev. J</small></div></div>
-  <button type="button" class="sec bcfi">Ver ficha del bornero en Componentes</button></div><div class="bcl">${window.regleteroHTML(B,marca)}</div>`;
+  <button type="button" class="sec bcfi">Ver ficha del bornero en Componentes</button></div>
+  <div class="bcfot">${FT.html||""}<div class="bcubi">📍 <b>Ubicación:</b> ${E(zona)}${mk.length?` · <a href="#" class="bcir">bornas <b>${mk.map(E).join(" · ")}</b> ↓</a>`:""}</div></div>
+  <div class="bcnum">🔢 Bornero ${E(B)} numerado (ficha de borneros)</div><div class="bcl">${window.regleteroHTML(B,marca)}</div>`;
+ {const a=o.querySelector(".bcir");if(a)a.onclick=e=>{e.preventDefault();const m=o.querySelector(".bcon");if(m)m.scrollIntoView({block:"center",behavior:"smooth"})}}
+ if(FT.c&&FT.c._fp&&typeof window.compFotosAsegura=="function")window.compFotosAsegura(FT.c).then(()=>{if(document.getElementById("borCapa")===o){const f=o.querySelector(".bcfot");if(f&&window.pciFotosDe){const n=window.pciFotosDe(B);f.firstElementChild&&f.firstElementChild.classList.contains("pcifs")?f.firstElementChild.outerHTML=n.html:f.insertAdjacentHTML("afterbegin",n.html)}}}).catch(()=>{});
  document.body.appendChild(o);
  const cierra=()=>{o.remove()};o.querySelector(".bcx").onclick=cierra;
  o.querySelector(".bcfi").onclick=()=>{cierra();if(typeof window.abreCompTag=="function")window.abreCompTag(B)};
- const m=o.querySelector(".bcon");if(m)setTimeout(()=>{try{m.scrollIntoView({block:"center"})}catch(_){}},60)};
+ };
 
 /* ---------- índice de todos los borneros de la documentación, por zona ---------- */
 window.verBorneros=function(){const T=window.bornerosDoc();const G={};T.forEach(t=>{const z=zonaB(t);(G[z]=G[z]||[]).push(t)});
@@ -152,4 +159,25 @@ function decora(){const capa=document.getElementById("compCapa");if(!capa)return
 let _dq=0;new MutationObserver(()=>{if(_dq||!document.getElementById("compCapa"))return;_dq=requestAnimationFrame(()=>{_dq=0;try{decora()}catch(_){}})}).observe(document.documentElement,{childList:true,subtree:true});
 const st2=document.createElement("style");st2.textContent=`#compCapa .cnzbor{flex:none;border:2px solid #64b5f6;background:rgba(100,181,246,.14);color:#90caf9;border-radius:999px;padding:6px 14px;font:800 15px/1.2 system-ui,sans-serif;margin-right:6px;white-space:nowrap}#compCapa .cnzbor small{opacity:.75;margin-left:4px}
 #compCapa .cnbrc{display:flex;flex-direction:column;gap:6px;margin:6px 0}#compCapa .cnbrb{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;border:2px solid #64b5f6;background:rgba(100,181,246,.10);color:#90caf9}#compCapa .cnbrb b{font-size:15px}#compCapa .cnbrb small{font-size:11.5px;opacity:.85}`;document.head.appendChild(st2);
+})();
+
+/* ===== v1104: TOQUE EN UN BORNERO DE CUALQUIER CROQUIS (svg) → hoja del bornero con foto, ubicación y bornas numeradas.
+   Vale para el texto del bornero o su caja (rect que lo rodea): «E-X55:21-22», «H-X51:21-22», «P-X92.1:14»… ===== */
+(function(){
+const RXB=/\b([A-Z]{1,3}\d?-X\d+(?:\.\d+)?)(?::(\d+(?:\s*[-–/,]\s*\d+)*))?/;
+const lee=t=>{const m=RXB.exec(String(t||""));return m?{b:m[1],mk:(m[2]||"").split(/\s*[-–/,]\s*/).filter(Boolean).join(",")}:null};
+function deRect(r,svg){const R=r.getBBox();let best=null;svg.querySelectorAll("text").forEach(t=>{try{const b=t.getBBox(),cx=b.x+b.width/2,cy=b.y+b.height/2;
+ if(cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height){const x=lee(t.textContent);if(x&&(!best||b.y<best.y))best=Object.assign(x,{y:b.y})}}catch(_){}});return best}
+document.addEventListener("click",ev=>{const t=ev.target;if(!t||!t.closest)return;const svg=t.closest("svg");if(!svg||t.closest("#borCapa"))return;
+ let x=null;const tx=t.closest("text");if(tx)x=lee(tx.textContent);
+ if(!x&&/^(rect|path)$/i.test(t.tagName))x=deRect(t,svg);
+ if(!x){const g=t.closest("g");if(g&&g!==svg){const ts=[...g.querySelectorAll("text")];if(ts.length&&ts.length<=4)for(const q of ts){x=lee(q.textContent);if(x)break}}}
+ if(!x||typeof window.verBornero!="function")return;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();window.verBornero(x.b,x.mk)},true);
+const st=document.createElement("style");st.textContent=`
+#borCapa .bcfot{padding:8px 12px 4px}#borCapa .bcfot .pcifs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#borCapa .bcfot .pcifo{width:46%;max-width:220px;margin:0}#borCapa .bcfot .pcifo img{width:100%;border-radius:10px;display:block}
+#borCapa .bcfot .pcifalta{border:2px dashed #9aa3b2;border-radius:10px;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;width:60%}#borCapa .bcfot .pcifalta figcaption{display:flex;flex-direction:column;gap:2px}#borCapa .bcfot .pcifalta small{opacity:.8}#borCapa .bcfot .pcifm{color:#e65100;font-weight:800;font-size:12px}#borCapa .bcfot .pcifx{font-size:26px}#borCapa .bcfot figcaption{text-align:center;font-size:12.5px}
+#borCapa .bcir{color:inherit;text-decoration:underline}
+#borCapa .bcubi{margin:8px 0 2px;font-size:13.5px}#borCapa .bcnum{margin:6px 12px 0;padding:6px 10px;border-radius:8px;background:#1e2a3a;color:#fff;font-weight:800;font-size:13px}
+svg text{cursor:default}`;document.head.appendChild(st);
 })();
