@@ -23,7 +23,7 @@ if(!S.some(x=>x.t==T))S.push({t:T,g:[87,88],r:"folios 87-88 (P-A6) · alimentaci
 /* la caja general de cabina citaba «freno cabina C-B24»: en la ruta los frenos son IT-S3 (CABIZ / CABDE) */
 S.forEach(x=>{if(/^Cabina \/ brazo/.test(x.t))x.p=x.p.map(p=>p.replace(/y freno cabina C-B24 \(P-A6\)/,"(P-A6 1.1 / 2.1) y frenos de cabina IT-S3 CABIZ / CABDE (P-A6 2.4 / 3.1)"))});
 /* primera actuación en campo: puente en la entrada de P-A6 del FC de freno de cabina */
-try{SEN_DEF.push({re:/freno (de (la )?)?(giro (de )?)?cabina|cabina.{0,25}freno|cabiz|cabde/,sub:[
+try{SEN_DEF.push({re:/freno (de (la )?)?(seguridad (de (la )?)?)?(giro (de )?)?cabina|cabina.{0,25}freno|cabiz|cabde/,sub:[
  [/izq|izd|cabiz/,["P-A6","2.4",null,"IT-S3 (CABIZ)","Freno cabina izquierda"],1],
  [/derech|dch|drch|cabde/,["P-A6","3.1",null,"IT-S3 (CABDE)","Freno cabina derecha"],1]]})}catch(e){}
 })();
