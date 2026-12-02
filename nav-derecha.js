@@ -76,6 +76,12 @@ function copia(){try{
   const B=[...nav.querySelectorAll(".hki")],g2=B.filter(b=>/gesti|actualiz|admin/i.test(b.textContent||"")),g1=B.filter(b=>!g2.includes(b));
   if(g1.length){nav.insertAdjacentHTML("afterbegin",'<div class="navdsep">Accesos</div>');g1.forEach(b=>nav.appendChild(b))}
   if(g2.length){nav.insertAdjacentHTML("beforeend",'<div class="navdsep navdsep2">Admin</div>');g2.forEach(b=>nav.appendChild(b))}
+  /* v1112 (02/12/2026): Registrar OT, Importar OT y Mantenimiento preventivo salen del Panel de control y van al grupo ADMIN */
+  if(g2.length){const SV=d=>`<svg viewBox="0 0 24 24">${d}</svg>`;
+   [["go('new')",SV('<path d="M12 5v14M5 12h14"/>'),"Registrar"],
+    ["otImp()",SV('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/>'),"Importar"],
+    ["go('mant')",SV('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>'),"Preventivo"]]
+   .forEach(([oc,ic,t])=>{const x=document.createElement("button");x.type="button";x.className="hki hkadm";x.setAttribute("onclick",oc);x.setAttribute("aria-label",t);x.innerHTML=ic+"<span>"+t+"</span>";nav.appendChild(x)})}
   [...nav.querySelectorAll(".hki")].forEach((b,k)=>{const n=document.createElement("i");n.className="tkn";n.textContent=String(k+1).padStart(2,"0");b.prepend(n)})}
  tab.classList.toggle("ver",!!h);if(!h)cierra();
  const hd=document.querySelector("header");if(hd)document.documentElement.style.setProperty("--hkh",Math.round(hd.getBoundingClientRect().height)+"px");

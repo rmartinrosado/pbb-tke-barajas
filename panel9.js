@@ -58,3 +58,17 @@ window.__pfSnapGet=()=>SN[modo()]||null;window.__pfSnap=SN[modo()]||null;
 let tm=0;const pide=()=>{if(tm)return;tm=setTimeout(()=>{tm=0;foto()},400)};
 const ini=()=>{const a=document.getElementById("app");if(!a)return setTimeout(ini,300);new MutationObserver(pide).observe(a,{childList:true});setInterval(foto,3000);pide()};ini();
 })();
+
+/* ===== v1112 (02/12/2026): PANEL DE CONTROL más bajo · Registrar, Importar y Mantenimiento preventivo salen del Panel y pasan a la
+   barra lateral derecha, grupo ADMIN (nav-derecha.js). En el Panel quedan los contadores y UNA fila de botones:
+   Seguimiento · Claude/Gemini · SOS (+). Así el Panel sube y queda más pantalla para las fichas de OT. ===== */
+(function(){"use strict";
+const PR=["html body #app#app #pfix#pfix.p230:not(#x1)","html body #app#app#app.p230:not(#x1)"];
+const R=(sel,css)=>PR.map(p=>sel.split(",").map(x=>p+" "+x.trim()).join(",")).join(",")+"{"+css+"}";
+const st=document.createElement("style");st.textContent=[
+ R(`.p230-3,.p230-3.p230w,.p230-5,.p230-5.p230w,.p230-6,.p230-6.p230w,#dmpres,#oibtn`,`display:none!important`),
+ R(`.p230-4,.p230-4.p230w,.p230-4.p230-4:not(.p230w)`,`grid-column:1!important;grid-row:3!important`),
+ R(`.p230-7,.p230-7.p230w,.p230-7.p230-7:not(.p230w)`,`grid-column:2!important;grid-row:3!important`),
+ R(`.p230-8.sosk,.p230-8.sosk.p230w`,`grid-column:3!important;grid-row:3!important`)
+].join("\n");document.head.appendChild(st);
+})();
