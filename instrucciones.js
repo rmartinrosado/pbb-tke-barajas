@@ -36,12 +36,29 @@ const nomC=c=>{try{const n=typeof window.nombreElemento=="function"&&window.nomb
  const P=(window.COMP_PLANOS||[]).find(r=>r&&String(r[0]).toUpperCase()==c);return P?String(P[1]||""):""};
 const fichaC=c=>{const L=window.COMP_CAMPO||[];const f=L.find(z=>String(z.id||"").toUpperCase().split(/\s*[\/,]\s*/).some(k=>k.replace(/\s+/g,"")==c));
  return f?(L.find(z=>z.baseId&&String(z.baseId)==String(f.id))||f):null};
+/* v1121 (02/12/2026): seguido a COMPONENTES A INTERVENIR, caja azul igual «🔌 RECORRIDO ORIGEN → DESTINO» con el recorrido de
+   cada componente (módulo PLC / origen → borneros y mangueras → componente → retorno), del mismo cableado que «Instalación ·
+   origen → destino» de Componentes de campo. Vale también para los componentes aún no incorporados al catálogo. */
+function recorridoHTML(L){if(typeof window.compInstalHTML!="function"||!L||!L.length)return "";
+ const con=[],sin=[];
+ L.forEach((c,n)=>{let h="";try{h=window.compInstalHTML({id:c})||""}catch(e){h=""}
+  if(!h||/no aparece en el cableado/.test(h)){sin.push(c);return}
+  const nm=(fichaC(c)&&fichaC(c).t)||nomC(c);
+  /* el resumen de la caja de instalación pasa a ser el componente; se conserva el nº de circuitos */
+  const k=(h.match(/<small[^>]*>(\d+ circuitos?|CROQUIS DEL MÓDULO)<\/small>/)||[])[1]||"";
+  h=h.replace(/<summary>[\s\S]*?<\/summary>/,`<summary><span class="icn">${n+1}</span><span class="icrt"><b class="cmpid">${E(c)}</b> ${E(nm)}${k?`<small>${E(k)}</small>`:""}</span></summary>`);
+  if(!con.length)h=h.replace('<details class="cinst">','<details class="cinst icrec" open>').replace('<details class="cic">','<details class="cic" open>');else h=h.replace('<details class="cinst">','<details class="cinst icrec">');
+  con.push(h)});
+ if(!con.length&&!sin.length)return "";
+ return `<div class="icbar icbar2"><div class="sebt">🔌 RECORRIDO ORIGEN → DESTINO</div><div class="sebs">Del módulo del PLC (origen) al componente (destino), pasando por borneros y mangueras · esquema rev. J</div></div>
+ <div class="icrecl">${con.join("")}${sin.length?`<div class="icsin">Sin recorrido en el cableado cargado: ${sin.map(c=>`<b class="cmpid">${E(c)}</b>`).join(" · ")} (ver su folio en el esquema)</div>`:""}</div>`}
 function hojaComp(id,L){const o=otDe(id);const sh=document.getElementById("sheet"),sc=document.getElementById("sheetc");if(!sh||!sc){abre(id);return}
  try{gOT=o.id;if(typeof gSyncOT!="undefined")gSyncOT=o.id}catch(e){}
  sh.className="";sc.className="";
  sc.innerHTML=`<div id="soloefbar" class="icbar"><div class="sebt">🔩 COMPONENTES A INTERVENIR</div><div class="sebs">${o?`PBB ${E(o.pos)} · ${E(o.tipo||"")}${o.orden?" · "+E(o.orden):""} · ${E(String(o.desc||"").slice(0,90))}`:""}</div><button type="button" class="sebg" aria-label="Cerrar" onclick="event.stopPropagation();closeSheet()">✕</button></div>
  <div class="icay">Según el análisis IA. Comprueba cada componente, en este orden, hasta dar con el que falla. Toca uno para ver su ficha (fotos, ubicación y bornas).</div>
  <div class="iclst">${L.map((c,n)=>{const f=fichaC(c),nm=(f&&f.t)||nomC(c);return `<button type="button" class="iccb${f?"":" pend"}" data-c="${E(c)}"><span class="icn">${n+1}</span><span class="ict"><b class="cmpid">${E(c)}</b> ${E(nm)}<small>${f?"🔩 Ficha del catálogo · ver ↓":"Aún no está en Componentes de campo · incorporar"}</small></span></button><div class="icfi" data-f="${E(c)}"></div>`}).join("")}</div>
+ ${recorridoHTML(L)}
  <button type="button" class="pri icef" onclick="event.stopPropagation();instruccionesEficaz('${E(String(id))}')">⭐ Ver la actuación más eficaz ›</button>`;
  sc.querySelectorAll(".iccb").forEach(b=>b.onclick=ev=>{ev.stopPropagation();const c=b.dataset.c,f=fichaC(c);
   if(!f){if(typeof window.sosIncPend=="function"){try{closeSheet()}catch(e){}window.sosIncPend(c)}return}
@@ -49,6 +66,7 @@ function hojaComp(id,L){const o=otDe(id);const sh=document.getElementById("sheet
   sc.querySelectorAll(".iccb").forEach(x=>x.classList.remove("on"));sc.querySelectorAll(".icfi").forEach(x=>x.innerHTML="");
   if(on&&fi){b.classList.add("on");try{fi.innerHTML=typeof window.compFicha=="function"?window.compFicha(f):""}catch(e){fi.innerHTML=""}setTimeout(()=>b.scrollIntoView({block:"start",behavior:"smooth"}),30)}});
  sh.style.display="flex";sc.scrollTop=0}
+window.instrHojaComp=hojaComp; /* v1121: también para pruebas */
 window.instruccionesEficaz=id=>{try{closeSheet()}catch(e){}setTimeout(()=>abre(id),120)};
 let SOLO=null,obs=null;
 function abre(id){SOLO=String(id);document.body.classList.add("soloef");try{repOT(id)}catch(e){console.warn(e)}let n=0;
@@ -84,7 +102,15 @@ document.head.appendChild(st);
 #sheetc .iccb.on{border-color:#22c55e!important}#sheetc .iccb .icn{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;background:#ef6c00}
 #sheetc .iccb .ict{flex:1;min-width:0}#sheetc .iccb small{display:block;font-size:12.5px;font-weight:700;color:#22c55e;margin-top:3px}
 #sheetc .iccb.pend small{color:#e09a00}#sheetc .icfi:empty{display:none}
-#sheetc .icef{width:100%!important;margin:12px 0 4px!important}`;document.head.appendChild(s2)}
+#sheetc .icef{width:100%!important;margin:12px 0 4px!important}
+#sheetc .icbar2{margin:14px 0 8px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#1e88e5,#7b1fa2);color:#fff;display:block}
+#sheetc .icbar2 .sebt{font-weight:900;letter-spacing:.5px;font-size:15px}#sheetc .icbar2 .sebs{font-size:12.5px;opacity:.9;margin-top:2px}
+#sheetc .icrecl details.icrec{margin:6px 0;border:2px solid #455a64;border-radius:10px;padding:8px 10px}
+#sheetc .icrecl details.icrec>summary{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.3}
+#sheetc .icrecl details.icrec>summary .icn{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;background:#1e88e5}
+#sheetc .icrecl details.icrec>summary .icrt{flex:1;min-width:0}#sheetc .icrecl details.icrec>summary small{display:block;font-size:12px;opacity:.75;font-weight:700}
+#sheetc .icrecl details.icrec[open]{border-color:#1e88e5}
+#sheetc .icsin{margin:6px 2px;font-size:12.5px;opacity:.8}`;document.head.appendChild(s2)}
 /* v1106: la fila de chips de la ficha (Puente puesto · IA · Guía de campo · Instrucciones) siempre en UNA línea dentro de la
    caja: si no cabe, se reduce toda la fila en proporción (mínimo 65 %) */
 function ajusta(){document.querySelectorAll("#app .card.ot .otres").forEach(p=>{if(!p.clientWidth)return;p.style.zoom="";
