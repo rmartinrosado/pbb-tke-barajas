@@ -37,6 +37,14 @@ body.soloef #app>*:not(.soloefk){display:none!important}
 #soloefbar .sebt{font-weight:900;letter-spacing:.5px;font-size:15px;grid-column:1}#soloefbar .sebs{font-size:12.5px;opacity:.9;grid-column:1}
 #soloefbar .sebg{grid-column:2;grid-row:1/span 2;margin:0!important;padding:8px 12px!important;border-radius:10px!important;background:#fff!important;color:#1e3a8a!important;font-weight:800;border:0!important;min-height:0!important;width:auto!important}`;
 document.head.appendChild(st);
+/* v1106: la fila de chips de la ficha (Puente puesto · IA · Guía de campo · Instrucciones) siempre en UNA línea dentro de la
+   caja: si no cabe, se reduce toda la fila en proporción (mínimo 65 %) */
+function ajusta(){document.querySelectorAll("#app .card.ot .otres").forEach(p=>{if(!p.clientWidth)return;p.style.zoom="";
+ const c=p.closest(".card.ot"),cr=c.getBoundingClientRect(),pr=parseFloat(getComputedStyle(c).paddingRight)||0,pl=p.getBoundingClientRect().left;
+ /* hueco real: hasta el borde interior derecho de la ficha (la fila puede ser más ancha que la propia ficha) */
+ let fin=pl;p.querySelectorAll(".orc,.pactt").forEach(x=>{const r=x.getBoundingClientRect();if(r.width)fin=Math.max(fin,r.right)});
+ const disp=Math.min(cr.right-pr-6,pl+p.clientWidth)-pl,nec=fin-pl;if(nec>disp+1)p.style.zoom=Math.max(.6,disp/nec).toFixed(3)})}
+const marca0=marca;marca=function(){marca0();ajusta()};addEventListener("resize",()=>setTimeout(ajusta,100));
 new MutationObserver(()=>{clearTimeout(marca.t);marca.t=setTimeout(marca,120)}).observe(document.documentElement,{childList:true,subtree:true});
 setInterval(marca,5000);
 })();
