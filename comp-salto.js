@@ -79,26 +79,30 @@ window.verBornero=function(bor,marca){const B=nt(bor);/* v1110: bornas sueltas (
   <div class="bcfot">${FT.html||""}<div class="bcubi">📍 <b>Ubicación:</b> ${E(zona)}${mk.length?` · <a href="#" class="bcir">bornas <b>${mk.map(E).join(" · ")}</b> ↓</a>`:""}</div></div>
   <div class="bcnum">🔢 Bornero ${E(B)} numerado (ficha de borneros)</div><div class="bcl">${window.regleteroHTML(B,marca)}</div>`;
  {const a=o.querySelector(".bcir");if(a)a.onclick=e=>{e.preventDefault();const m=o.querySelector(".bcon");if(m)m.scrollIntoView({block:"center",behavior:"smooth"})}}
- if(FT.c&&FT.c._fp&&typeof window.compFotosAsegura=="function")window.compFotosAsegura(FT.c).then(()=>{if(document.getElementById("borCapa")===o){const f=o.querySelector(".bcfot");if(f&&window.pciFotosDe){const n=window.pciFotosDe(B);f.firstElementChild&&f.firstElementChild.classList.contains("pcifs")?f.firstElementChild.outerHTML=n.html:f.insertAdjacentHTML("afterbegin",n.html)}}}).catch(()=>{});
+ if(FT.c&&FT.c._fp&&typeof window.compFotosAsegura=="function")window.compFotosAsegura(FT.c).then(()=>{if(document.getElementById("borCapa")===o){const f=o.querySelector(".bcfot");if(f&&window.pciFotosDe){const n=window.pciFotosDe(B);f.firstElementChild&&f.firstElementChild.classList.contains("pcifs")?f.firstElementChild.outerHTML=n.html:f.insertAdjacentHTML("afterbegin",n.html)};try{prepFalta()}catch(_){}}}).catch(()=>{});
  document.body.appendChild(o);
  /* v1130 (02/12/2026): al tocar el recuadro de la foto («Falta foto · por incorporar») se importa la foto de campo del bornero
     y queda ligada y guardada en su ficha de Componentes de campo: si la ficha existe se abre en edición con la foto (Guardar);
     si no existe, se abre «Incorporar componente» con el código, la ubicación y la foto ya puestos. Después la foto aparece aquí. */
- o.querySelector(".bcfot").addEventListener("click",e=>{const fa=e.target.closest(".pcifalta");if(!fa)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-  const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.style.display="none";document.body.appendChild(inp);
-  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f){inp.remove();return}
+ /* v1131: en el iPhone el selector de fotos se abre con un <input type=file> REAL encima del recuadro (abrirlo por código no
+    siempre funciona en iOS). Se vuelve a poner cada vez que se repinta el recuadro de fotos. */
+ const subeFoto=inp=>{const f=inp.files&&inp.files[0];if(!f)return;
    const NC=x=>String(x||"").toUpperCase().replace(/^[+-]/,"").replace(/\s+/g,"");const kc=c=>String(c.baseId||c.db||c.id);
    const fi=(window.COMP_CAMPO||[]).find(c=>String(c.id||"").split(/\s*\/\s*/).some(x=>NC(x)==NC(B)));
    const vigila=()=>{const t0=Date.now(),iv=setInterval(()=>{if(!o.isConnected||Date.now()-t0>300000){clearInterval(iv);o.style.display="";return}
-     const sh=document.getElementById("sheet"),ced=document.getElementById("cedCapa");const abierto=(sh&&sh.style.display!="none"&&sh.style.display!="")||(ced&&getComputedStyle(ced).display!="none");
+     const sh=document.getElementById("sheet"),ced=document.getElementById("cedCapa");const abierto=(sh&&getComputedStyle(sh).display!="none")||(ced&&getComputedStyle(ced).display!="none");
      if(!abierto)o.style.display="";
-     try{const n=window.pciFotosDe(B);if(n&&n.c){const fx=o.querySelector(".bcfot");const pr=fx.querySelector(".pcifs");if(pr&&pr.querySelector(".pcifalta")){pr.outerHTML=n.html;if(!abierto){clearInterval(iv);o.style.display=""}}}}catch(_){}},1500)};
-   if(fi&&typeof window.compFotoNueva=="function"){window.compFotoNueva(kc(fi),inp).finally(()=>inp.remove());vigila();return}
-   if(typeof window.compIncorpora!="function"){inp.remove();return}
+     try{const n=window.pciFotosDe(B);if(n&&n.c){const fx=o.querySelector(".bcfot");const pr=fx.querySelector(".pcifs");if(pr&&pr.querySelector(".pcifalta")){pr.outerHTML=n.html;prepFalta();if(!abierto){clearInterval(iv);o.style.display=""}}}}catch(_){}},1500)};
+   if(fi&&typeof window.compFotoNueva=="function"){const tmp={files:[f],get value(){return ""},set value(v){}};window.compFotoNueva(kc(fi),tmp);vigila();return}
+   if(typeof window.compIncorpora!="function"){if(typeof msg=="function")msg("No se puede abrir «Incorporar» ahora");return}
    o.style.display="none"; /* «Incorporar» va en la hoja (#sheet): el bornero se oculta mientras tanto y vuelve al cerrarla */
    window.compIncorpora({cod:B,donde:zona+" · bornero "+B,claves:"bornero, regleta, bornas, "+B});
-   setTimeout(()=>{try{window.compFotos({files:[f],get value(){return ""},set value(v){}})}catch(_){}inp.remove()},150);vigila()};
-  inp.click()},true);
+   setTimeout(()=>{try{window.compFotos({files:[f],get value(){return ""},set value(v){}})}catch(_){}},150);vigila()};
+ const prepFalta=()=>{o.querySelectorAll(".bcfot .pcifalta").forEach(fa=>{if(fa.querySelector("input.bcfin"))return;fa.removeAttribute("onclick");fa.style.position="relative";
+   const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.className="bcfin";inp.setAttribute("aria-label","Importar foto de campo del bornero");
+   inp.style.cssText="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;font-size:0";
+   inp.addEventListener("click",e=>e.stopPropagation());inp.addEventListener("change",()=>{subeFoto(inp);inp.value=""});fa.appendChild(inp)})};
+ prepFalta();
  const cierra=()=>{o.remove()};o.querySelector(".bcx").onclick=cierra;
  o.querySelector(".bcfi").onclick=()=>{cierra();if(typeof window.abreCompTag=="function")window.abreCompTag(B)};
  };
