@@ -68,15 +68,19 @@ const RX=/\b([A-Z]{1,3}\d?-[A-Z]{1,2}\d+(?:\.\d+)?)/g;
 const cods=id=>String(id||"").split(/\s*(?:\/|,|\+|\by\b)\s*/).map(NC).filter(Boolean);
 const fo=f=>Array.isArray(f)?{src:f[0],v:String(f[1]||"")}:{src:(f||{}).src,v:String((f||{}).vista||"")};
 const esUbi=f=>/^ubicaci/i.test(f.v);
+/* v1114: si el componente no tiene fotos propias pero sí fotos de su FICHA TÉCNICA (componentes_campo.ficha, p. ej. el bornero
+   IT-X51), se usan esas: antes salía «Falta foto · por incorporar» teniendo la ficha fotos */
+const fFicha=c=>{const r=c&&c.raw&&Array.isArray(c.raw.ficha)?c.raw.ficha:[];return r.filter(f=>f&&f.src)};
+const tieneF=c=>!!c&&(c._fp||(c.fotos||[]).length||fFicha(c).length);
 const PEND=new Set();
 function asegura(c){if(!c||!c._fp||typeof compFotosAsegura!="function"||PEND.has(c))return;PEND.add(c);
  compFotosAsegura(c).then(()=>{PEND.delete(c);c._fp=false;pinta()}).catch(()=>PEND.delete(c))}
 function fichaDe(t){const L0=window.COMP_CAMPO||[];let m;RX.lastIndex=0;const vis=new Set();t=String(t||"");
  while((m=RX.exec(t))){let cd=NC(m[1]);if(vis.has(cd))continue;vis.add(cd);
   let r=[];for(const k of [cd,cd.replace(/\./g,""),cd.replace(/\.\d+$/,"")]){r=L0.filter(c=>cods(c.id).map(x=>x.replace(/\./g,"")).includes(k.replace(/\./g,"")));if(r.length)break}
-  r=r.filter(c=>c._fp||(c.fotos||[]).length);if(r.length)return r[0]}return null}
+  r=r.filter(tieneF);if(r.length)return r[0]}return null}
 function fotos(c){if(!c)return"";if(c._fp){CARGA=true;asegura(c);return`<div class="pcifw">⏳ Cargando las fotos de ${E(c.id)}…</div>`}
- const F=(c.fotos||[]).map((f,i)=>Object.assign(fo(f),{i})).filter(f=>f.src);if(!F.length)return"";
+ let F=(c.fotos||[]).map((f,i)=>Object.assign(fo(f),{i})).filter(f=>f.src);if(!F.length)F=fFicha(c).map((f,i)=>Object.assign(fo(f),{i,fi:1}));if(!F.length)return"";
  const cp=F.filter(f=>!esUbi(f)).slice(0,cods(c.id).length>1?4:2),ub=F.find(esUbi);const T=cp.concat(ub?[ub]:[]);
  const all=E(JSON.stringify(T.map(f=>f.src)));
  return`<div class="pcifs">${T.map(f=>{const u=esUbi(f);const cf=!u&&typeof compCodFoto=="function"?compCodFoto(c,f.i):"";
@@ -87,7 +91,7 @@ function fotos(c){if(!c)return"";if(c._fp){CARGA=true;asegura(c);return`<div cla
    su recuadro con «Falta foto · por incorporar» en la base (toque → Incorporar con el código ya puesto). */
 const NEGA=/(no pasa|no va|no llega|no entra|sin pasar|no se puentea|nunca)[^.;]{0,30}$/i;
 function fichaCod(cd){const L0=window.COMP_CAMPO||[];cd=NC(cd).replace(/\./g,"");
- const r=L0.filter(c=>cods(c.id).map(x=>x.replace(/\./g,"")).includes(cd));return r.find(c=>c._fp||(c.fotos||[]).length)||null}
+ const r=L0.filter(c=>cods(c.id).map(x=>x.replace(/\./g,"")).includes(cd));return r.find(tieneF)||null}
 function citados(t){t=String(t||"");const out=[];let m;RX.lastIndex=0;
  while((m=RX.exec(t))){const cd=NC(m[1]);if(out.includes(cd))continue;if(NEGA.test(t.slice(Math.max(0,m.index-45),m.index)))continue;out.push(cd)}return out}
 /* v1104: fotos del componente para la hoja del bornero (comp-salto.js · verBornero) */
