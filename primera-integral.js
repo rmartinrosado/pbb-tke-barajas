@@ -142,7 +142,7 @@ function pinta(){try{if(typeof view=="undefined"||view!="tec")return;const i=(ty
  const listo=(t0-EST.t>=900&&!CARGA&&(window.COMP_CAMPO||[]).length)||t0-EST.ini>10000;
  if(!listo){clearTimeout(EST.tm);EST.tm=setTimeout(pinta,350);
   if(!old||old.dataset.ot!==ot){const ph=old||document.createElement("div");ph.id="gcomp";ph.className="card pucard pciwait";ph.dataset.ot=ot;ph.dataset.h="";
-   const w=`<div class="pcifw">⏳ Revisando la actuación guiada: alarmas, componentes, medidas y fotos…</div>`;if(ph.innerHTML!==w)ph.innerHTML=w;colocar(ph,seg)}
+   const w=`<div class="pcifw">⏳ Revisando la actuación: alarmas, componentes, medidas y fotos…</div>`;if(ph.innerHTML!==w)ph.innerHTML=w;colocar(ph,seg)}
   return}
  /* v608: ANTITEMBLOR · si la caja se reescribe o se recoloca más de 3 veces en 5 s (dos cajas peleando por el sitio,
     datos que van y vuelven), se congela 15 s tal como está; al reescribirla se conserva la posición de la pantalla */
