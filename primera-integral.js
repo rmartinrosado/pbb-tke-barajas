@@ -109,7 +109,7 @@ function fotosAlarma(x,ga){const T=window.ALARMA_COMP||{};const C=citados(ga).fi
 /* ---------- caja ---------- */
 function html(i,P,segundo){const G=window.RCS_G||{};let n=0;const paso=(ic,tit,cuerpo,cls)=>`<div class="pcip${cls?" "+cls:""}"><div class="pcin">${++n}</div><div class="pcic"><div class="pcitt">${ic} ${tit}</div>${cuerpo||""}</div></div>`;
  const cot=[P.AL.length&&`${P.AL.length} alarma${P.AL.length>1?"s":""}/evento${P.AL.length>1?"s":""}`,P.CP.length&&`${P.CP.length} componente${P.CP.length>1?"s":""}`,P.RE.length&&`${P.RE.length} reincidencia${P.RE.length>1?"s":""}`,P.MD.length&&`${P.MD.length} medida${P.MD.length>1?"s":""}`].filter(Boolean).join(" · ");
- let h=`<div class="pucab">🔎 ${segundo?"2 · ACTUACIÓN GUIADA · tras el puente provisional (1)":"1 · PRIMERA ACTUACIÓN EN CAMPO · ACTUACIÓN GUIADA"}</div>
+ let h=`<div class="pucab">🔎 1 · PRIMERA ACTUACIÓN EN CAMPO</div>
  <div class="pcisub">Por orden de prioridad para atajar la avería${cot?` · cotejo: ${cot}`:""}</div>`;
  /* alarmas */
  if(!P.AL.length)h+=paso("📟","Leer la Magelis: ESTADO DE ALARMAS y eventos",`<div class="mu">Anota el código en la OT (Observaciones o foto de la Magelis): acota el componente y reordena esta lista.</div>`);
@@ -133,7 +133,12 @@ window.pciFicha=function(k){if(typeof abreCompClaves=="function")abreCompClaves(
 function pinta(){try{if(typeof view=="undefined"||view!="tec")return;const i=(typeof gOT!="undefined"&&gOT&&Array.isArray(inc))?inc.find(x=>x.id==gOT):null;
  const old=document.getElementById("gcomp");if(!i||i.estado=="cerrada"){if(old)old.remove();return}
  const P=plan(i);if(!P||(!P.AL.length&&!P.CP.length)){if(old)old.remove();return}
- const seg=hayPuente();CARGA=false;const h=html(i,P,seg);
+ const seg=hayPuente();
+ /* v1127 (02/12/2026): con puente provisional (1) ya no sale la caja «2 · ACTUACIÓN GUIADA»: repetía lo de la actuación más
+    eficaz e Instrucciones (y las reincidencias ya salen en la ficha de Seguimiento). Sin puente se mantiene como
+    «1 · PRIMERA ACTUACIÓN EN CAMPO», que es la comprobación en campo de las OT de aviso. */
+ if(seg){if(old)old.remove();const s2=document.getElementById("gcompst");if(s2)s2.remove();return}
+ CARGA=false;const h=html(i,P,seg);
  /* v610: REVISAR ANTES DE PRESENTAR · la actuación guiada no se enseña mientras se está calculando: espera a que estén
     cargados los componentes y sus fotos y a que el resultado no cambie en 0,9 s (máx. 10 s). Mientras, una sola línea
     «Revisando la actuación guiada…». Así sale una vez, completa y quieta, sin ventanas que parpadean al recalcular. */
@@ -189,7 +194,7 @@ window.pciVa=function(id){gOT=id;if(typeof gSyncOT!="undefined")gSyncOT=id;if(vi
 if(typeof card=="function"){const o=card;card=function(i){let h=o(i);try{if(!i||i.estado!="abierta"||h.includes('class="pact"'))return h;
  const P=plan(i);if(!P||!P.CP.length&&!P.AL.some(a=>a.x.f=="A"))return h;
  const sub=P.AL.slice(0,2).map(a=>a.x.c+" "+a.x.t).join(" / ")||(P.CP.length?`${P.CP.length} posible${P.CP.length>1?"s":""} componente${P.CP.length>1?"s":""} afectado${P.CP.length>1?"s":""}`:"");
- const ban=`<div class="pact" role="button" tabindex="0" onclick="event.stopPropagation();pciVa('${i.id}')"><span class="pacti">🔎</span><span>PRIMERA ACTUACIÓN EN CAMPO · ACTUACIÓN GUIADA<small>${E(sub)}</small></span><span class="pactv">›</span></div>`;
+ const ban=`<div class="pact" role="button" tabindex="0" onclick="event.stopPropagation();pciVa('${i.id}')"><span class="pacti">🔎</span><span>PRIMERA ACTUACIÓN EN CAMPO<small>${E(sub)}</small></span><span class="pactv">›</span></div>`;
  const re=/(<div class="mu">Inicio [\s\S]*?<\/div>)/;return re.test(h)?h.replace(re,"$1"+ban):h.replace(/(<p style="margin:6px 0">[\s\S]*?<\/p>)/,"$1"+ban)}catch(e){return h}}}
 
 const st=document.createElement("style");st.textContent=`
