@@ -168,3 +168,18 @@ let t=0;const pide=()=>{clearTimeout(t);t=setTimeout(fit,60)};
 new MutationObserver(pide).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
 addEventListener("resize",pide);pide();
 })();
+
+/* ===== v1115 (02/12/2026): las DOS BARRAS LATERALES también encima de las capas a pantalla completa (Componentes de campo,
+   hoja del Bornero y Check). Estaban por debajo (z-index 40-42 frente a 60-70) y en esas pantallas no salían las pestañas.
+   Al pulsar un botón de cualquiera de las dos barras se cierran primero esas capas, para que se vea la pantalla elegida. ===== */
+(function(){"use strict";
+const st=document.createElement("style");st.textContent=`
+html body #navbg#navbg,html body #navdbg#navdbg{z-index:74!important}
+html body #nav#nav,html body #navd#navd{z-index:76!important}
+html body #navtab#navtab,html body #navdtab#navdtab{z-index:77!important}`;document.head.appendChild(st);
+const vis=id=>{const e=document.getElementById(id);return !!e&&e.isConnected&&getComputedStyle(e).display!="none"};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#nav button,#navd button");if(!b)return;
+ try{const bo=document.getElementById("borCapa");if(bo)bo.remove()}catch(_){}
+ try{if(vis("compCapa")&&typeof window.cierraComp=="function")window.cierraComp()}catch(_){}
+ try{if(vis("simCapa")&&typeof window.cierraAnalisis=="function"&&!/abreAnalisis|Check/i.test((b.getAttribute("onclick")||"")+b.textContent))window.cierraAnalisis()}catch(_){}},true);
+})();
