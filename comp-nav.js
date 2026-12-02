@@ -117,6 +117,23 @@ function lista(){if(capa){const q=(capa.querySelector("#cn_q")||{}).value||"";if
 const CUERPO=new Map();
 function cuerpo(c){const o=fichaOrden(c);const bx=repuesto(c,o.spec,o.mas);const i=o.fh.indexOf(">",o.fh.indexOf('<div class="cmpf"'))+1;return i>0?o.fh.slice(0,i)+bx+o.fh.slice(i):bx+o.fh}
 function rellena(d){if(!d||!d.open)return;const z=d.querySelector(":scope>.cnlazy");if(!z)return;const c=CUERPO.get(d.dataset.k);if(!c)return;try{z.outerHTML=cuerpo(c)}catch(e){z.textContent="No se pudo abrir la ficha"}}
+/* ===== v1129 (02/12/2026): catálogo con FOTO a la IZQUIERDA de cada componente (como una tienda): a la derecha el código en la
+   primera línea, debajo la descripción y abajo la ubicación (AE, Pupitre, Túnel…). Al tocar la foto se incorpora una foto
+   nueva del repuesto (técnicos y administrador): se abre la ficha en edición con esa foto para revisar la vista y Guardar. ===== */
+const fsrc=f=>Array.isArray(f)?f[0]:(f&&f.src)||"";const fvis=f=>Array.isArray(f)?f[1]:(f&&f.vista)||"";
+function fotoCat(c){const F=(c.fotos||[]).filter(f=>fsrc(f));const b=F.find(f=>!/^ubicaci/i.test(fvis(f)))||F[0];if(b)return fsrc(b);
+ const fi=c.raw&&Array.isArray(c.raw.ficha)?c.raw.ficha.find(f=>f&&f.src):null;return fi?fi.src:""}
+function ubiCat(c){let u="";try{u=typeof compUbiDe=="function"?compUbiDe(c):""}catch(e){}
+ if(!u){const z=(c.esp||[]).find(r=>Array.isArray(r)&&/^ubicaci|^montaje/i.test(String(r[0])));if(z)u=String(z[1]).split(" · posición")[0]}
+ u=String(u||zona(c)||"").split(/,|·|\(/)[0].trim();return u.length>48?u.slice(0,46)+"…":u}
+function miniFoto(c,k){const s=fotoCat(c);const kk=E(k).replace(/'/g,"\\'");
+ return `<label class="cnth${s?"":" cnth0"}" data-lz="${c._fp&&!s?E(k):""}" onclick="event.stopPropagation()" title="Incorporar foto del repuesto">${s?`<img src="${E(s)}" loading="lazy" decoding="async" alt="">`:`<span>📷<small>Añadir foto</small></span>`}<input type="file" accept="image/*" hidden onchange="compFotoNueva('${kk}',this)"></label>`}
+/* fotos de la base de datos que aún no están cargadas: se cargan al verse la miniatura */
+let IOB=null;function lzFotos(root){try{const L0=root.querySelectorAll(".cnth[data-lz]:not([data-lz=''])");if(!L0.length)return;
+ if(!IOB)IOB=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const el=en.target;IOB.unobserve(el);const k=el.dataset.lz;el.dataset.lz="";
+  const c=L().find(x=>String(x.baseId||x.db||x.id)==k);if(!c||typeof compFotosAsegura!="function")return;
+  compFotosAsegura(c).then(()=>{const s=fotoCat(c);if(s&&el.isConnected){el.classList.remove("cnth0");const sp=el.querySelector("span");if(sp)sp.outerHTML=`<img src="${E(s)}" decoding="async" alt="">`}}).catch(()=>{})}),{rootMargin:"200px"});
+ L0.forEach(el=>IOB.observe(el))}catch(e){}}
 function listaBase(){if(!capa)return;CUERPO.clear();const q=nrm((capa.querySelector("#cn_q")||{}).value||"").trim();
  const ws=q.split(/\s+/).filter(Boolean);
  const todos=L(),zs=[...new Set(todos.map(zona))].sort((a,b)=>(a=="Otros")-(b=="Otros")||a.localeCompare(b,"es"));/* v570: zonas en orden alfabético, «Otros» al final */
@@ -127,10 +144,10 @@ function listaBase(){if(!capa)return;CUERPO.clear();const q=nrm((capa.querySelec
  const el=capa.querySelector("#cn_l");if(zSel==IMP){el.innerHTML=listaImp(ws);return}
  el.innerHTML=(solo?`<div class="cnsolo"><span>🚨 ${E(solo.t)}</span><button type="button" class="sec" data-todos="1">Ver todos</button></div>`:"")+`<div class="mu" style="font-size:12px;margin:6px 0">${F.length} componente${F.length==1?"":"s"}${ws.length||zSel?(F.length==1?" encontrado":" encontrados"):""}</div>`+
   (F.length?F.map(c=>{const k=String(c.baseId||c.db||c.id);const bt=c.db?(c.baseId?"↩️<br>Restaurar":"🗑<br>Eliminar"):"🔒<br>De fábrica";
-   return`<div class="cnsw${c.db?"":" fab"}" data-k="${E(k)}"><button type="button" class="cnsx" data-del="${E(k)}">${bt}</button><details class="cni" data-k="${E(k)}"${abiertos.has(k)?" open":""}><summary><span class="cmpid">${E(c.id)}</span> <b>${E(c.t)}</b>${c.fab?`<small>${E(c.fab)}</small>`:""}</summary>${(CUERPO.set(k,c),abiertos.has(k)?cuerpo(c):'<div class="cnlazy"></div>')}</details></div>`}).join("")
+   return`<div class="cnsw${c.db?"":" fab"}" data-k="${E(k)}"><button type="button" class="cnsx" data-del="${E(k)}">${bt}</button><details class="cni" data-k="${E(k)}"${abiertos.has(k)?" open":""}><summary class="cnsum">${miniFoto(c,k)}<span class="cntx"><span class="cmpid">${E(c.id)}</span><b>${E(c.t)}</b>${(()=>{const u=ubiCat(c);return u?`<small class="cnubi">📍 ${E(u)}</small>`:""})()}</span></summary>${(CUERPO.set(k,c),abiertos.has(k)?cuerpo(c):'<div class="cnlazy"></div>')}</details></div>`}).join("")
   :`<div class="cnvac">Sin componentes para «${E(q)}».<br>Prueba con el código (p. ej. E-Q24), el nombre o el modelo.</div>`)+
   (ws.length?(()=>{/* v638: también los elementos de los planos (pendientes y ya incorporados) */cargaQui();const S=estados().filter(x=>!x.quit&&ws.every(w=>casa(x.r.join(" "),w)));
-   return S.length?`<div class="cnverde" style="margin-top:12px">EN LOS PLANOS · A IMPORTAR</div>`+S.slice(0,30).map(filaImp).join(""):""})():"")}
+   return S.length?`<div class="cnverde" style="margin-top:12px">EN LOS PLANOS · A IMPORTAR</div>`+S.slice(0,30).map(filaImp).join(""):""})():"");lzFotos(el)}
 /* ===== v649: al seleccionar un componente se ve SOLO esa ficha (la lista general no corre por debajo);
    se vuelve al listado con la flecha flotante, el atrás del móvil o plegando la ficha. ===== */
 function aplicaFoco(){if(!capa)return;const el=capa.querySelector("#cn_l");if(!el)return;
@@ -304,3 +321,17 @@ html.cnInc #sheet{z-index:70!important}
 #compCapa .cnvac{text-align:center;color:var(--mu,#8a93a3);margin-top:30px;line-height:1.5}`;
 document.head.appendChild(st);
 })();
+/* v1129: miniatura a la izquierda en el catálogo */
+(function(){const st=document.createElement("style");st.textContent=`
+#compCapa .cni>summary.cnsum{display:flex!important;align-items:center;gap:12px;list-style:none}
+#compCapa .cni>summary.cnsum::-webkit-details-marker{display:none}
+#compCapa .cnth{flex:0 0 84px;width:84px;height:84px;border-radius:12px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;
+ border:1px solid #0002;cursor:pointer;position:relative}
+#compCapa .cnth img{width:100%;height:100%;object-fit:contain;display:block}
+#compCapa .cnth0{background:repeating-linear-gradient(45deg,#f1f5f9,#f1f5f9 6px,#e2e8f0 6px,#e2e8f0 12px);border:2px dashed #94a3b8}
+#compCapa .cnth0 span{display:flex;flex-direction:column;align-items:center;font-size:24px;line-height:1;color:#475569}
+#compCapa .cnth0 small{font-size:10px;font-weight:700;margin-top:4px}
+#compCapa .cntx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+#compCapa .cntx b{font-size:15px;line-height:1.25}
+#compCapa .cntx .cnubi{font-size:12.5px;opacity:.75;font-weight:600}
+`;document.head.appendChild(st)})();
