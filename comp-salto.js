@@ -63,6 +63,12 @@ window.regleteroHTML=function(bor,marca){const B=nt(bor),M=new Set(String(marca|
 /* ---------- regletero: todas las bornas del bornero, con la marcada ---------- */
 window.verBornero=function(bor,marca){const B=nt(bor);/* v1110: bornas sueltas («21,22») → «E-X55:21,E-X55:22» para que se marquen y el enlace baje hasta ellas */
  marca=String(marca||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>x.includes(":")?x:B+":"+x).join(",");const L=indice(B).filter(r=>!r.hueco);
+ /* v1122 (02/12/2026): si la borna marcada lleva un componente, se marcan también las demás bornas del MISMO componente y del mismo
+    circuito (ida y retorno). Ej.: H-X51:13 (H-S1, F.C. TRASLACION E-A8 5.1/5.2) marca también H-X51:12. */
+ try{const M=new Set(marca.split(",").filter(Boolean).map(x=>x.toUpperCase()));const eq=(a,b)=>a.size==b.size&&[...a].every(x=>b.has(x));
+  [...M].forEach(m=>{const p=m.split(":").pop();const r=L.find(z=>String(z.p).toUpperCase()==p);if(!r||!r.con.size)return;
+   L.forEach(z=>{if(z===r||!z.con.size||!eq(z.con,r.con))return;if([...z.circ].some(c=>r.circ.has(c)))M.add(B+":"+String(z.p).toUpperCase())})});
+  marca=[...M].sort((a,b)=>a.localeCompare(b,"es",{numeric:true})).join(",")}catch(_){}
  let o=document.getElementById("borCapa");if(o)o.remove();o=document.createElement("div");o.id="borCapa";
  let zona="";try{zona=typeof window.nombreElemento=="function"?String(window.nombreElemento(B)||""):""}catch(_){}if(!zona||zona==B)zona=zonaB(B);
  /* v1104 (02/12/2026): al tocar un bornero en un croquis → FOTO del componente de campo, su UBICACIÓN y debajo el bornero numerado */
