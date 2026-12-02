@@ -97,6 +97,11 @@ window.compSalta=function(tag,marcas,canal){const T=nt(tag);if(!T||typeof window
  const bo=document.getElementById("borCapa");if(bo)bo.remove();
  window.abreCompTag(T);
  const M=new Set(String(marcas||"").split(",").map(x=>x.trim().toUpperCase()).filter(Boolean));const CH=String(canal||"").trim().toUpperCase();
+ /* v1123 (02/12/2026): en la ficha del componente se marcan TODAS sus bornas del mismo circuito en ese bornero (ida y retorno),
+    no solo la tocada. Ej.: desde H-X51:13 a H-S1 → marcadas H-X51:12 y H-X51:13. */
+ try{[...M].forEach(m=>{const i=m.lastIndexOf(":");if(i<0)return;const Bo=m.slice(0,i),p=m.slice(i+1);const L=indice(Bo).filter(r=>!r.hueco);
+  const r=L.find(z=>String(z.p).toUpperCase()==p);if(!r)return;
+  L.forEach(z=>{if(z!==r&&z.con.has(T)&&[...z.circ].some(c=>r.circ.has(c)))M.add(Bo+":"+String(z.p).toUpperCase())})})}catch(_){}
  let n=0;const iv=setInterval(()=>{if(++n>40){clearInterval(iv);return}
   const capa=document.getElementById("compCapa");if(!capa)return;const CIs=[...capa.querySelectorAll("details.cni[open] details.cinst")];if(!CIs.length)return;
   clearInterval(iv);capa.querySelectorAll(".cimark").forEach(x=>x.classList.remove("cimark"));
