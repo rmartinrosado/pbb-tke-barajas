@@ -65,7 +65,7 @@ const N={
  "ET-H1":"Sirena movimiento","ET-S1":"FC extensión","ET-V1":"Anemómetro","ET-E3":"Foco 300 W","ET-E4":"Foco 300 W","ET-P2":"Cámara ruedas","ET-P3":"Cámara interior ronda",
  "IT-B1":"Barrera óptica túnel A izda","IT-B1.1":"Receptor barrera túnel A izda","IT-B2":"Barrera óptica túnel A dcha","IT-B2.1":"Receptor barrera túnel A dcha",
  "IT-B4":"Antiatrapamiento túnel A izdo","IT-B5":"Antiatrapamiento túnel A dcho","IT-B10":"Límite inferior inclinación","IT-B11":"Límite superior inclinación",
- "IT-B20":"Altavoz","IT-B21":"Altavoz","IT-R3":"Inclinómetro","IT-S1":"Pulsador iluminación","IT-S2":"FC inclinación","IT-S3":"FC inclinación","IT-P2":"Cámara túnel interior",
+ "IT-B20":"Altavoz","IT-B21":"Altavoz","IT-R3":"Inclinómetro","IT-S1":"Pulsador iluminación","IT-S2":"FC inclinación","IT-S3":"Final de carrera (FC)","IT-P2":"Cámara túnel interior",
  "IT-CON1":"Conector barreras","MT-CON1":"Conector barreras","MT-B1":"Barrera óptica túnel B izda","MT-B1.1":"Receptor barrera túnel B izda",
  "MT-B2":"Barrera óptica túnel B dcha","MT-B2.1":"Receptor barrera túnel B dcha","MT-B3":"Antiatrapamiento túnel B dcho","MT-B20":"Altavoz","MT-S3":"Antiatrapamiento túnel B",
  /* ---- Elevación / tren de ruedas ---- */

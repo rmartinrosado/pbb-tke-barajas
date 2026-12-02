@@ -32,14 +32,14 @@ const noComp=c=>/-X\d/.test(c)||/^[A-Z]{1,2}-A\d+$/.test(c)||/-W\d/.test(c);
    circuito, y el recorrido se saca SOLO de ese circuito. */
 const nrmI=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const FIJOS=[
- {q:/\bfreno\b[^.]*\bcabina\b|\bcabina\b[^.]*\bfreno\b|(^|\D)009(\D|$)/,L:[["IT-S3 (CABIZ)","FC freno giro de cabina IZQUIERDA","IT-S3","P-A6|2.4|87"],["IT-S3 (CABDE)","FC freno giro de cabina DERECHA","IT-S3","P-A6|3.1|87"]]},
- {q:/\bfreno\b[^.]*\btunel b\b|(^|\D)016(\D|$)/,L:[["IT-S3 (TÚNEL B)","FC freno túnel B","IT-S3","P-A6|1.4|87"]]},
- {q:/limite izquierdo de giro (de )?cabina|(^|\D)246(\D|$)/,L:[["C-B2","Límite de trabajo giro de cabina IZQUIERDA (advertencia)","C-B2","P-A6|1.1|87"]]},
- {q:/limite derecho de giro (de )?cabina|(^|\D)247(\D|$)/,L:[["C-B1","Límite de trabajo giro de cabina DERECHA (advertencia)","C-B1","P-A6|2.1|87"]]},
- {q:/limite[^.]*giro (de )?cabina/,L:[["C-B2","Límite de trabajo giro de cabina IZQUIERDA (advertencia)","C-B2","P-A6|1.1|87"],["C-B1","Límite de trabajo giro de cabina DERECHA (advertencia)","C-B1","P-A6|2.1|87"]]}];
+ {q:/\bfreno\b[^.]*\bcabina\b|\bcabina\b[^.]*\bfreno\b|(^|\D)009(\D|$)/,L:[["IT-S3 (CABIZ)","Final de carrera (FC)","IT-S3","P-A6|2.4|87"],["IT-S3 (CABDE)","Final de carrera (FC)","IT-S3","P-A6|3.1|87"]]},
+ {q:/\bfreno\b[^.]*\btunel b\b|(^|\D)016(\D|$)/,L:[["IT-S3 (TÚNEL B)","Final de carrera (FC)","IT-S3","P-A6|1.4|87"]]},
+ {q:/limite izquierdo de giro (de )?cabina|(^|\D)246(\D|$)/,L:[["C-B2","Inductivo límite cabina izda (advertencia)","C-B2","P-A6|1.1|87"]]},
+ {q:/limite derecho de giro (de )?cabina|(^|\D)247(\D|$)/,L:[["C-B1","Inductivo límite cabina dcha (advertencia)","C-B1","P-A6|2.1|87"]]},
+ {q:/limite[^.]*giro (de )?cabina/,L:[["C-B2","Inductivo límite cabina izda (advertencia)","C-B2","P-A6|1.1|87"],["C-B1","Inductivo límite cabina dcha (advertencia)","C-B1","P-A6|2.1|87"]]}];
 const FIJO={};FIJOS.forEach(F=>F.L.forEach(x=>FIJO[x[0]]={n:x[1],id:x[2],k:x[3]}));
 const txtOT=o=>nrmI([o&&o.desc,o&&o.alMag,o&&o.alarma,o&&o.alarmas&&JSON.stringify(o.alarmas),o&&o.mag&&JSON.stringify(o.mag)].filter(Boolean).join(" · "));
-function fijosDe(o){const t=txtOT(o);if(!t)return null;const F=FIJOS.find(F=>F.q.test(t));if(!F)return null;let L=F.L;const de=/derech|dcha/.test(t),iz=/izquierd|izda/.test(t);if(L.length>1&&de!=iz)L=L.filter(x=>de?/DERECHA/.test(x[1]):/IZQUIERDA/.test(x[1]));return L.map(x=>x[0])}
+function fijosDe(o){const t=txtOT(o);if(!t)return null;const F=FIJOS.find(F=>F.q.test(t));if(!F)return null;let L=F.L;const de=/derech|dcha/.test(t),iz=/izquierd|izda/.test(t);if(L.length>1&&de!=iz)L=L.filter(x=>de?/CABDE|C-B1/.test(x[0]):/CABIZ|C-B2/.test(x[0]));return L.map(x=>x[0])}
 const esCab=o=>{const t=txtOT(o);return /\bcabina\b/.test(t)&&!/inclin|exten|retrac|tunel|antiatrap/.test(t)};
 const FUERA_CAB=/inclin|exten|retrac|tunel|antiatrap/;
 function compsDe(o){if(!o)return [];const fx=fijosDe(o);if(fx)return fx;const out=[];const add=c=>{c=String(c||"").toUpperCase().replace(/^\+/,"").trim();if(c&&!noComp(c)&&!out.includes(c))out.push(c)};
@@ -51,7 +51,7 @@ function compsDe(o){if(!o)return [];const fx=fijosDe(o);if(fx)return fx;const ou
   R.forEach(x=>{suma([x.resumen,...(x.eficaz||[])].join(" "),3);suma((x.pasos||[]).map(p=>[p.accion,p.mal].filter(Boolean).join(" ")).join(" "),2);suma((x.medir||[]).map(m=>m.punto).join(" "),1)});
   try{const t=o.resClaude&&o.resClaude.txt;if(t)suma(t,1)}catch(e){}
   [...W.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6).forEach(([c])=>add(c))}
- if(esCab(o)){const f=out.filter(c=>!FUERA_CAB.test(nrmI(nomC(c))));return f.slice(0,8)}
+ if(esCab(o)){const f=out.filter(c=>!FUERA_CAB.test(nrmI(nomC(c)))&&!/^IT-S[23]$/.test(c));return f.slice(0,8)}
  return out.slice(0,8)}
 const nomC=c=>{if(FIJO[c])return FIJO[c].n;try{const n=typeof window.nombreElemento=="function"&&window.nombreElemento(c);if(n&&n!=c)return String(n)}catch(e){}
  const P=(window.COMP_PLANOS||[]).find(r=>r&&String(r[0]).toUpperCase()==c);return P?String(P[1]||""):""};
