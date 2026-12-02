@@ -8,10 +8,48 @@ const otDe=id=>(typeof inc!="undefined"&&Array.isArray(inc)?inc:[]).find(x=>Stri
 const conIA=o=>{try{return !!(o&&o.estado!="cerrada"&&typeof window.motoresIA=="function"&&window.motoresIA(o))}catch(e){return false}};
 /* 1 · etiqueta del botón */
 function marca(){document.querySelectorAll("#app .card.ot .galar").forEach(b=>{const c=b.closest(".card.ot");const o=c&&otDe(c.dataset.oid);
- const si=conIA(o);if(b.classList.contains("ginst")!==si){b.classList.toggle("ginst",si);b.title=si?"Instrucciones · actuación más eficaz de la OT":"SOS de la OT"}})}
+ const si=conIA(o);if(b.classList.contains("ginst")!==si){b.classList.toggle("ginst",si);b.title=si?"Instrucciones · componentes a intervenir (o actuación más eficaz) de la OT":"SOS de la OT"}})}
 /* 2 · al tocar «INSTRUCCIONES» (captura: antes que el onclick del SOS) */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#app .card.ot .galar.ginst");if(!b)return;
- const c=b.closest(".card.ot"),id=c&&c.dataset.oid;if(!id)return;e.preventDefault();e.stopImmediatePropagation();abre(id)},true);
+ const c=b.closest(".card.ot"),id=c&&c.dataset.oid;if(!id)return;e.preventDefault();e.stopImmediatePropagation();
+ /* v1119: primero los COMPONENTES A INTERVENIR del análisis IA; si la IA no nombra ninguno, la actuación más eficaz */
+ const L=compsDe(otDe(id));if(L.length)hojaComp(id,L);else abre(id)},true);
+/* ===== v1119 (02/12/2026): «INSTRUCCIONES» abre el apartado de la IA «COMPONENTES A INTERVENIR» de la OT, para ir comprobando
+   uno a uno cuál es el que falla (cada uno con su nombre y su ficha del catálogo: fotos, ubicación, bornas). Si el análisis IA
+   no nombra componentes, se abre como antes la ACTUACIÓN MÁS EFICAZ. Abajo, botón para pasar a la actuación más eficaz.
+   Origen de la lista (por orden): análisis IA del SOS aceptado en la OT (iaAct.comp) · resultados IA guardados de la OT
+   (pc_ia_<id>_*, campo comp) · si no, los códigos de planos que nombra la IA (cotejo / Resolución IA) quitando borneros,
+   módulos del PLC y mangueras. ===== */
+const COD=/\b[A-Z]{1,3}\d?-[A-Z]{1,3}\d{1,3}(?:\.\d{1,2})?\b/g;
+const noComp=c=>/-X\d/.test(c)||/^[A-Z]{1,2}-A\d+$/.test(c)||/-W\d/.test(c);
+function compsDe(o){if(!o)return [];const out=[];const add=c=>{c=String(c||"").toUpperCase().replace(/^\+/,"").trim();if(c&&!noComp(c)&&!out.includes(c))out.push(c)};
+ try{(o.iaAct&&o.iaAct.ok&&o.iaAct.comp||[]).forEach(add)}catch(e){}
+ const R=[];try{const pre="pc_ia_"+o.id+"_";for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k);if(!n||n.indexOf(pre))continue;try{const x=JSON.parse(localStorage.getItem(n));if(x)R.push(x)}catch(e){}}}catch(e){}
+ R.sort((a,b)=>(b.t||0)-(a.t||0));
+ if(!out.length)R.forEach(x=>(Array.isArray(x.comp)?x.comp:[]).forEach(add));
+ if(!out.length){const W=new Map();const suma=(t,w)=>(String(t||"").toUpperCase().match(COD)||[]).forEach(c=>{if(!noComp(c))W.set(c,(W.get(c)||0)+w)});
+  R.forEach(x=>{suma([x.resumen,...(x.eficaz||[])].join(" "),3);suma((x.pasos||[]).map(p=>[p.accion,p.mal].filter(Boolean).join(" ")).join(" "),2);suma((x.medir||[]).map(m=>m.punto).join(" "),1)});
+  try{const t=o.resClaude&&o.resClaude.txt;if(t)suma(t,1)}catch(e){}
+  [...W.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6).forEach(([c])=>add(c))}
+ return out.slice(0,8)}
+const nomC=c=>{try{const n=typeof window.nombreElemento=="function"&&window.nombreElemento(c);if(n&&n!=c)return String(n)}catch(e){}
+ const P=(window.COMP_PLANOS||[]).find(r=>r&&String(r[0]).toUpperCase()==c);return P?String(P[1]||""):""};
+const fichaC=c=>{const L=window.COMP_CAMPO||[];const f=L.find(z=>String(z.id||"").toUpperCase().split(/\s*[\/,]\s*/).some(k=>k.replace(/\s+/g,"")==c));
+ return f?(L.find(z=>z.baseId&&String(z.baseId)==String(f.id))||f):null};
+function hojaComp(id,L){const o=otDe(id);const sh=document.getElementById("sheet"),sc=document.getElementById("sheetc");if(!sh||!sc){abre(id);return}
+ try{gOT=o.id;if(typeof gSyncOT!="undefined")gSyncOT=o.id}catch(e){}
+ sh.className="";sc.className="";
+ sc.innerHTML=`<div id="soloefbar" class="icbar"><div class="sebt">🔩 INSTRUCCIONES · COMPONENTES A INTERVENIR</div><div class="sebs">${o?`PBB ${E(o.pos)} · ${E(o.tipo||"")}${o.orden?" · "+E(o.orden):""} · ${E(String(o.desc||"").slice(0,90))}`:""}</div><button type="button" class="sebg" aria-label="Cerrar" onclick="event.stopPropagation();closeSheet()">✕</button></div>
+ <div class="icay">Según el análisis IA. Comprueba cada componente, en este orden, hasta dar con el que falla. Toca uno para ver su ficha (fotos, ubicación y bornas).</div>
+ <div class="iclst">${L.map((c,n)=>{const f=fichaC(c),nm=(f&&f.t)||nomC(c);return `<button type="button" class="iccb${f?"":" pend"}" data-c="${E(c)}"><span class="icn">${n+1}</span><span class="ict"><b class="cmpid">${E(c)}</b> ${E(nm)}<small>${f?"🔩 Ficha del catálogo · ver ↓":"Aún no está en Componentes de campo · incorporar"}</small></span></button><div class="icfi" data-f="${E(c)}"></div>`}).join("")}</div>
+ <button type="button" class="pri icef" onclick="event.stopPropagation();instruccionesEficaz('${E(String(id))}')">⭐ Ver la actuación más eficaz ›</button>`;
+ sc.querySelectorAll(".iccb").forEach(b=>b.onclick=ev=>{ev.stopPropagation();const c=b.dataset.c,f=fichaC(c);
+  if(!f){if(typeof window.sosIncPend=="function"){try{closeSheet()}catch(e){}window.sosIncPend(c)}return}
+  const fi=sc.querySelector(`.icfi[data-f="${CSS.escape(c)}"]`);const on=!b.classList.contains("on");
+  sc.querySelectorAll(".iccb").forEach(x=>x.classList.remove("on"));sc.querySelectorAll(".icfi").forEach(x=>x.innerHTML="");
+  if(on&&fi){b.classList.add("on");try{fi.innerHTML=typeof window.compFicha=="function"?window.compFicha(f):""}catch(e){fi.innerHTML=""}setTimeout(()=>b.scrollIntoView({block:"start",behavior:"smooth"}),30)}});
+ sh.style.display="flex";sc.scrollTop=0}
+window.instruccionesEficaz=id=>{try{closeSheet()}catch(e){}setTimeout(()=>abre(id),120)};
 let SOLO=null,obs=null;
 function abre(id){SOLO=String(id);document.body.classList.add("soloef");try{repOT(id)}catch(e){console.warn(e)}let n=0;
  const t=setInterval(()=>{if(aplica()||++n>60)clearInterval(t)},100);
@@ -37,6 +75,16 @@ body.soloef #app>*:not(.soloefk){display:none!important}
 #soloefbar .sebt{font-weight:900;letter-spacing:.5px;font-size:15px;grid-column:1}#soloefbar .sebs{font-size:12.5px;opacity:.9;grid-column:1}
 #soloefbar .sebg{grid-column:2;grid-row:1/span 2;margin:0!important;padding:8px 12px!important;border-radius:10px!important;background:#fff!important;color:#1e3a8a!important;font-weight:800;border:0!important;min-height:0!important;width:auto!important}`;
 document.head.appendChild(st);
+{const s2=document.createElement("style");s2.textContent=`
+#sheetc #soloefbar.icbar{margin:0 0 8px}
+#sheetc .icay{font-size:13.5px;line-height:1.35;color:var(--mu,#90a4ae);font-weight:600;margin:0 2px 8px}
+#sheetc .iclst{display:flex;flex-direction:column;gap:6px}
+#sheetc .iccb{display:flex!important;align-items:flex-start;gap:10px;width:100%!important;margin:0!important;padding:10px!important;text-align:left;font-size:15px!important;line-height:1.3;
+ border:2px solid #455a64!important;border-radius:10px!important;background:var(--card)!important;color:var(--tx)!important;min-height:0!important}
+#sheetc .iccb.on{border-color:#22c55e!important}#sheetc .iccb .icn{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;background:#ef6c00}
+#sheetc .iccb .ict{flex:1;min-width:0}#sheetc .iccb small{display:block;font-size:12.5px;font-weight:700;color:#22c55e;margin-top:3px}
+#sheetc .iccb.pend small{color:#e09a00}#sheetc .icfi:empty{display:none}
+#sheetc .icef{width:100%!important;margin:12px 0 4px!important}`;document.head.appendChild(s2)}
 /* v1106: la fila de chips de la ficha (Puente puesto · IA · Guía de campo · Instrucciones) siempre en UNA línea dentro de la
    caja: si no cabe, se reduce toda la fila en proporción (mínimo 65 %) */
 function ajusta(){document.querySelectorAll("#app .card.ot .otres").forEach(p=>{if(!p.clientWidth)return;p.style.zoom="";
