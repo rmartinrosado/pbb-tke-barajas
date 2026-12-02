@@ -173,7 +173,16 @@ document.addEventListener("click",ev=>{const t=ev.target;if(!t||!t.closest)retur
  if(!x&&/^(rect|path)$/i.test(t.tagName))x=deRect(t,svg);
  if(!x){const g=t.closest("g");if(g&&g!==svg){const ts=[...g.querySelectorAll("text")];if(ts.length&&ts.length<=4)for(const q of ts){x=lee(q.textContent);if(x)break}}}
  if(!x||typeof window.verBornero!="function")return;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();window.verBornero(x.b,x.mk)},true);
+/* v1105: los borneros que se pueden tocar en los croquis PARPADEAN (texto y su caja) para que se vea que abren su hoja */
+function marca(){document.querySelectorAll("svg text:not([data-bt])").forEach(t=>{t.dataset.bt="0";if(t.closest("#borCapa"))return;
+ if(!lee(t.textContent))return;t.dataset.bt="1";t.classList.add("bortap");const svg=t.closest("svg");if(!svg)return;
+ try{const b=t.getBBox(),cx=b.x+b.width/2,cy=b.y+b.height/2;let best=null,ba=1e12;svg.querySelectorAll("rect").forEach(r=>{const R=r.getBBox(),a=R.width*R.height;
+  if(cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height&&a<ba&&R.width<((svg.viewBox&&svg.viewBox.baseVal&&svg.viewBox.baseVal.width)||svg.getBBox().width)*.8){best=r;ba=a}});if(best)best.classList.add("bortapr")}catch(_){}})}
+let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(marca,250)}).observe(document.documentElement,{childList:true,subtree:true});setTimeout(marca,800);
 const st=document.createElement("style");st.textContent=`
+@keyframes borTap{0%,100%{fill-opacity:1}50%{fill-opacity:.25}}@keyframes borTapR{0%,100%{stroke-opacity:1}50%{stroke:#ffd400;stroke-opacity:1}}
+svg text.bortap{animation:borTap 1.2s ease-in-out infinite;cursor:pointer}svg rect.bortapr{animation:borTapR 1.2s ease-in-out infinite;cursor:pointer}
+@media (prefers-reduced-motion:reduce){svg text.bortap,svg rect.bortapr{animation:none}}
 #borCapa .bcfot{padding:8px 12px 4px}#borCapa .bcfot .pcifs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 #borCapa .bcfot .pcifo{width:46%;max-width:220px;margin:0}#borCapa .bcfot .pcifo img{width:100%;border-radius:10px;display:block}
 #borCapa .bcfot .pcifalta{border:2px dashed #9aa3b2;border-radius:10px;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;width:60%}#borCapa .bcfot .pcifalta figcaption{display:flex;flex-direction:column;gap:2px}#borCapa .bcfot .pcifalta small{opacity:.8}#borCapa .bcfot .pcifm{color:#e65100;font-weight:800;font-size:12px}#borCapa .bcfot .pcifx{font-size:26px}#borCapa .bcfot figcaption{text-align:center;font-size:12.5px}
