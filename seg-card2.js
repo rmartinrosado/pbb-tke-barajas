@@ -228,3 +228,24 @@ setInterval(va,800);
  planosSheet=async function(){const d=document.getElementById("t_docs");if(d&&d.innerHTML.trim()){d.innerHTML="";return}return o.apply(this,arguments)};
  const o2=typeof opcFoto=="function"?opcFoto:null;
  if(o2)opcFoto=function(){const t=document.getElementById("t_opc");if(t){const vis=getComputedStyle(t).display!="none";t.style.display=vis?"none":"grid";return}return o2.apply(this,arguments)}})();
+
+/* ===== v1113 (02/12/2026): EDITAR y ELIMINAR la OT como dos BARRAS en la MISMA línea, debajo de «Puente puesto», del mismo tipo
+   que «Puente puesto» (píldora con texto): «EDITAR OT» en azul claro y «ELIMINAR OT» en rojo. Antes eran el lápiz y la papelera
+   cuadrados a la derecha. ===== */
+(function(){"use strict";
+const B="html body #app#app .card.ot .obd>.otcol";
+const st=document.createElement("style");st.textContent=`
+${B}{display:flex!important;flex-direction:row!important;justify-content:stretch!important;align-items:center!important;gap:8px!important;margin:8px 0 10px!important;width:100%!important;box-sizing:border-box}
+${B}>button.gedit,${B}>button.gotdel{flex:1 1 0!important;width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;
+ padding:7px 10px!important;border-radius:999px!important;border:1.5px solid transparent!important;box-shadow:none!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;
+ font:800 clamp(11px,3.2vw,13.5px)/1.15 system-ui,-apple-system,sans-serif!important;letter-spacing:.4px!important;white-space:nowrap!important}
+${B}>button.gedit>*,${B}>button.gotdel>*{display:none!important}
+${B}>button.gedit::after{content:"EDITAR OT"}
+${B}>button.gotdel::after{content:"ELIMINAR OT"}
+${B}>button.gedit{background:#7cc4fa!important;border-color:#4ba8f0!important;color:#0b2a44!important}
+${B}>button.gotdel{background:#c62828!important;border-color:#ef4444!important;color:#fff!important}
+${B}>button.gedit:active,${B}>button.gotdel:active{transform:scale(.97);filter:brightness(.92)}
+${B}>button.gwa{flex:none!important;width:44px!important;height:34px!important;border-radius:999px!important}`;
+document.head.appendChild(st);
+})();
