@@ -61,12 +61,13 @@ window.regleteroHTML=function(bor,marca){const B=nt(bor),M=new Set(String(marca|
    ${r.circ.size?`<div class="bcci">${[...r.circ].map(E).join("<br>")}</div>`:""}</div></div>`}).join("")};
 
 /* ---------- regletero: todas las bornas del bornero, con la marcada ---------- */
-window.verBornero=function(bor,marca){const B=nt(bor);const L=indice(B).filter(r=>!r.hueco);
+window.verBornero=function(bor,marca){const B=nt(bor);/* v1110: bornas sueltas («21,22») → «E-X55:21,E-X55:22» para que se marquen y el enlace baje hasta ellas */
+ marca=String(marca||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>x.includes(":")?x:B+":"+x).join(",");const L=indice(B).filter(r=>!r.hueco);
  let o=document.getElementById("borCapa");if(o)o.remove();o=document.createElement("div");o.id="borCapa";
  let zona="";try{zona=typeof window.nombreElemento=="function"?String(window.nombreElemento(B)||""):""}catch(_){}if(!zona||zona==B)zona=zonaB(B);
  /* v1104 (02/12/2026): al tocar un bornero en un croquis → FOTO del componente de campo, su UBICACIÓN y debajo el bornero numerado */
  let FT={c:null,html:""};try{if(typeof window.pciFotosDe=="function")FT=window.pciFotosDe(B)}catch(_){}
- const mk=String(marca||"").split(",").map(x=>x.trim()).filter(Boolean);
+ const mk=String(marca||"").split(",").map(x=>x.trim().replace(/^.*:/,"")).filter(Boolean);
  o.innerHTML=`<div class="bcfix"><div class="bch"><button type="button" class="sec bcx" aria-label="Volver">←</button><div class="bcti"><b>Bornero ${E(B)}</b><small>${E(zona)} · ${L.length} bornas cableadas · esquema rev. J</small></div></div>
   <button type="button" class="sec bcfi">Ver ficha del bornero en Componentes</button></div>
   <div class="bcfot">${FT.html||""}<div class="bcubi">📍 <b>Ubicación:</b> ${E(zona)}${mk.length?` · <a href="#" class="bcir">bornas <b>${mk.map(E).join(" · ")}</b> ↓</a>`:""}</div></div>
