@@ -18,6 +18,8 @@ const cods=id=>String(id||"").toUpperCase().split(/\s*(?:\/|,|\+|\by\b)\s*/).map
 const MZ=m=>/^P-A/.test(m)?"Armario de pupitre":/^E-A/.test(m)?"Armario E":"";
 
 function circuitos(c){const C=window.CABLEADO||{};const cs=new Set(cods(c&&c.id));if(!cs.size)return [];
+ /* v1124: solo los circuitos pedidos (p. ej. IT-S3 (CABIZ) = P-A6|2.4|87, no el FC de inclinación que comparte código) */
+ if(c&&Array.isArray(c._solo))return c._solo.map(k=>C[k]).filter(Boolean);
  const out=[];Object.keys(C).forEach(k=>{const e=C[k];const n=(e.n||[]);if(!n.some(x=>x.t&&cs.has(nt(x.t))))return;out.push(e)});
  /* primero los del PLC, luego los auxiliares; sin repetir el mismo canal */
  return out.sort((a,b)=>(a.m=="AUX")-(b.m=="AUX")||String(a.m+a.b).localeCompare(String(b.m+b.b),"es",{numeric:true})).slice(0,14)}
@@ -86,7 +88,7 @@ function mapaModulo(c,cs){const C=window.CABLEADO||{};
  return h+`</div></div>`}
 
 window.compInstalHTML=function(c){if(!c)return "";const cs=new Set(cods(c.id));
- const mm=mapaModulo(c,cs);
+ const mm=c&&c._solo?"":mapaModulo(c,cs);
  if(mm){const CL=circuitos(c),C=window.CABLEADO||{};const D=Object.values(C).filter(e=>cs.has(String(e.m).toUpperCase())&&(e.n||[]).length).sort((a,b)=>String(a.b).localeCompare(String(b.b),"es",{numeric:true}));
   return `<details class="cinst"><summary><span class="cnverde">INSTALACIÓN · ORIGEN → DESTINO PLC</span> <small class="cimod">CROQUIS DEL MÓDULO</small></summary>
   <div class="cimu">Esquema rev. J (504/508 y 507: mismos elementos, puede cambiar el hilo). Origen = módulo; destino = elemento de campo; en medio, borneros (bornero:borna) y mangueras (🧵 · c. = conductor). Bandas 📍 = ubicación en campo.</div>${mm}

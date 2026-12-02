@@ -22,7 +22,27 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
    módulos del PLC y mangueras. ===== */
 const COD=/\b[A-Z]{1,3}\d?-[A-Z]{1,3}\d{1,3}(?:\.\d{1,2})?\b/g;
 const noComp=c=>/-X\d/.test(c)||/^[A-Z]{1,2}-A\d+$/.test(c)||/-W\d/.test(c);
-function compsDe(o){if(!o)return [];const out=[];const add=c=>{c=String(c||"").toUpperCase().replace(/^\+/,"").trim();if(c&&!noComp(c)&&!out.includes(c))out.push(c)};
+/* v1124 (02/12/2026): QUÉ ES CADA AVISO, antes que la IA (fijado con el técnico):
+   · «FRENO … activado» = FINAL DE CARRERA de seguridad pisado. Freno de cabina (009) = FC de freno del GIRO DE CABINA
+     IT-S3 (CABIZ) → P-A6 2.4 e IT-S3 (CABDE) → P-A6 3.1 (folio 87). Freno túnel B (016) = IT-S3 (TÚNEL) → P-A6 1.4.
+   · «Límite izquierdo / derecho de giro de cabina» (246 / 247) = ADVERTENCIA de límite de trabajo: C-B2 izda (P-A6 1.1) /
+     C-B1 dcha (P-A6 2.1). No es un FC ni un freno.
+   · Si el aviso es de CABINA es giro de cabina: nada de inclinación, extensión/retracción, túnel ni antiatrapamiento.
+   Los planos usan «IT-S3» para varios FC distintos (CABIZ, CABDE, TÚNEL, inclinación): se distinguen por el paréntesis y su
+   circuito, y el recorrido se saca SOLO de ese circuito. */
+const nrmI=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const FIJOS=[
+ {q:/\bfreno\b[^.]*\bcabina\b|\bcabina\b[^.]*\bfreno\b|(^|\D)009(\D|$)/,L:[["IT-S3 (CABIZ)","FC freno giro de cabina IZQUIERDA","IT-S3","P-A6|2.4|87"],["IT-S3 (CABDE)","FC freno giro de cabina DERECHA","IT-S3","P-A6|3.1|87"]]},
+ {q:/\bfreno\b[^.]*\btunel b\b|(^|\D)016(\D|$)/,L:[["IT-S3 (TÚNEL B)","FC freno túnel B","IT-S3","P-A6|1.4|87"]]},
+ {q:/limite izquierdo de giro (de )?cabina|(^|\D)246(\D|$)/,L:[["C-B2","Límite de trabajo giro de cabina IZQUIERDA (advertencia)","C-B2","P-A6|1.1|87"]]},
+ {q:/limite derecho de giro (de )?cabina|(^|\D)247(\D|$)/,L:[["C-B1","Límite de trabajo giro de cabina DERECHA (advertencia)","C-B1","P-A6|2.1|87"]]},
+ {q:/limite[^.]*giro (de )?cabina/,L:[["C-B2","Límite de trabajo giro de cabina IZQUIERDA (advertencia)","C-B2","P-A6|1.1|87"],["C-B1","Límite de trabajo giro de cabina DERECHA (advertencia)","C-B1","P-A6|2.1|87"]]}];
+const FIJO={};FIJOS.forEach(F=>F.L.forEach(x=>FIJO[x[0]]={n:x[1],id:x[2],k:x[3]}));
+const txtOT=o=>nrmI([o&&o.desc,o&&o.alMag,o&&o.alarma,o&&o.alarmas&&JSON.stringify(o.alarmas),o&&o.mag&&JSON.stringify(o.mag)].filter(Boolean).join(" · "));
+function fijosDe(o){const t=txtOT(o);if(!t)return null;const F=FIJOS.find(F=>F.q.test(t));if(!F)return null;let L=F.L;const de=/derech|dcha/.test(t),iz=/izquierd|izda/.test(t);if(L.length>1&&de!=iz)L=L.filter(x=>de?/DERECHA/.test(x[1]):/IZQUIERDA/.test(x[1]));return L.map(x=>x[0])}
+const esCab=o=>{const t=txtOT(o);return /\bcabina\b/.test(t)&&!/inclin|exten|retrac|tunel|antiatrap/.test(t)};
+const FUERA_CAB=/inclin|exten|retrac|tunel|antiatrap/;
+function compsDe(o){if(!o)return [];const fx=fijosDe(o);if(fx)return fx;const out=[];const add=c=>{c=String(c||"").toUpperCase().replace(/^\+/,"").trim();if(c&&!noComp(c)&&!out.includes(c))out.push(c)};
  try{(o.iaAct&&o.iaAct.ok&&o.iaAct.comp||[]).forEach(add)}catch(e){}
  const R=[];try{const pre="pc_ia_"+o.id+"_";for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k);if(!n||n.indexOf(pre))continue;try{const x=JSON.parse(localStorage.getItem(n));if(x)R.push(x)}catch(e){}}}catch(e){}
  R.sort((a,b)=>(b.t||0)-(a.t||0));
@@ -31,17 +51,18 @@ function compsDe(o){if(!o)return [];const out=[];const add=c=>{c=String(c||"").t
   R.forEach(x=>{suma([x.resumen,...(x.eficaz||[])].join(" "),3);suma((x.pasos||[]).map(p=>[p.accion,p.mal].filter(Boolean).join(" ")).join(" "),2);suma((x.medir||[]).map(m=>m.punto).join(" "),1)});
   try{const t=o.resClaude&&o.resClaude.txt;if(t)suma(t,1)}catch(e){}
   [...W.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6).forEach(([c])=>add(c))}
+ if(esCab(o)){const f=out.filter(c=>!FUERA_CAB.test(nrmI(nomC(c))));return f.slice(0,8)}
  return out.slice(0,8)}
-const nomC=c=>{try{const n=typeof window.nombreElemento=="function"&&window.nombreElemento(c);if(n&&n!=c)return String(n)}catch(e){}
+const nomC=c=>{if(FIJO[c])return FIJO[c].n;try{const n=typeof window.nombreElemento=="function"&&window.nombreElemento(c);if(n&&n!=c)return String(n)}catch(e){}
  const P=(window.COMP_PLANOS||[]).find(r=>r&&String(r[0]).toUpperCase()==c);return P?String(P[1]||""):""};
-const fichaC=c=>{const L=window.COMP_CAMPO||[];const f=L.find(z=>String(z.id||"").toUpperCase().split(/\s*[\/,]\s*/).some(k=>k.replace(/\s+/g,"")==c));
+const fichaC=c=>{if(FIJO[c]&&FIJO[c].id!=c)return null;const L=window.COMP_CAMPO||[];const f=L.find(z=>String(z.id||"").toUpperCase().split(/\s*[\/,]\s*/).some(k=>k.replace(/\s+/g,"")==c));
  return f?(L.find(z=>z.baseId&&String(z.baseId)==String(f.id))||f):null};
 /* v1121 (02/12/2026): seguido a COMPONENTES A INTERVENIR, caja azul igual «🔌 RECORRIDO ORIGEN → DESTINO» con el recorrido de
    cada componente (módulo PLC / origen → borneros y mangueras → componente → retorno), del mismo cableado que «Instalación ·
    origen → destino» de Componentes de campo. Vale también para los componentes aún no incorporados al catálogo. */
 function recorridoHTML(L){if(typeof window.compInstalHTML!="function"||!L||!L.length)return "";
  const con=[],sin=[];
- L.forEach((c,n)=>{let h="";try{h=window.compInstalHTML({id:c})||""}catch(e){h=""}
+ L.forEach((c,n)=>{let h="";const fj=FIJO[c];try{h=window.compInstalHTML(fj?{id:fj.id,_solo:[fj.k]}:{id:c})||""}catch(e){h=""}
   if(!h||/no aparece en el cableado/.test(h)){sin.push(c);return}
   const nm=(fichaC(c)&&fichaC(c).t)||nomC(c);
   /* el resumen de la caja de instalación pasa a ser el componente; se conserva el nº de circuitos */
@@ -66,7 +87,7 @@ function hojaComp(id,L){const o=otDe(id);const sh=document.getElementById("sheet
   sc.querySelectorAll(".iccb").forEach(x=>x.classList.remove("on"));sc.querySelectorAll(".icfi").forEach(x=>x.innerHTML="");
   if(on&&fi){b.classList.add("on");try{fi.innerHTML=typeof window.compFicha=="function"?window.compFicha(f):""}catch(e){fi.innerHTML=""}setTimeout(()=>b.scrollIntoView({block:"start",behavior:"smooth"}),30)}});
  sh.style.display="flex";sc.scrollTop=0}
-window.instrHojaComp=hojaComp; /* v1121: también para pruebas */
+window.instrHojaComp=hojaComp;window.instrComps=id=>compsDe(otDe(id)); /* v1121/v1124: también para pruebas */
 window.instruccionesEficaz=id=>{try{closeSheet()}catch(e){}setTimeout(()=>abre(id),120)};
 let SOLO=null,obs=null;
 function abre(id){SOLO=String(id);document.body.classList.add("soloef");try{repOT(id)}catch(e){console.warn(e)}let n=0;
