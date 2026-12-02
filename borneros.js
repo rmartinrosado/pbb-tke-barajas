@@ -9,7 +9,7 @@ const ZONA={CBTH:["CBTH","Armario CBTH de la posición (alimentación BT / SAI)"
  CP:["Pupitre","Panel del pupitre (pulsadores, setas, pilotos)"],C:["Cabina","Cabina de la PBB"],IT:["Túnel A","Túnel interior A"],MT:["Túnel B","Túnel medio B"],ET:["Túnel C","Túnel exterior C"],
  CO:["Columna","Columna / rotonda"],CO3:["Columna","Columna / rotonda"],H:["Elevación","Columna / grupo de elevación"],T:["Bogie","Tren de rodaje"],R:["Rotonda","Rotonda (unión con el edificio)"],
  SS:["Escalera","Escalera de servicio"],C4:["Cabina","Suelo de cabina"],F:["Campo","Elemento de campo"]};
-const zonaDe=t=>{const m=String(t||"").match(/^[+-]?([A-Z]+\d*)-/);if(!m)return "F";const z=m[1];return ZONA[z]?z:ZONA[z.replace(/\d+$/,"")]?z.replace(/\d+$/,""):"F"};
+const zonaDe=t=>{if(/CAJA BORDE/.test(String(t||"")))return "T"; /* v1111: caja de paso de los bordes de ruedas → Bogie */const m=String(t||"").match(/^[+-]?([A-Z]+\d*)-/);if(!m)return "F";const z=m[1];return ZONA[z]?z:ZONA[z.replace(/\d+$/,"")]?z.replace(/\d+$/,""):"F"};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cond=v=>v?(v.h?("hilo "+v.h+(v.c?" "+v.c:"")):v.m?(v.m+(v.d?" cond. "+v.d:"")):""):"";
 const lab=n=>!n?"":n.k==="B"?(n.t+":"+n.p):n.k==="E"?(n.t+" "+(n.ps||[]).join("-")):n.k==="C"?("común "+n.w):n.k==="M"?("módulo "+(n.t||"")+" "+(n.l||"")):n.k==="P"?n.t:n.k==="F"?(n.t+":"+n.p):n.k==="J"?"ramas en paralelo":"";

@@ -76,7 +76,7 @@ const N={
  "H-Y5":"Electroválvula bajada rápida dcha","H-Y6":"Electroválvula outrigger subir","H-Y7":"Electroválvula outrigger bajar","H-Y8":"Electroválvula activar outrigger",
  "T-B5":"Borde ruedas delantero","T-B6":"Borde ruedas trasero","T-B51":"Borde ruedas trasero","T-B61":"Borde ruedas delantero","T-M1":"Motor traslación izdo",
  "T-M2":"Motor traslación dcho","T-S5":"Freno eléctrico motor izdo","T-S6":"Freno manual motor izdo","T-S7":"Freno eléctrico motor dcho","T-S8":"Freno manual motor dcho",
- "T-Y1":"Freno motor izdo","T-Y2":"Freno motor dcho","T-CON10":"Conector bordes ruedas",
+ "T-Y1":"Freno motor izdo","T-Y2":"Freno motor dcho","T-CON10":"Conector bordes ruedas","CAJA BORDE":"Caja de paso bordes de ruedas (junto al motor de la rueda dcha)","CON-ELEV":"Conector bordes ruedas (lado elevación)",
  /* ---- Pupitre ---- */
  "P-B20":"Regulador suelo térmico","P-C1":"Condensador motor suelo","P-E1":"Caldeo pupitre","P-H9":"Zumbador","P-H50":"Zumbador A380","P-K17":"Relé lunetas",
  "P-K20":"Relé foco azafata","P-K21":"Relé foco azafata rojo","P-K22":"Relé foco azafata verde","P-K23":"Relé foco azafata azul","P-K51":"Inversor brazo autonivelador",
@@ -110,6 +110,7 @@ function genW(pre){const z=parteZ(pre);if(!z)return "";const n=z.map(k=>Z[k]).fi
 const CLASE={X:t=>{const z=Z[t]||(parteZ(t)||[]).map(k=>Z[k])[0];return z?"Bornero "+z:"Bornero"},A:()=>"Módulo PLC",K:()=>"Relé",Q:()=>"Protección",
  Y:()=>"Electroválvula",M:()=>"Motor",B:()=>"Sensor",P:t=>/^(C|IT|ET|SS)$/.test(t)?"Cámara":"",CON:()=>"Conector"};
 function nombre(tag,sig){
+ if(/^(CAJA BORDE|CON-ELEV)$/.test(tag))return N[tag]; /* v1111: códigos de campo sin formato de plano */
  const m=tag.match(/^([A-Z]{1,4}\d?)-([A-Z]{1,3})(\d+(?:\.\d+)?)$/);if(!m)return "";const pre=m[1],cl=m[2];
  if(!Z[pre]&&cl!="W")return "";
  if(/^(IT|MT)-S3$/.test(tag)){if(/^'/.test(sig))return "Antiatrapamiento "+(pre=="IT"?"túnel A":"túnel B");if(/^\(CAB/i.test(sig))return "Freno cabina";if(/^\(TUN/i.test(sig))return "Freno túnel B"}

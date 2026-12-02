@@ -62,6 +62,10 @@ window.BOR_ST=[
  ["+H-X51","25","PE GNYE 1,5","H-W6…H-W10 · GNYE","Tierra (PE) de las electroválvulas H-Y1…H-Y5 · revisar en campo","0 V (PE)",44],
  ["+H-X51","27","puente desde H-X51:26 (hilo 189)","H-W19 / H-W20 · 4 y 6 (189)","+24 V común de los frenos de traslación (sensores T-S5…T-S8) y límites / contaje H-B1…H-B4 · revisar en campo","24 V",61],
  ["+H-X51","30","puente desde H-X51:2 (hilo 205)","H-W14…H-W17 · BU","0 V común de los inductivos de traslación H-B1…H-B4 (− / BU)","0 V",61],
+ /* v1111 (02/12/2026): CAJA BORDE · caja de PASO del bucle de bordes de ruedas, al lado del motor de la rueda derecha, entre el
+    conector CON-ELEV y H-X51:21-22. Numeración interna por confirmar en campo (RC-027). */
+ ["+CAJA BORDE","1","H-W18 · BN desde H-X51:21 (bucle E-U5 Z1, hilo 260)","→ CON-ELEV → T-B5 DELANTERO","Bucle de bordes de ruedas · IDA hacia los bordes (T-B5 → T-CON10 → T-B6) · caja de paso junto al motor de la rueda derecha · revisar en campo","bucle E-U5 (medir en Ω sin tensión)",41],
+ ["+CAJA BORDE","2","← CON-ELEV (retorno de T-B6 por dentro del delantero)","H-W18 · BK hacia H-X51:22 (bucle E-U5 Z2, hilo 622)","Bucle de bordes de ruedas · RETORNO hacia H-X51:22 → E-X55:22 → E-U5 Z2 · caja de paso junto al motor de la rueda derecha · revisar en campo","bucle E-U5 (medir en Ω sin tensión)",41],
  ["+E-X61","1","hilo 182 RD","ECBTH-W 25x · 1","24 V común del CBTH (señales de estado al CBTH y P-K80..K84)","24 V (del CBTH)",11],
  ["+E-X61","10","hilo 189 RD","ECBTH-W · 10","24 V común PBB hacia el CBTH (contactos de bloqueo externos)","24 V",11],
  ["+E-X61","19","hilo 15","ECBTH-W · 19","Caja sonda Tra PCAIR → C1'-X100:1 (E-W12 BK)","—",11],

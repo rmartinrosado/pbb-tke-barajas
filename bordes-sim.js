@@ -10,7 +10,8 @@
 const T="Bordes de seguridad de ruedas (T-B5 / T-B6)";
 const ST={b5:"ok",b6:"ok",eh:"ok",hw:"ok",ce:"ok",tc:"ok",oculto:false,med:null};
 const NOM={b5:"T-B5 DELANTERO",b6:"T-B6 TRASERO",eh:"manguera EH-W1",hw:"manguera H-W18",ce:"conector CON-ELEV",tc:"conector T-CON10",x55:"E-X55:21-22 (armario E)",x51:"H-X51:21-22 (caja elevación)",xce:"CON-ELEV abierto, lado bordes",xb5:"delantero solo (puente en T-CON10)",xb6:"trasero solo (T-CON10, lado trasero)"};
-/* v874: anillo abierto en el carro: H-W18 → CON-ELEV ♂/♀ → T-B5 DELANTERO → T-CON10 ♂/♀ → T-B6 TRASERO (el retorno del trasero vuelve por el delantero).
+/* v1111: entre H-X51 y CON-ELEV el cableado pasa por la CAJA BORDE (caja de paso junto al motor de la rueda derecha).
+   v874: anillo abierto en el carro: H-W18 → CON-ELEV ♂/♀ → T-B5 DELANTERO → T-CON10 ♂/♀ → T-B6 TRASERO (el retorno del trasero vuelve por el delantero).
    4 conectores. Medida por tramos: E-X55 → H-X51 → CON-ELEV → trasero solo (T-CON10) / delantero solo (puente en T-CON10). */
 const est=()=>{const v=[ST.b5,ST.b6,ST.eh,ST.hw,ST.ce,ST.tc];if(v.includes("cortado"))return"fault";if(v.includes("pisado"))return"strip";return"ok"};
 const tramo=L=>{const v=L.map(k=>ST[k]);if(v.includes("cortado"))return"OL · abierto ✗ (avería en este tramo)";if(v.includes("pisado"))return"valor de borde pisado ✗";return"R del bucle · estable ✓ (tramo bueno)"};
@@ -51,6 +52,7 @@ function svg(){const e=est(),fl=e=="ok";const cls=fl?"bsflow":"bsstop";
  <rect x="150" y="208" width="52" height="30" rx="2" fill="#c9a227"/><text x="176" y="221" text-anchor="middle" style="fill:#111" font-size="8" font-weight="800">Peligro</text><text x="176" y="232" text-anchor="middle" style="fill:#111" font-size="7">no entrar</text>
  <circle cx="96" cy="282" r="6" fill="#111" stroke="#555"/><circle cx="250" cy="276" r="6" fill="#111" stroke="#555"/>
  ${tubo("b6","M18 290Q20 286 40 286H296Q318 286 320 276")}
+ <rect x="300" y="298" width="56" height="20" rx="5" class="bsbx" style="stroke:#ef6c00"/><text x="328" y="311" text-anchor="middle" font-weight="800" font-size="8">CAJA BORDE</text>
  <text x="70" y="306" font-weight="800" fill="#f2c200">T-B6 TRASERO · tubo a ras de suelo${ST.b6=="anulado"?" · ANULADO":""}</text>${pis("b6",170,284)}
 
  <text x="10" y="326" font-weight="800" fill="#f2c200">PLANTA del tren de ruedas</text>
@@ -167,7 +169,7 @@ function monta(d){if(d.querySelector(".bsim"))return;
  <div class="bspasos"><b>Prueba en campo para saber cuál es</b><ol>
  <li>LED de E-U5: STRIP ACTIVATED = pisado · CIRCUIT FAULT = cortado.</li>
  <li>Mirar y pisar cada borde a lo largo: el bueno enciende y apaga STRIP ACTIVATED; el averiado no responde o lo deja fijo.</li>
- <li>Medida por tramos (PBB parada, MANUAL, Z1/Z2 sueltos del E-U5), en Ω: <b>E-X55:21-22</b> (todo) → <b>H-X51:21-22</b> (sin EH-W1) → <b>CON-ELEV</b> abierto, lado bordes (los dos bordes y T-CON10).</li>
+ <li>Medida por tramos (PBB parada, MANUAL, Z1/Z2 sueltos del E-U5), en Ω: <b>E-X55:21-22</b> (todo) → <b>H-X51:21-22</b> (sin EH-W1) → <b>CAJA BORDE</b> (caja de paso junto al motor de la rueda derecha, lado CON-ELEV) → <b>CON-ELEV</b> abierto, lado bordes (los dos bordes y T-CON10).</li>
  <li><b>Trasero solo</b>: abrir T-CON10 y medir en la mitad del trasero. <b>Delantero solo</b>: puente en la mitad del delantero del T-CON10 y medir en CON-ELEV. Sin ese puente el delantero da OL (anillo abierto).</li>
  <li>El que da OL, un valor fijo al pisar o muy distinto del otro es el averiado.</li>
  <li>Anular SOLO ese (puente si el bueno mide ≈0 Ω, o resistencia igual al bueno): TRASERO en el T-CON10 (mitad del delantero) · DELANTERO con latiguillo CON-ELEV ↔ T-CON10. Rearmar y comprobar que el otro sigue parando la PBB.</li></ol></div>${ACC}`;

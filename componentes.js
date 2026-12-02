@@ -118,7 +118,27 @@ const COMP=[
   fotos:[["componentes/ae-eq26.jpg", "Vista frontal · recortado del carril DIN (posición 10 de 10, de izquierda a derecha)"], ["componentes/ae-ubi-eq26.jpg", "Ubicación · carril DIN del armario eléctrico AE (10 elementos juntos)", {o:"componentes/ae-carril-magnetos.jpg",caja:{x0:0.8629,y0:0.0538,x1:0.9900,y1:0.9731}}]],
   esp:[["Función", "Protección de la alimentación auxiliar de los variadores (contactor E-K26) para el retorno autónomo"], ["Calibre / curva", "16 A · curva D (admite picos de arranque altos)"], ["Polos", "2P · 400 VAC~"], ["Poder de corte", "6000 A (Icn) · clase 3"], ["Alimentación", "Línea SAI (hilos 1 / 10) → E-Q26 → E-K26"], ["Ubicación", "Armario eléctrico AE (armario E) · carril DIN de magnetotérmicos, junto al resto · posición 10 de 10 (de izquierda a derecha)"]],
   med:["Con tensión y la maneta en ON: 230 VAC entre las dos bornas de ENTRADA (arriba) y entre las dos de SALIDA (abajo). Entrada sí y salida no → magnetotérmico averiado (contactos).", "Disparado: NO rearmar a ciegas. Con la maneta en OFF medir aislamiento de la salida a tierra y entre polos (circuito alimentación auxiliar de variadores / retorno autónomo). Corto o derivación → localizarla antes de rearmar.", "Si dispara al rearmar sin carga (salida suelta) → magnetotérmico averiado: sustituir por otro de la MISMA curva y calibre.", "El retorno autónomo debe funcionar en todas las PBB: comprobar E-Q26 en ON y el estado de E-K26 (P-A5 mód. 2 LED 3)."],
-  av:"Es el único de la fila con curva D: AL SUSTITUIR poner C60N 2P D16 (curva D, 16 A). Una curva C dispararía en el arranque."}
+  av:"Es el único de la fila con curva D: AL SUSTITUIR poner C60N 2P D16 (curva D, 16 A). Una curva C dispararía en el arranque."},
+ /* v1111 (02/12/2026): CAJA BORDE · caja de conexiones intermedia del bucle de bordes de ruedas, al lado del motor de la rueda
+    derecha. Caja de PASO del cableado entre el conector CON-ELEV (bordes) y el bornero H-X51:21-22 de la caja de elevación. */
+ {id:"CAJA BORDE",t:"Caja de conexiones de paso de los bordes de ruedas (CON-ELEV ↔ H-X51)",fab:"Caja estanca de plástico gris, tapa con 4 tornillos, 3 prensaestopas · fabricante y referencia no legibles",
+  claves:"caja borde, caja de bordes, caja de paso, caja de conexiones, bordes de ruedas, borde de ruedas, bumper de traslacion, T-B5, T-B6, CON-ELEV, T-CON10, H-W18, H-X51, E-U5, E-A8 2.1, alarma 010",
+  re:t=>/caja ?borde|con-?elev|h-?w18/.test(t)||/(borde|bumper|banda)/.test(t)&&/(rueda|traslac|bogie|tren)/.test(t)||/t-?b[56]\b|t-?con10|e-?u5\b/.test(t),
+  fotos:[["componentes/caja-borde-frontal.jpg","Vista frontal · tapa con 4 tornillos, 1 prensaestopas a la izquierda y 2 a la derecha"],
+   ["componentes/caja-borde.jpg","Ubicación · chasis del tren de ruedas, al lado del motor de la rueda DERECHA (motor abajo a la derecha de la foto)"]],
+  esp:[["Función","Caja de PASO (empalme) del cableado del bucle de bordes de ruedas: une el tramo que viene del conector CON-ELEV (bordes T-B5 delantero + T-B6 trasero en serie) con el tramo que sube al bornero H-X51:21-22 de la caja de elevación. No tiene electrónica"],
+   ["Ubicación","Tren de ruedas, en la chapa del chasis al lado del motor de la rueda derecha"],
+   ["Recorrido","E-U5 Z1 (hilo 260) → E-X55:21 → EH-W1 → H-X51:21 → H-W18 → CAJA BORDE → CON-ELEV → T-B5 → T-CON10 → T-B6 → retorno por el delantero → CON-ELEV → CAJA BORDE → H-W18 → H-X51:22 → EH-W1 → E-X55:22 → E-U5 Z2 (hilo 622) · folio 41"],
+   ["Prensaestopas","3: uno a la IZQUIERDA (cable negro) y dos a la DERECHA (cables grises FACAB EFK 300 P 2×1 mm²) · revisar en campo cuál sube a H-X51 y cuál va a CON-ELEV (RC-027)"],
+   ["Bornas","Ida (H-X51:21 ↔ CON-ELEV → T-B5) y retorno (CON-ELEV ← T-B6 ↔ H-X51:22) · numeración interna por confirmar en campo (RC-027)"],
+   ["En el PLC","Relé de bordes GELBAU E-U5 (Z1-Z2) → contacto 13-14 → E-A8 2.1 IN02S (BORDE RUEDAS) · alarma 010"]],
+  pint:"",pin:[],
+  med:["PBB parada y en MANUAL. En V DC, comprobar que no hay tensión entre los dos hilos del bucle antes de medir en Ω (o soltar Z1 / Z2 del E-U5).",
+   "Abrir la tapa: estanqueidad (agua, condensación), bornas o empalmes flojos, sulfatados o quemados y prensaestopas apretados.",
+   "Medida por tramos en Ω: H-X51:21-22 (caja de elevación) bien y CAJA BORDE lado CON-ELEV bien → el fallo está en el tramo H-X51 ↔ CAJA BORDE. CAJA BORDE lado CON-ELEV mal → CON-ELEV, bordes o T-CON10.",
+   "Medida en la propia caja, lado CON-ELEV, con el tramo de H-X51 suelto: bordes en reposo = valor del bucle (≈0 Ω o la resistencia de fin de línea); al pisar un borde debe cambiar (abierto o 0 Ω según el tipo).",
+   "Al cerrar: hilos en su borna, tapa con sus 4 tornillos y prensaestopas apretados. E-A8 2.1 contra 0 V ≈ 24 V con el bucle sano y rearmar E-U5 y la PBB."],
+  av:"Es una caja de PASO: no anular aquí un borde suelto. Puentear en la CAJA BORDE anula los DOS bordes (el retorno del trasero pasa por el delantero). Para anular solo uno, en el T-CON10 / CON-ELEV (ver bordes de ruedas y caja RB-1). Antes de soltar nada, fotografiar qué hilo va a cada borna."}
 ];
 /* v582: ficha con VARIOS CÓDIGOS (p. ej. «R-B1 / R-B3»): cada foto es de un elemento distinto, así que el rótulo
    de las fotos (salvo las de ubicación) es solo «Vista componente», sin código ni vista concreta */

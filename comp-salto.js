@@ -12,7 +12,7 @@
 const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const nt=t=>String(t||"").replace(/^[+-]/,"").replace(/:.*$/,"").replace(/\([^)]*\)/,"").replace(/\[.*$/,"").trim().toUpperCase();
 const bornaDe=n=>n.ps&&n.ps.length?n.ps.join("-"):String(n.p||(String(n.t||"").includes(":")?String(n.t).split(":")[1]:""));
-const ESB=t=>/-X\d/.test(t);
+const ESB=t=>/-X\d/.test(t)||/^CAJA BORDE$/.test(t); /* v1111: + CAJA BORDE (caja de paso de los bordes de ruedas) */
 const ents=()=>Object.values(window.CABLEADO||{}).filter(e=>e&&Array.isArray(e.n));
 const util=n=>n&&n.t&&n.k!="?"&&n.k!="C";
 
@@ -48,7 +48,7 @@ window.borneroIndice=indice;
 let _bd=null;window.bornerosDoc=function(){if(_bd)return _bd;const S=new Set();ents().forEach(e=>e.n.forEach(n=>{if(n.k=="B"&&n.t){const t=nt(n.t);if(ESB(t))S.add(t)}}));ST().forEach(s=>{const t=nt(s[0]);if(ESB(t))S.add(t)});
  return _bd=[...S].sort((a,b)=>a.localeCompare(b,"es",{numeric:true}))};
 const ZN={CBTH:"Armario CBTH (alimentación BT / SAI)",E:"Armario eléctrico (AE)",P:"Armario del pupitre",CP:"Panel del pupitre",C:"Cabina",C4:"Suelo de cabina",IT:"Túnel interior A",MT:"Túnel medio B",ET:"Túnel exterior C",CO:"Columna / rotonda",CO3:"Columna / rotonda",H:"Elevación",T:"Bogie / tren de rodaje",R:"Rotonda",SS:"Escalera de servicio"};
-const zonaB=t=>{const m=String(t).match(/^([A-Z]+\d*)-/);if(!m)return "Otros";return ZN[m[1]]||ZN[m[1].replace(/\d+$/,"")]||"Otros"};
+const zonaB=t=>{if(/^CAJA BORDE$/.test(String(t)))return "Bogie / tren de rodaje";const m=String(t).match(/^([A-Z]+\d*)-/);if(!m)return "Otros";return ZN[m[1]]||ZN[m[1].replace(/\d+$/,"")]||"Otros"};
 window.regleteroHTML=function(bor,marca){const B=nt(bor),M=new Set(String(marca||"").split(",").map(x=>x.trim().toUpperCase()).filter(Boolean));const L=indice(B);
  if(!L.length)return `<div class="cimu" style="padding:10px">El bornero ${E(B)} no aparece en la documentación cargada. Consulta su folio en el esquema.</div>`;
  return L.map(r=>{if(r.hueco)return `<div class="bcr bchu"><div class="bcn">${E(r.p)}</div><div class="bcd">no figura en el esquema cargado</div></div>`;
@@ -156,7 +156,7 @@ const cq=q=>String(q||"").toUpperCase().replace(/[\s\-+]/g,"");
 function decora(){const capa=document.getElementById("compCapa");if(!capa)return;
  const z=capa.querySelector("#cn_z");if(z&&!z.querySelector(".cnzbor")){const b=document.createElement("button");b.type="button";b.className="cnzbor";b.innerHTML=`🔌 Borneros <small>${window.bornerosDoc().length}</small>`;b.onclick=e=>{e.preventDefault();e.stopPropagation();window.verBorneros()};z.insertBefore(b,z.firstChild)}
  const l=capa.querySelector("#cn_l"),q=cq((capa.querySelector("#cn_q")||{}).value);if(!l)return;const ya=l.querySelector(".cnbrc");
- const hits=q.length>=3&&/X\d/.test(q)?window.bornerosDoc().filter(t=>cq(t).includes(q)||cq(t).endsWith(q)).slice(0,4):[];
+ const hits=q.length>=3&&(/X\d/.test(q)||/CAJA|BORDE/.test(q))?window.bornerosDoc().filter(t=>cq(t).includes(q)||cq(t).endsWith(q)).slice(0,4):[];
  const key=hits.join(",");if(ya&&ya.dataset.k==key)return;if(ya)ya.remove();if(!hits.length)return;
  const d=document.createElement("div");d.className="cnbrc";d.dataset.k=key;
  d.innerHTML=hits.map(t=>`<button type="button" class="bcb cnbrb" data-bor="${E(t)}" data-mk=""><b>🔌 Bornero ${E(t)}</b><small>${E(zonaB(t))} · ${indice(t).filter(r=>!r.hueco).length} bornas · ver todas las bornas ›</small></button>`).join("");l.insertBefore(d,l.firstChild)}
@@ -168,7 +168,7 @@ const st2=document.createElement("style");st2.textContent=`#compCapa .cnzbor{fle
 /* ===== v1104: TOQUE EN UN BORNERO DE CUALQUIER CROQUIS (svg) → hoja del bornero con foto, ubicación y bornas numeradas.
    Vale para el texto del bornero o su caja (rect que lo rodea): «E-X55:21-22», «H-X51:21-22», «P-X92.1:14»… ===== */
 (function(){
-const RXB=/\b([A-Z]{1,3}\d?-X\d+(?:\.\d+)?)(?::(\d+(?:\s*[-–/,]\s*\d+)*))?/;
+const RXB=/\b([A-Z]{1,3}\d?-X\d+(?:\.\d+)?|CAJA BORDE)(?::(\d+(?:\s*[-–/,]\s*\d+)*))?/; /* v1111: + CAJA BORDE */
 const lee=t=>{const m=RXB.exec(String(t||""));return m?{b:m[1],mk:(m[2]||"").split(/\s*[-–/,]\s*/).filter(Boolean).join(",")}:null};
 function deRect(r,svg){const R=r.getBBox();let best=null;svg.querySelectorAll("text").forEach(t=>{try{const b=t.getBBox(),cx=b.x+b.width/2,cy=b.y+b.height/2;
  if(cx>=R.x&&cx<=R.x+R.width&&cy>=R.y&&cy<=R.y+R.height){const x=lee(t.textContent);if(x&&(!best||b.y<best.y))best=Object.assign(x,{y:b.y})}}catch(_){}});return best}
