@@ -1,0 +1,44 @@
+/* ===== v1117 (02/12/2026): SEGUIMIENTO OT · los contadores de arriba filtran directamente =====
+   Un toque en «OT ABIERTAS», «OT CERRADAS» u «OT ESPERA CONDICIONES» (cabecera fija #seghd) aplica ese filtro sin abrir «Filtros»:
+   · OT abiertas → solo las abiertas ACTIVAS (sin las de espera de condiciones: como cuenta el contador)
+   · OT cerradas → cerradas · OT espera condiciones → S/Condiciones
+   El contador activo se marca con un borde de su color. Para salir: flecha atrás (atras.js llama a window.segKpiAtras)
+   o volver a tocar el mismo contador. Si se cambia el estado en el desplegable de Filtros, la marca se quita sola. ===== */
+(function(){"use strict";
+const FL=["abierta","cerrada","espera"],COL=["#22c55e","#ef4444","#eab308"];
+let KF=null; /* filtro puesto desde un contador */
+const st=document.createElement("style");st.textContent=`
+html body #app #seghd .kpi,html body #app #seghd .spk>div{cursor:pointer!important;pointer-events:auto!important;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+html body #app #seghd .kpi:active,html body #app #seghd .spk>div:active{transform:scale(.96)}
+${COL.map((c,j)=>`html body #app #seghd#seghd .kfon${j}.kfon${j}{outline:2.5px solid ${c}!important;outline-offset:-2.5px!important;box-shadow:0 0 12px ${c}99!important}`).join("\n")}`;
+document.head.appendChild(st);
+const vista=()=>{try{return view}catch(e){return ""}};
+const fil=()=>{try{return filtro}catch(e){return "todas"}};
+const pon=f=>{try{filtro=f}catch(e){}};
+/* índice 0-2 del contador tocado (o -1 si es «Total» en la cabecera sin foto del Panel) */
+function idx(el){const hd=document.getElementById("seghd");if(!hd)return null;
+ const k=el.closest(".kpi");if(k&&hd.contains(k)){const j=[...hd.querySelectorAll(".kpi")].indexOf(k);return j>=0&&j<3?j:null}
+ const d=el.closest(".spk>div");if(d&&hd.contains(d)){if(d.classList.contains("a"))return 0;if(d.classList.contains("c"))return 1;if(d.classList.contains("e"))return 2;return -1}
+ return null}
+function marca(){const hd=document.getElementById("seghd");if(!hd)return;
+ if(KF&&(vista()!="track"||fil()!==KF))KF=null;
+ const j=KF?FL.indexOf(KF):-1;
+ const ks=[...hd.querySelectorAll(".kpi")];const sp=[".a",".c",".e"].map(s=>hd.querySelector(".spk>div"+s));
+ [0,1,2].forEach(n=>[ks[n],sp[n]].forEach(x=>{if(!x)return;const on=n===j,c="kfon"+n;if(x.classList.contains(c)!==on)x.classList.toggle(c,on)}))}
+function aplica(j){if(j===-1||(KF&&FL[j]===KF)){quita();return}
+ KF=FL[j];pon(KF);try{render()}catch(e){}scrollTo({top:0});marca()}
+function quita(){KF=null;pon("todas");try{render()}catch(e){}marca()}
+/* toques: en captura para que no los tomen el «toque → Inicio» ni el doble toque → Registrar OT */
+const para=e=>{if(vista()!="track"||!e.target||!e.target.closest)return;if(idx(e.target)==null)return;e.stopPropagation();e.stopImmediatePropagation()};
+["dblclick","touchend","pointerup"].forEach(t=>document.addEventListener(t,para,true));
+document.addEventListener("click",e=>{if(vista()!="track"||!e.target||!e.target.closest)return;const j=idx(e.target);if(j==null)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}aplica(j)},true);
+/* «OT abiertas» desde el contador: solo las activas (sin espera de condiciones), igual que el número del contador */
+try{const o=vTrack;vTrack=function(){if(KF!=="abierta"||fil()!=="abierta")return o.apply(this,arguments);
+ const g=inc;try{inc=g.filter(i=>!i.espera);return o.apply(this,arguments)}finally{inc=g}}}catch(e){}
+/* flecha atrás: con un filtro de contador puesto, primero lo quita y vuelve a la lista completa */
+window.segKpiAtras=function(){if(vista()!="track"||!KF||fil()!==KF){KF=null;return false}quita();return true};
+const ini=()=>{const a=document.getElementById("app");if(!a)return setTimeout(ini,300);let q=0;
+ new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;marca()})}).observe(a,{childList:true,subtree:true});marca()};ini();
+setInterval(marca,1000);
+})();

@@ -50,6 +50,8 @@
    try{if(typeof c.pbbAtras=="function"&&c.pbbAtras())return}catch(e){}
    const x=botonCerrar(c);if(x)x.click();else c.remove();return}
   if(sheetAbierta()){if(typeof closeSheet=="function")closeSheet();return}
+  /* v1117: en Seguimiento, con un filtro puesto desde los contadores de arriba, la flecha primero lo quita (seg-kpi.js) */
+  try{if(typeof window.segKpiAtras=="function"&&window.segKpiAtras())return}catch(e){}
   const p=H.pop()||(view!="dash"?{v:"dash",f:null,y:0}:null);
   /* v602: en Inicio sin nada detrás → arriba del todo (si ya está arriba, no hace nada) */
   if(!p){if(scrollY>40)scrollTo({top:0,behavior:"smooth"});const w=document.getElementById("otsc");if(w&&w.scrollTop>40)w.scrollTo({top:0,behavior:"smooth"});return}
