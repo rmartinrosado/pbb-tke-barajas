@@ -32,7 +32,7 @@ window.sosGuardaOT=()=>creaOT(true);
 /* v1138: GUARDAR Y ANALIZAR (fusión de «Guardar OT» + «ANALIZAR»): guarda la OT, lanza el análisis (el local y el de la IA)
    en SEGUNDO PLANO ligado a esa OT y abre Seguimiento. Cuando la IA termina, la ficha pasa sola a «Instrucciones» con el icono
    de IA (la resolución se guarda en la OT). */
-window.sosGuardaAnaliza=function(){const o=creaOT(false);if(!o)return;
+window.sosGuardaAnaliza=function(){const o=creaOT(false);if(!o)return;ACEPT=Date.now();
  window.__sosOT=o.id;
  /* v1147: marca de «IA consultando» para la barra de progreso de la ficha */
  try{o.iaPend=Date.now();o.iaMotor="Gemini";if(typeof sv=="function")sv("pbb_inc",inc)}catch(e){}
@@ -54,8 +54,11 @@ function arma(){const ob=$i("sr_ob");if(!ob)return;let m=$i("sr_mas");
  if(m.textContent!=="+ Síntoma"){m.textContent="+ Síntoma";m.title="Añadir síntoma"}
  let w=m.parentNode&&m.parentNode.classList.contains("srbtnr")?m.parentNode:null;
  if(!w){w=document.createElement("div");w.className="srbtnr";m.before(w);w.appendChild(m)}
- let b=$i("sr_got");if(!b){b=document.createElement("button");b.type="button";b.id="sr_got";b.className="sec srgot";b.textContent="💾 GUARDAR Y ANALIZAR";
+ let b=$i("sr_got");if(!b){b=document.createElement("button");b.type="button";b.id="sr_got";b.className="sec srgot";b.textContent="✅ ACEPTAR Y ANALIZAR";
   b.setAttribute("aria-label","Guardar la OT nueva y analizarla en segundo plano");b.onclick=e=>{e.preventDefault();window.sosGuardaAnaliza()}}
+ if(b.textContent!=="✅ ACEPTAR Y ANALIZAR")b.textContent="✅ ACEPTAR Y ANALIZAR";
+ /* v1148: último paso → parpadea mientras haya avería sin aceptar */
+ {const pe=pendiente();if(b.classList.contains("srblink")!==pe)b.classList.toggle("srblink",pe)}
  if(w.firstElementChild!==m)w.prepend(m);if(m.nextElementSibling!==b)m.after(b);
  const row=document.querySelector("#sheetc .srobrow");const rs=document.querySelector("#sheetc .srobrst");
  if(rs&&rs.parentNode!==w)w.appendChild(rs);
@@ -68,6 +71,20 @@ function arma(){const ob=$i("sr_ob");if(!ob)return;let m=$i("sr_mas");
 const arma0=()=>{try{arma()}catch(e){}};
 try{new MutationObserver(arma0).observe(document.body,{childList:true,subtree:true})}catch(e){}
 setInterval(arma0,400);
+/* ===== v1148: «ACEPTAR Y ANALIZAR» es la condición última. Si se sale del SOS con avería sin aceptar → aviso emergente ===== */
+let ACEPT=0,SALIR=0;
+function pendiente(){const ob=$i("sr_ob");return !!(ob&&ob.value.replace(/[·\s]/g,"")&&ob.offsetParent)}
+let PDT=null,PDt=0;document.addEventListener("pointerdown",e=>{PDT=e.target;PDt=Date.now()},true);
+function avisoSalir(sigue){const v=$i("sosNoAcep");if(v)v.remove();const d=document.createElement("div");d.id="sosNoAcep";
+ d.innerHTML=`<div class="snaB"><b>⚠️ Avería sin aceptar</b><p>No has pulsado <b>ACEPTAR Y ANALIZAR</b>. Si sales ahora no se guarda la OT ni se analiza.</p>
+ <button type="button" class="snaV">Volver y aceptar</button><button type="button" class="snaS">Salir sin aceptar</button></div>`;
+ d.querySelector(".snaV").onclick=e=>{e.stopPropagation();d.remove();const b=$i("sr_got");if(b){b.scrollIntoView({block:"center",behavior:"smooth"});b.classList.add("srblink2");setTimeout(()=>b.classList.remove("srblink2"),2500)}};
+ d.querySelector(".snaS").onclick=e=>{e.stopPropagation();d.remove();SALIR=Date.now();sigue()};
+ document.body.appendChild(d)}
+{const oc=window.closeSheet;if(typeof oc=="function")window.closeSheet=function(){const a=arguments,me=this;
+ try{const sh=$i("sheet");const fuera=PDT&&Date.now()-PDt<1500&&PDT.closest&&(!PDT.closest("#sheetc")||!!PDT.closest(".soscx"));
+  if(sh&&sh.style.display!=="none"&&pendiente()&&fuera&&Date.now()-ACEPT>5000&&Date.now()-SALIR>1500){avisoSalir(()=>{try{window.closeSheet.apply(me,a)}catch(e){}});return}}catch(e){}
+ return oc.apply(this,arguments)}}
 /* ===== v1147: barra de progreso de la consulta al motor IA en la ficha de la OT, justo antes de «CIERRE CGA».
    Sale mientras la IA analiza en segundo plano (GUARDAR Y ANALIZAR) y desaparece cuando llega la resolución. ===== */
 const IAMAX=240000;
@@ -86,6 +103,13 @@ function barras(){let L;try{L=inc||[]}catch(e){return}
 const barras0=()=>{try{barras()}catch(e){}};
 setInterval(barras0,500);try{new MutationObserver(barras0).observe(document.body,{childList:true,subtree:true})}catch(e){}
 {const s2=document.createElement("style");s2.textContent=`
+#sheetc .srgot.srblink{animation:srbl 1.1s ease-in-out infinite}#sheetc .srgot.srblink2{animation:srbl .35s ease-in-out infinite}
+@keyframes srbl{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(46,125,50,.7)}50%{opacity:.55;box-shadow:0 0 0 6px rgba(46,125,50,0)}}
+#sosNoAcep{position:fixed;inset:0;z-index:100010;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px}
+#sosNoAcep .snaB{background:var(--card,#fff);color:var(--tx,#111);border-radius:18px;padding:18px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 20px 40px -10px #000a}
+#sosNoAcep .snaB>b{font-size:18px;color:#e65100}#sosNoAcep p{margin:0;font-size:14px;line-height:1.4}
+#sosNoAcep button{margin:0!important;border-radius:999px!important;padding:13px!important;font-weight:800!important;font-size:15px!important;width:100%}
+#sosNoAcep .snaV{background:#2e7d32!important;color:#fff!important;border:0!important}#sosNoAcep .snaS{background:transparent!important;color:inherit!important;border:1.5px solid rgba(127,127,127,.5)!important}
 #app .iaprog{margin:10px 0 10px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(124,58,237,.10),rgba(249,115,22,.10));border:1.5px solid rgba(124,58,237,.35)}
 #app .iaprog .iapt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:13.5px;color:#6d28d9}
 #app .iaprog .iapn{font-variant-numeric:tabular-nums;color:#ea580c}

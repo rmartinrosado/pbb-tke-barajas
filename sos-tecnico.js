@@ -103,7 +103,13 @@ document.addEventListener("input",e=>{if(e.target&&e.target.id=="sr_t")resumen2(
 /* ---------- componente: desplegable, elegir, chips ---------- */
 const RECARGA=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>`;
 const lineaC=c=>`Componente ${c.id}${c.t?" ("+c.t+")":""}`;
-function elegidos(){const t=($i("sr_ob")||{}).value||"";return COMPS().filter(c=>t.includes(lineaC(c)))}
+/* v1148: la avería empieza con «Fallo en los siguientes componentes: A (…); B (…)» y debajo los síntomas */
+const CAB="Fallo en los siguientes componentes:";const etiq=c=>`${c.id}${c.t?" ("+c.t+")":""}`;
+function elegidos(){const t=($i("sr_ob")||{}).value||"";const p=t.split("\n")[0];const h=p.startsWith(CAB)?p:"";
+ return COMPS().filter(c=>(h&&(h.includes(" "+etiq(c)+";")||h.endsWith(" "+etiq(c))))||t.includes(lineaC(c)))}
+function escribe(L){const t=$i("sr_ob");if(!t)return;const C=COMPS();
+ const R=t.value.split("\n").filter(x=>!x.startsWith(CAB)&&!C.some(c=>x.trim()===lineaC(c))).filter(x=>x.trim());
+ t.value=(L.length?[CAB+" "+L.map(etiq).join("; ")]:[]).concat(R).join("\n");t.dispatchEvent(new Event("input",{bubbles:true}))}
 function pintaChips(){const ch=$i("sost_cmps");if(!ch)return;const L=elegidos();const k=L.map(ck).join("|");if(ch.dataset.k===k)return;ch.dataset.k=k;
  ch.innerHTML=L.map(c=>`<span class="sostch"><b>${E(c.id)}</b><span>${E(c.t||"")}</span><button type="button" class="sostchf" data-k="${E(ck(c))}" aria-label="Ver ficha de ${E(c.id)}">📄</button><button type="button" class="sostchx" data-k="${E(ck(c))}" aria-label="Quitar ${E(c.id)}">✕</button></span>`).join("")}
 function lista(){const cl=$i("cmp_l");if(!cl)return;const qv=(($i("cmp_q")||{}).value||"").trim();const L=COMPS().filter(c=>casa(c,qv)).slice().sort((a,b)=>String(a.id).localeCompare(String(b.id),"es",{numeric:true}));
@@ -132,20 +138,31 @@ const UB=[[/armario el|\bAE\b/i,"⚡ Armario eléctrico (AE)"],[/pupitre/i,"🎛
 function zonaC(c){const F=(c.fotos||[]).map(f=>Array.isArray(f)?String(f[1]||""):String((f||{}).vista||"")).filter(v=>/^ubicaci/i.test(v)).join(" ")+" "+String(c.ubi||c.u||"");
  for(const[re,z]of UB)if(re.test(F))return z;return zona(c.id)}
 const cierraL=()=>{const cl=$i("cmp_l");if(cl&&cl.innerHTML){cl.innerHTML="";delete cl.dataset.st}};
-function suma(k){const c=COMPS().find(z=>ck(z)==k),t=$i("sr_ob");if(!c||!t)return;const li=lineaC(c);
- if(!t.value.includes(li)){t.value=[t.value.replace(/\s+$/,""),li].filter(Boolean).join("\n");t.dispatchEvent(new Event("input",{bubbles:true}))}
- else if(typeof msg=="function")msg(`${c.id} ya está en la avería`);
- const q=$i("cmp_q");if(q){q.value="";q.blur()}cierraL();pintaChips()}
-function quita(k){const c=COMPS().find(z=>ck(z)==k),t=$i("sr_ob");if(!c||!t)return;const li=lineaC(c);
- t.value=t.value.split("\n").filter(x=>x.trim()!==li).join("\n").replace(/\s*·?\s*$/,"");t.dispatchEvent(new Event("input",{bubbles:true}));pintaChips()}
+function suma(k){const c=COMPS().find(z=>ck(z)==k),t=$i("sr_ob");if(!c||!t)return;const L=elegidos();
+ if(L.some(x=>ck(x)==k)){if(typeof msg=="function")msg(`${c.id} ya está en la avería`)}else{escribe(L.concat([c]));if(typeof msg=="function")msg(`✓ ${c.id} incluido · puedes añadir más componentes`)}
+ const q=$i("cmp_q");if(q){q.value="";q.blur()}pintaChips();const cl=$i("cmp_l");if(cl&&cl.dataset.st)lista()}
+function quita(k){escribe(elegidos().filter(x=>ck(x)!=k));pintaChips()}
+/* v1148: al tocar un componente, primero su foto ampliada (como en el catálogo) con ACEPTAR para incluirlo */
+const SINF="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#eceff1"/><text x="200" y="140" font-size="64" text-anchor="middle">🔩</text><text x="200" y="200" font-family="sans-serif" font-size="26" fill="#78909c" text-anchor="middle">Sin foto en la ficha</text></svg>');
+async function pideC(row){const k=row.dataset.k;const c=COMPS().find(z=>ck(z)==k);if(!c)return;const th=row.querySelector(".sostth");
+ if(typeof window.cnZoom!="function"||!th){suma(k);return}
+ if(!th.querySelector("img")){try{if(c._fp&&typeof compFotosAsegura=="function"){await compFotosAsegura(c);const s=foto(c);if(s)th.innerHTML=`<img src="${E(s)}" alt="">`}}catch(e){}
+  if(!th.querySelector("img"))th.innerHTML=`<img src="${SINF}" alt="">`}
+ th.dataset.zk=String(c.baseId||c.db||c.id);const im=th.querySelector("img");
+ const va=()=>window.cnZoom(th,{acepta:()=>suma(k),cancela:()=>{if(typeof msg=="function")msg(`${c.id} NO incluido · pulsa ✓ ACEPTAR en la foto para añadirlo`)}});
+ if(im.complete)va();else{im.onload=im.onerror=()=>{im.onload=im.onerror=null;va()}}}
 document.addEventListener("click",e=>{const t=e.target;if(!t.closest||!t.closest("#sheetc"))return;
- const b=t.closest("#cmp_l .rcscb");if(b){e.preventDefault();e.stopPropagation();suma(b.dataset.k);return}
+ const b=t.closest("#cmp_l .rcscb");if(b){e.preventDefault();e.stopPropagation();pideC(b);return}
  const x=t.closest(".sostchx");if(x){e.preventDefault();e.stopPropagation();quita(x.dataset.k);return}
  const f=t.closest(".sostchf");if(f){e.preventDefault();e.stopPropagation();if(typeof abreCompClaves=="function")abreCompClaves([f.dataset.k],"Componente del SOS");return}
  const zb=t.closest(".sostzb");if(zb){e.preventDefault();e.stopPropagation();ZF=zb.dataset.z||"";lista();return}
  if(t.closest("#cmp_q")){const q=$i("cmp_q");if(q&&!q.value.trim())setTimeout(lista,0);return}
  if(!t.closest("#cmp_l"))cierraL()},true);
-document.addEventListener("focusin",e=>{if(e.target&&e.target.id=="cmp_q"&&!e.target.value.trim())setTimeout(lista,0)});
+/* v1148: el teclado SOLO sale al tocar la propia caja de buscar (no al tocar el rótulo ni por un foco automático) */
+let PD=null,PDt=0;document.addEventListener("pointerdown",e=>{PD=e.target;PDt=Date.now()},true);
+document.addEventListener("focusin",e=>{const t=e.target;if(!t||t.id!="cmp_q")return;
+ if(t.closest(".sostcw")&&!(PD&&(PD===t||(PD.closest&&PD.closest("#cmp_q")))&&Date.now()-PDt<1500)){t.blur();return}
+ if(!t.value.trim())setTimeout(lista,0)});
 let tq=0;document.addEventListener("input",e=>{const t=e.target;if(!t)return;if(t.id=="cmp_q"&&t.closest(".sostcw")){e.stopPropagation();clearTimeout(tq);tq=setTimeout(lista,120);return}
  if(t.id=="cmp_q"&&!t.value.trim())setTimeout(lista,250)},true);
 document.addEventListener("input",e=>{const t=e.target;if(t&&t.id=="sr_ob")pintaChips()});
@@ -300,7 +317,7 @@ ${P} .rcsit,${P} .rcscb{min-height:52px!important;display:flex!important;flex-wr
 ${P} .rcsit{flex-wrap:nowrap!important}${P} .rcsit>:not(.rcstx){flex:none}${P} .rcsit .rcstx{flex:1;min-width:0}
 ${P} .rcscb small{flex-basis:100%;font-size:12px!important;color:var(--mu)}
 ${P} .rcscb .cmpid{font:800 13px/1.3 ${MO}!important;background:color-mix(in srgb,var(--tx) 70%,var(--card))!important;color:var(--card)!important;border-radius:6px;padding:2px 7px}
-${P} .sostcw #cmp_q{padding-left:38px!important;background:var(--inp,#f3f4f6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") no-repeat 12px 50%/18px 18px!important}
+${P} .sostcw #cmp_q{padding-left:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:12px 50%!important;background-size:18px 18px!important}
 ${P} .rcscb.sostcr{min-height:0!important;flex-wrap:nowrap!important;gap:8px!important;padding:5px 8px!important;margin:0 0 3px!important;font-size:11px!important;font-weight:500!important;line-height:1.25!important;overflow:hidden}
 ${P} .sostcr .sostth{flex:0 0 40px;width:40px;height:40px;border-radius:7px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(127,127,127,.3);display:flex;align-items:center;justify-content:center;font-size:16px}
 ${P} .sostcr .sostth img{width:100%;height:100%;object-fit:cover;display:block}${P} .sostcr .sostth.sin{background:rgba(127,127,127,.12)}
