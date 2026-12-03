@@ -157,11 +157,14 @@ AJUSTA LA RESOLUCIÓN con estos datos: descarta lo que ya queda comprobado, conc
   waAbre(tx)};
  const WAI=`<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.7-.3z"/></svg>`;
  const ow=card;card=function(i){const h=ow.apply(this,arguments);if(!i||!i.resClaude||!(i.resClaude.txt||"").trim())return h;
-  const b=`<button class="sec gwr gwa" title="Enviar primera actuación por WhatsApp" aria-label="Enviar primera actuación por WhatsApp" onclick="event.stopPropagation();rcWA('${i.id}')">${WAI}</button>`;
+  const b=`<button class="sec gwr gwa" title="Enviar primera actuación por WhatsApp" aria-label="Enviar primera actuación por WhatsApp" onclick="event.preventDefault();event.stopPropagation();rcWA('${i.id}')">${WAI}</button>`;
   const k=h.indexOf('<div class="cacts">');return k>=0?h.slice(0,k+19)+b+h.slice(k+19):h};
 
  /* v349: el botón WhatsApp va en la columna de Editar / papelera, debajo de la papelera */
- function mueveWA(){document.querySelectorAll("#app .card .gwa").forEach(b=>{if(b.closest(".otcol"))return;const c=b.closest(".card");const col=c&&c.querySelector(".otcol");if(!col)return;
+ /* v1141: el WhatsApp va al lado del botón PDF de la caja IA (Resolución IA); si no hay caja, en la columna de Editar / papelera */
+ function mueveWA(){document.querySelectorAll("#app .card .gwa:not(.rcWAr)").forEach(b=>{const c=b.closest(".card");if(!c)return;const pdf=c.querySelector(".rcBox>summary .rcPdf");
+  if(pdf){if(pdf.nextElementSibling===b)return;const ca=b.closest(".cacts");pdf.insertAdjacentElement("afterend",b);if(ca&&!ca.querySelector("button"))ca.remove();return}
+  if(b.closest(".otcol"))return;const col=c.querySelector(".otcol");if(!col)return;
   const ca=b.closest(".cacts");col.appendChild(b);if(ca&&!ca.querySelector("button"))ca.remove()})}
  const orw=render;render=function(){const r=orw.apply(this,arguments);try{mueveWA()}catch(e){}return r};
  new MutationObserver(()=>{try{mueveWA()}catch(e){}}).observe(document.body,{childList:true,subtree:true});
@@ -349,7 +352,7 @@ Analiza todo lo descrito con la documentación del proyecto PBB TKE (planos, gu�
 .rcFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:7px;border-top:1px solid rgba(127,127,127,.25);font-size:11px;opacity:.85}
 .rcDel{padding:4px 10px;margin:0}
 .rcBts{display:flex;gap:6px;flex:0 0 auto}.rcWAr{color:#25D366;display:inline-flex;align-items:center}
-.cacts .gwa{order:-1}.gwa{color:#1fa855!important;border-color:#25d366!important}.gwa svg{width:22px!important;height:22px!important}
+.cacts .gwa{order:-1}html body #app#app .rcSum>button.gwa{flex:none!important;width:44px!important;height:34px!important;min-height:0!important;margin:0 0 0 6px!important;padding:0!important;border-radius:999px!important;display:inline-flex!important;align-items:center;justify-content:center}html body #app#app .rcSum>button.gwa svg{width:20px!important;height:20px!important}.gwa{color:#1fa855!important;border-color:#25d366!important}.gwa svg{width:22px!important;height:22px!important}
 .rcEd{margin-top:10px}
 .rcAv{margin:8px 0 10px;padding:9px 10px;border:2px solid #e65100;border-radius:10px;background:rgba(230,81,0,.10);font-size:13.5px;font-weight:600}
 .rcPdfB{margin:8px 0 12px;padding:10px;border:2px solid #d97757;border-radius:12px;background:rgba(217,119,87,.06)}

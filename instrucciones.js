@@ -108,7 +108,7 @@ function aplica(){const app=document.getElementById("app");if(!SOLO||!app)return
 /* fuera de la guía (otra pantalla) se quita el modo */
 if(typeof go=="function"){const o=go;window.go=go=function(v){if(SOLO&&v!="tec")sal();return o.apply(this,arguments)}}
 const st=document.createElement("style");st.textContent=`
-html body #app#app .card.ot .otres .orl .galar.ginst::after{content:"INSTRUCCIONES"}
+html body #app#app .card.ot .otres .orl .galar.ginst::after{content:"ANALIZAR"}
 body.soloef #app>*:not(.soloefk){display:none!important}
 #soloefbar{margin:8px 0;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#1e88e5,#7b1fa2);color:#fff;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
 #soloefbar .sebt{font-weight:900;letter-spacing:.5px;font-size:15px;grid-column:1}#soloefbar .sebs{font-size:12.5px;opacity:.9;grid-column:1}

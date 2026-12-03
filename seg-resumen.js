@@ -74,7 +74,7 @@ function chips(i){const out=[];
  {const k=i.estado=="abierta"?puente(i):"";if(k=="pte")out.push(`<span class="orc pte">🔌 Puente puesto</span>`);else if(k=="cor")out.push(`<span class="orc pte">✂️ Soltar hilo</span>`)}
  try{if(typeof reincidencias=="function"){const n=reincidencias(i.pos,i.desc,i.id,30).length;if(n)out.push(`<span class="orc rnc">🔁 ${n+1}ª en 30 días</span>`)}}catch(e){}
  const M=Array.isArray(i.medidas)?i.medidas:[];if(M.length){const x=M.filter(m=>m&&m.ok===false).length;out.push(`<span class="orc ${x?"medx":"med"}">📏 ${M.length} medida${M.length>1?"s":""}${x?` · ${x} ✗`:""}</span>`)}
- {const M=motoresIA(i);if(M)out.push(`<span class="orc oria" title="Motor IA usado en la OT">IA${M.g?` <span class="oriG">${GEMI}</span>`:""}${M.c?` <img class="oriC" src="claude-logo.png" alt="Claude">`:""}${M.g||M.c?"":" 📄"}</span>`)}
+ {const M=motoresIA(i);if(M)out.push(`<span class="orc oria" title="Motor IA usado en la OT">DIAGNÓSTICO IA${M.g?` <span class="oriG">${GEMI}</span>`:""}${M.c?` <img class="oriC" src="claude-logo.png" alt="Claude">`:""}${M.g||M.c?"":" 📄"}</span>`)}
  return out}
 function html(i){const T=tiempo(i);const ord=String(i.orden||"").trim();
  let ter="";try{ter=typeof termDe=="function"?termDe(i.pos):""}catch(e){}
