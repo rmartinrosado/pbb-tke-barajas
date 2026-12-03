@@ -10,17 +10,24 @@ const $=s=>document.querySelector(s);
 const cabG=()=>[...document.querySelectorAll("#app .card")].find(x=>/Guía de campo/.test((x.querySelector("h3")||{}).textContent||""));
 const pon=(ref,el)=>{if(ref&&el&&ref!==el&&ref.nextElementSibling!==el){ref.insertAdjacentElement("afterend",el);return true}return false};
 const plegados=new Set();let ocupado=false;
+/* v1140: seguro anti-bucle: si en 3 s hay más de 15 movimientos de cajas, se deja de ordenar 20 s (nunca se bloquea la pantalla) */
+const MV=[];let PAUSA=0;const mueve=m=>{if(!m)return false;const t=Date.now();MV.push(t);while(MV.length&&t-MV[0]>3000)MV.shift();
+ if(MV.length>15){PAUSA=t+20000;MV.length=0;console.warn("guia-niveles: demasiados movimientos, pausa");return true}return false};
 function etiqueta(el,n,sel){if(!el)return;const s=el.querySelector(sel);if(!s)return;
  if(s.dataset.niv==n&&s.querySelector(":scope>.gniv"))return;s.dataset.niv=n;s.querySelectorAll(":scope>.gniv").forEach(x=>x.remove());
  const b=document.createElement("span");b.className="gniv";b.textContent="NIVEL "+n;s.prepend(b)}
-function ordena(){if(ocupado||typeof view=="undefined"||view!="tec")return;const cab=cabG();if(!cab)return;ocupado=true;
+function ordena(){if(ocupado||typeof view=="undefined"||view!="tec"||Date.now()<PAUSA)return;const cab=cabG();if(!cab)return;ocupado=true;
  try{const ef=$("#app details.gd.gef"),an=$("#anag"),ic=$("#ginsc"),pc=$("#gpcot");
   const seg=$('#app details.gd[data-k="SEG"]'),red=$("#gsegl")||$("#gpte");
   /* v1086: el «Cotejo entre planos» va justo tras «📐 Planos a cotejar» (cabecera de la guía y, si la hay, la caja azul de la IA) */
   const app=$("#app"),ai=$("#aiguia"),top=$("#app>details.rbtop");let ref=cab;/* v1094: la caja azul de la IA va ya delante de la cabecera de la guía */
-  if(pc&&pc.isConnected){pon(ref,pc);ref=pc}if(top&&top.isConnected)ref=top;
-  let ult=(red&&red.isConnected?red:null)||(seg&&seg.isConnected?seg:null)||ref;
-  [ef,an,ic].forEach(x=>{if(x&&x.isConnected){pon(ult,x);ult=x}});
+  /* v1140: SIN puente provisional, el orden de la guía (gSegPrimero) deja «Seguridad» justo tras la cabecera; si aquí se ponía el
+     Cotejo en ese mismo sitio, las dos se peleaban sin fin y la PWA se BLOQUEABA (OT «139 Acceso por rotonda no autorizado»).
+     Ahora, sin puente, el Cotejo va tras «Seguridad» y los niveles tras el Cotejo. Con puente, como antes. */
+  const segPrim=!!(seg&&seg.isConnected&&!(red&&red.isConnected));
+  if(pc&&pc.isConnected){if(mueve(pon(segPrim?seg:ref,pc)))return;ref=pc}if(top&&top.isConnected&&!segPrim)ref=top;
+  let ult=(red&&red.isConnected?red:null)||(segPrim?(pc&&pc.isConnected?pc:seg):null)||(seg&&seg.isConnected?seg:null)||ref;
+  for(const x of [ef,an,ic]){if(x&&x.isConnected){if(mueve(pon(ult,x)))return;ult=x}}
   document.querySelectorAll('#app .gniv').forEach(x=>x.remove()); /* v966: etiquetas por CSS (sin tocar el DOM) */
   /* el resto, plegado al entrar en la OT (una vez por OT y apartado) */
   const ot=typeof gOT!="undefined"?gOT:"";if(!ot)return;
