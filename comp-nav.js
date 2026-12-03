@@ -127,12 +127,15 @@ function ubiCat(c){let u="";try{u=typeof compUbiDe=="function"?compUbiDe(c):""}c
  if(!u){const z=(c.esp||[]).find(r=>Array.isArray(r)&&/^ubicaci|^montaje/i.test(String(r[0])));if(z)u=String(z[1]).split(" · posición")[0]}
  u=String(u||zona(c)||"").split(/,|·|\(/)[0].trim();return u.length>48?u.slice(0,46)+"…":u}
 function miniFoto(c,k){const s=fotoCat(c);const kk=E(k).replace(/'/g,"\\'");
- return `<label class="cnth${s?"":" cnth0"}" data-lz="${c._fp&&!s?E(k):""}" onclick="event.stopPropagation()" title="Incorporar foto del repuesto">${s?`<img src="${E(s)}" loading="lazy" decoding="async" alt="">`:`<span>📷<small>Añadir foto</small></span>`}<input type="file" accept="image/*" hidden onchange="compFotoNueva('${kk}',this)"></label>`}
+ /* v1132: con foto, al tocarla se abre en grande (zoom que sale de la miniatura); sin foto, «Añadir foto» abre la cámara */
+ if(s)return `<span class="cnth" data-zk="${E(k)}" onclick="event.stopPropagation();event.preventDefault();cnZoom(this)" title="Ver foto en grande"><img src="${E(s)}" loading="lazy" decoding="async" alt=""></span>`;
+ return `<label class="cnth cnth0" data-lz="${c._fp?E(k):""}" data-zk="${E(k)}" onclick="event.stopPropagation()" title="Incorporar foto del repuesto"><span>📷<small>Añadir foto</small></span><input type="file" accept="image/*" hidden onchange="compFotoNueva('${kk}',this)"></label>`}
 /* fotos de la base de datos que aún no están cargadas: se cargan al verse la miniatura */
 let IOB=null;function lzFotos(root){try{const L0=root.querySelectorAll(".cnth[data-lz]:not([data-lz=''])");if(!L0.length)return;
  if(!IOB)IOB=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const el=en.target;IOB.unobserve(el);const k=el.dataset.lz;el.dataset.lz="";
   const c=L().find(x=>String(x.baseId||x.db||x.id)==k);if(!c||typeof compFotosAsegura!="function")return;
-  compFotosAsegura(c).then(()=>{const s=fotoCat(c);if(s&&el.isConnected){el.classList.remove("cnth0");const sp=el.querySelector("span");if(sp)sp.outerHTML=`<img src="${E(s)}" decoding="async" alt="">`}}).catch(()=>{})}),{rootMargin:"200px"});
+  compFotosAsegura(c).then(()=>{const s=fotoCat(c);if(s&&el.isConnected){const n=document.createElement("span");n.className="cnth";n.dataset.zk=k;n.title="Ver foto en grande";
+   n.setAttribute("onclick","event.stopPropagation();event.preventDefault();cnZoom(this)");n.innerHTML=`<img src="${E(s)}" decoding="async" alt="">`;el.replaceWith(n)}}).catch(()=>{})}),{rootMargin:"200px"});
  L0.forEach(el=>IOB.observe(el))}catch(e){}}
 function listaBase(){if(!capa)return;CUERPO.clear();const q=nrm((capa.querySelector("#cn_q")||{}).value||"").trim();
  const ws=q.split(/\s+/).filter(Boolean);
@@ -335,3 +338,50 @@ document.head.appendChild(st);
 #compCapa .cntx b{font-size:15px;line-height:1.25}
 #compCapa .cntx .cnubi{font-size:12.5px;opacity:.75;font-weight:600}
 `;document.head.appendChild(st)})();
+
+/* ===== v1132 (03/12/2026): ZOOM de la foto del catálogo · ventana emergente a lo ancho del móvil, con el catálogo de fondo.
+   Sale de la miniatura (crece y se funde desde su sitio) y al tocarla otra vez vuelve a su línea fundiéndose. Abajo, el botón
+   para incorporar una foto nueva del repuesto (técnicos y administrador). ===== */
+(function(){"use strict";
+const E=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const st=document.createElement("style");st.textContent=`
+#cnZoomV{position:fixed;inset:0;z-index:100003;display:none;background:transparent!important}
+#cnZoomV.czon{display:block}
+#cnZoomV .czb{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .32s ease}
+#cnZoomV.czab .czb{opacity:.5}
+html.cnZon #fab,html.cnZon #fabb,html.cnZon #fabp{visibility:hidden!important}
+#cnZoomV .czw{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 20px 60px #0009;
+ transition:transform .36s cubic-bezier(.2,.8,.2,1),opacity .36s ease,border-radius .36s ease;will-change:transform,opacity}
+#cnZoomV .czw img{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
+#cnZoomV .czp{position:absolute;left:12px;right:12px;opacity:0;transition:opacity .25s ease .12s;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#cnZoomV.czab .czp{opacity:1;pointer-events:auto}
+#cnZoomV .czt{color:#fff;font:700 14px/1.3 system-ui,-apple-system,sans-serif;text-align:center;background:#000c;padding:8px 12px;border-radius:12px;max-width:100%}#cnZoomV .czt:empty{display:none}
+#cnZoomV .czt span{font-family:ui-monospace,Menlo,monospace;background:#37474f;padding:2px 8px;border-radius:6px;margin-right:6px}
+#cnZoomV .czf{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:#f57c00;color:#111;font:800 14px/1 system-ui,-apple-system,sans-serif;cursor:pointer}`;
+document.head.appendChild(st);
+let Z=null,ORI=null,BUSY=false;
+function rect(el){const r=el.getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,h:r.height}}
+function cierra(){if(!Z||BUSY)return;BUSY=true;const w=Z.querySelector(".czw");
+ const fin=ORI&&ORI.isConnected?rect(ORI):null;const big=JSON.parse(w.dataset.big);
+ Z.classList.remove("czab");
+ if(fin){w.style.transform=`translate(${fin.x}px,${fin.y}px) scale(${fin.w/big.w},${fin.h/big.h})`;w.style.borderRadius="40px"}else w.style.opacity="0";
+ setTimeout(()=>{w.style.opacity="0"},220);
+ setTimeout(()=>{Z.classList.remove("czon");document.documentElement.classList.remove("cnZon");Z.innerHTML="";if(ORI)ORI.style.visibility="";ORI=null;BUSY=false},380)}
+window.cnZoom=function(th){if(BUSY)return;const img=th.querySelector("img");if(!img)return;
+ if(!Z){Z=document.createElement("div");Z.id="cnZoomV";document.body.appendChild(Z);Z.addEventListener("click",e=>{if(e.target.closest(".czf"))return;cierra()})}
+ ORI=th;const k=th.dataset.zk;const L0=(window.COMP_CAMPO||[]).find(c=>String(c.baseId||c.db||c.id)==k);
+ const ini=rect(th);const vw=window.innerWidth,vh=(window.visualViewport&&visualViewport.height)||window.innerHeight;
+ const nat=img.naturalWidth&&img.naturalHeight?img.naturalHeight/img.naturalWidth:1;
+ const W=vw-16;let H=Math.min(W*nat,vh*.6);const Wf=Math.min(W,H/nat);H=Wf*nat;
+ const big={x:(vw-Wf)/2,y:Math.max(70,(vh-H)/2-30),w:Wf,h:H};
+ const puede=(typeof tecnico!="undefined"&&tecnico)||(typeof admin!="undefined"&&admin);
+ Z.innerHTML=`<div class="czb"></div><div class="czw" style="width:${big.w}px;height:${big.h}px" data-big='${JSON.stringify(big)}'><img src="${img.currentSrc||img.src}" alt=""></div>
+  <div class="czp" style="top:${big.y+big.h+12}px"><div class="czt">${L0?`<span>${E(L0.id)}</span>${E(L0.t||"")}`:""}</div>
+  ${puede?`<label class="czf" onclick="event.stopPropagation()">📷 Incorporar foto del repuesto<input type="file" accept="image/*" hidden onchange="document.getElementById('cnZoomV').click();compFotoNueva('${E(k).replace(/'/g,"\\'")}',this)"></label>`:""}</div>`;
+ const w=Z.querySelector(".czw");w.style.transition="none";w.style.opacity="0.2";w.style.borderRadius="40px";
+ w.style.transform=`translate(${ini.x}px,${ini.y}px) scale(${ini.w/big.w},${ini.h/big.h})`;
+ Z.classList.add("czon");document.documentElement.classList.add("cnZon");th.style.visibility="hidden";void w.offsetWidth;
+ w.style.transition="";requestAnimationFrame(()=>{Z.classList.add("czab");w.style.opacity="1";w.style.borderRadius="14px";w.style.transform=`translate(${big.x}px,${big.y}px) scale(1,1)`});
+ BUSY=true;setTimeout(()=>{BUSY=false},380)};
+window.addEventListener("popstate",()=>{if(Z&&Z.classList.contains("czon"))cierra()});
+})();
