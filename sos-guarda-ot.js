@@ -28,7 +28,15 @@ window.sosGuardaOT=function(){
  try{if(typeof window.sosAsociaUltimo=="function")window.sosAsociaUltimo(o.id)}catch(e){}
  aviso("✅ OT guardada · PBB "+pos+" · llegada "+h+" · en Seguimiento");
  try{closeSheet()}catch(e){}setTimeout(()=>{try{abrirSegOT(o.id)}catch(e){try{go("track","todas")}catch(_){}}},120)};
-/* botón al lado de «+ Añadir síntoma» */
+/* v1137: «Guardar OT» va en la línea de ANALIZAR (Guardar OT · ANALIZAR · reiniciar al final) y se quita la caja de pasos 1-2-3 */
+setInterval(()=>{const b=$i("sr_got"),row=document.querySelector("#sheetc .srobrow");if(!b||!row)return;
+ if(b.parentNode!==row||row.firstElementChild!==b)row.prepend(b);const rs=row.querySelector(".srobrst");if(rs&&row.lastElementChild!==rs)row.appendChild(rs);
+ const sp=(e,k,v)=>{if(e&&e.style.getPropertyValue(k)!==v)e.style.setProperty(k,v,"important")};
+ row.querySelectorAll(":scope>ol.soscl").forEach(o=>sp(o,"display","none"));
+ sp(row,"display","flex");sp(row,"gap","10px");sp(row,"align-items","stretch");
+ const an=row.querySelector(":scope>button.pri");if(an){sp(an,"flex","1 1 auto");sp(an,"width","auto");sp(an,"min-width","0");sp(an,"margin","0")}
+ sp(b,"flex","0 0 auto");sp(b,"margin","0");if(rs){sp(rs,"flex","0 0 auto");sp(rs,"margin","0")}},300);
+/* botón al lado de «+ Añadir síntoma» (v1136; desde v1137 pasa a la línea de ANALIZAR) */
 setInterval(()=>{const m=$i("sr_mas");if(!m||$i("sr_got"))return;
  const w=document.createElement("div");w.className="srbtnr";m.before(w);
  const b=document.createElement("button");b.type="button";b.id="sr_got";b.className="sec srgot";b.textContent="💾 Guardar OT";
@@ -39,5 +47,11 @@ const st=document.createElement("style");st.textContent=`
 #sheetc .srbtnr .srmas{margin:0!important}
 #sheetc .srgot{width:auto!important;margin:0!important;padding:8px 14px!important;font-size:14px!important;font-weight:800!important;border-radius:10px!important;
  background:#16a34a!important;border:2px solid #16a34a!important;color:#fff!important}`;
+st.textContent+=`
+#sheetc .srobrow .soscl{display:none!important}
+#sheetc .srobrow{display:flex!important;align-items:stretch!important;gap:10px!important}
+#sheetc .srobrow>#sr_got{flex:0 0 auto;align-self:stretch;display:flex;align-items:center;justify-content:center;padding:0 16px!important;min-height:56px;font-size:15px!important;border-radius:14px!important}
+#sheetc .srobrow>.pri,#sheetc .srobrow>button:not(#sr_got):not(.srobrst){flex:1 1 auto;margin:0!important;min-width:0}
+#sheetc .srobrow>.srobrst{flex:0 0 auto;margin:0!important}`;
 document.head.appendChild(st);
 })();
