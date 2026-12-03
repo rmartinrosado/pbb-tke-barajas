@@ -34,13 +34,15 @@ window.sosGuardaOT=()=>creaOT(true);
    de IA (la resolución se guarda en la OT). */
 window.sosGuardaAnaliza=function(){const o=creaOT(false);if(!o)return;
  window.__sosOT=o.id;
+ /* v1147: marca de «IA consultando» para la barra de progreso de la ficha */
+ try{o.iaPend=Date.now();o.iaMotor="Gemini";if(typeof sv=="function")sv("pbb_inc",inc)}catch(e){}
  const ob=$i("sr_ob");if(ob&&!ob.value.trim()){ob.value=o.desc;ob.dispatchEvent(new Event("input",{bubbles:true}))}
  try{const an=document.querySelector("#sheetc .srobrow>button.pri");if(an)an.click()}catch(e){}
  aviso("✅ OT guardada · PBB "+o.pos+" · llegada "+o.hLle+" · analizando en segundo plano…");
  setTimeout(()=>{try{if(typeof window.sosIaPDF=="function")window.sosIaPDF("gemini");else if(typeof window.sosObClaude=="function")window.sosObClaude("gemini")}catch(e){}
   /* aviso al terminar: la resolución IA queda en la OT (resClaude) y la ficha pasa a «Instrucciones» */
-  const t0=Date.now(),iv=setInterval(()=>{const x=(inc||[]).find(z=>z.id==o.id);if(x&&x.resClaude&&String(x.resClaude.txt||"").trim()){clearInterval(iv);try{if(typeof render=="function")render()}catch(_){}aviso("🤖 Análisis IA listo · OT "+o.pos+": ya tiene Instrucciones")}
-   else if(Date.now()-t0>240000)clearInterval(iv)},2000);
+  const t0=Date.now(),iv=setInterval(()=>{const x=(inc||[]).find(z=>z.id==o.id);if(x&&x.resClaude&&String(x.resClaude.txt||"").trim()){clearInterval(iv);try{delete x.iaPend;sv("pbb_inc",inc)}catch(_){}try{if(typeof render=="function")render()}catch(_){}aviso("🤖 Análisis IA listo · OT "+o.pos+": ya tiene Instrucciones")}
+   else if(Date.now()-t0>240000){clearInterval(iv);try{if(x){delete x.iaPend;sv("pbb_inc",inc);if(typeof render=="function")render()}}catch(_){}}},2000);
   setTimeout(()=>{try{const sh=$i("sheet");if(sh)sh.style.display="none"}catch(_){}try{abrirSegOT(o.id)}catch(e){try{go("track","todas")}catch(_){}}},250)},350)};
 /* v1138: en la caja 2, una línea: «+ Añadir síntoma» · «GUARDAR Y ANALIZAR» · reiniciar (flecha). La fila antigua de ANALIZAR se oculta
    (su botón se sigue usando por dentro). */
@@ -66,6 +68,32 @@ function arma(){const ob=$i("sr_ob");if(!ob)return;let m=$i("sr_mas");
 const arma0=()=>{try{arma()}catch(e){}};
 try{new MutationObserver(arma0).observe(document.body,{childList:true,subtree:true})}catch(e){}
 setInterval(arma0,400);
+/* ===== v1147: barra de progreso de la consulta al motor IA en la ficha de la OT, justo antes de «CIERRE CGA».
+   Sale mientras la IA analiza en segundo plano (GUARDAR Y ANALIZAR) y desaparece cuando llega la resolución. ===== */
+const IAMAX=240000;
+function barras(){let L;try{L=inc||[]}catch(e){return}
+ document.querySelectorAll("#app .card[data-oid]").forEach(c=>{const o=L.find(z=>String(z.id)===c.dataset.oid);let b=c.querySelector(".iaprog");
+  const t=o&&o.iaPend&&!(o.resClaude&&String(o.resClaude.txt||"").trim())?Date.now()-o.iaPend:-1;
+  if(t<0||t>IAMAX){if(b)b.remove();return}
+  const obd=c.querySelector(".obd");if(!obd)return;
+  if(!b){b=document.createElement("div");b.className="iaprog";b.setAttribute("role","progressbar");
+   b.innerHTML=`<div class="iapt"><span class="iapl">🤖 Consultando motor IA · ${o.iaMotor||"Gemini"}</span><span class="iapn"></span></div><div class="iapb"><i></i></div><div class="iaps"></div>`}
+  const cga=[...obd.querySelectorAll(":scope>button.pri")].find(x=>/CIERRE|CGA/i.test(x.textContent))||obd.querySelector(":scope>button.pri");
+  if(cga){if(b.nextElementSibling!==cga)cga.before(b)}else if(b.parentNode!==obd)obd.appendChild(b);
+  const p=Math.min(97,Math.round(100*(1-Math.exp(-t/22000))));const sg=Math.round(t/1000);
+  b.querySelector(".iapb>i").style.width=p+"%";b.querySelector(".iapn").textContent=p+"%";b.setAttribute("aria-valuenow",p);
+  b.querySelector(".iaps").textContent=(sg<15?"Enviando la avería al motor…":sg<45?"Analizando componentes y planos…":"Redactando las instrucciones…")+" · "+sg+" s"})}
+const barras0=()=>{try{barras()}catch(e){}};
+setInterval(barras0,500);try{new MutationObserver(barras0).observe(document.body,{childList:true,subtree:true})}catch(e){}
+{const s2=document.createElement("style");s2.textContent=`
+#app .iaprog{margin:10px 0 10px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(124,58,237,.10),rgba(249,115,22,.10));border:1.5px solid rgba(124,58,237,.35)}
+#app .iaprog .iapt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:13.5px;color:#6d28d9}
+#app .iaprog .iapn{font-variant-numeric:tabular-nums;color:#ea580c}
+#app .iaprog .iapb{height:10px;border-radius:999px;background:rgba(127,127,127,.18);overflow:hidden;margin:7px 0 5px}
+#app .iaprog .iapb>i{display:block;height:100%;width:0;border-radius:999px;transition:width .5s linear;
+ background:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 8px,transparent 8px 16px),linear-gradient(90deg,#7c3aed,#f97316);background-size:23px 100%,100% 100%;animation:iapmv .8s linear infinite}
+#app .iaprog .iaps{font-size:12px;opacity:.75}
+@keyframes iapmv{to{background-position:23px 0,0 0}}`;document.head.appendChild(s2)}
 const st=document.createElement("style");st.textContent=`
 #sheetc .srbtnr{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:8px 0 0;flex-wrap:wrap}
 #sheetc .srbtnr .srmas{margin:0!important}
