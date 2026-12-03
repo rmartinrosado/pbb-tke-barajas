@@ -123,6 +123,7 @@ function rellena(d){if(!d||!d.open)return;const z=d.querySelector(":scope>.cnlaz
 const fsrc=f=>Array.isArray(f)?f[0]:(f&&f.src)||"";const fvis=f=>Array.isArray(f)?f[1]:(f&&f.vista)||"";
 function fotoCat(c){const F=(c.fotos||[]).filter(f=>fsrc(f));const b=F.find(f=>!/^ubicaci/i.test(fvis(f)))||F[0];if(b)return fsrc(b);
  const fi=c.raw&&Array.isArray(c.raw.ficha)?c.raw.ficha.find(f=>f&&f.src):null;return fi?fi.src:""}
+window.fotoCat=c=>{try{return fotoCat(c)}catch(e){return""}};
 function ubiCat(c){let u="";try{u=typeof compUbiDe=="function"?compUbiDe(c):""}catch(e){}
  if(!u){const z=(c.esp||[]).find(r=>Array.isArray(r)&&/^ubicaci|^montaje/i.test(String(r[0])));if(z)u=String(z[1]).split(" · posición")[0]}
  u=String(u||zona(c)||"").split(/,|·|\(/)[0].trim();return u.length>48?u.slice(0,46)+"…":u}

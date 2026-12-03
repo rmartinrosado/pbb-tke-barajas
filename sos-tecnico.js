@@ -45,7 +45,7 @@ function arregla(){const c=$i("sheetc"),ob=$i("sr_ob");if(!c||!ob)return;
  /* panel 1: Posición | Componente, desplegable y chips, avería */
  const fila=c.querySelector(".soscr2");pon(B1,fila);
  const cq=$i("cmp_q");const cw=cq&&cq.closest(".rcscmp");
- if(fila&&cw&&cw.parentNode!==fila){let w=fila.querySelector(".sostcw");if(!w){w=document.createElement("div");w.className="sostcw";w.innerHTML=`<label for="cmp_q">Componente de campo</label>`;fila.appendChild(w)}w.appendChild(cw);cq.placeholder="Si se sabe ▾"}
+ if(fila&&cw&&!(cw.parentNode&&cw.parentNode.classList.contains("sostcw")&&cw.parentNode.parentNode===fila)){let w=fila.querySelector(".sostcw");if(!w){w=document.createElement("div");w.className="sostcw";w.innerHTML=`<label for="cmp_q">Componente de campo</label>`;fila.appendChild(w)}w.appendChild(cw);cq.placeholder="Buscar componente"}
  pon(B1,$i("cmp_l"));
  let ch=$i("sost_cmps");if(!ch){ch=document.createElement("div");ch.id="sost_cmps"}pon(B1,ch);
  const lo=c.querySelector('label[for="sr_ob"]');pon(B1,lo);pon(B1,ob.closest(".srobsw"));
@@ -106,13 +106,26 @@ const lineaC=c=>`Componente ${c.id}${c.t?" ("+c.t+")":""}`;
 function elegidos(){const t=($i("sr_ob")||{}).value||"";return COMPS().filter(c=>t.includes(lineaC(c)))}
 function pintaChips(){const ch=$i("sost_cmps");if(!ch)return;const L=elegidos();const k=L.map(ck).join("|");if(ch.dataset.k===k)return;ch.dataset.k=k;
  ch.innerHTML=L.map(c=>`<span class="sostch"><b>${E(c.id)}</b><span>${E(c.t||"")}</span><button type="button" class="sostchf" data-k="${E(ck(c))}" aria-label="Ver ficha de ${E(c.id)}">📄</button><button type="button" class="sostchx" data-k="${E(ck(c))}" aria-label="Quitar ${E(c.id)}">✕</button></span>`).join("")}
-function lista(){const cl=$i("cmp_l");if(!cl)return;const L=COMPS().slice().sort((a,b)=>String(a.id).localeCompare(String(b.id),"es",{numeric:true}));
- if(!L.length){cl.innerHTML=`<div class="rcsnada">Aún no hay componentes de campo en el catálogo.</div>`;cl.dataset.st="1";return}
- const ya=new Set(elegidos().map(ck));const G0=new Map();L.forEach(c=>{const z=zonaC(c);if(!G0.has(z))G0.set(z,[]);G0.get(z).push(c)});
+function lista(){const cl=$i("cmp_l");if(!cl)return;const qv=(($i("cmp_q")||{}).value||"").trim();const L=COMPS().filter(c=>casa(c,qv)).slice().sort((a,b)=>String(a.id).localeCompare(String(b.id),"es",{numeric:true}));
+ if(!L.length){cl.innerHTML=qv?`<div class="rcsnada">Sin componente «${E(qv)}» en el catálogo.</div>`:`<div class="rcsnada">Aún no hay componentes de campo en el catálogo.</div>`;cl.dataset.st="1";return}
+ const ya=new Set(elegidos().map(ck));ELS=ya;const G0=new Map();L.forEach(c=>{const z=zonaC(c);if(!G0.has(z))G0.set(z,[]);G0.get(z).push(c)});
  /* v724: filtro de ubicación (chips) arriba del desplegable */
  if(ZF&&!G0.has(ZF))ZF="";const G=ZF?new Map([[ZF,G0.get(ZF)]]):G0;
  const fil=`<div class="sostzf">${[["","Todas · "+L.length]].concat([...G0].map(([z,X])=>[z,z+" · "+X.length])).map(([z,t])=>`<button type="button" class="sostzb${z===ZF?" on":""}" data-z="${E(z)}">${E(t)}</button>`).join("")}</div>`;
- cl.innerHTML=fil+`<div class="sostcl">${[...G].map(([z,X])=>`<div class="sostcz">${E(z)}</div>`+X.map(c=>`<button type="button" class="rcscb${ya.has(ck(c))?" sostya":""}" data-k="${E(ck(c))}"><span class="cmpid">${E(c.id)}</span> ${E(c.t||"")}${c.fab?`<small>${E(c.fab)}</small>`:""}</button>`).join("")).join("")}</div>`;cl.dataset.st="1"}
+ cl.innerHTML=fil+`<div class="sostcl">${[...G].map(([z,X])=>`<div class="sostcz">${E(z)}</div>`+X.map(fila).join("")).join("")}</div>`;cl.dataset.st="1";lz(cl)}
+/* v1143 (03/12/2026): buscador con lupa que va filtrando; cada componente como en el catálogo: miniatura de la foto a la izquierda,
+   referencia y descripción en UNA línea, letra pequeña */
+const nrm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function casa(c,q){if(!q)return true;const h=nrm([c.id,c.t,c.fab,c.baseId,c.mod,c.ref,(c.alias||[]).join(" "),c.esp&&JSON.stringify(c.esp).slice(0,400)].filter(Boolean).join(" "));
+ return nrm(q).split(/\s+/).filter(Boolean).every(w=>h.includes(w)||h.replace(/[-\s.]/g,"").includes(w.replace(/[-\s.]/g,"")))}
+const foto=c=>{try{return typeof window.fotoCat=="function"?window.fotoCat(c):""}catch(e){return""}};
+function fila(c){const k=ck(c),s=foto(c);
+ return `<button type="button" class="rcscb sostcr${ELEG().has(k)?" sostya":""}" data-k="${E(k)}"><span class="sostth${s?"":" sin"}"${!s&&c._fp?` data-lz="${E(k)}"`:""}>${s?`<img src="${E(s)}" loading="lazy" decoding="async" alt="">`:"🔩"}</span><span class="cmpid">${E(c.id)}</span><span class="sostcd">${E(c.t||"")}</span></button>`}
+let ELS=new Set();const ELEG=()=>ELS;
+let IO=null;function lz(root){try{const L0=root.querySelectorAll(".sostth[data-lz]");if(!L0.length||typeof compFotosAsegura!="function")return;
+ if(!IO)IO=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const el=en.target;IO.unobserve(el);const k=el.dataset.lz;el.removeAttribute("data-lz");
+  const c=COMPS().find(x=>ck(x)==k);if(!c)return;compFotosAsegura(c).then(()=>{const s=foto(c);if(s&&el.isConnected){el.classList.remove("sin");el.innerHTML=`<img src="${E(s)}" decoding="async" alt="">`}}).catch(()=>{})}),{rootMargin:"150px"});
+ L0.forEach(el=>IO.observe(el))}catch(e){}}
 let ZF="";
 /* zona del componente: la de su foto de ubicación (armario eléctrico, pupitre…) y, si no tiene, la del prefijo del código */
 const UB=[[/armario el|\bAE\b/i,"⚡ Armario eléctrico (AE)"],[/pupitre/i,"🎛️ Pupitre"],[/cabina/i,"🚪 Cabina"],[/t[uú]nel|extensi/i,"↔️ Túneles · extensión"],[/inclinaci|elevaci|columna/i,"↕️ Elevación · inclinación"],[/rotonda/i,"🔄 Rotonda"],[/traslaci|bogie|rueda/i,"🛞 Traslación"],[/escalera/i,"🪜 Escalera de servicio"]];
@@ -133,7 +146,11 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.closest||!t.closest
  if(t.closest("#cmp_q")){const q=$i("cmp_q");if(q&&!q.value.trim())setTimeout(lista,0);return}
  if(!t.closest("#cmp_l"))cierraL()},true);
 document.addEventListener("focusin",e=>{if(e.target&&e.target.id=="cmp_q"&&!e.target.value.trim())setTimeout(lista,0)});
-document.addEventListener("input",e=>{const t=e.target;if(!t)return;if(t.id=="cmp_q"&&!t.value.trim())setTimeout(lista,250);if(t.id=="sr_ob")pintaChips()});
+let tq=0;document.addEventListener("input",e=>{const t=e.target;if(!t)return;if(t.id=="cmp_q"&&t.closest(".sostcw")){e.stopPropagation();clearTimeout(tq);tq=setTimeout(lista,120);return}
+ if(t.id=="cmp_q"&&!t.value.trim())setTimeout(lista,250)},true);
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.id=="sr_ob")pintaChips()});
+document.addEventListener("keyup",e=>{const t=e.target;if(!t||t.id!="cmp_q"||!t.closest(".sostcw"))return;e.stopPropagation();
+ if(e.key=="Enter"){const b=document.querySelectorAll("#cmp_l .sostcr");if(b.length==1)suma(b[0].dataset.k);else t.blur()}},true);
 /* ---------- orden: tras cada repintado del SOS ---------- */
 let tA=0;const pide=()=>{if(tA)return;tA=requestAnimationFrame(()=>{tA=0;try{arregla()}catch(e){console.warn("sos-tecnico",e)}})};
 const iniA=()=>{const c=sc();if(!c)return setTimeout(iniA,300);new MutationObserver(pide).observe(c,{childList:true,subtree:true});pide()};iniA();
@@ -283,6 +300,13 @@ ${P} .rcsit,${P} .rcscb{min-height:52px!important;display:flex!important;flex-wr
 ${P} .rcsit{flex-wrap:nowrap!important}${P} .rcsit>:not(.rcstx){flex:none}${P} .rcsit .rcstx{flex:1;min-width:0}
 ${P} .rcscb small{flex-basis:100%;font-size:12px!important;color:var(--mu)}
 ${P} .rcscb .cmpid{font:800 13px/1.3 ${MO}!important;background:color-mix(in srgb,var(--tx) 70%,var(--card))!important;color:var(--card)!important;border-radius:6px;padding:2px 7px}
+${P} .sostcw #cmp_q{padding-left:38px!important;background:var(--inp,#f3f4f6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") no-repeat 12px 50%/18px 18px!important}
+${P} .rcscb.sostcr{min-height:0!important;flex-wrap:nowrap!important;gap:8px!important;padding:5px 8px!important;margin:0 0 3px!important;font-size:10px!important;font-weight:500!important;line-height:1.25!important;overflow:hidden}
+${P} .sostcr .sostth{flex:0 0 40px;width:40px;height:40px;border-radius:7px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(127,127,127,.3);display:flex;align-items:center;justify-content:center;font-size:16px}
+${P} .sostcr .sostth img{width:100%;height:100%;object-fit:cover;display:block}${P} .sostcr .sostth.sin{background:rgba(127,127,127,.12)}
+${P} .sostcr .cmpid{flex:none;font:800 10px/1.2 ${MO}!important;padding:2px 5px!important;white-space:nowrap}
+${P} .sostcr .sostcd{flex:1;min-width:0;font-size:10px!important;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${P} .rcscb.sostcr.sostya::after{flex:none;font-size:9px!important}
 ${P} .rcscb.sostya{opacity:.55}${P} .rcscb.sostya::after{content:"✓ ya en la avería";font:800 11px/1 ${MO};color:#1fa64a}
 ${P} #cmp_l:not(:empty){margin-top:8px}
 ${P} #sost_cmps{display:flex;flex-direction:column;gap:6px}${P} #sost_cmps:not(:empty){margin-top:10px}
