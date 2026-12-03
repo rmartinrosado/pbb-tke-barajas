@@ -120,7 +120,7 @@ function casa(c,q){if(!q)return true;const h=nrm([c.id,c.t,c.fab,c.baseId,c.mod,
  return nrm(q).split(/\s+/).filter(Boolean).every(w=>h.includes(w)||h.replace(/[-\s.]/g,"").includes(w.replace(/[-\s.]/g,"")))}
 const foto=c=>{try{return typeof window.fotoCat=="function"?window.fotoCat(c):""}catch(e){return""}};
 function fila(c){const k=ck(c),s=foto(c);
- return `<button type="button" class="rcscb sostcr${ELEG().has(k)?" sostya":""}" data-k="${E(k)}"><span class="sostth${s?"":" sin"}"${!s&&c._fp?` data-lz="${E(k)}"`:""}>${s?`<img src="${E(s)}" loading="lazy" decoding="async" alt="">`:"🔩"}</span><span class="cmpid">${E(c.id)}</span><span class="sostcd">${E(c.t||"")}</span></button>`}
+ return `<button type="button" class="rcscb sostcr${ELEG().has(k)?" sostya":""}" data-k="${E(k)}"><span class="sostth${s?"":" sin"}"${!s&&c._fp?` data-lz="${E(k)}"`:""}>${s?`<img src="${E(s)}" loading="lazy" decoding="async" alt="">`:"🔩"}</span><span class="sosttx"><span class="cmpid">${E(c.id)}</span><span class="sostcd">${E(c.t||"")}</span></span></button>`}
 let ELS=new Set();const ELEG=()=>ELS;
 let IO=null;function lz(root){try{const L0=root.querySelectorAll(".sostth[data-lz]");if(!L0.length||typeof compFotosAsegura!="function")return;
  if(!IO)IO=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const el=en.target;IO.unobserve(el);const k=el.dataset.lz;el.removeAttribute("data-lz");
@@ -301,11 +301,11 @@ ${P} .rcsit{flex-wrap:nowrap!important}${P} .rcsit>:not(.rcstx){flex:none}${P} .
 ${P} .rcscb small{flex-basis:100%;font-size:12px!important;color:var(--mu)}
 ${P} .rcscb .cmpid{font:800 13px/1.3 ${MO}!important;background:color-mix(in srgb,var(--tx) 70%,var(--card))!important;color:var(--card)!important;border-radius:6px;padding:2px 7px}
 ${P} .sostcw #cmp_q{padding-left:38px!important;background:var(--inp,#f3f4f6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") no-repeat 12px 50%/18px 18px!important}
-${P} .rcscb.sostcr{min-height:0!important;flex-wrap:nowrap!important;gap:8px!important;padding:5px 8px!important;margin:0 0 3px!important;font-size:10px!important;font-weight:500!important;line-height:1.25!important;overflow:hidden}
+${P} .rcscb.sostcr{min-height:0!important;flex-wrap:nowrap!important;gap:8px!important;padding:5px 8px!important;margin:0 0 3px!important;font-size:11px!important;font-weight:500!important;line-height:1.25!important;overflow:hidden}
 ${P} .sostcr .sostth{flex:0 0 40px;width:40px;height:40px;border-radius:7px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(127,127,127,.3);display:flex;align-items:center;justify-content:center;font-size:16px}
 ${P} .sostcr .sostth img{width:100%;height:100%;object-fit:cover;display:block}${P} .sostcr .sostth.sin{background:rgba(127,127,127,.12)}
-${P} .sostcr .cmpid{flex:none;font:800 10px/1.2 ${MO}!important;padding:2px 5px!important;white-space:nowrap}
-${P} .sostcr .sostcd{flex:1;min-width:0;font-size:10px!important;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${P} .sostcr .sosttx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}${P} .sostcr .cmpid{flex:none;font:800 11px/1.2 ${MO}!important;padding:2px 5px!important;white-space:nowrap}
+${P} .sostcr .sostcd{display:block;max-width:100%;min-width:0;font-size:11px!important;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${P} .rcscb.sostcr.sostya::after{flex:none;font-size:9px!important}
 ${P} .rcscb.sostya{opacity:.55}${P} .rcscb.sostya::after{content:"✓ ya en la avería";font:800 11px/1 ${MO};color:#1fa64a}
 ${P} #cmp_l:not(:empty){margin-top:8px}
