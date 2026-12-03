@@ -13,34 +13,47 @@ function alarmasSOS(){const L=[];const t=$i("sr_t");String(t&&t.value||"").split
   if(m){if(!L.some(x=>x.c==m[1]))L.push({c:m[1],t:m[2].trim(),lista:1})}else L.push({c:"",t:String(tx).trim(),lista:1})}
  return L}
 function datoAl(a){const R=(window.RCS_AL||[]).find(x=>x.c==a.c);const GG=R&&window.RCS_G&&window.RCS_G[R.g];const g=GG&&GG.n?` (${GG.n})`:"";return `${a.c?a.c+" ":""}${a.t}${g}${a.lista?" (lista rápida)":""}`}
-window.sosGuardaOT=function(){
- const pos=String(($i("sr_p")||{}).value||"").trim().replace(/\s*·\s*remota$/,"");if(!pos){aviso("Pon la posición (PBB) en la caja 2 para guardar la OT");const p=$i("sr_p");if(p)p.focus();return}
- if(typeof POS!="undefined"&&Array.isArray(POS)&&POS.length&&!POS.some(p=>String(p)==pos)){aviso("La posición "+pos+" no está dada de alta");return}
+function creaOT(nav){
+ const pos=String(($i("sr_p")||{}).value||"").trim().replace(/\s*·\s*remota$/,"");if(!pos){aviso("Pon la posición (PBB) en la caja 2 para guardar la OT");const p=$i("sr_p");if(p)p.focus();return null}
+ if(typeof POS!="undefined"&&Array.isArray(POS)&&POS.length&&!POS.some(p=>String(p)==pos)){aviso("La posición "+pos+" no está dada de alta");return null}
  const A=alarmasSOS();const sint=String(($i("sr_ob")||{}).value||"").replace(/^[·\s]+|[·\s]+$/g,"").replace(/\n·\s*/g," · ").trim();
  const desc=sint||(A[0]?datoAl(A[0]).replace(/ \(lista rápida\)$/,""):"Avería registrada desde Actuación");
  const yaAb=(typeof inc!="undefined"?inc:[]).find(x=>String(x.pos)==pos&&x.estado=="abierta"&&x.desc==desc&&x.fecha==hoyF());
- if(yaAb){aviso("Ya hay una OT abierta igual en la "+pos+": se abre en Seguimiento");try{closeSheet()}catch(e){}abrirSegOT(yaAb.id);return}
+ if(yaAb){if(nav){aviso("Ya hay una OT abierta igual en la "+pos+": se abre en Seguimiento");try{closeSheet()}catch(e){}abrirSegOT(yaAb.id)}return yaAb}
  const h=hhmm();const mag=A.filter(a=>a.c);
  const o={id:Date.now()+"",pos,tipo:"PAS",equipos:["PAS"],orden:"",rep:"Responsable Turno",desc,hIni:h,hLle:h,hCie:"",act:"",
   obs:A.length?"Alarma seleccionada en Actuación: "+A.map(datoAl).join(" · "):"",fecha:hoyF(),estado:"abierta",origen:"sos"};
  if(mag.length){o.alMag=mag.map(a=>`${a.c} ${a.t}`).join("\n");o.alCod=mag[0].c}
- try{inc.unshift(o);sv("pbb_inc",inc)}catch(e){aviso("No se pudo guardar la OT: "+(e.message||e));return}
+ try{inc.unshift(o);sv("pbb_inc",inc)}catch(e){aviso("No se pudo guardar la OT: "+(e.message||e));return null}
  try{if(typeof window.sosAsociaUltimo=="function")window.sosAsociaUltimo(o.id)}catch(e){}
- aviso("✅ OT guardada · PBB "+pos+" · llegada "+h+" · en Seguimiento");
- try{closeSheet()}catch(e){}setTimeout(()=>{try{abrirSegOT(o.id)}catch(e){try{go("track","todas")}catch(_){}}},120)};
-/* v1137: «Guardar OT» va en la línea de ANALIZAR (Guardar OT · ANALIZAR · reiniciar al final) y se quita la caja de pasos 1-2-3 */
-setInterval(()=>{const b=$i("sr_got"),row=document.querySelector("#sheetc .srobrow");if(!b||!row)return;
- if(b.parentNode!==row||row.firstElementChild!==b)row.prepend(b);const rs=row.querySelector(".srobrst");if(rs&&row.lastElementChild!==rs)row.appendChild(rs);
- const sp=(e,k,v)=>{if(e&&e.style.getPropertyValue(k)!==v)e.style.setProperty(k,v,"important")};
- row.querySelectorAll(":scope>ol.soscl").forEach(o=>sp(o,"display","none"));
- sp(row,"display","flex");sp(row,"gap","10px");sp(row,"align-items","stretch");
- const an=row.querySelector(":scope>button.pri");if(an){sp(an,"flex","1 1 auto");sp(an,"width","auto");sp(an,"min-width","0");sp(an,"margin","0")}
- sp(b,"flex","0 0 auto");sp(b,"margin","0");if(rs){sp(rs,"flex","0 0 auto");sp(rs,"margin","0")}},300);
+ if(nav){aviso("✅ OT guardada · PBB "+pos+" · llegada "+h+" · en Seguimiento");try{closeSheet()}catch(e){}setTimeout(()=>{try{abrirSegOT(o.id)}catch(e){try{go("track","todas")}catch(_){}}},120)}
+ return o}
+window.sosGuardaOT=()=>creaOT(true);
+/* v1138: GUARDAR Y ANALIZAR (fusión de «Guardar OT» + «ANALIZAR»): guarda la OT, lanza el análisis (el local y el de la IA)
+   en SEGUNDO PLANO ligado a esa OT y abre Seguimiento. Cuando la IA termina, la ficha pasa sola a «Instrucciones» con el icono
+   de IA (la resolución se guarda en la OT). */
+window.sosGuardaAnaliza=function(){const o=creaOT(false);if(!o)return;
+ window.__sosOT=o.id;
+ const ob=$i("sr_ob");if(ob&&!ob.value.trim()){ob.value=o.desc;ob.dispatchEvent(new Event("input",{bubbles:true}))}
+ try{const an=document.querySelector("#sheetc .srobrow>button.pri");if(an)an.click()}catch(e){}
+ aviso("✅ OT guardada · PBB "+o.pos+" · llegada "+o.hLle+" · analizando en segundo plano…");
+ setTimeout(()=>{try{if(typeof window.sosIaPDF=="function")window.sosIaPDF("gemini");else if(typeof window.sosObClaude=="function")window.sosObClaude("gemini")}catch(e){}
+  /* aviso al terminar: la resolución IA queda en la OT (resClaude) y la ficha pasa a «Instrucciones» */
+  const t0=Date.now(),iv=setInterval(()=>{const x=(inc||[]).find(z=>z.id==o.id);if(x&&x.resClaude&&String(x.resClaude.txt||"").trim()){clearInterval(iv);try{if(typeof render=="function")render()}catch(_){}aviso("🤖 Análisis IA listo · OT "+o.pos+": ya tiene Instrucciones")}
+   else if(Date.now()-t0>240000)clearInterval(iv)},2000);
+  setTimeout(()=>{try{const sh=$i("sheet");if(sh)sh.style.display="none"}catch(_){}try{abrirSegOT(o.id)}catch(e){try{go("track","todas")}catch(_){}}},250)},350)};
+/* v1138: en la caja 2, una línea: «+ Añadir síntoma» · «GUARDAR Y ANALIZAR» · reiniciar (flecha). La fila antigua de ANALIZAR se oculta
+   (su botón se sigue usando por dentro). */
+setInterval(()=>{const m=$i("sr_mas"),b=$i("sr_got");if(!m||!b)return;const w=m.parentNode&&m.parentNode.classList.contains("srbtnr")?m.parentNode:null;if(!w)return;
+ if(w.firstElementChild!==m)w.prepend(m);if(m.nextElementSibling!==b)m.after(b);
+ const row=document.querySelector("#sheetc .srobrow");const rs=document.querySelector("#sheetc .srobrst");
+ if(rs&&rs.parentNode!==w)w.appendChild(rs);
+ if(row&&row.style.getPropertyValue("display")!=="none")row.style.setProperty("display","none","important")},300);
 /* botón al lado de «+ Añadir síntoma» (v1136; desde v1137 pasa a la línea de ANALIZAR) */
 setInterval(()=>{const m=$i("sr_mas");if(!m||$i("sr_got"))return;
  const w=document.createElement("div");w.className="srbtnr";m.before(w);
- const b=document.createElement("button");b.type="button";b.id="sr_got";b.className="sec srgot";b.textContent="💾 Guardar OT";
- b.setAttribute("aria-label","Guardar como OT nueva: posición, llegada y alarmas, a Seguimiento");b.onclick=e=>{e.preventDefault();window.sosGuardaOT()};
+ const b=document.createElement("button");b.type="button";b.id="sr_got";b.className="sec srgot";b.textContent="💾 GUARDAR Y ANALIZAR";
+ b.setAttribute("aria-label","Guardar la OT nueva y analizarla en segundo plano");b.onclick=e=>{e.preventDefault();window.sosGuardaAnaliza()};
  w.appendChild(b);w.appendChild(m)},500);
 const st=document.createElement("style");st.textContent=`
 #sheetc .srbtnr{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:8px 0 0;flex-wrap:wrap}
@@ -48,10 +61,9 @@ const st=document.createElement("style");st.textContent=`
 #sheetc .srgot{width:auto!important;margin:0!important;padding:8px 14px!important;font-size:14px!important;font-weight:800!important;border-radius:10px!important;
  background:#16a34a!important;border:2px solid #16a34a!important;color:#fff!important}`;
 st.textContent+=`
-#sheetc .srobrow .soscl{display:none!important}
-#sheetc .srobrow{display:flex!important;align-items:stretch!important;gap:10px!important}
-#sheetc .srobrow>#sr_got{flex:0 0 auto;align-self:stretch;display:flex;align-items:center;justify-content:center;padding:0 16px!important;min-height:56px;font-size:15px!important;border-radius:14px!important}
-#sheetc .srobrow>.pri,#sheetc .srobrow>button:not(#sr_got):not(.srobrst){flex:1 1 auto;margin:0!important;min-width:0}
-#sheetc .srobrow>.srobrst{flex:0 0 auto;margin:0!important}`;
+#sheetc .srbtnr{flex-wrap:nowrap!important;justify-content:stretch!important}
+#sheetc .srbtnr>.srmas{flex:0 1 auto;padding:8px 10px!important;font-size:13.5px!important;line-height:1.15!important;white-space:normal!important;max-width:34%}
+#sheetc .srbtnr>#sr_got{flex:1 1 auto;min-width:0;white-space:normal!important;line-height:1.15!important;font-size:13.5px!important;padding:8px 8px!important;text-align:center;min-height:48px}
+#sheetc .srbtnr>.srobrst{flex:0 0 auto;margin:0!important;width:52px!important;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0!important}`;
 document.head.appendChild(st);
 })();
