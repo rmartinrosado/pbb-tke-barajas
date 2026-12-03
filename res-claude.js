@@ -157,15 +157,14 @@ AJUSTA LA RESOLUCIÓN con estos datos: descarta lo que ya queda comprobado, conc
   waAbre(tx)};
  const WAI=`<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.7-.3z"/></svg>`;
  const ow=card;card=function(i){const h=ow.apply(this,arguments);if(!i||!i.resClaude||!(i.resClaude.txt||"").trim())return h;
-  const b=`<button class="sec gwr gwa" title="Enviar primera actuación por WhatsApp" aria-label="Enviar primera actuación por WhatsApp" onclick="event.preventDefault();event.stopPropagation();rcWA('${i.id}')">${WAI}</button>`;
+  const b=`<button class="sec gwr gwa" title="Enviar el PDF de la resolución por WhatsApp" aria-label="Enviar el PDF de la resolución por WhatsApp" onclick="event.preventDefault();event.stopPropagation();rcWAPdf('${i.id}')">${WAI}</button>`;
   const k=h.indexOf('<div class="cacts">');return k>=0?h.slice(0,k+19)+b+h.slice(k+19):h};
 
  /* v349: el botón WhatsApp va en la columna de Editar / papelera, debajo de la papelera */
  /* v1141: el WhatsApp va al lado del botón PDF de la caja IA (Resolución IA); si no hay caja, en la columna de Editar / papelera */
  function mueveWA(){document.querySelectorAll("#app .card .gwa:not(.rcWAr)").forEach(b=>{const c=b.closest(".card");if(!c)return;const pdf=c.querySelector(".rcBox>summary .rcPdf");
   if(pdf){if(pdf.nextElementSibling===b)return;const ca=b.closest(".cacts");pdf.insertAdjacentElement("afterend",b);if(ca&&!ca.querySelector("button"))ca.remove();return}
-  if(b.closest(".otcol"))return;const col=c.querySelector(".otcol");if(!col)return;
-  const ca=b.closest(".cacts");col.appendChild(b);if(ca&&!ca.querySelector("button"))ca.remove()})}
+  /* v1142: sin caja IA no hay WhatsApp */const ca=b.closest(".cacts");b.remove();if(ca&&!ca.querySelector("button"))ca.remove()})}
  const orw=render;render=function(){const r=orw.apply(this,arguments);try{mueveWA()}catch(e){}return r};
  new MutationObserver(()=>{try{mueveWA()}catch(e){}}).observe(document.body,{childList:true,subtree:true});
 
@@ -312,6 +311,24 @@ Analiza todo lo descrito con la documentación del proyecto PBB TKE (planos, gu�
  window.rcPdfQuita=id=>{const R=RPDF[id];if(R)try{URL.revokeObjectURL(R.url);(R.imgs||[]).forEach(u=>URL.revokeObjectURL(u))}catch(e){}delete RPDF[id];render()};
  window.rcPdfAbre=id=>{const R=RPDF[id];if(!R)return;const w=window.open(R.url,"_blank");if(!w){const a=document.createElement("a");a.href=R.url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}};
  window.rcPdfComparte=async id=>{const R=RPDF[id];if(!R)return;try{const f=new File([R.blob],R.nom,{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:R.nom});else rcPdfAbre(id)}catch(e){}};
+ /* ===== v1142: el WhatsApp de la caja IA envía el PDF de la resolución. Si ya está generado se comparte al momento;
+    si no, se genera (barra de progreso) y sale un aviso «PDF listo» con el botón para enviarlo (iOS exige un toque para compartir) ===== */
+ const waPdfFile=id=>{const R=RPDF[id];return R?new File([R.blob],R.nom,{type:"application/pdf"}):null};
+ const waPdfEnvia=async id=>{const f=waPdfFile(id);if(!f)return;const i=inc.find(x=>x.id==id)||{};
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name,text:`PBB ${i.pos||""} · OT ${i.orden||""} · Resolución IA`});return}}catch(e){if(e&&e.name=="AbortError")return}
+  rcPdfAbre(id);msg("Este móvil no deja compartir el archivo: se abre el PDF para enviarlo desde ahí")};
+ window.rcWAPdf=async id=>{if(RPDF[id]){waPdfEnvia(id);return}
+  await window.rcPdf(id);if(!RPDF[id])return;
+  const v=document.getElementById("rcWAok");if(v)v.remove();const d=document.createElement("div");d.id="rcWAok";
+  d.innerHTML=`<div class="rcwaB"><b>📄 PDF listo</b><span>${E(RPDF[id].nom)}</span><button type="button" class="rcwaG">${WAI} Enviar por WhatsApp</button><button type="button" class="rcwaX">Cancelar</button></div>`;
+  d.querySelector(".rcwaG").onclick=e=>{e.stopPropagation();d.remove();waPdfEnvia(id)};d.querySelector(".rcwaX").onclick=e=>{e.stopPropagation();d.remove()};
+  d.onclick=e=>{if(e.target===d)d.remove()};document.body.appendChild(d)};
+ {const st=document.createElement("style");st.textContent=`#rcWAok{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+#rcWAok .rcwaB{background:var(--card,#fff);color:var(--tx,#111);border-radius:18px;padding:18px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 40px -10px #000a;text-align:center}
+#rcWAok .rcwaB b{font-size:18px}#rcWAok .rcwaB span{font-size:12.5px;opacity:.75;word-break:break-all}
+#rcWAok button{margin:0!important;border-radius:999px!important;padding:12px!important;font:800 15px/1.1 inherit!important;display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%}
+#rcWAok .rcwaG{background:#25D366!important;border:0!important;color:#fff!important}#rcWAok .rcwaG svg{color:#fff;width:22px;height:22px}
+#rcWAok .rcwaX{background:transparent!important;border:1.5px solid rgba(127,127,127,.5)!important;color:inherit!important}`;document.head.appendChild(st)}
  /* v367: ventana con barra de progreso mientras se genera el PDF (arriba de la pantalla) */
  function pdfProg(tit){const ov=document.createElement("div");ov.id="rcPdfOv";
   ov.innerHTML=`<div class="rcPo"><div class="rcPoT"><img src="claude-logo.png" alt=""><b>${E(tit)}</b></div><div class="rcPgB"><i></i></div><div class="rcPgM"><span class="f">Iniciando…</span><b class="p">0%</b></div><div class="rcPoA"></div><div class="rcPoN"></div></div>`;
