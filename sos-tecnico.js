@@ -389,3 +389,10 @@ ${P} .sostp2>.sostph .sostcol .sostleg img{width:20px;height:20px;display:block;
 ${P} .sostp2>.sostph .sostcol .sostpr.sostpr{box-sizing:border-box;height:28px!important;width:auto!important;min-width:40px;padding:0 9px!important;
  display:inline-flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:5px;border-radius:8px!important;font:800 14px/1 ${MO}!important;letter-spacing:0!important}
 ${P} .sostp2>.sostph .sostcol .sostpr.sostpr .icoL{width:16px;height:16px;vertical-align:0}`;document.head.appendChild(st)})();
+
+/* v1135 (03/12/2026): en «ALARMA REGISTRADA», el texto por defecto «Sin alarmas · elígelas con el buscador o la lista» se ve
+   completo en su caja (antes salía cortado: letra grande heredada y caja baja). */
+(function(){const st=document.createElement("style");st.textContent=`
+html body #sr_t.srtvac{min-height:84px!important;height:84px!important;font-size:13.5px!important;letter-spacing:.2px!important;line-height:1.5!important;padding:12px 10px!important;overflow:hidden!important;white-space:pre-wrap!important;text-align:center!important}
+html body #sr_t.srtvac::placeholder{font-size:13.5px!important;letter-spacing:.2px!important;line-height:1.5!important;white-space:pre-wrap!important;text-align:center!important;opacity:1;color:#6b7280}`;
+document.head.appendChild(st)})();
