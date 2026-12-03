@@ -44,23 +44,28 @@ window.sosGuardaAnaliza=function(){const o=creaOT(false);if(!o)return;
   setTimeout(()=>{try{const sh=$i("sheet");if(sh)sh.style.display="none"}catch(_){}try{abrirSegOT(o.id)}catch(e){try{go("track","todas")}catch(_){}}},250)},350)};
 /* v1138: en la caja 2, una línea: «+ Añadir síntoma» · «GUARDAR Y ANALIZAR» · reiniciar (flecha). La fila antigua de ANALIZAR se oculta
    (su botón se sigue usando por dentro). */
-setInterval(()=>{const m=$i("sr_mas"),b=$i("sr_got");if(!m||!b)return;const w=m.parentNode&&m.parentNode.classList.contains("srbtnr")?m.parentNode:null;if(!w)return;
+/* v1146: la fila completa (+ Síntoma · GUARDAR Y ANALIZAR · reiniciar) se monta DE GOLPE, en el mismo fotograma en que aparece la
+   caja 2, antes de pintarse. Antes se montaba a trozos con tres temporizadores (0,3-0,5 s) y los botones se veían saltar. */
+function arma(){const ob=$i("sr_ob");if(!ob)return;let m=$i("sr_mas");
+ if(!m){m=document.createElement("button");m.type="button";m.id="sr_mas";m.className="sec srmas";m.setAttribute("aria-label","Añadir otro síntoma para acotar la avería");
+  m.onclick=e=>{e.preventDefault();if(typeof sosMasSint=="function")sosMasSint()};(ob.closest(".srobsw")||ob).after(m)}
+ if(m.textContent!=="+ Síntoma"){m.textContent="+ Síntoma";m.title="Añadir síntoma"}
+ let w=m.parentNode&&m.parentNode.classList.contains("srbtnr")?m.parentNode:null;
+ if(!w){w=document.createElement("div");w.className="srbtnr";m.before(w);w.appendChild(m)}
+ let b=$i("sr_got");if(!b){b=document.createElement("button");b.type="button";b.id="sr_got";b.className="sec srgot";b.textContent="💾 GUARDAR Y ANALIZAR";
+  b.setAttribute("aria-label","Guardar la OT nueva y analizarla en segundo plano");b.onclick=e=>{e.preventDefault();window.sosGuardaAnaliza()}}
  if(w.firstElementChild!==m)w.prepend(m);if(m.nextElementSibling!==b)m.after(b);
  const row=document.querySelector("#sheetc .srobrow");const rs=document.querySelector("#sheetc .srobrst");
  if(rs&&rs.parentNode!==w)w.appendChild(rs);
  if(row&&row.style.getPropertyValue("display")!=="none")row.style.setProperty("display","none","important");
- /* v1139: textos en una sola línea y ajustados a su botón: la misma letra en los dos, la mayor que quepa (máx. 15 px) */
- if(m.textContent!=="+ Síntoma"){m.textContent="+ Síntoma";m.title="Añadir síntoma"}
- /* v1145: el tamaño se calcula UNA vez por ancho de la fila (antes cada 300 ms → los botones temblaban al actuar en el SOS) */
+ [m,b,rs].forEach(x=>{if(x&&x.style.getPropertyValue("height")!=="50px")["height","min-height","max-height"].forEach(p=>x.style.setProperty(p,"50px","important"))});
+ /* letra: la misma en los dos, la mayor que quepa (máx. 15 px); se calcula una vez por ancho de fila */
  if(m.offsetWidth&&b.offsetWidth){const k=w.clientWidth+"|"+b.textContent.length;if(w.dataset.fk===k)return;
   const cabe=f=>{[m,b].forEach(x=>{if(x.style.getPropertyValue("font-size")!==f+"px")x.style.setProperty("font-size",f+"px","important")});return [m,b].every(x=>x.scrollWidth<=x.clientWidth+1)};
-  let f=15;while(f>9&&!cabe(f))f-=.5;w.dataset.fk=k}},300);
-/* botón al lado de «+ Añadir síntoma» (v1136; desde v1137 pasa a la línea de ANALIZAR) */
-setInterval(()=>{const m=$i("sr_mas");if(!m||$i("sr_got"))return;
- const w=document.createElement("div");w.className="srbtnr";m.before(w);
- const b=document.createElement("button");b.type="button";b.id="sr_got";b.className="sec srgot";b.textContent="💾 GUARDAR Y ANALIZAR";
- b.setAttribute("aria-label","Guardar la OT nueva y analizarla en segundo plano");b.onclick=e=>{e.preventDefault();window.sosGuardaAnaliza()};
- w.appendChild(b);w.appendChild(m)},500);
+  let f=15;while(f>9&&!cabe(f))f-=.5;w.dataset.fk=k}}
+const arma0=()=>{try{arma()}catch(e){}};
+try{new MutationObserver(arma0).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(arma0,400);
 const st=document.createElement("style");st.textContent=`
 #sheetc .srbtnr{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:8px 0 0;flex-wrap:wrap}
 #sheetc .srbtnr .srmas{margin:0!important}
@@ -70,6 +75,8 @@ st.textContent+=`
 #sheetc .srbtnr{flex-wrap:nowrap!important;justify-content:stretch!important}
 #sheetc .srbtnr>.srmas{flex:0 0 auto;padding:0 12px!important;font-size:13px!important;line-height:1!important;white-space:nowrap!important;min-height:46px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #sheetc .srbtnr>#sr_got{flex:1 1 auto;min-width:0;white-space:nowrap!important;line-height:1!important;font-size:13px!important;padding:0 8px!important;text-align:center;min-height:46px;display:flex;align-items:center;justify-content:center;overflow:hidden;letter-spacing:0!important}
-#sheetc .srbtnr>.srobrst{flex:0 0 auto;margin:0!important;width:52px!important;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0!important}`;
+#sheetc .srobrow{display:none!important}
+html body #sheet #sheetc .srbtnr>*,html body #sheetc .srbtnr>button.srobrst{height:50px!important;min-height:50px!important;max-height:50px!important;box-sizing:border-box!important;align-self:center!important}
+#sheetc .srbtnr>.srobrst{flex:0 0 auto;margin:0!important;width:52px!important;display:flex;align-items:center;justify-content:center;padding:0!important}`;
 document.head.appendChild(st);
 })();
