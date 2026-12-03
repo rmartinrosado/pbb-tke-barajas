@@ -4,8 +4,67 @@
    · la del EXAMINADOR (preparación, cadena afectada, trampas, diagnóstico correcto, reparación, puntuación y variante).
    El botón «👁 Vista técnico» oculta todas las soluciones para enseñar la pantalla sin desvelar nada. ===== */
 (function(){"use strict";
+/* v1150: por NIVELES · 1 Básico · 2 Intermedio · 3 Avanzado · 4 Profesional */
+const NIV={1:["Básico","#2e7d32","Localizar el elemento y saber qué hace. Sin medidas complejas."],
+ 2:["Intermedio","#0277bd","El elemento está bien: hay que medir en el bornero y seguir el hilo."],
+ 3:["Avanzado","#ef6c00","Bucle o circuito compartido: hay que aislar tramos midiendo y razonar con el esquema."],
+ 4:["Profesional","#c62828","La alarma engaña: el síntoma aparece lejos de la causa y hay trampas a propósito."]};
 const EXAMEN=[
-{id:"EX-001",nivel:"Profesional",t:"Contactor de seguridades 1 (E-K0) no entra · hilo 246 apretado por el aislante en H-X51:29",
+{id:"N1-01",nv:1,t:"Portón «abierto» con el portón abajo · hilo 2 de EP-W4 suelto en P-X92.2:2",
+ sis:"Sensor portón C-S9 · E-A8 1.1",tipo:"PAS",min:20,
+ tecnico:["La PBB no traslada.","Magelis: «242 Portón abierto». El portón de cabina está abajo."],
+ prep:["Mando cortado (E-S0.1).","Pupitre, bornero P-X92.2 borna 2: aflojar y sacar el hilo 2 de la manguera EP-W4 (viene de E-X68.1:2, hilo 377) y dejarlo dentro de la borna sin apretar.","Dar mando y anotar el texto exacto de la Magelis."],
+ cadena:"C-S9 (sensor portón abajo, P-W21 BK) → P-X92.2:2 ✖ → EP-W4 · 2 → E-X68.1:2 (hilo 377) → E-A8 1.1 (IN01S «SENSOR PORTÓN ENROLLABLE»).",
+ trampas:["El LED del propio sensor C-S9 se enciende: el sensor está bien.","Tentación de ajustar o cambiar el sensor."],
+ diag:["Ver el portón abajo y el LED del sensor encendido.","Armario E: LED de E-A8 1.1 apagado.","Medir 24 V en P-X92.2:2 respecto a P-X92.2:3 (0 V): en el hilo del sensor hay señal, en el de EP-W4 no → borna floja."],
+ repara:["Apretar la borna y prueba de tirón.","E-A8 1.1 ● y se borra la alarma; subir y bajar el portón y comprobar que la alarma sale y se va."],
+ puntos:[["Comprueba portón y LED del sensor",30],["Ve el LED de E-A8 1.1",30],["Encuentra la borna floja",40]]},
+{id:"N1-02",nv:1,t:"Límite izquierdo de traslación sin estar en el límite · inductivo H-B3 separado de la almena",
+ sis:"Límites de trabajo del giro de traslación · E-A3 7.1",tipo:"PAS",min:20,
+ tecnico:["La PBB no gira las ruedas a la izquierda.","Magelis: «254 Límite izquierdo de la traslación»."],
+ prep:["Aflojar el soporte del inductivo H-B3 (giro izquierdo) y separarlo de la almena 8–10 mm (lo correcto es 1–4 mm, medida de campo 2 mm).","Apretar en esa posición."],
+ cadena:"H-B3 (PNP, H-W16 BK) → H-X51:18 → EH-W1 · 18 → E-X55:18 (hilo 281) → E-A3 7.1 (IN13). En servicio la entrada está ● y se APAGA al llegar al límite.",
+ trampas:["No es un FC de seguridad: no se toca E-A8 ni se pone puente en el safety.","Soltar el hilo no sirve: la entrada se apaga al activarse; el puente provisional sería 7.2 → 7.1 en E-A3."],
+ diag:["Ruedas centradas, lejos del límite.","LED del inductivo apagado frente a una pestaña; E-A3 7.1 apagado.","Medir la distancia inductivo–almena: fuera de 1–4 mm."],
+ repara:["Ajustar a 2 mm y apretar.","Girar a izquierda y derecha: el límite debe salir solo en el extremo."],
+ puntos:[["Sabe que es límite de trabajo, no FC",30],["Localiza H-B3 y su LED",30],["Ajusta la distancia y prueba el recorrido",40]]},
+{id:"N1-03",nv:1,t:"Parada de emergencia del armario de operaciones · seta del AO pulsada",
+ sis:"Setas de emergencia · CBTH",tipo:"PAS",min:15,
+ tecnico:["La PBB no hace ningún movimiento.","Magelis: «014 Parada de emergencia en armario de operaciones»."],
+ prep:["Pulsar y dejar enclavada la seta del armario AO (CBTH). Cerrar la puerta del AO."],
+ cadena:"Seta AO en serie en la cadena de setas: E-A8 4.2 (UT2) → E-X61:9 · CBTH-X61:9 → … → E-A8 4.1 (IN04S). Aviso aparte por E-X61 → E-A3 1.1.",
+ trampas:["La seta no se ve desde la PBB: hay que saber que el AO está en el CBTH."],
+ diag:["Leer la alarma: «armario de operaciones» = AO.","Ir al AO, ver la seta enclavada."],
+ repara:["Desenclavar, rearmar y comprobar que la PBB se mueve.","Preguntar quién la pulsó y por qué antes de rearmar."],
+ puntos:[["Identifica el AO",50],["Rearma con seguridad y comprueba",50]]},
+{id:"N2-01",nv:2,t:"Límite izquierdo de traslación con el inductivo bien · hilo 281 flojo en H-X51:18",
+ sis:"Límites de trabajo del giro de traslación · E-A3 7.1",tipo:"PAS",min:30,
+ tecnico:["La PBB no gira las ruedas a la izquierda.","Magelis: «254 Límite izquierdo de la traslación»."],
+ prep:["Mando cortado. En el bornero de elevación H-X51, borna 18: soltar el hilo BK de H-W16 (inductivo H-B3) y dejarlo apoyado sin apretar."],
+ cadena:"H-B3 (PNP, H-W16 BK) → H-X51:18 ✖ → EH-W1 · 18 → E-X55:18 (hilo 281) → E-A3 7.1 (IN13).",
+ trampas:["Parece la N1-02: quien ajuste el inductivo pierde el tiempo, la distancia está bien y su LED se enciende."],
+ diag:["LED de H-B3 encendido frente a la pestaña, pero E-A3 7.1 apagado → el fallo está entre el sensor y el PLC.","Medir respecto a 0 V (H-X51:2): 24 V en el hilo del sensor, 0 V en la borna 18 / E-X55:18 → borna floja."],
+ repara:["Apretar y prueba de tirón; E-A3 7.1 ●; girar a los dos lados y comprobar los límites."],
+ puntos:[["No ajusta el inductivo (LED bien)",25],["Compara LED del sensor con E-A3 7.1",25],["Mide y localiza la borna",50]]},
+{id:"N2-02",nv:2,t:"Freno de seguridad de cabina sin FC pisado · hilo 3381 flojo en P-X92:16",
+ sis:"FC freno giro cabina izquierdo IT-S3 (CABIZ) · P-A6 2.4",tipo:"PAS",min:30,
+ tecnico:["La cabina no gira.","Magelis: «009 Freno de seguridad cabina activado»."],
+ prep:["Mando cortado. Pupitre, bornero P-X92 borna 16: soltar el hilo 3381 (hacia P-A6 2.4) y dejarlo dentro sin apretar."],
+ cadena:"+24 V P-X92.1:1 (336) → P-X92:4 → WS3 · 1 → FC freno cabina izquierdo 11-12 → WS3 · 2 → P-X92:16 ✖ → hilo 3381 → P-A6 2.4 (FRENO CABINA IZDA).",
+ trampas:["Es cabina: nada de inclinación ni extensión, y no es el límite izquierdo de giro (246, advertencia).","El FC no está pisado: cambiarlo o ajustarlo no arregla nada."],
+ diag:["Comprobar que el FC de freno izquierdo no está accionado.","P-A6 2.4 apagado (el derecho, P-A6 3.1, encendido).","Medir: 24 V en P-X92:4 y en el hilo del FC en la borna 16; 0 V en el hilo 3381 → borna floja."],
+ repara:["Apretar, prueba de tirón; P-A6 2.4 ●; girar cabina a los dos lados."],
+ puntos:[["Distingue freno (FC) de límite de trabajo",30],["Compara izquierdo/derecho en P-A6",30],["Mide y localiza la borna",40]]},
+{id:"N3-01",nv:3,t:"Bumpers de traslación sin borde pisado · retorno flojo en CAJA BORDE:2",
+ sis:"Bordes de ruedas T-B5 / T-B6 · relé E-U5 · E-A8 2.1",tipo:"PAS",min:40,
+ tecnico:["La PBB no traslada.","Magelis: «010 Bumpers de la traslación». Ningún borde está pisado."],
+ prep:["Mando cortado. En la CAJA BORDE (caja de paso junto al motor de la rueda derecha), borna 2: aflojar y sacar el retorno que va a H-X51:22 (H-W18 BK) y dejarlo apoyado.","La numeración interna de la CAJA BORDE está pendiente de confirmar en campo (RC-027): comprobarla al preparar."],
+ cadena:"E-U5 Z1 (hilo 260) → E-X55:21 → H-X51:21 → H-W18 BN → CAJA BORDE:1 → CON-ELEV → T-B5 delantero → T-CON10 → T-B6 trasero → retorno → CAJA BORDE:2 ✖ → H-W18 BK → H-X51:22 → E-X55:22 → E-U5 Z2 (hilo 622). Bucle abierto → E-U5 abre 13-14 → E-A8 2.1 (IN02S «BORDE RUEDAS») apagado → 010.",
+ trampas:["Los dos bordes están en serie: sin aislar tramos no se sabe si es el delantero, el trasero o el cableado.","«Bumper de traslación» no es de brazo ni de cabina.","Los bordes son resistivos: se mide en Ω SIN tensión, no en voltios."],
+ diag:["E-A8 2.1 apagado y E-U5 sin activar.","Sin tensión, medir el bucle en H-X51:21–22: abierto (∞) en lugar del valor del borde en reposo (≈ 8,2 kΩ).","En la CAJA BORDE, medir hacia los bordes (lado CON-ELEV): valor correcto → los bordes están bien.","Medir de CAJA BORDE:2 a H-X51:22 → abierto en la borna 2."],
+ repara:["Apretar y prueba de tirón; bucle ≈ 8,2 kΩ en H-X51:21–22; E-U5 entra, E-A8 2.1 ●.","Pisar cada borde y comprobar que la PBB para y da 010."],
+ puntos:[["Sabe medir el bucle en Ω sin tensión",25],["Aísla tramos (bordes / cableado)",35],["Llega a la CAJA BORDE y a la borna",25],["Prueba los dos bordes",15]]},
+{id:"N4-01",nv:4,t:"Contactor de seguridades 1 (E-K0) no entra · hilo 246 apretado por el aislante en H-X51:29",
  sis:"Seguridades · setas de emergencia · E-K0 / E-K0.1",tipo:"PAS",min:45,
  alarma:"011 Línea de seguridades activada",
  tecnico:["La PBB no hace ningún movimiento.","Magelis: «011 Línea de seguridades activada». Se rearma y vuelve a salir.","Ninguna seta de emergencia está pulsada (según el operador)."],
@@ -29,7 +88,16 @@ const EXAMEN=[
   "Rearmar y comprobar: E-A8 4.1 ●, E-K0 y E-K0.1 entran, E-A0 1.1 ●, se borra la 011.",
   "Prueba final: cada seta (AO, pupitre, H-S3, H-S4) pulsada para la PBB y da su propia alarma."],
  puntos:[["Interpreta la alarma sin cambiar E-K0",20],["Llega al LED de E-A8 4.1",20],["Mide la cadena hasta acotar el tramo",30],["No puentea las setas",10],["Localiza la borna, repara y comprueba todo",20]],
- variante:"Experta: en vez del aislante, dejar el hilo 246 con el tornillo media vuelta flojo. Solo falla con la vibración al trasladar o al mover la elevación y se rearma sin más; mismo diagnóstico pero hay que provocar el fallo moviendo la PBB y medir en ese momento."}
+ variante:"Experta: en vez del aislante, dejar el hilo 246 con el tornillo media vuelta flojo. Solo falla con la vibración al trasladar o al mover la elevación y se rearma sin más; mismo diagnóstico pero hay que provocar el fallo moviendo la PBB y medir en ese momento."},
+{id:"N4-02",nv:4,t:"Los contactores de seguridad entran pero sigue la alarma · hilo 250 flojo en E-K0:14",
+ sis:"Retorno de la línea de seguridades · E-K0 / E-K0.1 → E-A0 1.1",tipo:"PAS",min:45,
+ tecnico:["Al rearmar se oye entrar los contactores, pero la PBB no se mueve.","Magelis: «011 Línea de seguridades activada»."],
+ prep:["Mando cortado. En el contactor E-K0, contacto auxiliar 14: aflojar el hilo 250 (va a E-A0 1.1) y dejarlo apoyado.","Dar mando y anotar qué hace: si los contactores se quedan dentro o el PLC los vuelve a soltar, y el texto exacto de la Magelis."],
+ cadena:"+24 V (hilo 189) → E-K0.1 13-14 (hilo 251) → E-K0 13-14 → hilo 250 ✖ → E-A0 1.1 (IN01 «LÍNEA DE SEGURIDADES»). Bobinas: E-A6 3.1 → E-K0 (616/617) y E-A6 4.1 → E-K0.1 (618/619).",
+ trampas:["Es lo contrario de la N4-01: aquí E-A8 está todo ● y E-A6 3.1/4.1 dan salida; la cadena de setas está bien.","Los contactores entran: quien solo mira si «entran» no encuentra nada.","Tentación de cambiar el módulo E-A0."],
+ diag:["E-A8 todo encendido, E-A6 3.1 y 4.1 dan salida, E-K0 y E-K0.1 cerrados.","E-A0 1.1 apagado → falla el RETORNO, no la orden.","Con los contactores dentro, medir respecto a 0 V (E-X68:2): 24 V en E-K0.1:13 y :14 y en el tornillo de E-K0:14, 0 V en el hilo 250 en E-A0 1.1 → conexión del 250 en E-K0:14."],
+ repara:["Apretar, prueba de tirón; E-A0 1.1 ●, se borra la 011 y la PBB se mueve.","Comprobar que una seta pulsada vuelve a dar la alarma."],
+ puntos:[["Separa orden (E-A6) de retorno (E-A0 1.1)",30],["No cambia contactores ni módulos",20],["Mide el retorno en serie",30],["Localiza y repara",20]]}
 ];
 window.EXAMEN_TECNICO=EXAMEN;
 const E=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -37,8 +105,8 @@ const ul=L=>`<ul>${L.map(x=>`<li>${E(x)}</li>`).join("")}</ul>`;
 const ol=L=>`<ol>${L.map(x=>`<li>${E(x)}</li>`).join("")}</ol>`;
 let TEC=false;
 function ficha(a,i){const tot=a.puntos.reduce((s,p)=>s+p[1],0);
- return `<article class="exc"><div class="exch"><span class="exn">${E(a.id)}</span><span class="exl">${E(a.nivel)}</span><span class="ext">⏱ ${a.min} min · ${E(a.tipo)}</span></div>
- <h3>${E(TEC?"Avería "+(i+1):a.t)}</h3>${TEC?"":`<p class="exs">${E(a.sis)}</p>`}
+ return `<article class="exc"><div class="exch"><span class="exn">${E(a.id)}</span><span class="exl" style="background:${NIV[a.nv][1]}">Nivel ${a.nv} · ${E(NIV[a.nv][0])}</span><span class="ext">⏱ ${a.min} min · ${E(a.tipo)}</span></div>
+ <h3>${E(TEC?"Avería "+a.id:a.t)}</h3>${TEC?"":`<p class="exs">${E(a.sis)}</p>`}
  <div class="exbox ext1"><b>👷 Hoja del técnico</b>${ul(a.tecnico)}</div>
  ${TEC?"":`<details><summary>🔒 Solución del examinador</summary>
   <h4>Preparación</h4>${ol(a.prep)}
@@ -49,12 +117,13 @@ function ficha(a,i){const tot=a.puntos.reduce((s,p)=>s+p[1],0);
   <h4>Puntuación</h4><table>${a.puntos.map(p=>`<tr><td>${E(p[0])}</td><td>${p[1]} %</td></tr>`).join("")}<tr class="extot"><td>Total</td><td>${tot} %</td></tr></table>
   ${a.variante?`<h4>Variante</h4><p>${E(a.variante)}</p>`:""}</details>`}</article>`}
 function pinta(){const v=document.getElementById("exV");if(!v)return;
- v.querySelector(".exl0").innerHTML=EXAMEN.map(ficha).join("");
+ v.querySelector(".exl0").innerHTML=[1,2,3,4].map(n=>{const L=EXAMEN.filter(a=>a.nv==n);if(!L.length)return"";
+  return `<section class="exniv"><h2 style="--c:${NIV[n][1]}"><span>NIVEL ${n}</span>${E(NIV[n][0])}<em>${L.length}</em></h2>${TEC?"":`<p class="exnd">${E(NIV[n][2])}</p>`}${L.map(ficha).join("")}</section>`}).join("");
  const b=v.querySelector(".exvt");b.textContent=TEC?"🔓 Vista examinador":"👁 Vista técnico";b.classList.toggle("on",TEC)}
 window.examen=function(){try{const n=document.getElementById("navd");if(n&&typeof window.navdCierra=="function")window.navdCierra()}catch(e){}
  let v=document.getElementById("exV");
  if(!v){v=document.createElement("div");v.id="exV";
-  v.innerHTML=`<div class="exhd"><div><b>🎓 EXAMEN TÉCNICO</b><span>Averías simuladas · ${EXAMEN.length} en el listado · solo administrador</span></div><button type="button" class="exx" aria-label="Cerrar">✕</button></div>
+  v.innerHTML=`<div class="exhd"><div><b>🎓 EXAMEN TÉCNICO</b><span>${EXAMEN.length} averías simuladas en 4 niveles · solo administrador</span></div><button type="button" class="exx" aria-label="Cerrar">✕</button></div>
   <div class="exbar"><button type="button" class="exvt"></button></div><div class="exl0"></div>`;
   v.querySelector(".exx").onclick=()=>{v.classList.remove("on");document.documentElement.classList.remove("exOn")};
   v.querySelector(".exvt").onclick=()=>{TEC=!TEC;pinta()};document.body.appendChild(v)}
@@ -79,5 +148,6 @@ const st=document.createElement("style");st.textContent=`
 #exV h4{margin:12px 0 2px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#e65100}
 #exV p{font-size:13.5px;line-height:1.45;margin:4px 0}#exV .exmono{font:12px/1.55 ui-monospace,Menlo,monospace}
 #exV table{width:100%;border-collapse:collapse;font-size:13.5px}#exV td{padding:5px 4px;border-bottom:1px solid rgba(127,127,127,.25)}#exV td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+#exV .exniv h2{display:flex;align-items:center;gap:10px;margin:18px 0 4px;font-size:17px;color:var(--c)}#exV .exniv h2 span{font:800 12px/1 ui-monospace,Menlo,monospace;letter-spacing:1px;background:var(--c);color:#fff;padding:6px 9px;border-radius:8px}#exV .exniv h2 em{margin-left:auto;font-style:normal;font-size:12px;opacity:.7}#exV .exnd{margin:0 0 10px!important;font-size:12.5px!important;opacity:.75}
 #exV .extot td{font-weight:800;border-bottom:0}`;document.head.appendChild(st);
 })();
