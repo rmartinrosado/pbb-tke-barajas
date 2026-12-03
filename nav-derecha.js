@@ -80,7 +80,9 @@ function copia(){try{
   if(g2.length){const SV=d=>`<svg viewBox="0 0 24 24">${d}</svg>`;
    [["go('new')",SV('<path d="M12 5v14M5 12h14"/>'),"Registrar"],
     ["otImp()",SV('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/>'),"Importar"],
-    ["go('mant')",SV('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>'),"Preventivo"]]
+    ["go('mant')",SV('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>'),"Preventivo"],
+    /* v1149: listado especial de examen técnico (solo administrador) */
+    ["examen()",SV('<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'),"Examen"]]
    .forEach(([oc,ic,t])=>{const x=document.createElement("button");x.type="button";x.className="hki hkadm";x.setAttribute("onclick",oc);x.setAttribute("aria-label",t);x.innerHTML=ic+"<span>"+t+"</span>";nav.appendChild(x)})}
   [...nav.querySelectorAll(".hki")].forEach((b,k)=>{const n=document.createElement("i");n.className="tkn";n.textContent=String(k+1).padStart(2,"0");b.prepend(n)})}
  tab.classList.toggle("ver",!!h);if(!h)cierra();
