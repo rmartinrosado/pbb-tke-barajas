@@ -48,7 +48,11 @@ setInterval(()=>{const m=$i("sr_mas"),b=$i("sr_got");if(!m||!b)return;const w=m.
  if(w.firstElementChild!==m)w.prepend(m);if(m.nextElementSibling!==b)m.after(b);
  const row=document.querySelector("#sheetc .srobrow");const rs=document.querySelector("#sheetc .srobrst");
  if(rs&&rs.parentNode!==w)w.appendChild(rs);
- if(row&&row.style.getPropertyValue("display")!=="none")row.style.setProperty("display","none","important")},300);
+ if(row&&row.style.getPropertyValue("display")!=="none")row.style.setProperty("display","none","important");
+ /* v1139: textos en una sola línea y ajustados a su botón: la misma letra en los dos, la mayor que quepa (máx. 15 px) */
+ if(m.textContent!=="+ Síntoma"){m.textContent="+ Síntoma";m.title="Añadir síntoma"}
+ if(m.offsetWidth&&b.offsetWidth){const cabe=f=>{[m,b].forEach(x=>x.style.setProperty("font-size",f+"px","important"));return [m,b].every(x=>x.scrollWidth<=x.clientWidth+1)};
+  let f=15;while(f>9&&!cabe(f))f-=.5}},300);
 /* botón al lado de «+ Añadir síntoma» (v1136; desde v1137 pasa a la línea de ANALIZAR) */
 setInterval(()=>{const m=$i("sr_mas");if(!m||$i("sr_got"))return;
  const w=document.createElement("div");w.className="srbtnr";m.before(w);
@@ -62,8 +66,8 @@ const st=document.createElement("style");st.textContent=`
  background:#16a34a!important;border:2px solid #16a34a!important;color:#fff!important}`;
 st.textContent+=`
 #sheetc .srbtnr{flex-wrap:nowrap!important;justify-content:stretch!important}
-#sheetc .srbtnr>.srmas{flex:0 1 auto;padding:8px 10px!important;font-size:13.5px!important;line-height:1.15!important;white-space:normal!important;max-width:34%}
-#sheetc .srbtnr>#sr_got{flex:1 1 auto;min-width:0;white-space:normal!important;line-height:1.15!important;font-size:13.5px!important;padding:8px 8px!important;text-align:center;min-height:48px}
+#sheetc .srbtnr>.srmas{flex:0 0 auto;padding:0 12px!important;font-size:13px!important;line-height:1!important;white-space:nowrap!important;min-height:46px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#sheetc .srbtnr>#sr_got{flex:1 1 auto;min-width:0;white-space:nowrap!important;line-height:1!important;font-size:13px!important;padding:0 8px!important;text-align:center;min-height:46px;display:flex;align-items:center;justify-content:center;overflow:hidden;letter-spacing:0!important}
 #sheetc .srbtnr>.srobrst{flex:0 0 auto;margin:0!important;width:52px!important;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0!important}`;
 document.head.appendChild(st);
 })();
