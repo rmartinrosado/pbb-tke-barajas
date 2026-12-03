@@ -51,8 +51,10 @@ setInterval(()=>{const m=$i("sr_mas"),b=$i("sr_got");if(!m||!b)return;const w=m.
  if(row&&row.style.getPropertyValue("display")!=="none")row.style.setProperty("display","none","important");
  /* v1139: textos en una sola línea y ajustados a su botón: la misma letra en los dos, la mayor que quepa (máx. 15 px) */
  if(m.textContent!=="+ Síntoma"){m.textContent="+ Síntoma";m.title="Añadir síntoma"}
- if(m.offsetWidth&&b.offsetWidth){const cabe=f=>{[m,b].forEach(x=>x.style.setProperty("font-size",f+"px","important"));return [m,b].every(x=>x.scrollWidth<=x.clientWidth+1)};
-  let f=15;while(f>9&&!cabe(f))f-=.5}},300);
+ /* v1145: el tamaño se calcula UNA vez por ancho de la fila (antes cada 300 ms → los botones temblaban al actuar en el SOS) */
+ if(m.offsetWidth&&b.offsetWidth){const k=w.clientWidth+"|"+b.textContent.length;if(w.dataset.fk===k)return;
+  const cabe=f=>{[m,b].forEach(x=>{if(x.style.getPropertyValue("font-size")!==f+"px")x.style.setProperty("font-size",f+"px","important")});return [m,b].every(x=>x.scrollWidth<=x.clientWidth+1)};
+  let f=15;while(f>9&&!cabe(f))f-=.5;w.dataset.fk=k}},300);
 /* botón al lado de «+ Añadir síntoma» (v1136; desde v1137 pasa a la línea de ANALIZAR) */
 setInterval(()=>{const m=$i("sr_mas");if(!m||$i("sr_got"))return;
  const w=document.createElement("div");w.className="srbtnr";m.before(w);
