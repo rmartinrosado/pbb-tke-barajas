@@ -126,6 +126,16 @@ function fotoCat(c){const F=(c.fotos||[]).filter(f=>fsrc(f));const b=F.find(f=>!
 function ubiCat(c){let u="";try{u=typeof compUbiDe=="function"?compUbiDe(c):""}catch(e){}
  if(!u){const z=(c.esp||[]).find(r=>Array.isArray(r)&&/^ubicaci|^montaje/i.test(String(r[0])));if(z)u=String(z[1]).split(" · posición")[0]}
  u=String(u||zona(c)||"").split(/,|·|\(/)[0].trim();return u.length>48?u.slice(0,46)+"…":u}
+/* ===== v1134 (03/12/2026): PILOTO junto al código para gestionar las fotos del componente:
+   VERDE = tiene foto de ficha (vista del componente) y foto de ubicación, distintas · NARANJA = solo una de las dos (p. ej.
+   solo ubicación) o la misma foto para las dos · ROJO = ninguna foto · GRIS = fotos aún cargando. ===== */
+function estFotos(c){if(c._fp&&!(c.fotos||[]).length)return "g";
+ const F=(c.fotos||[]).filter(f=>fsrc(f));const ub=F.filter(f=>/^ubicaci/i.test(fvis(f)));const fi=F.filter(f=>!/^ubicaci/i.test(fvis(f))).map(fsrc);
+ const ft=c.raw&&Array.isArray(c.raw.ficha)?c.raw.ficha.filter(f=>f&&f.src).map(f=>f.src):[];const fichas=fi.concat(ft);
+ const U=new Set();ub.forEach(f=>{U.add(fsrc(f));if(f&&f.o)U.add(f.o)});
+ if(!fichas.length&&!U.size)return "r";if(fichas.length&&U.size&&fichas.some(x=>!U.has(x)))return "v";return "n"}
+const PILT={v:"Foto de ficha y de ubicación",n:"Falta foto de ficha o de ubicación (o es la misma)",r:"Sin fotos",g:"Cargando fotos…"};
+function pilFoto(c){const e=estFotos(c);return `<i class="cnpil cnpil-${e}" title="${PILT[e]}" aria-label="${PILT[e]}"></i>`}
 function miniFoto(c,k){const s=fotoCat(c);const kk=E(k).replace(/'/g,"\\'");
  /* v1132: con foto, al tocarla se abre en grande (zoom que sale de la miniatura); sin foto, «Añadir foto» abre la cámara */
  if(s)return `<span class="cnth" data-zk="${E(k)}" onclick="event.stopPropagation();event.preventDefault();cnZoom(this)" title="Ver foto en grande"><img src="${E(s)}" loading="lazy" decoding="async" alt=""></span>`;
@@ -134,7 +144,7 @@ function miniFoto(c,k){const s=fotoCat(c);const kk=E(k).replace(/'/g,"\\'");
 let IOB=null;function lzFotos(root){try{const L0=root.querySelectorAll(".cnth[data-lz]:not([data-lz=''])");if(!L0.length)return;
  if(!IOB)IOB=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const el=en.target;IOB.unobserve(el);const k=el.dataset.lz;el.dataset.lz="";
   const c=L().find(x=>String(x.baseId||x.db||x.id)==k);if(!c||typeof compFotosAsegura!="function")return;
-  compFotosAsegura(c).then(()=>{const s=fotoCat(c);if(s&&el.isConnected){const n=document.createElement("span");n.className="cnth";n.dataset.zk=k;n.title="Ver foto en grande";
+  compFotosAsegura(c).then(()=>{try{const d=el.closest(".cni");const p=d&&d.querySelector(".cnpil");if(p)p.outerHTML=pilFoto(c)}catch(_){}const s=fotoCat(c);if(s&&el.isConnected){const n=document.createElement("span");n.className="cnth";n.dataset.zk=k;n.title="Ver foto en grande";
    n.setAttribute("onclick","event.stopPropagation();event.preventDefault();cnZoom(this)");n.innerHTML=`<img src="${E(s)}" decoding="async" alt="">`;el.replaceWith(n)}}).catch(()=>{})}),{rootMargin:"200px"});
  L0.forEach(el=>IOB.observe(el))}catch(e){}}
 function listaBase(){if(!capa)return;CUERPO.clear();const q=nrm((capa.querySelector("#cn_q")||{}).value||"").trim();
@@ -147,7 +157,7 @@ function listaBase(){if(!capa)return;CUERPO.clear();const q=nrm((capa.querySelec
  const el=capa.querySelector("#cn_l");if(zSel==IMP){el.innerHTML=listaImp(ws);return}
  el.innerHTML=(solo?`<div class="cnsolo"><span>🚨 ${E(solo.t)}</span><button type="button" class="sec" data-todos="1">Ver todos</button></div>`:"")+`<div class="mu" style="font-size:12px;margin:6px 0">${F.length} componente${F.length==1?"":"s"}${ws.length||zSel?(F.length==1?" encontrado":" encontrados"):""}</div>`+
   (F.length?F.map(c=>{const k=String(c.baseId||c.db||c.id);const bt=c.db?(c.baseId?"↩️<br>Restaurar":"🗑<br>Eliminar"):"🔒<br>De fábrica";
-   return`<div class="cnsw${c.db?"":" fab"}" data-k="${E(k)}"><button type="button" class="cnsx" data-del="${E(k)}">${bt}</button><details class="cni" data-k="${E(k)}"${abiertos.has(k)?" open":""}><summary class="cnsum">${miniFoto(c,k)}<span class="cntx"><span class="cmpid">${E(c.id)}</span><b>${E(c.t)}</b>${(()=>{const u=ubiCat(c);return u?`<small class="cnubi">📍 ${E(u)}</small>`:""})()}</span></summary>${(CUERPO.set(k,c),abiertos.has(k)?cuerpo(c):'<div class="cnlazy"></div>')}</details></div>`}).join("")
+   return`<div class="cnsw${c.db?"":" fab"}" data-k="${E(k)}"><button type="button" class="cnsx" data-del="${E(k)}">${bt}</button><details class="cni" data-k="${E(k)}"${abiertos.has(k)?" open":""}><summary class="cnsum">${miniFoto(c,k)}<span class="cntx"><span class="cnidl"><span class="cmpid">${E(c.id)}</span>${pilFoto(c)}</span><b>${E(c.t)}</b>${(()=>{const u=ubiCat(c);return u?`<small class="cnubi">📍 ${E(u)}</small>`:""})()}</span></summary>${(CUERPO.set(k,c),abiertos.has(k)?cuerpo(c):'<div class="cnlazy"></div>')}</details></div>`}).join("")
   :`<div class="cnvac">Sin componentes para «${E(q)}».<br>Prueba con el código (p. ej. E-Q24), el nombre o el modelo.</div>`)+
   (ws.length?(()=>{/* v638: también los elementos de los planos (pendientes y ya incorporados) */cargaQui();const S=estados().filter(x=>!x.quit&&ws.every(w=>casa(x.r.join(" "),w)));
    return S.length?`<div class="cnverde" style="margin-top:12px">EN LOS PLANOS · A IMPORTAR</div>`+S.slice(0,30).map(filaImp).join(""):""})():"");lzFotos(el)}
@@ -326,6 +336,13 @@ document.head.appendChild(st);
 })();
 /* v1129: miniatura a la izquierda en el catálogo */
 (function(){const st=document.createElement("style");st.textContent=`
+#compCapa .cnidl{display:inline-flex;align-items:center;gap:8px}
+#compCapa .cnpil{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #0005}
+#compCapa .cnpil-v{background:#22c55e;box-shadow:0 0 6px #22c55e}
+#compCapa .cnpil-n{background:#f59e0b;box-shadow:0 0 6px #f59e0b}
+#compCapa .cnpil-r{background:#ef4444;box-shadow:0 0 6px #ef4444}
+#compCapa .cnpil-g{background:#9ca3af}
+
 #compCapa .cni>summary.cnsum{display:flex!important;align-items:center;gap:12px;list-style:none}
 #compCapa .cni>summary.cnsum::-webkit-details-marker{display:none}
 #compCapa .cnth{flex:0 0 84px;width:84px;height:84px;border-radius:12px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;
