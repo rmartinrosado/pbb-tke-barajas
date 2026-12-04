@@ -5,7 +5,8 @@ este script; después subir `rev` y `V` en plano-plc.js para que la copia nueva 
 import json, os, html, subprocess, datetime, re
 from playwright.sync_api import sync_playwright
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(os.path.join(AQUI, '..', '..')); DOCS = os.path.join(RAIZ, 'docs')
-E = html.escape
+HL = lambda t: re.sub(r'(?<![\d,.])(189|205)(?![\d,])', lambda m: f'<span class="h{m.group(1)}">{m.group(1)}</span>', t)
+E = lambda x: HL(html.escape(str(x)))   # v1155: 189 (+24 V) en rojo y 205 (0 V) en azul en todo el documento
 JS = r"""global.window=global;const st=()=>({style:{},setAttribute(){},appendChild(){},addEventListener(){}});
 global.document={addEventListener(){},querySelector(){return null},querySelectorAll(){return[]},getElementById(){return null},createElement:st,head:st(),body:st(),documentElement:st()};
 global.localStorage={getItem(){return null},setItem(){}};global.MutationObserver=class{observe(){}};
@@ -106,6 +107,33 @@ REFS = [
  ("Rotonda · inclinación (IT)", "IT-X51:2 (campo 263 = planos 205)", "IT-X51:1 (campo 261 = planos 189) · IT-X51:12", "Manguera EIT-W1 desde E-X51: la numeración de campo difiere de la de planos (hoja de campo EIT-W1)."),
  ("CBTH · armario AO", "E-X61:21 (205) · CBTH-X61:1 (común −24 V del CBTH)", "E-X61:10 (189) · E-X61:1 (182, 24 V del CBTH)", "Ojo: el CBTH tiene su propio 24 V (182) y común (CBTH-X61:1)."),
 ]
+# ---------- 6. dónde aparecen el 189 y el 205 (lista final) ----------
+LST = {"189": {}, "205": {}}
+def apunta(h, z, txt):
+    if h in LST: LST[h].setdefault(z, set()).add(txt)
+for r in B:
+    for h in ("189", "205"):
+        if re.search(r'(?<!\d)' + h + r'(?!\d)', ' '.join(str(x) for x in r[2:5])):
+            apunta(h, zona_b(r[0]), f"{r[0].lstrip('+')}:{r[1]}")
+for k, v in C.items():
+    z = zona_n(v)
+    for x in v['n']:
+        hs = [w.get('h') for w in x.get('v', []) if w.get('h')]
+        if x['k'] == 'C' and x.get('w'): hs.append(x['w'].split()[0])
+        for h in hs:
+            if h not in LST: continue
+            if x['k'] == 'B' and x.get('t'): apunta(h, zona_b(x['t']), f"{x['t'].lstrip('+')}:{x.get('p','')}")
+            elif x['k'] in 'EFMP' and x.get('t'): apunta(h, z, f"{x['t'].lstrip('+')}" + (f" {'-'.join(x.get('ps') or [])}" if x.get('ps') else ''))
+            elif x['k'] == 'C': apunta(h, z, f"común de {v.get('m','')} {v.get('b','')} ({v.get('d','')})".strip())
+def nat(t): return [int(p) if p.isdigit() else p for p in re.split(r'(\d+)', t)]
+def tabla_lista(h):
+    o = []
+    for z in ORDZ:
+        L = LST[h].get(z)
+        if not L: continue
+        bor = sorted([t for t in L if not t.startswith('común')], key=nat); com = sorted([t for t in L if t.startswith('común')], key=nat)
+        o.append(f"<tr><td><b>{E(z)}</b><div class=o>{len(L)} punto{"" if len(L)==1 else "s"}</div></td><td class=lst>{' · '.join(E(t) for t in bor)}{('<div class=o>'+' · '.join(E(t) for t in com)+'</div>') if com else ''}</td></tr>")
+    return ''.join(o)
 def tabla_fuente():
     return ''.join(f"<tr><td class=m>{E(h)}</td><td class=m>{E(t)}</td><td>{E(r)}</td><td>{E(u)}</td><td class=m>{E(f)}</td></tr>" for h, t, r, u, f in FUENTE)
 def tabla_reg():
@@ -134,11 +162,12 @@ h1{{font:900 17px ui-monospace,Menlo,monospace;letter-spacing:1.5px;margin:0;bor
 small{{color:#555}}p{{margin:4px 0}}table{{border-collapse:collapse;width:100%;margin-top:6px}}th{{background:#222;color:#fff;font:800 9.5px ui-monospace,monospace;text-align:left;padding:4px}}
 td{{border-bottom:1px solid #ccc;padding:3px 4px;vertical-align:top}}.m{{font-family:ui-monospace,monospace;white-space:nowrap;font-weight:700}}.o{{color:#777;font-size:9px;margin-top:2px;font-weight:400}}
 tr{{break-inside:avoid}}tr.z td{{background:#fff3e0;font:900 11px ui-monospace,monospace;color:#c2410c;padding:5px 4px;border-top:2px solid #ff7a1a}}
+span.h189{{color:#fff;background:#d32f2f;border-radius:3px;padding:0 3px;font-weight:800}}span.h205{{color:#fff;background:#1565c0;border-radius:3px;padding:0 3px;font-weight:800}}.lst{{line-height:1.7}}
 .vivo{{border:1.5px solid #ff7a1a;border-radius:8px;padding:6px 10px;margin:8px 0;background:#fff7ed}}.av{{color:#b91c1c;font-weight:700}}.box{{height:18px}}</style></head><body>
 <h1>TENSIONES 24 VDC / 0 VDC · FUENTE · SEÑALES DE MANDO</h1>
 <small>TKE MAINTENANCE · PBB Barajas T4/T4S · esquema T87911031210ES rev. J (RCS_PLANOS) y datos de la PWA · revisión {E(REV)} · {nsen} señales de PLC</small>
 <div class=vivo><b>DOCUMENTO VIVO.</b> Se genera con los datos de la PWA (cableado borna a borna y regleteros). Si en campo un hilo, una borna o una tensión no coincide, anótalo al final y comunícalo: se corrige en la PWA y se vuelve a publicar esta hoja en Planos con nueva revisión.
-<br><span class=av>0 V común = hilo 205 (WH) en todo el sistema. +24 V común de campo = hilo 189 (RD).</span> En las PBB 504/508 y 507 revisar con su propio esquema. Las lunetas de cabina (hilos 183 / 184) son 24 <b>Vac</b>, no DC.</div>
+<br><span class=av>0 V común = hilo <span class=h205>205</span> (WH) en todo el sistema. +24 V común de campo = hilo <span class=h189>189</span> (RD).</span> Resaltados en todo el documento; lista completa en el apartado 6. En las PBB 504/508 y 507 revisar con su propio esquema. Las lunetas de cabina (hilos 183 / 184) son 24 <b>Vac</b>, no DC.</div>
 <h2>1 · FUENTE DE ALIMENTACIÓN E-V3 Y DISTRIBUCIÓN DE 24 VDC</h2>
 <table><thead><tr><th>Hilo</th><th>Tensión</th><th>Recorrido</th><th>Uso</th><th>Folio</th></tr></thead><tbody>{tabla_fuente()}</tbody></table>
 <h2>2 · +24 VDC Y 0 VDC EN LOS REGLETEROS DE CADA UBICACIÓN</h2>
@@ -153,6 +182,12 @@ Señal: con el contacto cerrado / sensor detectando → 24 V; abierto → 0 V. P
 <h2>5 · VARIACIONES DETECTADAS EN CAMPO (anotar y comunicar)</h2>
 <table><thead><tr><th>Fecha</th><th>PBB</th><th>Regletero:borna / hilo</th><th>Según este documento</th><th>Encontrado en campo</th><th>Técnico</th></tr></thead><tbody>{'<tr>'+'<td class=box></td>'*6+'</tr>'}{('<tr>'+'<td class=box></td>'*6+'</tr>')*7}</tbody></table>
 <p><small>Ya registradas: manguera EIT-W1 (E-X51 ↔ IT-X51) con numeración de campo distinta de la de planos (261 = 189, 263 = 205…); revisiones pendientes en «Revisiones en campo · pendientes».</small></p>
+<h2>6 · DÓNDE ESTÁN EL HILO <span class=h189>189</span> (+24 VDC COMÚN) Y EL HILO <span class=h205>205</span> (0 VDC COMÚN)</h2>
+<p><small>Bornas, elementos de campo y comunes de señal por ubicación, según el cableado de la PWA. Útil para elegir la referencia del polímetro y para localizar un corte del común.</small></p>
+<h2 style="color:#d32f2f;font-size:12px;margin-top:8px">HILO 189 · +24 VDC (E-Q30.3)</h2>
+<table><thead><tr><th style="width:22%">Ubicación</th><th>Bornas / elementos</th></tr></thead><tbody>{tabla_lista("189")}</tbody></table>
+<h2 style="color:#1565c0;font-size:12px">HILO 205 · 0 VDC</h2>
+<table><thead><tr><th style="width:22%">Ubicación</th><th>Bornas / elementos</th></tr></thead><tbody>{tabla_lista("205")}</tbody></table>
 </body></html>"""
 p = os.path.join(AQUI, 'tensiones.html'); open(p, 'w').write(h)
 out = os.path.join(DOCS, 'Tensiones_24V_0V_senales_de_mando.pdf')
