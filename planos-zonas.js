@@ -25,6 +25,7 @@ const clave=id=>String(id||"").replace(/^\d+_/,"");
 /* propuesta automática por el nombre */
 function zonaDef(n){const s=String(n||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
  if(/^sos_pbb|revisiones/.test(s))return"INF";
+ if(/tensiones_24v/.test(s))return"GEN";
  if(/t87911031210|t4t4s|esquema_507|t87911031230|pbb_504|rcs.?planos|plc_rcs|manual_rcs|tfg|sistema_el/.test(s))return"GEN";
  if(/plc_armario|armario_electrico/.test(s))return"E";
  if(/plc_pupitre|pupitre/.test(s))return"P";
