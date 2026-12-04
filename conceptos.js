@@ -88,8 +88,12 @@ try{const O=(k,n,q,s)=>({k,n,q,s:s||q});const SUB=window.lupaSubDefs;if(SUB){
 /* ---------- reglas ---------- */
 const FC=/final(es)? de carrera|fin de carrera|\bf\.?c\.?\b|\bfc\b|pisad|linea de seguridad|cadena de seguridad/;
 const LIM=/\blimite|\btope\b/;
-const ELEM=/antiatrap|atrapamiento|borde|banda|bumper|zapata|porton|persiana|barrera|freno|puerta de servicio|seta/;
+const ELEM=/antiatrap|atrapamiento|borde|banda|bumper|zapata|porton|persiana|barrera|freno|puerta de servicio|seta|capota|dosel|toldo|fuelle|\blona\b/;
+const CAP=/capota|dosel|toldo|fuelle|\blona\b|c-?s1[56]\b|c-?m4/; /* v1156 */
 const REG=[
+ /* v1156: CAPOTA / DOSEL (C-S15 izq. / C-S16 dcha. → E-A2; motores C-M4 / C-M4.1): su «final de carrera» NO es un FC de seguridad
+    ni un límite de traslación, extensión o rotonda → solo la caja de capota */
+ {q:t=>CAP.test(t),box:/^capota no despliega/,fuera:/^(?!capota)/},
  /* v811: avería en campo «no marca bien el giro de ruedas / no cuenta / la Magelis no presenta los grados» = CONTAJE H-B1 / H-B2 de la almena */
  {q:t=>/(no (marca|cuenta|presenta|indica|da|muestra|lee)|cuenta mal|marca mal|cuenta de (mas|menos)|falla?|sin)[^.]{0,50}(angulo|grados|giro de (las )?ruedas|contaje)|contaje|(angulo|grados)[^.]{0,30}(ruedas|giro|traslac)|giro de (las )?ruedas[^.]{0,30}(no |mal)/.test(t)&&!/cabina|rotonda/.test(t),box:/^limite de traslacion/},
  /* v799: «no comunica en remoto» → enlace de red con el RCS (switch E-V1), no el selector CP-S16 */

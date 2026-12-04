@@ -55,7 +55,9 @@ function guiaTop(){const app=document.getElementById("app");if(!app)return false
  const cajas=["gsegl","gpte"].map(id=>document.getElementById(id)).filter(Boolean);
  cajas.forEach(c=>c.querySelectorAll(":scope details.rbyp:not(.rbtop)").forEach(d=>d.remove()));
  let top=app.querySelector(":scope>details.rbtop");
- if(!head||!cajas.some(c=>RX.test(c.textContent||""))){if(top)top.remove();return !!head}
+ /* v1156: en OT de CAPOTA / DOSEL no hay rescate con bypass (el FC de capota no es de seguridad ni bloquea la traslación) */
+ const esCap=(()=>{try{const i=inc.find(x=>x.id==gOT);return !!i&&/capota|dosel|toldo|fuelle|\blona\b/i.test([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "))&&!/no trasla|bloque|seta|emergencia/i.test([i.desc,i.def,i.com].filter(Boolean).join(" "))}catch(e){return false}})();
+ if(!head||esCap||!cajas.some(c=>RX.test(c.textContent||""))){if(top)top.remove();return !!head}
  if(!top){const w=document.createElement("div");w.innerHTML=HTML;top=w.firstElementChild;top.classList.add("rbtop")}
  /* tras la caja azul de la guía filtrada por la IA si la hay (esa va siempre pegada a la cabecera) */
  const ai=document.getElementById("aiguia"),pc=document.getElementById("gpcot"),ref=pc&&pc.parentNode===app?pc:head;/* v1094: la caja azul ya va delante de la cabecera */ /* v1086: tras el cotejo entre planos */if(ref.nextElementSibling!==top)ref.after(top);return true}

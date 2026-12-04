@@ -65,7 +65,17 @@ window.insEsBloqueo=i=>{try{return esBloqueo(i)}catch(e){return false}};
 
 /* ---------- cableado (rev. J; 507 con el suyo) ---------- */
 const CAB=i=>(String(i&&i.pos)=="507"&&window.CABLEADO507)||window.CABLEADO||{};
-function busca(C,mod,b){const p=mod+"|"+b+"|";const k=Object.keys(C).find(x=>x.indexOf(p)===0);return k?{k,e:C[k]}:null}
+/* v1156: con el texto de la señal (RUTAS), comprobar que la borna es la suya: en las salidas y en algunos módulos el «mód.·LED» de la
+   lista del PLC no coincide con la borna (p. ej. «Capota izq desplegar» es E-A1 4.2, no 2.4 = variador U2). Si no casa, se busca
+   en ese módulo la borna cuya descripción comparte más palabras. */
+const palS=t=>new Set(String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\b(izq|izda|izqda|izdo)\b/g,"izquierda").replace(/\b(dcha|dcho|der|drcha)\b/g,"derecha")
+ .split(/[^a-z0-9]+/).filter(w=>w.length>=3&&!/^(con|del|las|los|una|por|para|encendido|apagado|revisar|campo|echada|rev)$/.test(w)).map(w=>w.replace(/(es|s)$/,"")));
+const comun=(a,b)=>{let n=0;a.forEach(w=>{if(b.has(w))n++});return n};
+function busca(C,mod,b,txt){const p=mod+"|"+b+"|";const k=Object.keys(C).find(x=>x.indexOf(p)===0);
+ if(txt){const T=palS(txt);if(T.size){const ok=k&&comun(T,palS(C[k].d))>=Math.min(2,T.size);
+  if(!ok){let best=null,bs=0;Object.keys(C).forEach(x=>{if(x.indexOf(mod+"|")!==0)return;const n=comun(T,palS(C[x].d));if(n>bs){bs=n;best=x}});
+   if(best&&bs>=Math.min(2,T.size))return {k:best,e:C[best]};if(k)return null}}}
+ return k?{k,e:C[k]}:null}
 
 /* interbloqueos PBB ↔ equipos de servicio (por el CBTH) */
 const BLQ=[
@@ -111,7 +121,7 @@ function senales(i){const C=CAB(i),t=textoOT(i),out=[],vis=new Set();
   const cs=alCods(i).concat(i.alCod?[String(i.alCod)]:[]),tp=otPlano(i);
   BLQ.filter(d=>(d.al||[]).some(c=>cs.includes(c))||d.re.test(tp)).forEach(d=>add(d,busca(C,d.m,d.b),true))}
  /* resto de OT (y además en bloqueos): todas las señales relacionadas con la OT y las que cita la IA */
- try{if(typeof otRelSig=="function"){const A=otRelSig(i);(A&&A.rel||[]).forEach(x=>{const b=x.S&&(x.S.led||x.S.b);if(b)add({g:"OT",eq:x.S.t||""},busca(C,x.mod,b),true)})}}catch(e){}
+ try{if(typeof otRelSig=="function"){const A=otRelSig(i);(A&&A.rel||[]).forEach(x=>{const b=x.S&&(x.S.led||x.S.b);if(b)add({g:"OT",eq:x.S.t||""},busca(C,x.mod,b,x.S.t),true)})}}catch(e){}
  const o=iaDe(i.id);if(o){const T=JSON.stringify([o.resumen,o.eficaz,o.medir,o.tramos,o.pasos]).toUpperCase();
   const cod=[...new Set((T.match(/\b[A-Z]{1,4}\d?-[A-Z]{1,3}\d+(?:\.\d+)?\b/g)||[]).filter(c=>!/^[EP]-A\d+$/.test(c)&&!/-X\d/.test(c)&&!/-W\d/.test(c)))];
   cod.forEach(c=>{const k=Object.keys(C).find(x=>JSON.stringify(C[x].n).indexOf('"+'+c+'"')>=0);if(k)add({g:"OT",eq:""},{k,e:C[k]},true)})}

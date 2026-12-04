@@ -11,7 +11,13 @@ const RSEG=/fin(al)?(es)? de carrera|\bf\.? ?c\.?\b|\bfc\b|pisad|pisar|pisa\b|so
 const RNOR=/tope|programad|ajust|sensor|inductiv|detector|cota|software|limite (de )?trabajo|limite normal|encoder|potenciometro|no (llega|sube|baja|gira|extiende|recoge) (mas|del todo|hasta)|para antes|se queda corto|antes de tiempo/;
 const esSeg=it=>{const M=PLC.find(m=>m.id==it[0]);return !!M&&(M.t=="SDI"||M.t=="SDO")};
 const o=segOT;
-window.segOT=segOT=function(i){const S=o.apply(this,arguments);if(!S||!S.lim)return S;
+window.segOT=segOT=function(i){const S=o.apply(this,arguments);if(!S)return S;
+ /* v1156: OT de CAPOTA / DOSEL: su final de carrera (C-S15 / C-S16 → E-A2 6.4 / 7.1) NO es de seguridad ni de traslación,
+    extensión o rotonda → fuera los FC del módulo safety y los límites de otros movimientos; sin puentes provisionales */
+ {const tc=segNorm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));
+  if(/capota|dosel|toldo|fuelle|\blona\b/.test(tc)&&!/no trasla|bloque|\bseta|emergencia/.test(segNorm([i.desc,i.def,i.com].filter(Boolean).join(" ")))){
+   return null}}
+ if(!S.lim)return S;
  const t=segNorm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));
  const s=RSEG.test(t),n=RNOR.test(t);S.limT=s&&!n?"seg":"nor";S.limDef=!s&&!n;S.limMix=s&&n;
  /* v382: si la OT dice el sentido (superior / inferior, izquierda / derecha) solo quedan los elementos de ese sentido */
