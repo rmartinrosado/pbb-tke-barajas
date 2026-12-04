@@ -13,7 +13,7 @@ try{const o=window.allPdf;if(typeof o=="function")window.allPdf=async function()
  const pos=new Map(ord.map((c,i)=>[c,i]));return l.map((x,i)=>({x,i,p:pos.has(clave(x.id))?pos.get(clave(x.id)):1e6+i})).sort((a,b)=>a.p-b.p).map(o=>o.x)}}catch(e){}
 
 const idDe=c=>{const b=c.querySelector('button[onclick^="ver("]');const m=b&&/ver\('([^']+)'\)/.exec(b.getAttribute("onclick")||"");return m?m[1]:null};
-const fichas=()=>{const pl=document.getElementById("pl");return pl?[...pl.children].filter(c=>c.classList.contains("card")&&idDe(c)):[]};
+const fichas=()=>{const pl=document.getElementById("pl");return pl?[...pl.querySelectorAll(".card")].filter(c=>idDe(c)):[]}; /* v1151: también dentro de las carpetas de zona */
 function marca(){fichas().forEach(c=>{if(!c.dataset.pid){c.dataset.pid=idDe(c);c.classList.add("plmov")}});
  const pl=document.getElementById("pl");if(pl&&fichas().length>1&&!document.getElementById("playuda")){const h=document.createElement("div");h.id="playuda";h.className="mu";h.textContent="Mantén pulsado un plano y arrástralo para cambiarlo de sitio.";pl.parentNode.insertBefore(h,pl)}}
 new MutationObserver(()=>{if(typeof view!="undefined"&&view=="plans")marca()}).observe(document.getElementById("app")||document.body,{childList:true,subtree:true});
@@ -40,7 +40,7 @@ function termina(){clearTimeout(tm);tm=0;if(!A)return;cancelAnimationFrame(raf);
  try{if(typeof gDocs!="undefined")gDocs=null}catch(e){}}
 
 document.addEventListener("touchstart",e=>{if(typeof view=="undefined"||view!="plans"||e.touches.length!=1)return;
- const c=e.target.closest&&e.target.closest("#pl>.card[data-pid]");if(!c)return;
+ const c=e.target.closest&&e.target.closest("#pl .card[data-pid]");if(!c)return;
  x0=e.touches[0].clientX;y0=yT=e.touches[0].clientY;clearTimeout(tm);tm=setTimeout(()=>{tm=0;empieza(c)},450)},{passive:true,capture:true});
 document.addEventListener("touchmove",e=>{if(tm){const t=e.touches[0];if(Math.abs(t.clientX-x0)>10||Math.abs(t.clientY-y0)>10){clearTimeout(tm);tm=0}return}
  if(!A)return;e.preventDefault();e.stopPropagation();yT=e.touches[0].clientY},{passive:false,capture:true});
@@ -48,12 +48,12 @@ document.addEventListener("touchend",e=>{if(A){e.preventDefault();e.stopPropagat
 document.addEventListener("touchcancel",termina,{capture:true});
 /* tras arrastrar, que el «Ver» del dedo al soltar no abra el plano */
 document.addEventListener("click",e=>{if(document.documentElement.classList.contains("plarrastra")){e.preventDefault();e.stopPropagation()}},true);
-document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest("#pl>.card[data-pid]"))e.preventDefault()});
+document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest("#pl .card[data-pid]"))e.preventDefault()});
 
 const st=document.createElement("style");st.textContent=`
-#pl>.card.plmov{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#pl>.card.plmov img{-webkit-user-drag:none;pointer-events:none}
-#pl>.card.plarr{position:relative;z-index:30;box-shadow:0 14px 34px #0008,0 0 0 2px #ff7a1a!important;transition:box-shadow .15s;will-change:transform}
+#pl .card.plmov{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pl .card.plmov img{-webkit-user-drag:none;pointer-events:none}
+#pl .card.plarr{position:relative;z-index:30;box-shadow:0 14px 34px #0008,0 0 0 2px #ff7a1a!important;transition:box-shadow .15s;will-change:transform}
 html.plarrastra,html.plarrastra body{overscroll-behavior:none}
-#playuda{font-size:12px;margin:0 4px 8px;opacity:.8}`;document.head.appendChild(st);
+#playuda{display:none}`;document.head.appendChild(st);
 })();
