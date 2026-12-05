@@ -51,6 +51,24 @@ Deno.serve(async (req) => {
     return json({ error: "Indica la ruta exacta de un PDF del bucket planos" }, 400);
   }
 
+  // Comprueba los metadatos antes de descargar el binario para que el límite
+  // de tamaño proteja también la memoria y el ancho de banda de la función.
+  const slash = doc.lastIndexOf("/");
+  const folder = slash >= 0 ? doc.slice(0, slash) : "";
+  const filename = slash >= 0 ? doc.slice(slash + 1) : doc;
+  const { data: listed, error: listError } = await admin.storage.from("planos")
+    .list(folder, { search: filename, limit: 100 });
+  if (listError) return json({ error: "No se pudieron consultar los metadatos del PDF" }, 500);
+  const objectMeta = (listed || []).find((item: any) =>
+    item.name === filename && item.metadata?.size !== undefined
+  );
+  if (!objectMeta) return json({ error: "No se encontró el PDF exacto en el bucket planos" }, 404);
+  const declaredSize = Number(objectMeta.metadata.size);
+  if (!Number.isFinite(declaredSize) || declaredSize <= 0)
+    return json({ error: "Los metadatos del PDF no contienen un tamaño válido" }, 422);
+  if (declaredSize > MAX_PDF_BYTES)
+    return json({ error: "PDF superior al límite de 30 MB" }, 413);
+
   const { data: file, error: downloadError } = await admin.storage.from("planos").download(doc);
   if (downloadError || !file) return json({ error: "No se pudo descargar el PDF del bucket planos" }, 404);
   if (file.size > MAX_PDF_BYTES) return json({ error: "PDF superior al límite de 30 MB" }, 413);
