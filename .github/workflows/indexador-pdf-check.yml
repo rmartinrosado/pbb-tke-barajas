@@ -1,0 +1,24 @@
+name: Validar indexador PDF
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/agente-indexador-pdf/**"
+      - ".github/workflows/indexador-pdf-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Instalar Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Comprobar sintaxis y tipos
+        run: deno check supabase/functions/agente-indexador-pdf/index.ts
