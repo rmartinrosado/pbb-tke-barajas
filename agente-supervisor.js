@@ -25,7 +25,18 @@
     let threadId=null;
     launch.onclick=()=>panel.classList.toggle("open");
     panel.querySelector("#pbb-agent-close").onclick=()=>panel.classList.remove("open");
-    const add=(text,who)=>{const d=document.createElement("div");d.className="pbb-agent-msg "+(who==="user"?"pbb-agent-user":"pbb-agent-ai");d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
+    const add=(text,who)=>{const d=document.createElement("div");d.className="pbb-agent-msg "+(who==="user"?"pbb-agent-user":"pbb-agent-ai");d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;};
+    async function readableError(err){
+      const ctx=err?.context;
+      if(ctx && typeof ctx.clone==="function"){
+        try{
+          const payload=await ctx.clone().json();
+          const detail=payload?.detail||payload?.error;
+          if(detail)return String(detail);
+        }catch(_){}
+      }
+      return err?.message||String(err);
+    }
     form.addEventListener("submit",async e=>{
       e.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;
       input.value="";add(message,"user");send.disabled=true;send.textContent="…";
@@ -33,10 +44,11 @@
       try{
         const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId}});
         if(error)throw error;
-        if(data?.error)throw new Error(data.error);
+        if(data?.error)throw new Error(data.detail||data.error);
         threadId=data.thread_id;wait.textContent=data.answer||"Sin respuesta";
-      }catch(err){wait.textContent="No se pudo completar la consulta: "+(err?.message||String(err));}
-      finally{send.disabled=false;send.textContent="Enviar";input.focus();}
+      }catch(err){
+        wait.textContent="Error del agente: "+await readableError(err);
+      }finally{send.disabled=false;send.textContent="Enviar";input.focus();}
     });
   }
   async function boot(){
