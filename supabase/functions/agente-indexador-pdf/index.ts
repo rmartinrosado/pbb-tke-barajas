@@ -86,9 +86,11 @@ Deno.serve(async (req) => {
       const textContent = await page.getTextContent();
       const text = textContent.items
         .filter((item: any) => typeof item.str === "string")
-        .map((item: any) => item.str)
-        .join(" ")
-        .replace(/\\s+/g, " ")
+        .map((item: any) => item.str + (item.hasEOL ? "\n" : " "))
+        .join("")
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .replace(/[ \t]{2,}/g, " ")
         .trim();
       if (!text) emptyPages.push(pageNumber);
       pages.push({ doc, pag: pageNumber, txt: text });
