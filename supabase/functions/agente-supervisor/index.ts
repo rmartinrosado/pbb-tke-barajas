@@ -65,59 +65,74 @@ Deno.serve(async (req) => {
   const { data: history, error: historyError } = await admin.from("agente_mensajes").select("rol,contenido").eq("hilo_id", threadId).eq("user_id", user.id).order("created_at", { ascending: true }).limit(30);
   if (historyError) return json({ error: "No se pudo recuperar el historial" }, 500);
 
-  // Búsqueda documental acotada sobre el mensaje actual; no consulta averías históricas.
-  // El índice es solo lectura y cada resultado conserva documento y página.
-  const stopWords = new Set(["para","como","donde","cuando","desde","hasta","sobre","esta","este","esto","tiene","tengo","fallo","averia","pasarela","pbb","una","uno","que","con","por","del","las","los","una","unos","unas","sin","hay","más","pero"]);
-  const searchTerms = [...new Set((message.toLocaleLowerCase("es").match(/[a-z0-9áéíóúüñ_-]{3,}/g) || [])
-    .filter((term: string) => !stopWords.has(term)))].slice(0, 6);
+  // Búsqueda documental acotada al mensaje actual; no consulta averías históricas.
+  // Los códigos de alarma (tres dígitos) tienen prioridad absoluta frente a palabras genéricas.
+  const stopWords = new Set([
+    "para","como","donde","cuando","desde","hasta","sobre","esta","este","esto","tiene","tengo",
+    "fallo","averia","pasarela","pbb","una","uno","que","con","por","del","las","los","unos","unas",
+    "sin","hay","más","pero","segun","según","manual","significa","indica","documento","pagina","página",
+    "exacta","exacto","alarma","alarmas","rcs","consulta","dime","quiero","saber","cual","cuál"
+  ]);
+  const normalizedMessage = message.toLocaleLowerCase("es");
+  const alarmCodes = [...new Set(message.match(/(?<!\\d)\\d{3}(?!\\d)/g) || [])];
+  const searchTerms = [...new Set((normalizedMessage.match(/[a-z0-9áéíóúüñ_-]{3,}/g) || [])
+    .filter((term: string) => !stopWords.has(term) && !/^\\d{3}$/.test(term)))].slice(0, 6);
   let documentContext = "";
   let documentSearchStatus = "sin resultados documentales";
-  if (searchTerms.length) {
+  if (alarmCodes.length || searchTerms.length) {
     try {
-      const lookups = await Promise.all(searchTerms.map((term: string) =>
-        admin.from("kb_paginas").select("doc,pag,txt").ilike("txt", `%${term}%`).limit(40)
+      const lookupTerms = alarmCodes.length ? alarmCodes : searchTerms;
+      const lookups = await Promise.all(lookupTerms.map((term: string) =>
+        admin.from("kb_paginas").select("doc,pag,txt").ilike("txt", `%${term}%`).limit(alarmCodes.length ? 100 : 60)
       ));
-      const byPage = new Map<string, { doc: string; pag: number; txt: string; score: number }>();
-      for (const lookup of lookups) {
+      const byPage = new Map<string, { doc: string; pag: number; txt: string; score: number; matched: Set<string> }>();
+      for (let i = 0; i < lookups.length; i++) {
+        const lookup = lookups[i];
         if (lookup.error) throw lookup.error;
+        const term = lookupTerms[i].toLocaleLowerCase("es");
         for (const row of lookup.data || []) {
           const key = `${row.doc}::${row.pag}`;
-          const current = byPage.get(key) || { ...row, score: 0 };
-          current.score += 1;
+          const current = byPage.get(key) || { ...row, score: 0, matched: new Set<string>() };
+          current.matched.add(term);
           byPage.set(key, current);
         }
       }
-      const ranked = [...byPage.values()]
-        .sort((a, b) => b.score - a.score || a.doc.localeCompare(b.doc) || a.pag - b.pag)
-        .slice(0, 5);
+      const manualHint = /manual\\s*rcs|rcs\\s*manual/i.test(message);
+      for (const row of byPage.values()) {
+        const text = String(row.txt || "").toLocaleLowerCase("es");
+        const doc = String(row.doc || "").toLocaleLowerCase("es");
+        row.score = row.matched.size * 3;
+        for (const term of searchTerms) if (text.includes(term)) row.score += 2;
+        if (alarmCodes.length && alarmCodes.every((code) => row.matched.has(code.toLocaleLowerCase("es")))) row.score += 1000;
+        if (manualHint && /manual[_\\s-]*rcs/i.test(doc)) row.score += 50;
+      }
+      let candidates = [...byPage.values()];
+      // Si se pregunta por un código, no permitir que páginas sin ese código
+      // entren en el contexto por coincidencias léxicas genéricas.
+      if (alarmCodes.length) candidates = candidates.filter((row) =>
+        alarmCodes.every((code) => row.matched.has(code.toLocaleLowerCase("es")))
+      );
+      const ranked = candidates.sort((a, b) =>
+        b.score - a.score || a.doc.localeCompare(b.doc) || a.pag - b.pag
+      ).slice(0, 5);
       if (ranked.length) {
         documentSearchStatus = `${ranked.length} fragmentos documentales recuperados`;
         documentContext = ranked.map((row, i) => {
-          const pageText = String(row.txt || "").replace(/\s+/g, " ").trim();
+          const pageText = String(row.txt || "").replace(/\\s+/g, " ").trim();
           const lowerText = pageText.toLocaleLowerCase("es");
-          // Prioriza códigos numéricos y términos largos para que el extracto
-          // incluya el punto que produjo la coincidencia, aunque esté al final.
-          const priorityTerms = [...searchTerms]
-            .sort((a, b) => Number(/\d/.test(b)) - Number(/\d/.test(a)) || b.length - a.length)
-            .slice(0, 5);
-          const windows = priorityTerms
-            .map((term) => {
-              const at = lowerText.indexOf(term.toLocaleLowerCase("es"));
-              return at < 0 ? null : { start: Math.max(0, at - 90), end: Math.min(pageText.length, at + 190) };
-            })
-            .filter((window): window is { start: number; end: number } => window !== null)
+          const priorityTerms = alarmCodes.length ? alarmCodes : searchTerms;
+          const windows = priorityTerms.map((term) => {
+            const at = lowerText.indexOf(term.toLocaleLowerCase("es"));
+            return at < 0 ? null : { start: Math.max(0, at - 120), end: Math.min(pageText.length, at + 260) };
+          }).filter((window): window is { start: number; end: number } => window !== null)
             .sort((a, b) => a.start - b.start);
-          const merged: { start: number; end: number }[] = [];
-          for (const window of windows) {
-            const last = merged[merged.length - 1];
-            if (last && window.start <= last.end) last.end = Math.max(last.end, window.end);
-            else merged.push({ ...window });
-          }
-          const excerpt = (merged.length
-            ? merged.map((window) => `${window.start > 0 ? "…" : ""}${pageText.slice(window.start, window.end)}${window.end < pageText.length ? "…" : ""}`).join(" | ")
+          const excerpt = (windows.length
+            ? windows.map((window) => `${window.start > 0 ? "…" : ""}${pageText.slice(window.start, window.end)}${window.end < pageText.length ? "…" : ""}`).join(" | ")
             : pageText.slice(0, 1400)).slice(0, 1400);
-          return `[FUENTE ${i + 1}] Documento: ${row.doc} | Página: ${row.pag} | Coincidencias: ${row.score}\nExtracto: ${excerpt}`;
-        }).join("\n\n");
+          return `[FUENTE ${i + 1}] Documento: ${row.doc} | Página: ${row.pag} | Puntuación: ${row.score} | Coincidencias: ${[...row.matched].join(", ")}\\nExtracto: ${excerpt}`;
+        }).join("\\n\\n");
+      } else if (alarmCodes.length) {
+        documentSearchStatus = `no se encontró coincidencia exacta para el código ${alarmCodes.join(", ")}`;
       }
     } catch (e) {
       console.error("Error en búsqueda documental del Agente Supervisor", e);
