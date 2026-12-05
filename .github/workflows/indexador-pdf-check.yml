@@ -22,3 +22,5 @@ jobs:
           deno-version: v2.x
       - name: Comprobar sintaxis y tipos
         run: deno check supabase/functions/agente-indexador-pdf/index.ts
+      - name: Probar extracción real de un PDF de una página
+        run: deno run --allow-read supabase/functions/agente-indexador-pdf/test_pdf_extraction.ts
