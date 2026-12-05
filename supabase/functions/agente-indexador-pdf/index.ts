@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
         .filter((item: any) => typeof item.str === "string")
         .map((item: any) => item.str)
         .join(" ")
-        .replace(/\s+/g, " ")
+        .replace(/\\s+/g, " ")
         .trim();
       if (!text) emptyPages.push(pageNumber);
       pages.push({ doc, pag: pageNumber, txt: text });
@@ -109,6 +109,7 @@ Deno.serve(async (req) => {
   const existingPages = new Set((existing || []).map((row: any) => Number(row.pag)));
   const missing = pages.filter((page) => !existingPages.has(page.pag));
   const confirmIndex = body?.confirm_index === true;
+  let submittedBatches = 0;
 
   if (confirmIndex) {
     for (let offset = 0; offset < missing.length; offset += BATCH_SIZE) {
@@ -119,9 +120,12 @@ Deno.serve(async (req) => {
         return json({
           error: "La escritura se detuvo; algunas tandas anteriores podrían haberse guardado",
           detail: error.message,
-          inserted_batches: Math.floor(offset / BATCH_SIZE),
+          submitted_batches: submittedBatches,
+          pages_submitted_before_error: submittedBatches * BATCH_SIZE,
+          writes_are_not_transactional: true,
         }, 500);
       }
+      submittedBatches++;
     }
   }
 
@@ -130,9 +134,10 @@ Deno.serve(async (req) => {
     total_pdf_pages: pdf.numPages,
     pages_already_indexed: existingPages.size,
     pages_missing_before_run: missing.length,
-    pages_written: confirmIndex ? missing.length : 0,
+    pages_submitted_to_upsert: confirmIndex ? missing.length : 0,
+    submitted_batches: submittedBatches,
     empty_text_pages: emptyPages,
     mode: confirmIndex ? "indexación confirmada" : "simulación; no se ha escrito nada",
-    note: "Las páginas sin texto extraíble se señalan para OCR. Este indexador no realiza OCR y no sustituye la revisión del contenido.",
+    note: "El número de páginas enviadas a upsert no garantiza cuántas filas nuevas se insertaron, porque se ignoran duplicados concurrentes. Las páginas sin texto extraíble se señalan para OCR; este indexador no realiza OCR ni sustituye la revisión del contenido.",
   });
 });
