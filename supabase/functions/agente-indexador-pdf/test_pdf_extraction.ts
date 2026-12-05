@@ -12,7 +12,13 @@ const pdf = await pdfjs.getDocument({
 if (pdf.numPages !== 1) throw new Error(`Se esperaba 1 página y llegaron ${pdf.numPages}`);
 const page = await pdf.getPage(1);
 const content = await page.getTextContent();
-const extracted = content.items.map((item: any) => item.str || "").join(" ");
+const extracted = content.items
+  .map((item: any) => (item.str || "") + (item.hasEOL ? "\n" : " "))
+  .join("")
+  .replace(/[ \t]+\n/g, "\n")
+  .replace(/\n{3,}/g, "\n\n")
+  .replace(/[ \t]{2,}/g, " ")
+  .trim();
 if (!extracted.includes("PBB TEST INDEXADOR RCS") ||
     !extracted.includes("Alarma 071 sensores neutrales")) {
   throw new Error(`Extracción incorrecta: ${extracted}`);
