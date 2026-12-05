@@ -18,6 +18,7 @@ const json = (body: unknown, status = 200) =>
 
 const MAX_PDF_BYTES = 30 * 1024 * 1024;
 const MAX_PAGES = 500;
+const MAX_EXTRACTED_TEXT_BYTES = 8 * 1024 * 1024;
 const BATCH_SIZE = 50;
 
 Deno.serve(async (req) => {
@@ -99,11 +100,21 @@ Deno.serve(async (req) => {
 
   const pages: Array<{ doc: string; pag: number; txt: string }> = [];
   const emptyPages: number[] = [];
+  const encoder = new TextEncoder();
+  let extractedTextBytes = 0;
   try {
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
       const page = await pdf.getPage(pageNumber);
       const textContent = await page.getTextContent();
       const text = normalizePdfTextItems(textContent.items as any[]);
+      extractedTextBytes += encoder.encode(text).byteLength;
+      if (extractedTextBytes > MAX_EXTRACTED_TEXT_BYTES) {
+        await pdf.destroy();
+        return json({
+          error: "El texto extraído supera el límite de seguridad de 8 MiB; no se ha escrito ninguna página",
+          max_extracted_text_bytes: MAX_EXTRACTED_TEXT_BYTES,
+        }, 413);
+      }
       if (!text) emptyPages.push(pageNumber);
       pages.push({ doc, pag: pageNumber, txt: text });
       page.cleanup();
@@ -146,6 +157,7 @@ Deno.serve(async (req) => {
   return json({
     document: doc,
     total_pdf_pages: pdf.numPages,
+    extracted_text_bytes: extractedTextBytes,
     pages_already_indexed: existingPages.size,
     pages_missing_before_run: missing.length,
     pages_submitted_to_upsert: confirmIndex ? missing.length : 0,
