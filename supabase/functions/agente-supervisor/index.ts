@@ -74,9 +74,9 @@ Deno.serve(async (req) => {
     "exacta","exacto","alarma","alarmas","rcs","consulta","dime","quiero","saber","cual","cuál"
   ]);
   const normalizedMessage = message.toLocaleLowerCase("es");
-  const alarmCodes = [...new Set(message.match(/(?<!\\d)\\d{3}(?!\\d)/g) || [])];
+  const alarmCodes = [...new Set(message.match(/(?<!\d)\d{3}(?!\d)/g) || [])];
   const searchTerms = [...new Set((normalizedMessage.match(/[a-z0-9áéíóúüñ_-]{3,}/g) || [])
-    .filter((term: string) => !stopWords.has(term) && !/^\\d{3}$/.test(term)))].slice(0, 6);
+    .filter((term: string) => !stopWords.has(term) && !/^\d{3}$/.test(term)))].slice(0, 6);
   let documentContext = "";
   let documentSearchStatus = "sin resultados documentales";
   if (alarmCodes.length || searchTerms.length) {
@@ -97,14 +97,14 @@ Deno.serve(async (req) => {
           byPage.set(key, current);
         }
       }
-      const manualHint = /manual\\s*rcs|rcs\\s*manual/i.test(message);
+      const manualHint = /manual\s*rcs|rcs\s*manual/i.test(message);
       for (const row of byPage.values()) {
         const text = String(row.txt || "").toLocaleLowerCase("es");
         const doc = String(row.doc || "").toLocaleLowerCase("es");
         row.score = row.matched.size * 3;
         for (const term of searchTerms) if (text.includes(term)) row.score += 2;
         if (alarmCodes.length && alarmCodes.every((code) => row.matched.has(code.toLocaleLowerCase("es")))) row.score += 1000;
-        if (manualHint && /manual[_\\s-]*rcs/i.test(doc)) row.score += 50;
+        if (manualHint && /manual[_\s-]*rcs/i.test(doc)) row.score += 50;
       }
       let candidates = [...byPage.values()];
       // Si se pregunta por un código, no permitir que páginas sin ese código
@@ -118,7 +118,7 @@ Deno.serve(async (req) => {
       if (ranked.length) {
         documentSearchStatus = `${ranked.length} fragmentos documentales recuperados`;
         documentContext = ranked.map((row, i) => {
-          const pageText = String(row.txt || "").replace(/\\s+/g, " ").trim();
+          const pageText = String(row.txt || "").replace(/\s+/g, " ").trim();
           const lowerText = pageText.toLocaleLowerCase("es");
           const priorityTerms = alarmCodes.length ? alarmCodes : searchTerms;
           const windows = priorityTerms.map((term) => {
@@ -129,8 +129,8 @@ Deno.serve(async (req) => {
           const excerpt = (windows.length
             ? windows.map((window) => `${window.start > 0 ? "…" : ""}${pageText.slice(window.start, window.end)}${window.end < pageText.length ? "…" : ""}`).join(" | ")
             : pageText.slice(0, 1400)).slice(0, 1400);
-          return `[FUENTE ${i + 1}] Documento: ${row.doc} | Página: ${row.pag} | Puntuación: ${row.score} | Coincidencias: ${[...row.matched].join(", ")}\\nExtracto: ${excerpt}`;
-        }).join("\\n\\n");
+          return `[FUENTE ${i + 1}] Documento: ${row.doc} | Página: ${row.pag} | Puntuación: ${row.score} | Coincidencias: ${[...row.matched].join(", ")}\nExtracto: ${excerpt}`;
+        }).join("\n\n");
       } else if (alarmCodes.length) {
         documentSearchStatus = `no se encontró coincidencia exacta para el código ${alarmCodes.join(", ")}`;
       }
