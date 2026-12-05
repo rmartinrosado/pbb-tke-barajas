@@ -3,6 +3,7 @@
 // Requiere confirm_index:true para persistir; por defecto ejecuta una simulación.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import * as pdfjs from "npm:pdfjs-dist@4.10.38/legacy/build/pdf.mjs";
+import { normalizePdfTextItems } from "./text-utils.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -102,14 +103,7 @@ Deno.serve(async (req) => {
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
       const page = await pdf.getPage(pageNumber);
       const textContent = await page.getTextContent();
-      const text = textContent.items
-        .filter((item: any) => typeof item.str === "string")
-        .map((item: any) => item.str + (item.hasEOL ? "\n" : " "))
-        .join("")
-        .replace(/[ \t]+\n/g, "\n")
-        .replace(/\n{3,}/g, "\n\n")
-        .replace(/[ \t]{2,}/g, " ")
-        .trim();
+      const text = normalizePdfTextItems(textContent.items as any[]);
       if (!text) emptyPages.push(pageNumber);
       pages.push({ doc, pag: pageNumber, txt: text });
       page.cleanup();
