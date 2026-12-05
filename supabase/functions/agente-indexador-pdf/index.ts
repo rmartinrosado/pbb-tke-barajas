@@ -75,16 +75,20 @@ Deno.serve(async (req) => {
   if (file.size > MAX_PDF_BYTES) return json({ error: "PDF superior al límite de 30 MB" }, 413);
 
   let pdf: any;
+  let loadingTask: ReturnType<typeof pdfjs.getDocument> | undefined;
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const task = pdfjs.getDocument({
+    loadingTask = pdfjs.getDocument({
       data: bytes,
       useSystemFonts: true,
       isEvalSupported: false,
       disableFontFace: true,
     });
-    pdf = await task.promise;
+    pdf = await loadingTask.promise;
   } catch (error) {
+    // PDF.js puede dejar recursos de carga activos si el parseo falla.
+    // Intenta cerrar la tarea antes de devolver el error al cliente.
+    try { await loadingTask?.destroy(); } catch { /* conserva el error original */ }
     return json({
       error: "No se pudo interpretar el PDF en este runtime",
       detail: String(error).slice(0, 500),
