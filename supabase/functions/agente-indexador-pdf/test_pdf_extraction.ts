@@ -20,3 +20,16 @@ if (!extracted.includes("PBB TEST INDEXADOR RCS") ||
 }
 await pdf.destroy();
 console.log("OK: PDF de prueba leído; página 1 y texto esperado extraídos.");
+
+// Un archivo que no es PDF debe rechazarse sin llegar a la fase de indexación.
+const invalidTask = pdfjs.getDocument({ data: new Uint8Array([0, 1, 2, 3, 4, 5]) });
+let invalidPdfRejected = false;
+try {
+  await invalidTask.promise;
+} catch {
+  invalidPdfRejected = true;
+} finally {
+  await invalidTask.destroy().catch(() => undefined);
+}
+if (!invalidPdfRejected) throw new Error("Un archivo corrupto/no PDF no fue rechazado.");
+console.log("OK: PDF corrupto rechazado por PDF.js.");
