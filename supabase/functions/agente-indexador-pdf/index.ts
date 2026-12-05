@@ -1,0 +1,138 @@
+// Indexador PDF independiente del Agente Supervisor PBB.
+// No se despliega automáticamente. Solo administradores pueden escribir en kb_paginas.
+// Requiere confirm_index:true para persistir; por defecto ejecuta una simulación.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import * as pdfjs from "npm:pdfjs-dist@4.10.38/legacy/build/pdf.mjs";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
+
+const MAX_PDF_BYTES = 30 * 1024 * 1024;
+const MAX_PAGES = 500;
+const BATCH_SIZE = 50;
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
+
+  const url = Deno.env.get("SUPABASE_URL");
+  const anon = Deno.env.get("SUPABASE_ANON_KEY");
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !anon || !service) return json({ error: "Faltan secretos de Supabase" }, 500);
+
+  const authorization = req.headers.get("Authorization") || "";
+  if (!authorization.startsWith("Bearer ")) return json({ error: "Sesión requerida" }, 401);
+  const userClient = createClient(url, anon, {
+    global: { headers: { Authorization: authorization } },
+  });
+  const { data: authData, error: authError } = await userClient.auth.getUser(authorization.slice(7));
+  if (authError || !authData?.user) return json({ error: "Sesión no válida" }, 401);
+
+  const admin = createClient(url, service);
+  const { data: profile, error: profileError } = await admin.from("perfiles")
+    .select("rol").eq("id", authData.user.id).maybeSingle();
+  if (profileError) return json({ error: "No se pudo validar el perfil" }, 403);
+  if (String(profile?.rol || "").toLowerCase() !== "admin")
+    return json({ error: "La indexación requiere rol admin" }, 403);
+
+  let body: any;
+  try { body = await req.json(); } catch { return json({ error: "JSON no válido" }, 400); }
+  const doc = String(body?.doc || "").trim();
+  if (!doc || doc.length > 1024 || doc.startsWith("/") || doc.includes("..") ||
+      !doc.toLowerCase().endsWith(".pdf")) {
+    return json({ error: "Indica la ruta exacta de un PDF del bucket planos" }, 400);
+  }
+
+  const { data: file, error: downloadError } = await admin.storage.from("planos").download(doc);
+  if (downloadError || !file) return json({ error: "No se pudo descargar el PDF del bucket planos" }, 404);
+  if (file.size > MAX_PDF_BYTES) return json({ error: "PDF superior al límite de 30 MB" }, 413);
+
+  let pdf: any;
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const task = pdfjs.getDocument({
+      data: bytes,
+      useSystemFonts: true,
+      isEvalSupported: false,
+      disableFontFace: true,
+    });
+    pdf = await task.promise;
+  } catch (error) {
+    return json({
+      error: "No se pudo interpretar el PDF en este runtime",
+      detail: String(error).slice(0, 500),
+      runtime_test_required: true,
+    }, 422);
+  }
+
+  if (!pdf.numPages || pdf.numPages > MAX_PAGES) {
+    await pdf.destroy();
+    return json({ error: `Número de páginas no admitido (máximo ${MAX_PAGES})` }, 413);
+  }
+
+  const pages: Array<{ doc: string; pag: number; txt: string }> = [];
+  const emptyPages: number[] = [];
+  try {
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+      const page = await pdf.getPage(pageNumber);
+      const textContent = await page.getTextContent();
+      const text = textContent.items
+        .filter((item: any) => typeof item.str === "string")
+        .map((item: any) => item.str)
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!text) emptyPages.push(pageNumber);
+      pages.push({ doc, pag: pageNumber, txt: text });
+      page.cleanup();
+    }
+  } catch (error) {
+    await pdf.destroy();
+    return json({
+      error: "Falló la extracción de texto; no se ha escrito ninguna página",
+      detail: String(error).slice(0, 500),
+    }, 422);
+  }
+  await pdf.destroy();
+
+  const { data: existing, error: existingError } = await admin.from("kb_paginas")
+    .select("pag").eq("doc", doc);
+  if (existingError) return json({ error: "No se pudo comprobar el índice existente" }, 500);
+  const existingPages = new Set((existing || []).map((row: any) => Number(row.pag)));
+  const missing = pages.filter((page) => !existingPages.has(page.pag));
+  const confirmIndex = body?.confirm_index === true;
+
+  if (confirmIndex) {
+    for (let offset = 0; offset < missing.length; offset += BATCH_SIZE) {
+      const batch = missing.slice(offset, offset + BATCH_SIZE);
+      const { error } = await admin.from("kb_paginas")
+        .upsert(batch, { onConflict: "doc,pag", ignoreDuplicates: true });
+      if (error) {
+        return json({
+          error: "La escritura se detuvo; algunas tandas anteriores podrían haberse guardado",
+          detail: error.message,
+          inserted_batches: Math.floor(offset / BATCH_SIZE),
+        }, 500);
+      }
+    }
+  }
+
+  return json({
+    document: doc,
+    total_pdf_pages: pdf.numPages,
+    pages_already_indexed: existingPages.size,
+    pages_missing_before_run: missing.length,
+    pages_written: confirmIndex ? missing.length : 0,
+    empty_text_pages: emptyPages,
+    mode: confirmIndex ? "indexación confirmada" : "simulación; no se ha escrito nada",
+    note: "Las páginas sin texto extraíble se señalan para OCR. Este indexador no realiza OCR y no sustituye la revisión del contenido.",
+  });
+});
