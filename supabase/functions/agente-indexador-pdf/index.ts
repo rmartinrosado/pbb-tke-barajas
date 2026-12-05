@@ -135,7 +135,10 @@ Deno.serve(async (req) => {
     .select("pag").eq("doc", doc);
   if (existingError) return json({ error: "No se pudo comprobar el índice existente" }, 500);
   const existingPages = new Set((existing || []).map((row: any) => Number(row.pag)));
-  const missing = pages.filter((page) => !existingPages.has(page.pag));
+  // No insertar páginas sin texto: una fila vacía bloquearía una futura
+  // reindexación con OCR por la restricción única (doc, pag).
+  const indexablePages = pages.filter((page) => page.txt.trim().length > 0);
+  const missing = indexablePages.filter((page) => !existingPages.has(page.pag));
   const confirmIndex = body?.confirm_index === true;
   let submittedBatches = 0;
 
@@ -166,7 +169,8 @@ Deno.serve(async (req) => {
     pages_submitted_to_upsert: confirmIndex ? missing.length : 0,
     submitted_batches: submittedBatches,
     empty_text_pages: emptyPages,
+    pages_excluded_empty_text: emptyPages.length,
     mode: confirmIndex ? "indexación confirmada" : "simulación; no se ha escrito nada",
-    note: "El número de páginas enviadas a upsert no garantiza cuántas filas nuevas se insertaron, porque se ignoran duplicados concurrentes. Las páginas sin texto extraíble se señalan para OCR; este indexador no realiza OCR ni sustituye la revisión del contenido.",
+    note: "El número de páginas enviadas a upsert no garantiza cuántas filas nuevas se insertaron, porque se ignoran duplicados concurrentes. Las páginas sin texto extraíble se excluyen de la escritura y se señalan para OCR; este indexador no realiza OCR ni sustituye la revisión del contenido.",
   });
 });
