@@ -39,6 +39,7 @@
     }
     form.addEventListener("submit",async e=>{
       e.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;
+      input.blur();
       input.value="";add(message,"user");send.disabled=true;send.textContent="…";
       const wait=add("Analizando…","assistant");
       try{
@@ -48,7 +49,7 @@
         threadId=data.thread_id;wait.textContent=data.answer||"Sin respuesta";
       }catch(err){
         wait.textContent="Error del agente: "+await readableError(err);
-      }finally{send.disabled=false;send.textContent="Enviar";input.focus();}
+      }finally{send.disabled=false;send.textContent="Enviar";}
     });
   }
   async function boot(){
