@@ -4,6 +4,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import * as pdfjs from "npm:pdfjs-dist@4.10.38/legacy/build/pdf.mjs";
 import { normalizePdfTextItems } from "./text-utils.ts";
+import { validateDocumentPath, validateDeclaredPdfSize } from "./validation-utils.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -47,11 +48,9 @@ Deno.serve(async (req) => {
 
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "JSON no válido" }, 400); }
-  const doc = String(body?.doc || "").trim();
-  if (!doc || doc.length > 1024 || doc.startsWith("/") || doc.includes("..") ||
-      !doc.toLowerCase().endsWith(".pdf")) {
-    return json({ error: "Indica la ruta exacta de un PDF del bucket planos" }, 400);
-  }
+  const doc = typeof body?.doc === "string" ? body.doc.trim() : "";
+  const pathError = validateDocumentPath(body?.doc);
+  if (pathError) return json({ error: pathError }, 400);
 
   // Comprueba los metadatos antes de descargar el binario para que el límite
   // de tamaño proteja también la memoria y el ancho de banda de la función.
@@ -65,11 +64,11 @@ Deno.serve(async (req) => {
     item.name === filename && item.metadata?.size !== undefined
   );
   if (!objectMeta) return json({ error: "No se encontró el PDF exacto en el bucket planos" }, 404);
-  const declaredSize = Number(objectMeta.metadata.size);
-  if (!Number.isFinite(declaredSize) || declaredSize <= 0)
-    return json({ error: "Los metadatos del PDF no contienen un tamaño válido" }, 422);
-  if (declaredSize > MAX_PDF_BYTES)
-    return json({ error: "PDF superior al límite de 30 MB" }, 413);
+  const sizeError = validateDeclaredPdfSize(objectMeta.metadata.size, MAX_PDF_BYTES);
+  if (sizeError) {
+    const tooLarge = Number(objectMeta.metadata.size) > MAX_PDF_BYTES;
+    return json({ error: sizeError }, tooLarge ? 413 : 422);
+  }
 
   const { data: file, error: downloadError } = await admin.storage.from("planos").download(doc);
   if (downloadError || !file) return json({ error: "No se pudo descargar el PDF del bucket planos" }, 404);
