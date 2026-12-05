@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
   if (historyError) return json({ error: "No se pudo recuperar el historial" }, 500);
 
   const contents = (history || []).map((m: any) => ({ role: m.rol === "assistant" ? "model" : "user", parts: [{ text: String(m.contenido).slice(0, 12000) }] }));
-  const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(geminiKey);
+  const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(geminiKey);
   const ai = await fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
