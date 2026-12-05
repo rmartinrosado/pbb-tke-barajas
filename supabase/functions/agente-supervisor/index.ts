@@ -92,9 +92,32 @@ Deno.serve(async (req) => {
         .slice(0, 5);
       if (ranked.length) {
         documentSearchStatus = `${ranked.length} fragmentos documentales recuperados`;
-        documentContext = ranked.map((row, i) =>
-          `[FUENTE ${i + 1}] Documento: ${row.doc} | Página: ${row.pag} | Coincidencias: ${row.score}\nExtracto: ${String(row.txt || "").replace(/\s+/g, " ").trim().slice(0, 1400)}`
-        ).join("\n\n");
+        documentContext = ranked.map((row, i) => {
+          const pageText = String(row.txt || "").replace(/\s+/g, " ").trim();
+          const lowerText = pageText.toLocaleLowerCase("es");
+          // Prioriza códigos numéricos y términos largos para que el extracto
+          // incluya el punto que produjo la coincidencia, aunque esté al final.
+          const priorityTerms = [...searchTerms]
+            .sort((a, b) => Number(/\d/.test(b)) - Number(/\d/.test(a)) || b.length - a.length)
+            .slice(0, 5);
+          const windows = priorityTerms
+            .map((term) => {
+              const at = lowerText.indexOf(term.toLocaleLowerCase("es"));
+              return at < 0 ? null : { start: Math.max(0, at - 90), end: Math.min(pageText.length, at + 190) };
+            })
+            .filter((window): window is { start: number; end: number } => window !== null)
+            .sort((a, b) => a.start - b.start);
+          const merged: { start: number; end: number }[] = [];
+          for (const window of windows) {
+            const last = merged[merged.length - 1];
+            if (last && window.start <= last.end) last.end = Math.max(last.end, window.end);
+            else merged.push({ ...window });
+          }
+          const excerpt = (merged.length
+            ? merged.map((window) => `${window.start > 0 ? "…" : ""}${pageText.slice(window.start, window.end)}${window.end < pageText.length ? "…" : ""}`).join(" | ")
+            : pageText.slice(0, 1400)).slice(0, 1400);
+          return `[FUENTE ${i + 1}] Documento: ${row.doc} | Página: ${row.pag} | Coincidencias: ${row.score}\nExtracto: ${excerpt}`;
+        }).join("\n\n");
       }
     } catch (e) {
       console.error("Error en búsqueda documental del Agente Supervisor", e);
