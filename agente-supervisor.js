@@ -3,7 +3,7 @@
   if (window.__pbbAgenteLoaded) return;
   window.__pbbAgenteLoaded = true;
   const css = `
-  #pbb-agent-launch{position:fixed;right:16px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:9998;border:0;border-radius:28px;padding:12px 16px;background:linear-gradient(120deg,#7a12b5,#f0700a);color:#fff;font-weight:700;box-shadow:0 4px 18px #0005}
+  #pbb-agent-launch{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:9998;border:0;border-radius:28px;padding:12px 16px;background:linear-gradient(120deg,#7a12b5,#f0700a);color:#fff;font-weight:700;box-shadow:0 4px 18px #0005}
   #pbb-agent-panel{position:fixed;left:10px;right:10px;top:var(--pbb-vtop, 8px);height:calc(var(--pbb-vh, 100dvh) - 16px);max-height:none;z-index:9999;background:var(--card,#fff);color:var(--tx,#222);border:1px solid var(--bd,#ccc);border-radius:16px;box-shadow:0 8px 32px #0006;display:none;flex-direction:column;overflow:hidden;min-height:0}
   #pbb-agent-panel.open{display:flex}
   #pbb-agent-head{padding:12px;flex:none;background:linear-gradient(110deg,#7a12b5,#f0700a);color:white;display:flex;justify-content:space-between;align-items:center;font-weight:700}
