@@ -26,3 +26,6 @@ jobs:
         run: deno run --allow-read supabase/functions/agente-indexador-pdf/test_pdf_extraction.ts
       - name: Probar normalización de texto y páginas vacías
         run: deno run supabase/functions/agente-indexador-pdf/test_text_utils.ts
+
+      - name: Probar validación de rutas y tamaño declarado
+        run: deno run supabase/functions/agente-indexador-pdf/test_validation_utils.ts
