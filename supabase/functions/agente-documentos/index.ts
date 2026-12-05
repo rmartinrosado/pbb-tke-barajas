@@ -57,21 +57,16 @@ Deno.serve(async (req) => {
   const ranked = [...byPage.values()].sort((a, b) => b.score - a.score || a.doc.localeCompare(b.doc) || a.pag - b.pag).slice(0, 8);
 
   const results = await Promise.all(ranked.map(async (row) => {
-    // Los nombres almacenados llevan un prefijo temporal; se exige sufijo exacto.
-    const { data: objects, error: objectError } = await admin.storage.from("planos")
-      .list("", { search: row.doc, limit: 100 });
+    // kb_paginas.doc coincide exactamente con storage.objects.name (verificado en inventario).
     let signedUrl: string | null = null;
     let originalStatus = "no localizado en almacenamiento";
-    if (!objectError && objects) {
-      const matches = objects.filter((item: any) => item.name === row.doc || item.name.endsWith("_" + row.doc));
-      if (matches.length === 1) {
-        const { data: signed, error: signedError } = await admin.storage.from("planos")
-          .createSignedUrl(matches[0].name, 300);
-        if (!signedError && signed?.signedUrl) {
-          signedUrl = signed.signedUrl;
-          originalStatus = "enlace temporal válido durante 5 minutos";
-        } else originalStatus = "error generando enlace temporal";
-      } else if (matches.length > 1) originalStatus = "hay varios originales coincidentes; requiere resolver duplicidad";
+    const { data: signed, error: signedError } = await admin.storage.from("planos")
+      .createSignedUrl(row.doc, 300);
+    if (!signedError && signed?.signedUrl) {
+      signedUrl = signed.signedUrl;
+      originalStatus = "enlace temporal válido durante 5 minutos";
+    } else if (signedError) {
+      originalStatus = "no se pudo generar el enlace temporal";
     }
     const clean = String(row.txt || "").replace(/\s+/g, " ").trim();
     return {
