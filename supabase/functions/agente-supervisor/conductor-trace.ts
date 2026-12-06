@@ -18,7 +18,7 @@ export function parseConductorQuery(input: string): ConductorQuery | null {
 
   const number = labelledNumber?.[1] || (paired ? (paired[1].match(/^\d+$/) ? paired[1] : paired[2]) : null);
   if (!number) return null;
-  const colorLabelPresent = /\\b(?:COLOR|COLOUR)\\b/.test(text);
+  const colorLabelPresent = /\b(?:COLOR|COLOUR)\b/.test(text);
   if (colorLabelPresent && !explicitColor) return { number, color: null, invalidColor: true };
 
   let color = explicitColor?.[1] || null;
