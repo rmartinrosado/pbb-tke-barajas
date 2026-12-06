@@ -445,25 +445,6 @@ Deno.serve(async (req) => {
         exactPass.push(...conductorPass);
       }
     }
-    // Recuperación literal de referencias cruzadas de hoja/zona (p. ej. 70.30:B).");
-        const numberPattern = new RegExp("(^|[^0-9])" + escapedNumber + "([^0-9]|$)");
-        const colorPattern = conductorColor
-          ? new RegExp("(?:\\b" + conductorColor + "\\s+" + escapedNumber + "\\b|\\b" + escapedNumber + "\\s+" + conductorColor + "\\b|\\b" + escapedNumber + "\\s*\\(\\s*" + conductorColor + "\\s*\\))", "i")
-          : numberPattern;
-        const hits = (candidateRows || []).filter((row: any) => {
-          const content = String(row.contenido || "");
-          return numberPattern.test(content) && colorPattern.test(content);
-        });
-        conductorPass = hits.map((row: any) => ({
-          fragmento_id: row.id, ...row,
-          ...(generalDocs || []).find((doc: any) => doc.id === row.documento_id),
-          puntuacion: 1.2,
-          trazabilidad_conductor_literal: true,
-          conductor_consultado: conductorTraceLabel,
-        }));
-        exactPass.push(...conductorPass);
-      }
-    }
     // Recuperación literal de referencias cruzadas de hoja/zona (p. ej. 70.30:B).
     // No depender de similitud semántica para una referencia que debe coincidir exactamente.
     const requestedCrossRefs = [...new Set(message.toUpperCase().match(/\b\d{1,3}\.\d{1,2}:[A-E]\b/g) || [])];
