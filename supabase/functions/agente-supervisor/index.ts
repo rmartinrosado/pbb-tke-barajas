@@ -50,7 +50,10 @@ async function embedText(text: string, taskType: "RETRIEVAL_DOCUMENT" | "RETRIEV
       });
       const data = await response.json().catch(() => ({}));
       const values = data?.embedding?.values;
-      if (response.ok && Array.isArray(values) && values.length === 768) return values;
+      if (response.ok && Array.isArray(values) && values.length === 768) {
+        const norm = Math.sqrt(values.reduce((sum: number, value: number) => sum + value * value, 0));
+        if (norm > 0) return values.map((value: number) => value / norm);
+      }
       last = data?.error?.message || `Gemini embeddings HTTP ${response.status}`;
       if (response.status !== 429 && response.status < 500) break;
     } catch (error) {
