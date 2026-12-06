@@ -271,6 +271,12 @@ Deno.serve(async (req) => {
   let evidence = "";
   let retrievalWarning = "";
   try {
+    const { count: indexedCount, error: countError } = await admin.from("pbb_documentos")
+      .select("id", { count: "exact", head: true }).in("estado_indexacion", ["indexado", "parcial"]);
+    if (countError) throw new Error(countError.message);
+    if (!indexedCount) {
+      retrievalWarning = "La base documental todavía no contiene PDF indexados. Un administrador debe ejecutar Documentos → Indexar pendientes.";
+    } else {
     const queryVector = await embedText(message, "RETRIEVAL_QUERY", geminiKey);
     const { data: matches, error: searchError } = await admin.rpc("buscar_fragmentos_pbb", {
       query_embedding: JSON.stringify(queryVector),
@@ -305,6 +311,7 @@ Deno.serve(async (req) => {
       }).join("\n\n");
     } else {
       retrievalWarning = "La búsqueda documental se ha ejecutado, pero no ha recuperado fragmentos relevantes del índice actual.";
+    }
     }
   } catch (error) {
     retrievalWarning = "La búsqueda documental no ha podido completarse: " + String((error as Error)?.message || error);
