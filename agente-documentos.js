@@ -168,6 +168,7 @@
     running = true;
     const button = document.getElementById("pbb-rag-run");
     button.disabled = true;
+    document.getElementById("pbb-rag-test").disabled = true;
     let pending = sourceFiles.filter((file) => file.indexed?.estado_indexacion !== "indexado");
     if (!pending.length) pending = sourceFiles;
     if (limit > 0) pending = pending.slice(0, limit);
@@ -198,6 +199,7 @@
     } finally {
       running = false;
       button.disabled = false;
+      document.getElementById("pbb-rag-test").disabled = false;
       }
   }
 
