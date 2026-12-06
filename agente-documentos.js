@@ -221,12 +221,32 @@
       const { data: userData } = await sb.auth.getUser();
       const userId = userData?.user?.id;
       if (!userId) return;
-      const { data: profile } = await sb.from("perfiles").select("rol").eq("id", userId).maybeSingle();
-      if (String(profile?.rol || "").toLowerCase() !== "admin") return;
+      const { data: profile, error: profileError } = await sb.from("perfiles").select("rol").eq("id", userId).maybeSingle();
+      if (profileError) {
+        console.warn("No se pudo comprobar el rol para mostrar Documentos", profileError);
+        return;
+      }
+      if (String(profile?.rol || "").trim().toLowerCase() !== "admin") {
+        console.info("Documentos oculto: el rol de perfiles.rol no es admin", profile?.rol);
+        return;
+      }
+      // El panel del agente se crea al pulsar su botón flotante. No limitar la búsqueda
+      // a los primeros 30 segundos: el administrador puede abrirlo más tarde.
+      if (await attachButton()) return;
+      const observer = new MutationObserver(async () => {
+        if (await attachButton()) observer.disconnect();
+      });
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+      // Reintento de respaldo por si el panel se inserta en una actualización no observada.
       const timer = setInterval(async () => {
-        if (await attachButton()) clearInterval(timer);
-      }, 400);
-      setTimeout(() => clearInterval(timer), 30000);
+        if (await attachButton()) { clearInterval(timer); observer.disconnect(); }
+      }, 1000);
+      sb.auth.onAuthStateChange((_event, session) => {
+        if (!session) {
+          clearInterval(timer);
+          observer.disconnect();
+        }
+      });
       sb.auth.onAuthStateChange((_event, session) => {
         if (!session) {
           document.getElementById("pbb-rag-open")?.remove();
