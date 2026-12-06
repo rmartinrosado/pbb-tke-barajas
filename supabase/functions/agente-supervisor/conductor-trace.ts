@@ -39,5 +39,6 @@ export function matchesConductorOccurrence(content: string, number: string, colo
   const c = escapeRegex(color.toUpperCase());
   const forward = new RegExp(`\\b${n}\\b(?:\\s*[,;:]?\\s*(?:COLOR\\s*)?|\\s*\\(\\s*)\\b${c}\\b`);
   const reverse = new RegExp(`\\b${c}\\b\\s+${n}\\b`);
-  return forward.test(text) || reverse.test(text);
+  const descriptive = new RegExp(`\\b${n}\\b\\s*(?:,?\\s*(?:Y\\s*)?COLOR\\s+(?:ROJO\\s*)?\\(?${c}\\)?|\\s*\\(\\s*${c}\\s*\\))`);
+  return forward.test(text) || reverse.test(text) || descriptive.test(text);
 }
