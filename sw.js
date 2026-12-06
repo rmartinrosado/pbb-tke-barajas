@@ -5,7 +5,7 @@
      Al guardar un ?v= nuevo se borran las copias anteriores de ese mismo archivo.
    · Imágenes/iconos → caché y refresco en segundo plano. Supabase (API, storage, funciones) no pasa por aquí.
    Además: notificaciones push. */
-const C="pbb-tke-v1063"; /* v1063: caché nueva → al activarse se borra TODO lo guardado por versiones anteriores */ /* v1051: misma caché (los scripts ya guardados siguen valiendo) */ /* v537: caché nueva → se borra la copia de «index.html» que en realidad era el simulador */
+const C="pbb-tke-v1064"; /* v1064: caché nueva → al activarse se borra TODO lo guardado por versiones anteriores */ /* v1051: misma caché (los scripts ya guardados siguen valiendo) */ /* v537: caché nueva → se borra la copia de «index.html» que en realidad era el simulador */
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==C&&k!=="pbb-th").map(k=>caches.delete(k)));await self.clients.claim()})()));
 /* v656: sin red y sin copia guardada, en vez de una pantalla en blanco (Response.error) se muestra un aviso con «Reintentar» */
@@ -35,7 +35,7 @@ self.addEventListener("fetch", e => {
     const vDe=t=>{const m=/window\.__APPV=(\d+)/.exec(t||"");return m?m[1]:""};
     const guarda=async(c,r)=>{if(r&&r.ok&&r.type!=="opaqueredirect"){const t=await r.clone().text();await c.put("./index.html",new Response(t,{headers:{"Content-Type":"text/html; charset=utf-8"}}));await c.put("./__iv",new Response(vDe(t)))}return r};
     if(q.mode!=="navigate"){e.respondWith((async()=>{const c=await caches.open(C);const u2=q.url+(q.url.includes("?")?"&":"?")+"t="+Date.now();const r=await fetch(u2,{cache:"no-store",credentials:"same-origin"});await guarda(c,r.clone());return r})());return}
-    /* v1063: RED PRIMERO. Antes se abría al momento con el index.html guardado, que podía ser de una versión anterior
+    /* v1064: RED PRIMERO. Antes se abría al momento con el index.html guardado, que podía ser de una versión anterior
        (pantallazos antiguos al arrancar). Ahora se pide siempre el publicado; la copia guardada solo se usa sin cobertura
        o si la red tarda más de 4 s (y en ese caso la comprobación de version.json de la página recarga a la última). */
     e.respondWith((async()=>{const c=await caches.open(C);
