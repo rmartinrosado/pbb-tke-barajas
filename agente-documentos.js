@@ -144,7 +144,7 @@
       const folio = localIndex >= 0 && /^\d{1,3}$/.test(items[localIndex + 1] || "") ? items[localIndex + 1] : null;
       const text = items.join(" ").replace(/\s+/g, " ").trim();
       batch.push({ pagina_pdf: pageNo, folio, text });
-      if (batch.length >= 3 || pageNo === pdf.numPages) {
+      if (batch.length >= 1 || pageNo === pdf.numPages) {
         const result = await invoke({ action: "index_pages", document_id: docId, pages: batch.splice(0, batch.length) });
         sent += result.pages_received || 0;
       }
