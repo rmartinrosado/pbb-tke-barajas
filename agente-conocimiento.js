@@ -1,0 +1,105 @@
+/* ===== v1175 (06/12/2026): FUENTE VERIFICADA DE LA PWA PARA EL AGENTE SUPERVISOR PBB =====
+   Construye, con los datos que ya usa la app, los registros de la tabla Supabase `pbb_conocimiento`:
+   · regla       → criterios y correcciones confirmados en campo por TKE Barajas (prioridad máxima)
+   · senal       → cada entrada / salida del PLC con su recorrido borna a borna (cableado.js + rev. J + correcciones)
+   · bornero     → cada regletero con sus bornas (borneros-st.js, incluida la numeración de campo)
+   · componente  → código y nombre de cada componente (nombres.js + catálogo Componentes de campo)
+   · alarma      → alarmas / advertencias / eventos del PLC (manual RCS / Magelis) con su grupo (qué es · qué hacer)
+   · revision    → revisiones en campo PENDIENTES de confirmar (docs/revisiones-campo.json)
+   El agente consulta esta fuente ANTES que el OCR de los PDF.
+   Sincronización: un ADMIN la sube sola cuando cambia la versión de la app (o con el botón del panel «Documentos»).
+   En Node se usa igual: tools/agente/conocimiento.js genera el SQL inicial con esta misma función. ===== */
+(function(G){"use strict";
+const REGLAS=[
+ // ---- límites, finales de carrera y frenos
+ ["FC-LIMITE","Final de carrera de seguridad ≠ límite de trabajo",
+  "Una cosa es LÍMITE DE TRABAJO activado (tope programado o de ajuste: sensor / inductivo en un módulo de entradas digitales VERDE, p. ej. E-A2, E-A3, P-A6; el PLC corta solo ese sentido, no caen los contactores) y otra FC LÍMITE activado o FRENO activado (final de carrera de SEGURIDAD pisado por sobrecarrera: módulo safety AMARILLO E-A8/E-A9/E-A10, abre la línea de seguridades, caen E-K0 / E-K0.1 y para todo). Presentar exactamente lo que dice el aviso. Si solo dice «límite» va primero el límite de trabajo (verde). Un límite de trabajo (p. ej. extensión) no activa ningún FC: sin puente en E-A8.",["E-A8","E-A2","E-A3","P-A6","E-K0","E-K0.1"]],
+ ["FRENO","«Freno» = final de carrera activado",
+  "«Freno» en un aviso es un final de carrera activado. «Freno de seguridad cabina activado» (alarma 009) = FC del freno del GIRO DE CABINA: IT-S3 (CABIZ) → P-A6 2.4 izquierdo e IT-S3 (CABDE) → P-A6 3.1 derecho (folio 87). «Límite izquierdo / derecho de cabina» (246 / 247) es una ADVERTENCIA (límite de trabajo). Si el aviso es de cabina es giro de cabina: nada de inclinación ni extensión. IT-S3 se nombra solo «Final de carrera (FC)».",["IT-S3","P-A6","AL:009","AL:246","AL:247"]],
+ ["LIM-GIRO-TRASL","Límite de giro de traslación izquierda / derecha · inductivos H-B3 / H-B4",
+  "Inductivos PNP H-B3 (izquierda) y H-B4 (derecha) → E-A3 7.1 (IN13) y 8.1 (IN14), LED ● en servicio; al llegar al límite la entrada se APAGA. Procedimiento validado (PBB 542, OT 611305): para liberar es PUENTE 7.2 → 7.1 (8.2 → 8.1 derecha) en el módulo verde, no soltar hilo. Reparación: ajustar el inductivo a la almena a 1-4 mm (medida de campo 2 mm), quitar el puente y dejar la .2 libre.",["H-B3","H-B4","E-A3","H-X51"]],
+ ["ALMENA","Almena del giro de ruedas",
+  "13 pestañas / huecos, 14° por pestaña; 4 inductivos en el mismo soporte (contaje H-B1 / H-B2 y límites H-B3 / H-B4); un único FC de límite para derecha e izquierda (FC de traslación E-A8 IN05S 5.1 · UT1 5.2, H-S1) que actúa en los extremos por un resalte. Medidas de campo: 100 mm entre columnas de inductivos, pestaña 35 mm, hueco 35 mm, resalte 70 mm, inductivo–almena 2 mm. Si no cuenta bien el giro o la Magelis no presenta los grados: inductivos de contaje H-B1 / H-B2.",["H-B1","H-B2","H-B3","H-B4","H-S1","E-A8"]],
+ ["BORNAS-.2","Bornas .2 con hilo en el armario E (comprobado en campo 25/11/2026)",
+  "E-A1: 1.2, 2.2, 4.2, 5.2, 7.2 y 8.2. E-A2, E-A3 y E-A4: ninguna. E-A8: 2.2 a 8.2 (1.2 libre). E-A9: 1.2, 3.2 y 4.2. E-A10: 1.2, 2.2, 5.2, 6.2, 7.2 y 8.2. El resto de .2 de esos módulos, sin hilo.",["E-A1","E-A2","E-A3","E-A4","E-A8","E-A9","E-A10"]],
+ ["PUENTES","Puentes provisionales (procedimiento de la PWA)",
+  "Con un elemento de seguridad activado la PWA presenta el puente provisional con hilo en la entrada / salida del módulo PLC del elemento SOLO para trasladar la PBB a zona segura, en MANUAL y con un compañero vigilando, con etiqueta (nº OT y hora), y nunca se cierra la OT con puentes. Nunca se puentean E-A6 → E-K0 / E-K0.1 ni las setas de emergencia. El agente puede indicar que existe ese procedimiento y sus condiciones, pero no ordenarlo.",["E-A6","E-K0","E-K0.1"]],
+ ["PORTON-C-S9","Sensor del portón C-S9",
+  "C-S9 → E-A8 1.1 (hilo 377, desde P-X92.2:2 por EP-W4 · 2 y E-X68.1:2). Comprobado en campo (01/12/2026): soltando el hilo 377 de 1.1 y con puente 1.1 ↔ 1.2 (UT) se quita la alarma y el LED se enciende. Traslación hacia atrás con AAA y HZ conectados al avión: BAJAR PORTÓN de cabina y, si hace falta, anular C-S9 así.",["C-S9","E-A8","P-X92.2","E-X68.1","H:377","AL:242"]],
+ // ---- capota / dosel
+ ["CAPOTA","Capota / dosel (son lo mismo)",
+  "FC de capota: C-S15 IZQUIERDA → C-X51:20 → E-X57:20 (hilo 273) → E-A2 6.4 (mód. 3 LED 4); C-S16 DERECHA → C-X51:21 → E-X57:21 (hilo 274) → E-A2 7.1 (mód. 4 LED 1); contacto NC 11-12, folio 59, +24 V común hilo 189 en C-X51:1; ● = capota echada. NO EXISTE C-S4. Motores C-M4 (izq.) y C-M4.1 (dcha.): mismo repuesto, montados en espejo (giran en sentido contrario); la cinta va sujeta a cada esquina y se enrolla en una polea en el piñón; al sustituir un motor se ajustan sus finales de carrera de giro de plegado y desplegado para que corten el motor y los dos lados queden sincronizados. Inversores E-K41/42 (izq.) y E-K43/44 (dcha.); salidas E-A1 4.2 / 4.3 desplegar y 3.3 / 3.4 recoger; pulsadores CP-S7 desplegar (P-A4 3.4) y CP-S8 recoger (P-A4 4.4); guardamotores E-Q4 / E-Q4.1 → E-A0 2.4. Una avería de capota NO lleva FC de seguridad, ni de traslación, extensión, rotonda o inclinación, ni puentes ni bypass: la PBB sigue operativa. Primera actuación: si la cinta está rota, reparar; si no, plegar a mano el lado que falla y comprobar con autonivelación (los dos lados deben desplegar y plegar juntos).",["C-S15","C-S16","C-M4","C-M4.1","E-K41","E-K42","E-K43","E-K44","E-A2","E-A1","E-Q4","E-Q4.1","CP-S7","CP-S8","C-X51","E-X57","H:273","H:274"]],
+ // ---- bordes, bumpers, antiatrapamiento
+ ["BUMPERS","Tres tipos de «bumper»",
+  "«Bumper de traslación» (alarma 010) = bordes de seguridad de ruedas T-B5 (delantero) y T-B6 (trasero) EN SERIE, por el relé E-U5 → E-A8 2.1; recorrido E-U5 Z1/Z2 → E-X55:21/22 → H-X51:21/22 → H-W18 → CAJA BORDE 1/2 (caja de paso junto al motor de la rueda derecha) → CON-ELEV → bordes. Bordes resistivos: se miden en Ω sin tensión. «Bumper del ala» (alarma 015) son los bordes / bandas que protegen la cabina contra el fuselaje, NO el radar de ala. Los bumpers de cabina y de brazo van en 2 grupos (2 de cabina y 2 de brazo); el puente en el bornero del pupitre P-X92.1 sirve para saber cuál falla (1ª opción el puente en el PLC).",["T-B5","T-B6","E-U5","CAJA BORDE","CON-ELEV","H-X51","E-X55","P-X92.1","AL:010","AL:015"]],
+ ["ANTIATRAP","Antiatrapamiento de túnel interior / medio",
+  "«Antiatrapamiento izquierdo / derecho de túnel interior activado» = ha entrado el FC del túnel. Causas: 1) inductivos de límite de trabajo de extensión-retracción desajustados o averiados (la principal); 2) barra pulsada; 3) el antiatrapamiento golpea la caja del AAC. Solución validada (PBB 546, OT 600520): adelantar el soporte guía de inductivos del lateral izquierdo del túnel A exterior para que no golpee el cajón del AAC. Prueba: EXT y RET el recorrido de trabajo comprobando que la Magelis marca el límite.",["AL:017","AL:018","AL:019","AL:020"]],
+ // ---- radar, HZ, AAA, alarmas
+ ["RADAR-ALA","Radar de ala (láser detector de ala)",
+  "Está en la cabina, zona derecha; evita la aproximación al ala del avión. Al detectar ala la PAS se para con ese aviso y la actuación es salir con traslación a zona segura. «Láser» con extensión / retracción / medida es el láser de medida ET-B9 (SICK DL50), no el radar de ala.",["ET-B9","AL:268","AL:348"]],
+ ["HZ-400","Manguera de 400 Hz (PDS 400)",
+  "Con el conector PDS 400 insertado en el avión el IN del armario AO no opera (seguridad, no avería): se recoge SOLO con el botón IN del conector y desbloqueo de PAS con el selector del AO. Desconectado, se recoge con el botón IN del conector; a 4 m del final se termina desde el AO. Con la manguera extendida la PBB se bloquea y no traslada: terminar de enrollar desde el AO; si no, señales de bloqueo en el módulo P-A5 del pupitre. En las OT HZ nada de capota.",["P-A5","AL:263","AL:272"]],
+ ["BLOQUEO-EQUIPO","Bloqueo por equipo (carro A/A, máquina A/A, 400 Hz…)",
+  "Primera opción: cerrar el carro / actuar en el equipo; segunda: desbloqueo por el módulo PLC correspondiente. «Carrito aire abierto · PAS bloqueada» es bloqueo por carro de aire, no por portón. AAA: cerrar la puerta del carro y ajustar el FC del carro + cierre de puerta; con la máquina ADX sin alimentación, rearmar DIF zona de mando y zona de fuerza.",[]],
+ ["ALARMAS","Lectura de alarmas de la Magelis",
+  "La alarma de FALLO es la prioritaria: indica la avería presente. «Máquina off / ON» (307 / 308) se refiere a la PBB, no a la máquina de aire ADX. «Fallo sensor sirena» (138) es la sirena de CABINA C-H41, no la del tren de ruedas ET-H1. La Magelis suele indicar «LÍNEA DE SEGURIDAD ACTIVADA» y en el estado de alarmas aparece el elemento.",["C-H41","ET-H1","AL:138","AL:307","AL:308"]],
+ // ---- alimentación 24 V y numeración de campo
+ ["24VDC","Alimentación 24 VDC (esquema rev. J, folios 29 y 36-40)",
+  "Fuente E-V3 (230 Vac por E-Q22) → +24 V hilo 206 / 0 V hilo 207 → E-Q30 (2P 10 A) → 204 (+24 V) / 205 (0 V). E-Q30.1 (4 A) CPU hilo 208; E-Q30.2 (10 A) módulos E/S hilo 215 → E-X68:4; E-Q30.3 (10 A) común de entradas y campo hilo 189 → E-X68:1; E-Q30.4 (8 A) seguridades hilo 613 → E-X68:6 → E-A5. Alarma de protecciones hilo 612 → E-A3 4.4. Pupitre: E-X59:1/2 → EP-W1 → P-X51:1/2 → P-Q30.0; P-Q30.2 hilo 332 → P-X92:1; P-Q30.3 hilo 330 → P-X92:3 (display CP-A1 y zapata P-U5). 0 V común = hilo 205 en todo el sistema; +24 V común de campo = hilo 189. Lunetas de cabina 183 / 184 = 24 Vac. La tolerancia de tensión no la da el fabricante en estos planos (en la hoja de tensiones de la PWA se usa ±5 % como criterio de mantenimiento).",["E-V3","E-Q22","E-Q30","E-Q30.1","E-Q30.2","E-Q30.3","E-Q30.4","E-X68","E-A5","P-X51","P-X92","P-Q30.2","P-Q30.3","H:189","H:205","H:204","H:613","H:612"]],
+ ["EIT-W1","Manguera EIT-W1 · numeración de campo",
+  "La manguera EIT-W1 (E-X51 ↔ IT-X51) tiene en campo una numeración distinta de la de planos (hoja de campo aportada 25/11/2026): p. ej. 261 en campo = 189 en planos (+24 V) y 263 en campo = 205 (0 V). Usar la hoja de campo y citar las dos numeraciones.",["EIT-W1","E-X51","IT-X51","H:261","H:263"]],
+ ["PLANOS","Qué plano aplica a cada PBB",
+  "Común a todas: PLC_RCS. Las PBB 504 y 508 usan PBB_504; el resto el esquema general T87911031210ES rev. J (RCS_PLANOS); la 507 tiene su propio esquema T87911031230ES. Posiciones 538, 539, 580, 581 y 582 son remotas, sin pasarela ni aire de pasarela. No mezclar planos de otra PBB.",[]],
+ ["CASO-NUEVO","Casos nuevos y procedimientos validados",
+  "Cada OT nueva es un caso independiente: no se toma una avería anterior como causa probable. Pero los PROCEDIMIENTOS VALIDADOS EN CAMPO de esta fuente (puente del límite de giro, solución del antiatrapamiento, capota, C-S9…) sí son conocimiento técnico aplicable y se pueden citar como «procedimiento validado PWA».",[]],
+];
+const nrmId=x=>String(x||"").replace(/^\+/,"").toUpperCase().trim();
+const RX_ID=/\+?([A-Z]{1,4}\d?(?:\.\d)?-[A-Z]{1,4}\d+(?:\.\d+)?)/g;
+function ids(txt,extra){const s=new Set((extra||[]).map(nrmId));String(txt||"").toUpperCase().replace(RX_ID,(m,a)=>{s.add(a);const b=a.split(":")[0];s.add(b);return m});
+ String(txt||"").replace(/\bhilos?\s+(\d{2,4})\b/gi,(m,h)=>{s.add("H:"+h);return m});return [...s].filter(Boolean).slice(0,120)}
+const vias=x=>(x.v||[]).map(w=>w.h?`hilo ${w.h}${w.c?" "+w.c:""}`:w.m?`${w.m}·${w.d||""}`:"").filter(Boolean).join(", ");
+function senales(){const C=G.CABLEADO||{};const out=[];
+ Object.keys(C).forEach(k=>{const v=C[k];if(!v||!Array.isArray(v.n))return;const mod=v.m||k.split("|")[0],b=v.b||k.split("|")[1];
+  const pasos=[],hs=new Set(),ex=[mod];
+  v.n.forEach(x=>{if(x.k=="J"){(x.br||[]).forEach((br,i)=>pasos.push(`[rama ${i+1}] `+br.map(y=>(y.t||"").replace(/^\+/,"")+(y.p?":"+y.p:"")).join(" → ")));return}
+   const t=(x.t||"").replace(/^\+/,"");if(!t&&!x.w)return;
+   (x.v||[]).forEach(w=>{if(w.h)hs.add(w.h)});if(x.k=="C"&&x.w){pasos.push(`común ${x.w}`);const h=String(x.w).split(/\s/)[0];if(/^\d+$/.test(h))hs.add(h);return}
+   if(t)ex.push(t.split(":")[0].replace(/\(.*\)/,"").trim());
+   const ps=(x.ps&&x.ps.length)?x.ps.join("-"):(x.p||"");pasos.push(`${t}${ps?(x.k=="B"?":":" ")+ps:""}${vias(x)?" ("+vias(x)+")":""}${x.d?" · "+x.d:""}${x.l?" ["+x.l+"]":""}`)});
+  const tit=`${mod} ${b} · ${v.d||""}${v.f?" · folio "+v.f:""}`;
+  out.push({clave:"senal:"+k,tipo:"senal",titulo:tit,prioridad:5,
+   contenido:`Señal del PLC ${mod} borna ${b} (${v.k||""}) «${v.d||""}»${v.f?", folio "+v.f:""}. Recorrido borna a borna: ${pasos.join(" → ")}. Hilos: ${[...hs].join(", ")||"—"}.`,
+   identificadores:ids(pasos.join(" "),ex.concat([...hs].map(h=>"H:"+h)))})});return out}
+function borneros(){const B=G.BOR_ST||[];const M=new Map();B.forEach(r=>{const k=nrmId(r[0]);if(!M.has(k))M.set(k,[]);M.get(k).push(r)});const out=[];
+ M.forEach((L,k)=>{const hs=new Set();const lin=L.map(r=>{String([r[2],r[3]].join(" ")).replace(/\b(\d{2,4})\b/g,(m,h)=>{hs.add(h);return m});
+   return `${k}:${r[1]} · entra ${r[2]||"—"} · sale ${r[3]||"—"} · ${r[4]||""}${r[5]?" · "+r[5]:""}${r[6]?" · folio "+r[6]:""}`});
+  for(let i=0;i<lin.length;i+=60){const part=lin.slice(i,i+60);out.push({clave:"bornero:"+k+(i?":"+(i/60+1):""),tipo:"bornero",titulo:`Bornero ${k}${i?" (cont.)":""}`,prioridad:4,
+   contenido:`Regletero ${k}, bornas y conexiones según la PWA:\n${part.join("\n")}`,identificadores:ids(part.join(" "),[k])})}});return out}
+function componentes(){const out=[],ya=new Set();const add=(id,t,extra)=>{id=nrmId(id);if(!id||ya.has(id))return;ya.add(id);
+  out.push({clave:"comp:"+id,tipo:"componente",titulo:`${id} · ${t||""}`,prioridad:3,contenido:`Componente ${id}: ${t||""}.${extra?" "+extra:""}`,identificadores:ids(extra||"",[id])})};
+ (G.COMP_CAMPO||[]).forEach(c=>{const esp=(c.esp||[]).map(e=>e.join(": ")).join(" · ");add(c.id,c.t,[c.fab,c.donde||c.ubi,esp].filter(Boolean).join(" · ").slice(0,1500))});
+ const N=G.NOMBRES_EL||{};Object.keys(N).forEach(k=>add(k,N[k]));return out}
+function alarmas(){const A=G.RCS_AL||[],GR=G.RCS_G||{};return A.map(a=>{const g=GR[a.g]||{};const fam=a.f=="A"?"ALARMA":a.f=="W"?"ADVERTENCIA":"PUESTO REMOTO";
+ return {clave:"alarma:"+a.c,tipo:"alarma",titulo:`${a.c} ${a.t} (${fam})`,prioridad:4,
+  contenido:`${fam} ${a.c} «${a.t}» de la Magelis / manual RCS.${g.n?` Grupo: ${g.n}. Qué es: ${g.q||""} Qué hacer: ${g.a||""}`:""}`,identificadores:["AL:"+a.c]}})}
+function reglas(){return REGLAS.map(([k,t,c,i])=>({clave:"regla:"+k,tipo:"regla",titulo:t,prioridad:10,contenido:c,identificadores:ids(c,i)}))}
+function revisiones(R){return (R||[]).filter(r=>r&&r.estado!="confirmada").map(r=>({clave:"revision:"+r.id,tipo:"revision",titulo:`${r.id} · revisión en campo PENDIENTE · ${r.modulo||""} ${r.borna||""}`,prioridad:2,
+ contenido:`PENDIENTE DE CONFIRMAR EN CAMPO (${r.fecha||""}). ${r.nota||""} Comprobar: ${r.comprobar||""} Origen: ${r.origen||""}.`,identificadores:ids([r.modulo,r.nota,r.comprobar].join(" "),[r.modulo])}))}
+G.pbbConocimientoRegistros=function(revs){return [].concat(reglas(),senales(),borneros(),componentes(),alarmas(),revisiones(revs))};
+G.PBB_REGLAS_VERIFICADAS=REGLAS;
+/* ---- sincronización (solo navegador, solo admin) ---- */
+if(typeof document=="undefined")return;
+async function revsJSON(){try{const r=await fetch("docs/revisiones-campo.json?t="+Date.now(),{cache:"no-store"});return r.ok?await r.json():[]}catch(e){return[]}}
+function huella(R){let h=0;const s=JSON.stringify(R);for(let i=0;i<s.length;i+=7)h=(h*31+s.charCodeAt(i))|0;return String(h>>>0)+":"+R.length}
+let corriendo=false;
+G.pbbConocimientoSync=async function(forzar,aviso){if(corriendo)return {ok:false,msg:"ya en curso"};corriendo=true;try{
+ const R=G.pbbConocimientoRegistros(await revsJSON());const hu=huella(R);
+ if(!forzar&&localStorage.getItem("pbb_kb_huella")===hu)return {ok:true,msg:"sin cambios",n:R.length};
+ const sid=Date.now().toString(36);const T=Math.ceil(R.length/150);
+ for(let i=0;i<R.length;i+=150){aviso&&aviso(`Fuente verificada: lote ${i/150+1}/${T}…`);
+  const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{action:"kb_sync",sync_id:sid,records:R.slice(i,i+150),final:i+150>=R.length}});
+  if(error||!data||data.error)throw new Error((data&&data.error)||(error&&error.message)||"sin respuesta")}
+ localStorage.setItem("pbb_kb_huella",hu);return {ok:true,msg:"actualizada",n:R.length}}catch(e){return {ok:false,msg:String(e.message||e)}}finally{corriendo=false}};
+/* automática: admin con sesión, 20 s después de cargar y una vez por cambio de datos */
+setTimeout(async()=>{try{let a=false;try{a=!!admin}catch(e){}if(!a||typeof sb=="undefined")return;const r=await G.pbbConocimientoSync(false);if(!r.ok)console.warn("fuente verificada:",r.msg)}catch(e){}},20000);
+})(typeof window!="undefined"?window:globalThis);
