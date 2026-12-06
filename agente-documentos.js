@@ -68,17 +68,22 @@
     status.id = "pbb-rag-status";
     const actions = make("div");
     actions.id = "pbb-rag-actions";
+    const test = make("button", "Probar 1 PDF");
+    test.id = "pbb-rag-test";
+    test.style.background = "#167c52";
+    test.style.color = "#fff";
     const run = make("button", "Indexar pendientes");
     run.id = "pbb-rag-run";
     const close = make("button", "Cerrar");
     close.id = "pbb-rag-close";
-    actions.append(run, close);
+    actions.append(test, run, close);
     card.append(head, progress, list, status, actions);
     modal.append(card);
     document.body.append(modal);
     close.onclick = () => { if (!run.disabled && modal.open) modal.close(); };
     modal.addEventListener("click", (event) => { if (event.target === modal && !run.disabled && modal.open) modal.close(); });
-    run.onclick = () => runIndex();
+    test.onclick = () => runIndex(1);
+    run.onclick = () => runIndex(0);
   }
 
   let sourceFiles = [];
@@ -158,13 +163,14 @@
     return finished;
   }
 
-  async function runIndex() {
+  async function runIndex(limit = 0) {
     if (running) return;
     running = true;
     const button = document.getElementById("pbb-rag-run");
     button.disabled = true;
     let pending = sourceFiles.filter((file) => file.indexed?.estado_indexacion !== "indexado");
     if (!pending.length) pending = sourceFiles;
+    if (limit > 0) pending = pending.slice(0, limit);
     let completed = 0;
     try {
       for (let i = 0; i < pending.length; i++) {
