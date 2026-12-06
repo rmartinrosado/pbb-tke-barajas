@@ -72,7 +72,7 @@
     test.id = "pbb-rag-test";
     test.style.background = "#167c52";
     test.style.color = "#fff";
-    const target = make("button", "Indexar folios 58-59 (Rev. J)");
+    const target = make("button", "Indexar folio 58 (Rev. J)");
     target.id = "pbb-rag-target";
     target.style.background = "#245a9a";
     target.style.color = "#fff";
@@ -224,15 +224,15 @@
       if (typeof window.cargaLib === "function") await window.cargaLib();
       const pdfjs = window.pdfjsLib || window.pdfjs;
       if (!pdfjs?.getDocument) throw new Error("PDF.js no está disponible en esta PWA.");
-      status("Descargando esquema general revisión J para leer solo las páginas 58 y 59…");
+      status("Descargando esquema general revisión J para leer solo la página PDF 57 (folio 58)…");
       const { data: blob, error } = await sb.storage.from("planos").download(targetName);
       if (error || !blob) throw new Error(error?.message || "No se pudo descargar el PDF.");
       const pdf = await pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
-      if (pdf.numPages < 59) throw new Error("El PDF tiene " + pdf.numPages + " páginas; no existen las páginas 58 y 59.");
+      if (pdf.numPages < 57) throw new Error("El PDF tiene " + pdf.numPages + " páginas; no existe la página 57.");
       const meta = metadataFromName(targetName);
       const started = await invoke({ action: "index_start", storage_path: targetName, file_name: targetName, ...meta });
       docId = started.document_id;
-      for (const pageNo of [58, 59]) {
+      for (const pageNo of [57]) {
         const page = await pdf.getPage(pageNo);
         const textContent = await page.getTextContent();
         const items = (textContent.items || []).map((item) => String(item.str || "").trim()).filter(Boolean);
@@ -241,14 +241,14 @@
         const text = items.join(" ").replace(/\s+/g, " ").trim();
         if (!text) throw new Error("La página PDF " + pageNo + " no contiene texto extraíble; requiere OCR.");
         const result = await invoke({ action: "index_pages", document_id: docId, pages: [{ pagina_pdf: pageNo, folio, text }] });
-        status("Página PDF " + pageNo + "/59 enviada · " + result.chunks_saved + " fragmentos guardados.");
-        progress(pageNo === 58 ? 50 : 90);
+        status("Página PDF " + pageNo + " (folio 58) enviada · " + result.chunks_saved + " fragmentos guardados.");
+        progress(90);
       }
       const finished = await invoke({ action: "index_finish", document_id: docId, total_pages: pdf.numPages });
       if (typeof pdf.destroy === "function") await pdf.destroy();
       await loadFiles();
       progress(100);
-      status("Indexación selectiva terminada. Páginas 58 y 59 procesadas. Estado global: " + finished.status + " · " + finished.indexed_pages + "/" + finished.total_pages + " páginas con texto. Los fragmentos anteriores se han conservado.");
+      status("Indexación selectiva terminada. Página PDF 57 (folio 58) procesada; la página 58 (folio 59) de E-A2 ya estaba guardada. Estado global: " + finished.status + " · " + finished.indexed_pages + "/" + finished.total_pages + " páginas con texto. Los fragmentos anteriores se han conservado.");
     } catch (error) {
       if (docId) { try { await invoke({ action: "index_fail", document_id: docId, reason: String(error.message || error) }); } catch (_) {} }
       status("Error en la indexación selectiva: " + (error.message || error));
