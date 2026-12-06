@@ -213,7 +213,7 @@
       const result = await extractPdf(file.name, docId, 0, 1);
       progress(100);
       await loadFiles();
-      status("Indexación terminada: " + file.name + "\\nEstado: " + result.status + " · " + result.indexed_pages + "/" + result.total_pages + " páginas procesadas (PDF.js + OCR cuando ha sido necesario). Las páginas que sigan sin texto quedan pendientes de revisión.);
+      status("Indexación terminada: " + file.name + "\\nEstado: " + result.status + " · " + result.indexed_pages + "/" + result.total_pages + " páginas procesadas (PDF.js + OCR cuando ha sido necesario). Las páginas que sigan sin texto quedan pendientes de revisión.");
     } catch (error) {
       if (docId) { try { await invoke({ action: "index_fail", document_id: docId, reason: String(error.message || error) }); } catch (_) {} }
       status("Error al indexar " + file.name + ": " + (error.message || error));
