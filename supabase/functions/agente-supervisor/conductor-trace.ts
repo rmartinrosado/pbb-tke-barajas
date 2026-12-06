@@ -16,11 +16,11 @@ export function parseConductorQuery(input: string): ConductorQuery | null {
   const paired = text.match(new RegExp(`\\b(\\d{1,4})\\b\\s*(?:[,;:]?\\s*|\\(\\s*)(?:COLOR\\s*)?(${COLOR_ALT})\\b`))
     || text.match(new RegExp(`\\b(${COLOR_ALT})\\b\\s+(\\d{1,4})\\b`));
 
-  const number = labelledNumber?.[1] || (paired ? (paired[1].match(/^\\d+$/) ? paired[1] : paired[2]) : null);
+  const number = labelledNumber?.[1] || (paired ? (paired[1].match(/^\d+$/) ? paired[1] : paired[2]) : null);
   if (!number) return null;
 
   let color = explicitColor?.[1] || null;
-  if (!color && paired) color = paired[1].match(/^\\d+$/) ? paired[2] : paired[1];
+  if (!color && paired) color = paired[1].match(/^\d+$/) ? paired[2] : paired[1];
   if (!color) {
     const n = escapeRegex(number);
     const adjacent = text.match(new RegExp(`\\b${n}\\b(?:\\s*[,;:]?\\s*(?:COLOR\\s*)?|\\s*\\(\\s*)(${COLOR_ALT})\\b`))
