@@ -12,6 +12,7 @@ Deno.test("interpreta número y color RD en formatos habituales", () => {
   assertEquals(parseConductorQuery("conductor 189 (RD)"), { number: "189", color: "RD" }, "paréntesis");
   assertEquals(parseConductorQuery("buscar RD 189"), { number: "189", color: "RD" }, "color antes del número");
   assertEquals(parseConductorQuery("conductor 189, color RD"), { number: "189", color: "RD" }, "color explícito");
+  assertEquals(parseConductorQuery("Conductor etiquetado con número 189 y color rojo (RD)"), { number: "189", color: "RD" }, "descripción española completa");
 });
 
 Deno.test("no confunde el color de otro conductor", () => {
