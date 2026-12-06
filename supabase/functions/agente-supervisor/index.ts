@@ -643,7 +643,7 @@ Deno.serve(async (req) => {
   }
   const sourceLines = [...sourceGroups.entries()].flatMap(([name, items]) => [
     `DOCUMENTO: ${name} · revisión ${items[0]?.revision || "no indicada"} · tipo ${items[0]?.tipo || "no indicado"}`,
-    ...items.slice(0, 6).map((item: any) => `  - Página PDF ${item.pagina_pdf}${item.folio ? ` · folio impreso ${item.folio}` : ""}`),
+    ...items.slice(0, conductorMatch ? 30 : 6).map((item: any) => `  - Página PDF ${item.pagina_pdf}${item.folio ? ` · folio impreso ${item.folio}` : ""}`),
   ]);
   const answer = sourceLines.length
     ? `${answerText}\n\nFuentes documentales recuperadas (agrupadas por archivo; no mezclar):\n${sourceLines.join("\n")}`
