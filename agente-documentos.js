@@ -153,8 +153,32 @@
       const items = (textContent.items || []).map((item) => String(item.str || "").trim()).filter(Boolean);
       const localIndex = items.findIndex((item) => /^LOCALIZACIÓN$/i.test(item));
       const folio = localIndex >= 0 && /^\d{1,3}$/.test(items[localIndex + 1] || "") ? items[localIndex + 1] : null;
-      const text = items.join(" ").replace(/\s+/g, " ").trim();
-      batch.push({ pagina_pdf: pageNo, folio, text });
+      let text = items.join(" ").replace(/\s+/g, " ").trim();
+      let extraction = "texto_pdf";
+      if (!text) {
+        status(`Página PDF ${pageNo}/${pdf.numPages} sin texto extraíble. Ejecutando OCR…`);
+        const viewport = page.getViewport({ scale: 2.2 });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        const context = canvas.getContext("2d", { alpha: false });
+        if (!context) throw new Error("No se pudo preparar la imagen para OCR en la página " + pageNo);
+        await page.render({ canvasContext: context, viewport }).promise;
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
+        const imageBase64 = dataUrl.substring(dataUrl.indexOf(",") + 1);
+        const ocr = await invoke({
+          action: "ocr_page",
+          document_id: docId,
+          pagina_pdf: pageNo,
+          mime_type: "image/jpeg",
+          image_base64: imageBase64
+        });
+        text = String(ocr.text || "").trim();
+        canvas.width = 0;
+        canvas.height = 0;
+        if (text) extraction = "ocr_vision";
+      }
+      batch.push({ pagina_pdf: pageNo, folio, text, fuente: extraction === "ocr_vision" ? "gemini_vision" : "pdfjs", extraccion: extraction });
       if (batch.length >= 1 || pageNo === pdf.numPages) {
         const result = await invoke({ action: "index_pages", document_id: docId, pages: batch.splice(0, batch.length) });
         sent += result.pages_received || 0;
@@ -189,7 +213,7 @@
       const result = await extractPdf(file.name, docId, 0, 1);
       progress(100);
       await loadFiles();
-      status("Indexación terminada: " + file.name + "\\nEstado: " + result.status + " · " + result.indexed_pages + "/" + result.total_pages + " páginas con texto. Revisa las páginas sin texto extraíble; pueden necesitar OCR.");
+      status("Indexación terminada: " + file.name + "\\nEstado: " + result.status + " · " + result.indexed_pages + "/" + result.total_pages + " páginas procesadas (PDF.js + OCR cuando ha sido necesario). Las páginas que sigan sin texto quedan pendientes de revisión.);
     } catch (error) {
       if (docId) { try { await invoke({ action: "index_fail", document_id: docId, reason: String(error.message || error) }); } catch (_) {} }
       status("Error al indexar " + file.name + ": " + (error.message || error));
