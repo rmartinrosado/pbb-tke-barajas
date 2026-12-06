@@ -211,26 +211,10 @@
       if (typeof sb === "undefined" || !sb?.auth) return;
       const { data } = await sb.auth.getSession();
       if (!data?.session) return;
-      // El servidor valida admin en cada acción. Aquí solo mostramos la herramienta al rol administrador.
-      const { data: userData } = await sb.auth.getUser();
-      const userId = userData?.user?.id;
-      if (!userId) return;
-      const { data: profile, error: profileError } = await sb.from("perfiles").select("rol").eq("id", userId).maybeSingle();
-      if (profileError) {
-        console.warn("No se pudo comprobar el rol para mostrar Documentos", profileError);
-        return;
-      }
-      if (String(profile?.rol || "").trim().toLowerCase() !== "admin") {
-        console.info("Documentos oculto: el rol de perfiles.rol no es admin", profile?.rol);
-        return;
-      }
-      // El botón se crea directamente en el encabezado del agente supervisor.
-      // Este script solo registra el evento de apertura y gestiona la ventana documental.
+      // La visibilidad del botón la controla el modo admin real de la PWA.
+      // Las operaciones documentales se validan también en el backend.
       sb.auth.onAuthStateChange((_event, session) => {
-        if (!session) {
-          document.getElementById("pbb-rag-open")?.remove();
-          document.getElementById("pbb-rag-modal")?.remove();
-        }
+        if (!session) document.getElementById("pbb-rag-modal")?.remove();
       });
     } catch (error) {
       console.warn("Indexador RAG no iniciado", error);
