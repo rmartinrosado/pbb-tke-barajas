@@ -5,7 +5,7 @@
      Al guardar un ?v= nuevo se borran las copias anteriores de ese mismo archivo.
    · Imágenes/iconos → caché y refresco en segundo plano. Supabase (API, storage, funciones) no pasa por aquí.
    Además: notificaciones push. */
-const C="pbb-tke-v1076"; /* v1066: caché nueva → al activarse se borra TODO lo guardado por versiones anteriores */ /* v1051: misma caché (los scripts ya guardados siguen valiendo) */ /* v537: caché nueva → se borra la copia de «index.html» que en realidad era el simulador */
+const C="pbb-tke-v1077"; /* v1066: caché nueva → al activarse se borra TODO lo guardado por versiones anteriores */ /* v1051: misma caché (los scripts ya guardados siguen valiendo) */ /* v537: caché nueva → se borra la copia de «index.html» que en realidad era el simulador */
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==C&&k!=="pbb-th").map(k=>caches.delete(k)));await self.clients.claim()})()));
 /* v656: sin red y sin copia guardada, en vez de una pantalla en blanco (Response.error) se muestra un aviso con «Reintentar» */
