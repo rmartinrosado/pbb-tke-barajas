@@ -117,7 +117,7 @@ Deno.serve(async (req) => {
       if (extractedTextBytes > MAX_EXTRACTED_TEXT_BYTES) {
         await pdf.destroy();
         return json({
-          error: "El texto extraído supera el límite de seguridad de 8 MiB; no se ha escrito ninguna página",
+          error: "El texto y la representación espacial superan el límite de seguridad de 8 MiB; no se ha escrito ninguna página",
           max_extracted_text_bytes: MAX_EXTRACTED_TEXT_BYTES,
         }, 413);
       }
