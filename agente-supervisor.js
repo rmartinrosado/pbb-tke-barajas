@@ -83,4 +83,4 @@
 })();
 
 /* Carga el indexador documental sin modificar el HTML principal de la PWA. */
-(() => { try { const base = document.currentScript?.src || location.href; const s = document.createElement("script"); s.src = new URL("agente-documentos.js?v=1", base).href; s.defer = true; document.head.appendChild(s); } catch (e) { console.warn("No se pudo cargar el indexador RAG", e); } })();
+(() => { try { const base = document.currentScript?.src || location.href; const s = document.createElement("script"); s.src = new URL("agente-documentos.js?v=2", base).href; s.defer = true; document.head.appendChild(s); } catch (e) { console.warn("No se pudo cargar el indexador RAG", e); } })();
