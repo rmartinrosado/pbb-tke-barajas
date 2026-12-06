@@ -210,7 +210,7 @@
       status(`PDF ${fileIndex + 1}/${totalFiles}: ${fileName}\nPágina ${pageNo}/${pdf.numPages} · ${sent} páginas enviadas para indexación`);
       if (pageNo % 8 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
     }
-    const finished = await invoke({ action: "index_finish", document_id: docId, total_pages: pdf.numPages });
+    const finished = await invoke({ action: "index_finish", document_id: docId, total_pages: pdf.numPages, require_graph_analysis: visualAnalysis });
     if (typeof pdf.destroy === "function") await pdf.destroy();
     return finished;
   }
@@ -237,7 +237,7 @@
       const result = await extractPdf(file.name, docId, 0, 1, visualAnalysis);
       progress(100);
       await loadFiles();
-      status("Indexación terminada: " + file.name + "\\nEstado: " + result.status + " · " + result.indexed_pages + "/" + result.total_pages + " páginas procesadas. " + (visualAnalysis ? "Texto + análisis gráfico OCR en todas las páginas técnicas." : "OCR aplicado cuando no había texto extraíble."));
+      status("Indexación terminada: " + file.name + "\\nEstado: " + result.status + " · " + result.indexed_pages + "/" + result.total_pages + " páginas procesadas. " + (visualAnalysis ? "Análisis gráfico verificado: " + (result.graph_pages ?? 0) + "/" + result.total_pages + " páginas." : "OCR aplicado cuando no había texto extraíble.") + (result.error_indexacion ? "\\nAVISO: " + result.error_indexacion : ""));
     } catch (error) {
       if (docId) { try { await invoke({ action: "index_fail", document_id: docId, reason: String(error.message || error) }); } catch (_) {} }
       status("Error al indexar " + file.name + ": " + (error.message || error));
