@@ -252,10 +252,20 @@
     buildModal();
     const modal = document.getElementById("pbb-rag-modal");
     if (!modal.open) modal.showModal();
-    document.getElementById("pbb-rag-run").disabled = true;
-    try { await loadFiles(); }
-    catch (error) { status("No se pudo acceder al índice: " + (error.message || error)); }
-    finally { document.getElementById("pbb-rag-run").disabled = false; }
+    const accept = document.getElementById("pbb-rag-accept");
+    const select = document.getElementById("pbb-rag-select");
+    accept.disabled = true;
+    select.disabled = true;
+    try {
+      await loadFiles();
+    } catch (error) {
+      sourceFiles = [];
+      select.replaceChildren(make("option", "No se pudo cargar la lista de documentos"));
+      status("Error al consultar los PDF del bucket privado planos: " + (error.message || error));
+    } finally {
+      accept.disabled = false;
+      select.disabled = false;
+    }
   }
 
   window.addEventListener("pbb:open-documents", openDocuments);
