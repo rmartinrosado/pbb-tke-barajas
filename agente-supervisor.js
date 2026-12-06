@@ -34,7 +34,7 @@
     window.addEventListener("orientationchange",()=>setTimeout(syncViewport,250));
     const launch=document.createElement("button");launch.id="pbb-agent-launch";launch.type="button";launch.textContent="✦ Agente PBB";
     const panel=document.createElement("section");panel.id="pbb-agent-panel";panel.setAttribute("aria-label","Agente Supervisor PBB");
-    panel.innerHTML='<div id="pbb-agent-head"><span>AGENTE SUPERVISOR · PBB</span><button id="pbb-agent-close" type="button" aria-label="Cerrar">×</button></div><div id="pbb-agent-log"><div class="pbb-agent-msg pbb-agent-ai">Asistente técnico. Cada OT se trata como un caso independiente. No tengo acceso automático a los planos en esta primera versión: adjunta o identifica la documentación aplicable.</div></div><form id="pbb-agent-form"><textarea id="pbb-agent-input" rows="2" placeholder="Describe la OT, síntomas y mediciones…" required readonly autocomplete="off" autocapitalize="sentences" spellcheck="true"></textarea><button id="pbb-agent-send" type="submit">Enviar</button></form>';
+    panel.innerHTML='<div id="pbb-agent-head"><span>AGENTE SUPERVISOR · PBB</span><button id="pbb-agent-close" type="button" aria-label="Cerrar">×</button></div><div id="pbb-agent-log"><div class="pbb-agent-msg pbb-agent-ai">Asistente técnico. Cada OT se trata como un caso independiente. Consultaré los documentos técnicos que estén indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.</div></div><form id="pbb-agent-form"><textarea id="pbb-agent-input" rows="2" placeholder="Describe la OT, síntomas y mediciones…" required readonly autocomplete="off" autocapitalize="sentences" spellcheck="true"></textarea><button id="pbb-agent-send" type="submit">Enviar</button></form>';
     document.body.append(launch,panel);
     const log=panel.querySelector("#pbb-agent-log"),form=panel.querySelector("#pbb-agent-form"),input=panel.querySelector("#pbb-agent-input"),send=panel.querySelector("#pbb-agent-send");
     let threadId=null;
@@ -66,7 +66,7 @@
         const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId}});
         if(error)throw error;
         if(data?.error)throw new Error(data.detail||data.error);
-        threadId=data.thread_id;wait.textContent=data.answer||"Sin respuesta";
+        threadId=data.thread_id;wait.textContent=(data.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• ");
       }catch(err){wait.textContent="Error del agente: "+await readableError(err);}
       finally{send.disabled=false;send.textContent="Enviar";syncViewport();log.scrollTop=log.scrollHeight;}
     });
@@ -81,3 +81,6 @@
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 })();
+
+/* Carga el indexador documental sin modificar el HTML principal de la PWA. */
+(() => { try { const base = document.currentScript?.src || location.href; const s = document.createElement("script"); s.src = new URL("agente-documentos.js?v=1", base).href; s.defer = true; document.head.appendChild(s); } catch (e) { console.warn("No se pudo cargar el indexador RAG", e); } })();

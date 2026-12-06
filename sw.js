@@ -16,6 +16,9 @@ self.addEventListener("fetch", e => {
   const mismo=u.origin===self.location.origin;
   if(!mismo&&!CDN.test(u.hostname))return;
   const f=u.pathname.split("/").pop();
+  /* El HTML existente carga agente-supervisor.js?v=3. Esta regla fuerza la versión nueva sin depender de editar el HTML principal. */
+  if(mismo&&f==="agente-supervisor.js"){
+    e.respondWith((async()=>{const fresh=new URL(u.href);fresh.searchParams.set("v","4");fresh.searchParams.set("t",Date.now());return fetch(fresh.toString(),{cache:"no-store",credentials:"same-origin"})})());return}
   /* v537: el Check abre simulador.html en un iframe (también es una navegación). Antes entraba aquí y se guardaba como
      «index.html»: sin cobertura, la PWA arrancaba en el simulador y no se podía entrar. Ahora solo index.html es la PWA;
      cualquier otra página propia va de la red y, sin cobertura, de su propia copia. */

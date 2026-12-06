@@ -1,0 +1,243 @@
+/* Indexador documental RAG para Agente Supervisor PBB.
+   Lee los PDF del bucket privado "planos" con el PDF.js ya utilizado por la PWA.
+   El navegador extrae texto por página; el backend genera embeddings y guarda los fragmentos. */
+(() => {
+  "use strict";
+  if (window.__pbbRagIndexerLoaded) return;
+  window.__pbbRagIndexerLoaded = true;
+
+  const invoke = async (body) => {
+    const { data, error } = await sb.functions.invoke("agente-supervisor", { body });
+    if (error) {
+      let detail = error.message || String(error);
+      try {
+        const payload = await error.context.clone().json();
+        detail = payload.detail || payload.error || detail;
+      } catch (_) {}
+      throw new Error(detail);
+    }
+    if (data?.error) throw new Error(data.detail || data.error);
+    return data;
+  };
+
+  const make = (tag, text, cls) => {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  };
+
+  function addStyles() {
+    if (document.getElementById("pbb-rag-style")) return;
+    const style = make("style");
+    style.id = "pbb-rag-style";
+    style.textContent = `
+      #pbb-rag-open{border:1px solid #ffffff88;border-radius:9px;background:#ffffff18;color:#fff;padding:6px 9px;font-size:12px;font-weight:700;margin-left:8px}
+      #pbb-rag-modal{position:fixed;inset:0;z-index:10002;background:#0009;display:none;align-items:center;justify-content:center;padding:12px}
+      #pbb-rag-modal.open{display:flex}
+      #pbb-rag-card{width:min(720px,100%);max-height:88dvh;display:flex;flex-direction:column;background:var(--card,#fff);color:var(--tx,#222);border:1px solid var(--bd,#ccc);border-radius:16px;box-shadow:0 12px 40px #0006;overflow:hidden}
+      #pbb-rag-title{padding:14px 16px;font-weight:800;border-bottom:1px solid var(--bd,#ddd);display:flex;align-items:center;justify-content:space-between}
+      #pbb-rag-list{padding:12px 16px;overflow:auto;min-height:80px}
+      .pbb-rag-file{padding:9px 0;border-bottom:1px solid var(--bd,#ddd);font-size:13px;overflow-wrap:anywhere}
+      .pbb-rag-file small{display:block;color:var(--mu,#777);margin-top:3px}
+      #pbb-rag-status{padding:10px 16px;min-height:42px;font-size:13px;white-space:pre-wrap;border-top:1px solid var(--bd,#ddd)}
+      #pbb-rag-actions{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--bd,#ddd)}
+      #pbb-rag-actions button{flex:1;border:0;border-radius:10px;padding:11px 12px;font-weight:700}
+      #pbb-rag-run{background:#7a12b5;color:white}#pbb-rag-close{background:var(--bg,#eee);color:var(--tx,#222)}
+      #pbb-rag-progress{height:5px;background:var(--bd,#ddd)}#pbb-rag-progress>i{display:block;height:100%;width:0;background:#7a12b5;transition:width .2s}
+    `;
+    document.head.appendChild(style);
+  }
+
+  function buildModal() {
+    if (document.getElementById("pbb-rag-modal")) return;
+    const modal = make("div");
+    modal.id = "pbb-rag-modal";
+    const card = make("section");
+    card.id = "pbb-rag-card";
+    const head = make("div");
+    head.id = "pbb-rag-title";
+    head.append(make("span", "📚 Base documental PBB · Indexación RAG"));
+    const progress = make("div");
+    progress.id = "pbb-rag-progress";
+    const fill = make("i");
+    progress.append(fill);
+    const list = make("div");
+    list.id = "pbb-rag-list";
+    const status = make("div", "Carga la lista de PDF del almacenamiento privado.", "");
+    status.id = "pbb-rag-status";
+    const actions = make("div");
+    actions.id = "pbb-rag-actions";
+    const run = make("button", "Indexar pendientes");
+    run.id = "pbb-rag-run";
+    const close = make("button", "Cerrar");
+    close.id = "pbb-rag-close";
+    actions.append(run, close);
+    card.append(head, progress, list, status, actions);
+    modal.append(card);
+    document.body.append(modal);
+    close.onclick = () => { if (!run.disabled) modal.classList.remove("open"); };
+    modal.addEventListener("click", (event) => { if (event.target === modal && !run.disabled) modal.classList.remove("open"); });
+    run.onclick = () => runIndex();
+  }
+
+  let sourceFiles = [];
+  let running = false;
+  const statusEl = () => document.getElementById("pbb-rag-status");
+  const listEl = () => document.getElementById("pbb-rag-list");
+  const progressEl = () => document.querySelector("#pbb-rag-progress i");
+  function status(text) { if (statusEl()) statusEl().textContent = text; }
+  function progress(value) { if (progressEl()) progressEl().style.width = Math.max(0, Math.min(100, value)) + "%"; }
+
+  async function loadFiles() {
+    status("Consultando el bucket privado planos…");
+    listEl().replaceChildren();
+    const data = await invoke({ action: "list_source_pdfs" });
+    sourceFiles = data.files || [];
+    if (!sourceFiles.length) {
+      listEl().append(make("p", "No se han encontrado PDF en el bucket planos."));
+      status("No hay archivos para indexar.");
+      return;
+    }
+    for (const file of sourceFiles) {
+      const row = make("div", null, "pbb-rag-file");
+      const name = make("b", file.name);
+      const indexed = file.indexed;
+      const label = indexed
+        ? `${indexed.estado_indexacion} · ${indexed.paginas_indexadas || 0}/${indexed.total_paginas || 0} páginas`
+        : "pendiente de indexar";
+      const small = make("small", label + (indexed?.revision ? " · " + indexed.revision : ""));
+      row.append(name, small);
+      listEl().append(row);
+    }
+    const pending = sourceFiles.filter((file) => file.indexed?.estado_indexacion !== "indexado").length;
+    status(`${sourceFiles.length} PDF encontrados · ${pending} pendientes o parciales. Los archivos originales no se modificarán.`);
+    document.getElementById("pbb-rag-run").textContent = pending ? `Indexar ${pending} pendientes` : "Reindexar todos";
+  }
+
+  function metadataFromName(name) {
+    const revision = name.match(/rev[_ .-]?([a-z0-9]+)/i);
+    const position = name.match(/(?:pbb|pas)[_ -]?(\d{3})/i);
+    let type = "DOCUMENTACIÓN";
+    if (/T87911031210ES|RCS/i.test(name)) type = "RCS";
+    else if (/PLC/i.test(name)) type = "PLC";
+    else if (/manual/i.test(name)) type = "MANUAL";
+    else if (/AAA|PCA/i.test(name)) type = "AAA/PCA";
+    else if (/400|PDS/i.test(name)) type = "400 HZ";
+    return { tipo: type, revision: revision ? revision[1].toUpperCase() : null, posicion: position ? position[1] : null };
+  }
+
+  async function extractPdf(fileName, docId, fileIndex, totalFiles) {
+    if (typeof window.cargaLib === "function") await window.cargaLib();
+    const pdfjs = window.pdfjsLib || window.pdfjs;
+    if (!pdfjs?.getDocument) throw new Error("PDF.js no está disponible en esta PWA.");
+    const { data: blob, error } = await sb.storage.from("planos").download(fileName);
+    if (error || !blob) throw new Error(error?.message || "No se pudo descargar el PDF del bucket planos.");
+    const pdf = await pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
+    const batch = [];
+    let sent = 0;
+    for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
+      const page = await pdf.getPage(pageNo);
+      const textContent = await page.getTextContent();
+      const items = (textContent.items || []).map((item) => String(item.str || "").trim()).filter(Boolean);
+      const localIndex = items.findIndex((item) => /^LOCALIZACIÓN$/i.test(item));
+      const folio = localIndex >= 0 && /^\d{1,3}$/.test(items[localIndex + 1] || "") ? items[localIndex + 1] : null;
+      const text = items.join(" ").replace(/\s+/g, " ").trim();
+      batch.push({ pagina_pdf: pageNo, folio, text });
+      if (batch.length >= 3 || pageNo === pdf.numPages) {
+        const result = await invoke({ action: "index_pages", document_id: docId, pages: batch.splice(0, batch.length) });
+        sent += result.pages_received || 0;
+      }
+      const percent = Math.round(((fileIndex + pageNo / pdf.numPages) / totalFiles) * 100);
+      progress(percent);
+      status(`PDF ${fileIndex + 1}/${totalFiles}: ${fileName}\nPágina ${pageNo}/${pdf.numPages} · ${sent} páginas enviadas para indexación`);
+      if (pageNo % 8 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    const finished = await invoke({ action: "index_finish", document_id: docId, total_pages: pdf.numPages });
+    if (typeof pdf.destroy === "function") await pdf.destroy();
+    return finished;
+  }
+
+  async function runIndex() {
+    if (running) return;
+    running = true;
+    const button = document.getElementById("pbb-rag-run");
+    button.disabled = true;
+    let pending = sourceFiles.filter((file) => file.indexed?.estado_indexacion !== "indexado");
+    if (!pending.length) pending = sourceFiles;
+    let completed = 0;
+    try {
+      for (let i = 0; i < pending.length; i++) {
+        const file = pending[i];
+        let docId = null;
+        try {
+          const meta = metadataFromName(file.name);
+          const started = await invoke({ action: "index_start", storage_path: file.name, file_name: file.name, ...meta });
+          docId = started.document_id;
+          const result = await extractPdf(file.name, docId, i, pending.length);
+          completed++;
+          status(`Completado ${i + 1}/${pending.length}: ${file.name}\nEstado: ${result.status} · ${result.indexed_pages}/${result.total_pages} páginas con texto.`);
+        } catch (error) {
+          if (docId) {
+            try { await invoke({ action: "index_fail", document_id: docId, reason: String(error.message || error) }); } catch (_) {}
+          }
+          status(`Error en ${file.name}: ${error.message || error}\nSe continúa con el siguiente PDF.`);
+        }
+      }
+      progress(100);
+      await loadFiles();
+      status(`Proceso terminado. ${completed} de ${pending.length} PDF procesados. Los documentos parciales tienen páginas sin texto extraíble y necesitarán OCR o revisión.`);
+    } catch (error) {
+      status("No se pudo completar la indexación: " + (error.message || error));
+    } finally {
+      running = false;
+      button.disabled = false;
+      }
+  }
+
+  async function attachButton() {
+    const header = document.querySelector("#pbb-agent-head");
+    if (!header || document.getElementById("pbb-rag-open")) return false;
+    const button = make("button", "📚 Documentos");
+    button.id = "pbb-rag-open";
+    header.insertBefore(button, header.querySelector("#pbb-agent-close"));
+    button.onclick = async () => {
+      buildModal();
+      document.getElementById("pbb-rag-modal").classList.add("open");
+      document.getElementById("pbb-rag-run").disabled = true;
+      try { await loadFiles(); }
+      catch (error) { status("No se pudo acceder al índice: " + (error.message || error)); }
+      finally { document.getElementById("pbb-rag-run").disabled = false; }
+    };
+    return true;
+  }
+
+  async function boot() {
+    try {
+      if (typeof sb === "undefined" || !sb?.auth) return;
+      const { data } = await sb.auth.getSession();
+      if (!data?.session) return;
+      // El servidor valida admin en cada acción. Aquí solo mostramos la herramienta al rol administrador.
+      const { data: userData } = await sb.auth.getUser();
+      const userId = userData?.user?.id;
+      if (!userId) return;
+      const { data: profile } = await sb.from("perfiles").select("rol").eq("id", userId).maybeSingle();
+      if (String(profile?.rol || "").toLowerCase() !== "admin") return;
+      const timer = setInterval(async () => {
+        if (await attachButton()) clearInterval(timer);
+      }, 400);
+      setTimeout(() => clearInterval(timer), 30000);
+      sb.auth.onAuthStateChange((_event, session) => {
+        if (!session) {
+          document.getElementById("pbb-rag-open")?.remove();
+          document.getElementById("pbb-rag-modal")?.remove();
+        }
+      });
+    } catch (error) {
+      console.warn("Indexador RAG no iniciado", error);
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true });
+  else boot();
+})();
