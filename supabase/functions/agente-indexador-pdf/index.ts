@@ -106,6 +106,7 @@ Deno.serve(async (req) => {
   const emptyPages: number[] = [];
   const encoder = new TextEncoder();
   let extractedTextBytes = 0;
+  let extractedLayoutBytes = 0;
   try {
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
       const page = await pdf.getPage(pageNumber);
@@ -113,8 +114,9 @@ Deno.serve(async (req) => {
       const text = normalizePdfTextItems(textContent.items as any[]);
       const viewport = page.getViewport({ scale: 1 });
       const layout = buildPageLayout(textContent.items as any[], viewport.width, viewport.height);
-      extractedTextBytes += encoder.encode(text).byteLength + encoder.encode(JSON.stringify(layout)).byteLength;
-      if (extractedTextBytes > MAX_EXTRACTED_TEXT_BYTES) {
+      extractedTextBytes += encoder.encode(text).byteLength;
+      extractedLayoutBytes += encoder.encode(JSON.stringify(layout)).byteLength;
+      if (extractedTextBytes + extractedLayoutBytes > MAX_EXTRACTED_TEXT_BYTES) {
         await pdf.destroy();
         return json({
           error: "El texto y la representación espacial superan el límite de seguridad de 8 MiB; no se ha escrito ninguna página",
@@ -183,6 +185,7 @@ Deno.serve(async (req) => {
     document: doc,
     total_pdf_pages: pdf.numPages,
     extracted_text_bytes: extractedTextBytes,
+    extracted_layout_bytes: extractedLayoutBytes,
     pages_already_indexed: existingPages.size,
     pages_missing_before_run: missing.length,
     pages_submitted_to_upsert: confirmIndex ? missing.length : 0,
