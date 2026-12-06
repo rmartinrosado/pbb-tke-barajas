@@ -4,6 +4,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import * as pdfjs from "npm:pdfjs-dist@4.10.38/legacy/build/pdf.mjs";
 import { normalizePdfTextItems } from "./text-utils.ts";
+import { buildPageLayout } from "./layout-utils.ts";
 import { validateDocumentPath, validateDeclaredPdfSize } from "./validation-utils.ts";
 
 const cors = {
@@ -101,7 +102,7 @@ Deno.serve(async (req) => {
     return json({ error: `Número de páginas no admitido (máximo ${MAX_PAGES})` }, 413);
   }
 
-  const pages: Array<{ doc: string; pag: number; txt: string }> = [];
+  const pages: Array<{ doc: string; pag: number; txt: string; layout: ReturnType<typeof buildPageLayout> }> = [];
   const emptyPages: number[] = [];
   const encoder = new TextEncoder();
   let extractedTextBytes = 0;
@@ -110,7 +111,9 @@ Deno.serve(async (req) => {
       const page = await pdf.getPage(pageNumber);
       const textContent = await page.getTextContent();
       const text = normalizePdfTextItems(textContent.items as any[]);
-      extractedTextBytes += encoder.encode(text).byteLength;
+      const viewport = page.getViewport({ scale: 1 });
+      const layout = buildPageLayout(textContent.items as any[], viewport.width, viewport.height);
+      extractedTextBytes += encoder.encode(text).byteLength + encoder.encode(JSON.stringify(layout)).byteLength;
       if (extractedTextBytes > MAX_EXTRACTED_TEXT_BYTES) {
         await pdf.destroy();
         return json({
@@ -119,7 +122,7 @@ Deno.serve(async (req) => {
         }, 413);
       }
       if (!text) emptyPages.push(pageNumber);
-      pages.push({ doc, pag: pageNumber, txt: text });
+      pages.push({ doc, pag: pageNumber, txt: text, layout });
       page.cleanup();
     }
   } catch (error) {
@@ -139,10 +142,26 @@ Deno.serve(async (req) => {
   // reindexación con OCR por la restricción única (doc, pag).
   const indexablePages = pages.filter((page) => page.txt.trim().length > 0);
   const missing = indexablePages.filter((page) => !existingPages.has(page.pag));
+  const layoutRows = indexablePages.map(({ doc, pag, layout }) => ({ doc, pag, layout }));
   const confirmIndex = body?.confirm_index === true;
   let submittedBatches = 0;
 
+  let layoutRowsSubmitted = 0;
   if (confirmIndex) {
+    for (let offset = 0; offset < layoutRows.length; offset += BATCH_SIZE) {
+      const layoutBatch = layoutRows.slice(offset, offset + BATCH_SIZE);
+      const { error: layoutError } = await admin.from("kb_paginas_layout")
+        .upsert(layoutBatch, { onConflict: "doc,pag" });
+      if (layoutError) {
+        return json({
+          error: "No se pudo guardar el índice espacial; no se ha iniciado la escritura de texto en kb_paginas",
+          detail: layoutError.message,
+          layout_batches_submitted: layoutRowsSubmitted,
+          writes_are_not_transactional: true,
+        }, 500);
+      }
+      layoutRowsSubmitted++;
+    }
     for (let offset = 0; offset < missing.length; offset += BATCH_SIZE) {
       const batch = missing.slice(offset, offset + BATCH_SIZE);
       const { error } = await admin.from("kb_paginas")
@@ -167,6 +186,7 @@ Deno.serve(async (req) => {
     pages_already_indexed: existingPages.size,
     pages_missing_before_run: missing.length,
     pages_submitted_to_upsert: confirmIndex ? missing.length : 0,
+    layout_pages_submitted: confirmIndex ? layoutRows.length : 0,
     submitted_batches: submittedBatches,
     empty_text_pages: emptyPages,
     pages_excluded_empty_text: emptyPages.length,
