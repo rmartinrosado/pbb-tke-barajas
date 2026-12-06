@@ -3,7 +3,7 @@
   if (window.__pbbAgenteLoaded) return;
   window.__pbbAgenteLoaded = true;
   const css = `
-  #pbb-agent-launch{position:fixed;right:0;top:var(--pbb-ly,62vh);z-index:30;border:0;border-radius:22px 0 0 22px;width:46px;height:46px;padding:0 0 0 4px;background:linear-gradient(120deg,#7a12b5,#f0700a);color:#fff;font-weight:800;font-size:20px;line-height:46px;box-shadow:0 3px 12px #0005;touch-action:none;opacity:.92}
+  #pbb-agent-launch{position:fixed;right:0;top:var(--pbb-ly,46vh);z-index:30;border:0;border-radius:14px 0 0 14px;width:34px;height:108px;padding:0;background:linear-gradient(180deg,#7a12b5,#f0700a);color:#fff;font:800 13px/1 system-ui,sans-serif;letter-spacing:1.5px;writing-mode:vertical-rl;box-shadow:0 3px 12px #0005;touch-action:none}
   #pbb-agent-launch.oculto{display:none}
   .card .agOT{background:linear-gradient(120deg,#7a12b5,#f0700a)!important;color:#fff!important;border:0!important;font-weight:700}
   #pbb-agent-panel{position:fixed;left:10px;right:10px;top:var(--pbb-vtop, 8px);height:calc(var(--pbb-vh, 100dvh) - 16px);max-height:none;z-index:9999;background:var(--card,#fff);color:var(--tx,#222);border:1px solid var(--bd,#ccc);border-radius:16px;box-shadow:0 8px 32px #0006;display:none;flex-direction:column;overflow:hidden;min-height:0}
@@ -37,7 +37,7 @@
       window.visualViewport.addEventListener("scroll",syncViewport);
     }
     window.addEventListener("orientationchange",()=>setTimeout(syncViewport,250));
-    const launch=document.createElement("button");launch.id="pbb-agent-launch";launch.type="button";launch.textContent="✦";launch.title="Agente Supervisor PBB";launch.setAttribute("aria-label","Agente Supervisor PBB");
+    const launch=document.createElement("button");launch.id="pbb-agent-launch";launch.type="button";launch.textContent="✦ AGENTE";launch.title="Agente Supervisor PBB";launch.setAttribute("aria-label","Agente Supervisor PBB");
     const panel=document.createElement("section");panel.id="pbb-agent-panel";panel.setAttribute("aria-label","Agente Supervisor PBB");
     panel.innerHTML='<div id="pbb-agent-head"><span>AGENTE SUPERVISOR · PBB</span><div id="pbb-agent-head-actions"><button id="pbb-agent-new-case" type="button" title="Abrir un expediente nuevo">＋ Nuevo expediente</button><button id="pbb-rag-open" type="button" title="Gestión documental" style="display:none">📚 Documentos</button><button id="pbb-agent-close" type="button" aria-label="Cerrar">×</button></div></div><div id="pbb-agent-log"><div class="pbb-agent-msg pbb-agent-ai">Asistente técnico. Cada OT se trata como un caso independiente. Consultaré los documentos técnicos que estén indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.</div></div><form id="pbb-agent-form"><textarea id="pbb-agent-input" rows="2" placeholder="Describe la OT, síntomas y mediciones…" required readonly autocomplete="off" autocapitalize="sentences" spellcheck="true"></textarea><button id="pbb-agent-send" type="submit">Enviar</button></form>';
     document.body.append(launch,panel);
