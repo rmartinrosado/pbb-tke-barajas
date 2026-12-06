@@ -34,10 +34,15 @@
     window.addEventListener("orientationchange",()=>setTimeout(syncViewport,250));
     const launch=document.createElement("button");launch.id="pbb-agent-launch";launch.type="button";launch.textContent="✦ Agente PBB";
     const panel=document.createElement("section");panel.id="pbb-agent-panel";panel.setAttribute("aria-label","Agente Supervisor PBB");
-    panel.innerHTML='<div id="pbb-agent-head"><span>AGENTE SUPERVISOR · PBB</span>'+(((typeof admin!=="undefined"&&admin===true)||(typeof rol!=="undefined"&&String(rol).toLowerCase()==="admin"))?'<button id="pbb-rag-open" type="button" title="Gestión documental">📚 Documentos</button>':"")+'<button id="pbb-agent-close" type="button" aria-label="Cerrar">×</button></div><div id="pbb-agent-log"><div class="pbb-agent-msg pbb-agent-ai">Asistente técnico. Cada OT se trata como un caso independiente. Consultaré los documentos técnicos que estén indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.</div></div><form id="pbb-agent-form"><textarea id="pbb-agent-input" rows="2" placeholder="Describe la OT, síntomas y mediciones…" required readonly autocomplete="off" autocapitalize="sentences" spellcheck="true"></textarea><button id="pbb-agent-send" type="submit">Enviar</button></form>';
+    panel.innerHTML='<div id="pbb-agent-head"><span>AGENTE SUPERVISOR · PBB</span><button id="pbb-rag-open" type="button" title="Gestión documental" style="display:none">📚 Documentos</button><button id="pbb-agent-close" type="button" aria-label="Cerrar">×</button></div><div id="pbb-agent-log"><div class="pbb-agent-msg pbb-agent-ai">Asistente técnico. Cada OT se trata como un caso independiente. Consultaré los documentos técnicos que estén indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.</div></div><form id="pbb-agent-form"><textarea id="pbb-agent-input" rows="2" placeholder="Describe la OT, síntomas y mediciones…" required readonly autocomplete="off" autocapitalize="sentences" spellcheck="true"></textarea><button id="pbb-agent-send" type="submit">Enviar</button></form>';
     document.body.append(launch,panel);
     const log=panel.querySelector("#pbb-agent-log"),form=panel.querySelector("#pbb-agent-form"),input=panel.querySelector("#pbb-agent-input"),send=panel.querySelector("#pbb-agent-send");
-    panel.querySelector("#pbb-rag-open")?.addEventListener("click",()=>window.dispatchEvent(new CustomEvent("pbb:open-documents")));
+    const ragButton=panel.querySelector("#pbb-rag-open");
+    const adminToggle=document.getElementById("adm");
+    const syncRagAccess=()=>{if(ragButton)ragButton.style.display=adminToggle?.classList.contains("on")?"inline-block":"none";};
+    syncRagAccess();
+    if(adminToggle&&window.MutationObserver){const observer=new MutationObserver(syncRagAccess);observer.observe(adminToggle,{attributes:true,attributeFilter:["class"]});}
+    ragButton?.addEventListener("click",()=>window.dispatchEvent(new CustomEvent("pbb:open-documents")));
     let threadId=null;
     launch.onclick=()=>{
       const opening=!panel.classList.contains("open");
