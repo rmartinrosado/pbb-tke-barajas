@@ -72,17 +72,22 @@
     test.id = "pbb-rag-test";
     test.style.background = "#167c52";
     test.style.color = "#fff";
+    const target = make("button", "Indexar folios 58-59 (Rev. J)");
+    target.id = "pbb-rag-target";
+    target.style.background = "#245a9a";
+    target.style.color = "#fff";
     const run = make("button", "Indexar pendientes");
     run.id = "pbb-rag-run";
     const close = make("button", "Cerrar");
     close.id = "pbb-rag-close";
-    actions.append(test, run, close);
+    actions.append(test, target, run, close);
     card.append(head, progress, list, status, actions);
     modal.append(card);
     document.body.append(modal);
     close.onclick = () => { if (!run.disabled && modal.open) modal.close(); };
     modal.addEventListener("click", (event) => { if (event.target === modal && !run.disabled && modal.open) modal.close(); });
     test.onclick = () => runIndex(1);
+    target.onclick = () => indexTargetPages();
     run.onclick = () => runIndex(0);
   }
 
@@ -204,6 +209,53 @@
       button.disabled = false;
       document.getElementById("pbb-rag-test").disabled = false;
       }
+  }
+
+  async function indexTargetPages() {
+    if (running) return;
+    const targetName = "1793109967242_T87911031210ES_BARAJAS_T4T4S_Rev_J_ESQUEMA.pdf";
+    const file = sourceFiles.find((item) => item.name === targetName);
+    if (!file) { status("No se encuentra el PDF de esquema general revisión J en el bucket planos."); return; }
+    running = true;
+    const buttons = ["pbb-rag-run", "pbb-rag-test", "pbb-rag-target"];
+    buttons.forEach((id) => { const el = document.getElementById(id); if (el) el.disabled = true; });
+    let docId = null;
+    try {
+      if (typeof window.cargaLib === "function") await window.cargaLib();
+      const pdfjs = window.pdfjsLib || window.pdfjs;
+      if (!pdfjs?.getDocument) throw new Error("PDF.js no está disponible en esta PWA.");
+      status("Descargando esquema general revisión J para leer solo las páginas 58 y 59…");
+      const { data: blob, error } = await sb.storage.from("planos").download(targetName);
+      if (error || !blob) throw new Error(error?.message || "No se pudo descargar el PDF.");
+      const pdf = await pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
+      if (pdf.numPages < 59) throw new Error("El PDF tiene " + pdf.numPages + " páginas; no existen las páginas 58 y 59.");
+      const meta = metadataFromName(targetName);
+      const started = await invoke({ action: "index_start", storage_path: targetName, file_name: targetName, ...meta });
+      docId = started.document_id;
+      for (const pageNo of [58, 59]) {
+        const page = await pdf.getPage(pageNo);
+        const textContent = await page.getTextContent();
+        const items = (textContent.items || []).map((item) => String(item.str || "").trim()).filter(Boolean);
+        const localIndex = items.findIndex((item) => /^LOCALIZACIÓN$/i.test(item));
+        const folio = localIndex >= 0 && /^\d{1,3}$/.test(items[localIndex + 1] || "") ? items[localIndex + 1] : null;
+        const text = items.join(" ").replace(/\s+/g, " ").trim();
+        if (!text) throw new Error("La página PDF " + pageNo + " no contiene texto extraíble; requiere OCR.");
+        const result = await invoke({ action: "index_pages", document_id: docId, pages: [{ pagina_pdf: pageNo, folio, text }] });
+        status("Página PDF " + pageNo + "/59 enviada · " + result.chunks_saved + " fragmentos guardados.");
+        progress(pageNo === 58 ? 50 : 90);
+      }
+      const finished = await invoke({ action: "index_finish", document_id: docId, total_pages: pdf.numPages });
+      if (typeof pdf.destroy === "function") await pdf.destroy();
+      await loadFiles();
+      progress(100);
+      status("Indexación selectiva terminada. Páginas 58 y 59 procesadas. Estado global: " + finished.status + " · " + finished.indexed_pages + "/" + finished.total_pages + " páginas con texto. Los fragmentos anteriores se han conservado.");
+    } catch (error) {
+      if (docId) { try { await invoke({ action: "index_fail", document_id: docId, reason: String(error.message || error) }); } catch (_) {} }
+      status("Error en la indexación selectiva: " + (error.message || error));
+    } finally {
+      running = false;
+      buttons.forEach((id) => { const el = document.getElementById(id); if (el) el.disabled = false; });
+    }
   }
 
   async function openDocuments() {
