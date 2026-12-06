@@ -1,4 +1,4 @@
-export type ConductorQuery = { number: string; color: string | null };
+export type ConductorQuery = { number: string; color: string | null; invalidColor?: boolean };
 
 const COLOR_CODES = ["GNYE", "RD", "WH", "BN", "BK", "BU", "GY", "GR", "YE", "OG", "VT", "PK", "SH", "PE"];
 const COLOR_ALT = COLOR_CODES.join("|");
@@ -18,6 +18,8 @@ export function parseConductorQuery(input: string): ConductorQuery | null {
 
   const number = labelledNumber?.[1] || (paired ? (paired[1].match(/^\d+$/) ? paired[1] : paired[2]) : null);
   if (!number) return null;
+  const colorLabelPresent = /\\b(?:COLOR|COLOUR)\\b/.test(text);
+  if (colorLabelPresent && !explicitColor) return { number, color: null, invalidColor: true };
 
   let color = explicitColor?.[1] || null;
   if (!color && paired) color = paired[1].match(/^\d+$/) ? paired[2] : paired[1];
