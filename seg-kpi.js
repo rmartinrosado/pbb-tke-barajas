@@ -44,6 +44,12 @@ const paraP=e=>{if(vista()!="dash"||!e.target)return;if(idxP(e.target)==null)ret
 document.addEventListener("click",e=>{if(vista()!="dash"||!e.target)return;const j=idxP(e.target);if(j==null)return;
  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
  KF=FL[j];DESDE="dash";try{go("track",KF)}catch(_){pon(KF);try{view="track";render()}catch(x){}}marca()},true);
+/* v1180: el botón «Seguimiento» del PANEL DE CONTROL abre Seguimiento con el filtro «OT abiertas» ya puesto
+   (como tocar el contador). Dentro de Seguimiento los filtros funcionan como siempre; la flecha atrás vuelve al Panel. */
+document.addEventListener("click",e=>{if(vista()!="dash"||!e.target||!e.target.closest)return;
+ const b=e.target.closest("button,[onclick]");if(!b||!/go\(\s*['"]track['"]/.test(b.getAttribute("onclick")||""))return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ KF="abierta";DESDE="dash";try{go("track","abierta")}catch(_){pon("abierta");try{view="track";render()}catch(x){}}marca()},true);
 /* «OT abiertas» desde el contador: solo las activas (sin espera de condiciones), igual que el número del contador */
 try{const o=vTrack;vTrack=function(){if(KF!=="abierta"||fil()!=="abierta")return o.apply(this,arguments);
  const g=inc;try{inc=g.filter(i=>!i.espera);return o.apply(this,arguments)}finally{inc=g}}}catch(e){}
