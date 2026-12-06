@@ -138,7 +138,7 @@
     return { tipo: type, revision: revision ? revision[1].toUpperCase() : null, posicion: position ? position[1] : null };
   }
 
-  async function extractPdf(fileName, docId, fileIndex, totalFiles) {
+  async function extractPdf(fileName, docId, fileIndex, totalFiles, visualAnalysis = false) {
     if (typeof window.cargaLib === "function") await window.cargaLib();
     const pdfjs = window.pdfjsLib || window.pdfjs;
     if (!pdfjs?.getDocument) throw new Error("PDF.js no está disponible en esta PWA.");
@@ -155,17 +155,26 @@
       const folio = localIndex >= 0 && /^\d{1,3}$/.test(items[localIndex + 1] || "") ? items[localIndex + 1] : null;
       let text = items.join(" ").replace(/\s+/g, " ").trim();
       let extraction = "texto_pdf";
-      if (!text) {
-        status(`Página PDF ${pageNo}/${pdf.numPages} sin texto extraíble. Ejecutando OCR…`);
-        const viewport = page.getViewport({ scale: 2.2 });
+      let visualIndexed = false;
+      const needsVision = visualAnalysis || !text;
+      if (needsVision) {
+        status(visualAnalysis
+          ? `Página PDF ${pageNo}/${pdf.numPages}: análisis gráfico OCR en curso…`
+          : `Página PDF ${pageNo}/${pdf.numPages} sin texto extraíble. Ejecutando OCR…`);
+        const viewport = page.getViewport({ scale: 1.6 });
         const canvas = document.createElement("canvas");
         canvas.width = Math.ceil(viewport.width);
         canvas.height = Math.ceil(viewport.height);
         const context = canvas.getContext("2d", { alpha: false });
         if (!context) throw new Error("No se pudo preparar la imagen para OCR en la página " + pageNo);
         await page.render({ canvasContext: context, viewport }).promise;
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
         const imageBase64 = dataUrl.substring(dataUrl.indexOf(",") + 1);
+        if (imageBase64.length > 7000000) {
+          canvas.width = 0;
+          canvas.height = 0;
+          throw new Error("La imagen de la página " + pageNo + " supera el límite de OCR. Reduce la escala de renderizado.");
+        }
         const ocr = await invoke({
           action: "ocr_page",
           document_id: docId,
@@ -173,12 +182,25 @@
           mime_type: "image/jpeg",
           image_base64: imageBase64
         });
-        text = String(ocr.text || "").trim();
+        const visualText = String(ocr.text || "").trim();
         canvas.width = 0;
         canvas.height = 0;
-        if (text) extraction = "ocr_vision";
+        if (visualText) {
+          text = text
+            ? "TEXTO EXTRAÍDO DEL PDF:\\n" + text + "\\n\\nANÁLISIS VISUAL DE LA PÁGINA:\\n" + visualText
+            : visualText;
+          extraction = visualAnalysis ? "texto_pdf+ocr_vision_grafica" : "ocr_vision";
+          visualIndexed = visualAnalysis;
+        }
       }
-      batch.push({ pagina_pdf: pageNo, folio, text, fuente: extraction === "ocr_vision" ? "gemini_vision" : "pdfjs", extraccion: extraction });
+      batch.push({
+        pagina_pdf: pageNo,
+        folio,
+        text,
+        fuente: extraction.includes("ocr_vision") ? "gemini_vision" : "pdfjs",
+        extraccion: extraction,
+        analisis_grafico: visualIndexed
+      });
       if (batch.length >= 1 || pageNo === pdf.numPages) {
         const result = await invoke({ action: "index_pages", document_id: docId, pages: batch.splice(0, batch.length) });
         sent += result.pages_received || 0;
@@ -210,10 +232,12 @@
       const started = await invoke({ action: "index_start", storage_path: file.name, file_name: file.name, ...meta });
       docId = started.document_id;
       status("Indexando documento seleccionado: " + file.name);
-      const result = await extractPdf(file.name, docId, 0, 1);
+      const visualAnalysis = ["RCS", "PLC"].includes(meta.tipo);
+      if (visualAnalysis) status("Documento técnico detectado. Se analizarán gráficamente todas sus páginas, además de extraer el texto. El proceso tardará más y consumirá cuota de IA.");
+      const result = await extractPdf(file.name, docId, 0, 1, visualAnalysis);
       progress(100);
       await loadFiles();
-      status("Indexación terminada: " + file.name + "\\nEstado: " + result.status + " · " + result.indexed_pages + "/" + result.total_pages + " páginas procesadas (PDF.js + OCR cuando ha sido necesario). Las páginas que sigan sin texto quedan pendientes de revisión.");
+      status("Indexación terminada: " + file.name + "\\nEstado: " + result.status + " · " + result.indexed_pages + "/" + result.total_pages + " páginas procesadas. " + (visualAnalysis ? "Texto + análisis gráfico OCR en todas las páginas técnicas." : "OCR aplicado cuando no había texto extraíble."));
     } catch (error) {
       if (docId) { try { await invoke({ action: "index_fail", document_id: docId, reason: String(error.message || error) }); } catch (_) {} }
       status("Error al indexar " + file.name + ": " + (error.message || error));
