@@ -192,8 +192,7 @@
     } finally {
       running = false;
       button.disabled = false;
-      button.textContent = "Actualizar estado";
-      button.onclick = loadFiles;
+      button.textContent = "Indexar pendientes";
     }
   }
 
