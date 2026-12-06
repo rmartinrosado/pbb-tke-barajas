@@ -33,7 +33,7 @@
     style.id = "pbb-rag-style";
     style.textContent = `
       #pbb-rag-open{border:1px solid #ffffff88;border-radius:9px;background:#ffffff18;color:#fff;padding:6px 9px;font-size:12px;font-weight:700;margin-left:8px}
-      #pbb-rag-modal{position:fixed;inset:0;z-index:2147483000;background:#0009;display:none;align-items:center;justify-content:center;padding:12px}
+      #pbb-rag-modal{position:fixed;inset:0;z-index:2147483000;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:12px;background:#0009;color:inherit;display:none;align-items:center;justify-content:center}
       #pbb-rag-modal.open{display:flex}
       #pbb-rag-card{width:min(720px,100%);max-height:88dvh;display:flex;flex-direction:column;background:var(--card,#fff);color:var(--tx,#222);border:1px solid var(--bd,#ccc);border-radius:16px;box-shadow:0 12px 40px #0006;overflow:hidden}
       #pbb-rag-title{padding:14px 16px;font-weight:800;border-bottom:1px solid var(--bd,#ddd);display:flex;align-items:center;justify-content:space-between}
@@ -51,7 +51,7 @@
 
   function buildModal() {
     if (document.getElementById("pbb-rag-modal")) return;
-    const modal = make("div");
+    const modal = make("dialog");
     modal.id = "pbb-rag-modal";
     const card = make("section");
     card.id = "pbb-rag-card";
@@ -76,8 +76,8 @@
     card.append(head, progress, list, status, actions);
     modal.append(card);
     document.body.append(modal);
-    close.onclick = () => { if (!run.disabled) modal.classList.remove("open"); };
-    modal.addEventListener("click", (event) => { if (event.target === modal && !run.disabled) modal.classList.remove("open"); });
+    close.onclick = () => { if (!run.disabled && modal.open) modal.close(); };
+    modal.addEventListener("click", (event) => { if (event.target === modal && !run.disabled && modal.open) modal.close(); });
     run.onclick = () => runIndex();
   }
 
@@ -198,7 +198,8 @@
   async function openDocuments() {
     document.getElementById("pbb-agent-panel")?.classList.remove("open");
     buildModal();
-    document.getElementById("pbb-rag-modal").classList.add("open");
+    const modal = document.getElementById("pbb-rag-modal");
+    if (!modal.open) modal.showModal();
     document.getElementById("pbb-rag-run").disabled = true;
     try { await loadFiles(); }
     catch (error) { status("No se pudo acceder al índice: " + (error.message || error)); }
