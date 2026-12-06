@@ -19,6 +19,14 @@
   #pbb-agent-input{display:block;flex:1 1 auto;width:0;min-width:0;min-height:54px;max-height:24vh;resize:none;overflow:auto;font:16px/1.35 system-ui,-apple-system,sans-serif; -webkit-appearance:none;touch-action:manipulation}
   #pbb-agent-send{flex:0 0 auto;min-width:82px;border:0;border-radius:10px;background:#7a12b5;color:white;padding:10px 14px;font-weight:700}
   #pbb-agent-close{background:transparent;border:0;color:white;font-size:22px}
+  /* v1178: cabecera en dos líneas: título centrado arriba; botones abajo (todo visible) */
+  #pbb-agent-head{position:relative;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:8px;padding:10px 10px 10px!important}
+  #pbb-agent-head>span{display:block;text-align:center;white-space:nowrap;font-size:15px;letter-spacing:.5px;padding:0 34px;line-height:26px;margin-top:10px}
+  #pbb-agent-head-actions{display:flex!important;gap:6px!important;width:100%}
+  #pbb-agent-head-actions>button:not(#pbb-agent-close){flex:1 1 0;min-width:0;min-height:36px;margin:0!important;padding:6px 4px!important;font-size:12px!important;font-weight:700;border-radius:9px!important;border:1px solid #ffffff99!important;background:#ffffff26!important;color:#fff!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pbb-agent-head-actions>button[style*="display: none"],#pbb-agent-head-actions>button[style*="display:none"]{display:none!important}
+  #pbb-agent-close{position:absolute;top:16px;right:8px;width:34px;height:34px;line-height:30px;padding:0!important}
+  html.pbbAgOpen #fab,html.pbbAgOpen #fabb,html.pbbAgOpen #fabm,html.pbbAgOpen #fabv,html.pbbAgOpen #navtab,html.pbbAgOpen #navdtab{visibility:hidden!important;pointer-events:none!important}
   @media(max-height:500px){#pbb-agent-head{padding:7px 10px}#pbb-agent-form{padding:6px}#pbb-agent-input{min-height:42px;max-height:18vh}}
   `;
   function addStyle(){if(document.getElementById("pbb-agent-style"))return;const s=document.createElement("style");s.id="pbb-agent-style";s.textContent=css;document.head.appendChild(s)}
@@ -39,7 +47,7 @@
     window.addEventListener("orientationchange",()=>setTimeout(syncViewport,250));
     const launch=document.createElement("button");launch.id="pbb-agent-launch";launch.type="button";launch.textContent="✦ AGENTE";launch.title="Agente Supervisor PBB";launch.setAttribute("aria-label","Agente Supervisor PBB");
     const panel=document.createElement("section");panel.id="pbb-agent-panel";panel.setAttribute("aria-label","Agente Supervisor PBB");
-    panel.innerHTML='<div id="pbb-agent-head"><span>AGENTE SUPERVISOR · PBB</span><div id="pbb-agent-head-actions"><button id="pbb-agent-new-case" type="button" title="Abrir un expediente nuevo">＋ Nuevo expediente</button><button id="pbb-rag-open" type="button" title="Gestión documental" style="display:none">📚 Documentos</button><button id="pbb-agent-close" type="button" aria-label="Cerrar">×</button></div></div><div id="pbb-agent-log"><div class="pbb-agent-msg pbb-agent-ai">Asistente técnico. Cada OT se trata como un caso independiente. Consultaré los documentos técnicos que estén indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.</div></div><form id="pbb-agent-form"><textarea id="pbb-agent-input" rows="2" placeholder="Describe la OT, síntomas y mediciones…" required readonly autocomplete="off" autocapitalize="sentences" spellcheck="true"></textarea><button id="pbb-agent-send" type="submit">Enviar</button></form>';
+    panel.innerHTML='<div id="pbb-agent-head"><span>AGENTE SUPERVISOR · PBB</span><div id="pbb-agent-head-actions"><button id="pbb-agent-new-case" type="button" title="Abrir un expediente nuevo">＋ Nuevo</button><button id="pbb-rag-open" type="button" title="Gestión documental" style="display:none">📚 Documentos</button><button id="pbb-agent-close" type="button" aria-label="Cerrar">×</button></div></div><div id="pbb-agent-log"><div class="pbb-agent-msg pbb-agent-ai">Asistente técnico. Cada OT se trata como un caso independiente. Consultaré los documentos técnicos que estén indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.</div></div><form id="pbb-agent-form"><textarea id="pbb-agent-input" rows="2" placeholder="Describe la OT, síntomas y mediciones…" required readonly autocomplete="off" autocapitalize="sentences" spellcheck="true"></textarea><button id="pbb-agent-send" type="submit">Enviar</button></form>';
     document.body.append(launch,panel);
     const log=panel.querySelector("#pbb-agent-log"),form=panel.querySelector("#pbb-agent-form"),input=panel.querySelector("#pbb-agent-input"),send=panel.querySelector("#pbb-agent-send");
     const newCaseButton=panel.querySelector("#pbb-agent-new-case");
@@ -76,7 +84,7 @@
       if(document.documentElement.classList.contains("arrc"))return true;
       for(const el of document.querySelectorAll(".insov,dialog[open],#pbb-rag-modal[open]"))if(el.offsetParent!==null||el.open)return true;
       return false;};
-    setInterval(()=>{launch.classList.toggle("oculto",tapa());},500);
+    setInterval(()=>{launch.classList.toggle("oculto",tapa());document.documentElement.classList.toggle("pbbAgOpen",panel.classList.contains("open"));},300);
     launch.onclick=()=>{if(moved){moved=false;return;}
       const opening=!panel.classList.contains("open");
       panel.classList.toggle("open");
