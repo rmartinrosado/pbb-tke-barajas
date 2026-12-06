@@ -525,7 +525,7 @@ Deno.serve(async (req) => {
     // Intercalar documentos con más margen para conservar todas las hojas necesarias de cada plano.
     if (conductorMatch) {
       // En modo conductor, solo se muestran coincidencias literales del documento general permitido.
-      sources = conductorPass.slice(0, 20);
+      sources = conductorPass.slice(0, 30);
     } else {
       sources = [];
       let depth = 0;
