@@ -171,7 +171,10 @@
     document.getElementById("pbb-rag-test").disabled = true;
     let pending = sourceFiles.filter((file) => file.indexed?.estado_indexacion !== "indexado");
     if (!pending.length) pending = sourceFiles;
-    if (limit > 0) pending = pending.slice(0, limit);
+    if (limit > 0) {
+      const testPdf = pending.find((file) => /PBB_504\.pdf$/i.test(file.name));
+      pending = (testPdf ? [testPdf] : pending.slice(0, limit));
+    }
     let completed = 0;
     try {
       for (let i = 0; i < pending.length; i++) {
