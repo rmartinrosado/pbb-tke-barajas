@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <script>/* v394: versión de esta página + comprobación inmediata con version.json (sin caché) ANTES de mostrar nada.
  Si GitHub ya tiene una versión más nueva, se recarga al momento detrás de la pantalla de carga: nunca se ve una versión anterior. */
-window.__APPV=1178;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
+window.__APPV=1179;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
  try{const sp=new URLSearchParams(location.search);const yaTry=+(sessionStorage.getItem("pbb_vtry")||0);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const v=j?parseInt(String(j.v).replace(/\D/g,""),10):0;
    if(v>window.__APPV&&yaTry!==v){try{sessionStorage.setItem("pbb_vtry",String(v))}catch(e){}
@@ -236,7 +236,7 @@ function vDash(){
  <button class="btn" onclick="resTec()" ${tecnico||admin?"":"disabled"} aria-label="Resolución Claude" style="justify-content:center"><img src="claude-wordmark.png" alt="Claude" style="height:34px;max-width:100%;background:#fff;border-radius:8px;padding:6px 10px;display:block"></button>
  <button class="btn" onclick="go('track','todas')"><span>${IC('list')}</span>Seguimiento</button>
  <button class="btn" onclick="go('plans')" ${admin?"":"disabled"}><span>${IC('plans')}</span>Planos y esquemas</button></div>
- <h3 style="margin:18px 2px 8px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mu)">Órdenes de Trabajo Abiertas</h3>${ab.map(card).join("")||'<div class="card mu">Sin Órdenes de Trabajo abiertas.</div>'}`;
+ <h3 style="margin:18px 2px 8px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mu)">Órdenes de Trabajo Abiertas</h3>${ab.filter(i=>!i.espera).map(card).join("")||'<div class="card mu">Sin Órdenes de Trabajo abiertas.</div>'}`;
 }
 function vNew(){ultTipo="PAS";
  $("#app").innerHTML=`<div class="card"><h3 style="margin:0 0 4px">Registrar incidencia</h3>
