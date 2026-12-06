@@ -5,7 +5,7 @@
   const css = `
   #pbb-agent-launch{position:fixed;right:0;top:var(--pbb-ly,46vh);z-index:30;border:0;border-radius:14px 0 0 14px;width:34px;height:108px;padding:0;background:linear-gradient(180deg,#7a12b5,#f0700a);color:#fff;font:800 13px/1 system-ui,sans-serif;letter-spacing:1.5px;writing-mode:vertical-rl;box-shadow:0 3px 12px #0005;touch-action:none}
   #pbb-agent-launch.oculto{display:none}
-  .card .agOT{background:linear-gradient(120deg,#7a12b5,#f0700a)!important;color:#fff!important;border:0!important;font-weight:700}
+  .card .agSig{margin-right:auto;font-size:13px;padding:6px 10px;border-radius:9px;background:linear-gradient(120deg,#7a12b5,#f0700a)!important;color:#fff!important;border:0!important;font-weight:700}
   #pbb-agent-panel{position:fixed;left:10px;right:10px;top:var(--pbb-vtop, 8px);height:calc(var(--pbb-vh, 100dvh) - 16px);max-height:none;z-index:9999;background:var(--card,#fff);color:var(--tx,#222);border:1px solid var(--bd,#ccc);border-radius:16px;box-shadow:0 8px 32px #0006;display:none;flex-direction:column;overflow:hidden;min-height:0}
   #pbb-agent-panel.open{display:flex}
   #pbb-agent-head{padding:12px;flex:none;background:linear-gradient(110deg,#7a12b5,#f0700a);color:white;display:flex;justify-content:space-between;align-items:center;font-weight:700}
@@ -45,7 +45,7 @@
     const newCaseButton=panel.querySelector("#pbb-agent-new-case");
     const welcome="Asistente técnico. Expediente nuevo: describe la OT, síntomas y mediciones. Consultaré los documentos técnicos indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.";
     newCaseButton?.addEventListener("click",()=>{
-      threadId=null;caseCtx="";
+      threadId=null;caseCtx="";caseOT=null;
       log.replaceChildren();
       add(welcome,"assistant");
       input.value="";
@@ -98,10 +98,17 @@
       return err?.message||String(err);
     }
     /* v1175: «Consultar al Agente» desde la ficha de la OT: expediente nuevo con los datos de la OT como contexto. */
-    window.pbbAgenteConsulta=(ctx,titulo,pregunta)=>{
-      newCaseButton?.click();caseCtx=String(ctx||"").slice(0,6000);
-      log.replaceChildren();add("Expediente de "+(titulo||"OT")+".\n"+caseCtx,"assistant");
-      panel.classList.add("open");syncViewport();
+    let caseOT=null;
+    window.pbbAgenteConsulta=async(ctx,titulo,pregunta,op)=>{
+      op=op||{};newCaseButton?.click();caseCtx=String(ctx||"").slice(0,6000);caseOT=op.ot||null;
+      log.replaceChildren();panel.classList.add("open");syncViewport();
+      input.placeholder="Escribe lo que mides u observas (p. ej. «24,1 V en E-X51:29»)…";
+      if(op.hilo){
+        try{const {data,error}=await sb.from("agente_mensajes").select("rol,contenido").eq("hilo_id",op.hilo).order("created_at",{ascending:true}).limit(60);
+          if(!error&&data&&data.length){threadId=op.hilo;add("Expediente de "+(titulo||"OT")+" · continúa donde lo dejaste.","assistant");
+            data.forEach(m=>add(m.rol==="assistant"?String(m.contenido).replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "):m.contenido,m.rol==="assistant"?"assistant":"user"));return;}}catch(_){}
+      }
+      add("Expediente de "+(titulo||"OT")+".\n"+caseCtx.split("\nMODO COPILOTO")[0].slice(0,1200),"assistant");
       input.value=pregunta||"Analiza esta OT con la fuente verificada de la PWA y los planos: causas posibles ordenadas y la primera comprobación concreta (instrumento, puntos de medida, condición y valor esperado).";
       form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event("submit",{cancelable:true}));
     };
@@ -113,7 +120,7 @@
         const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:caseCtx||undefined}});
         if(error)throw error;
         if(data?.error)throw new Error(data.detail||data.error);
-        threadId=data?.thread_id||threadId;wait.textContent=(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• ");
+        threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}wait.textContent=(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• ");
       }catch(err){wait.textContent="Error del agente: "+await readableError(err);}
       finally{send.disabled=false;send.textContent="Enviar";syncViewport();log.scrollTop=log.scrollHeight;}
     });
@@ -127,16 +134,22 @@
     if(cods.length)L.push("Alarmas RCS: "+cods.map(al).join(" | "));
     if(i.alMag)L.push("Alarma Magelis: "+i.alMag);
     try{const cs=typeof window.instrComps==="function"?window.instrComps(i.id):[];if(cs&&cs.length)L.push("Componentes señalados en la PWA: "+cs.slice(0,15).join(", "));}catch(_){}
-    if(i.resClaude&&i.resClaude.txt)L.push("Resumen del diagnóstico IA guardado (no es medición de campo): "+String(i.resClaude.txt).replace(/\s+/g," ").slice(0,1500));
+    if(i.act)L.push("Actuación anotada: "+String(i.act).slice(0,800));
+    L.push(i.resClaude&&i.resClaude.txt?"DIAGNÓSTICO OFICIAL DE LA PWA (caja IA de la OT):\n"+String(i.resClaude.txt).replace(/\n{3,}/g,"\n\n").slice(0,3500):"La OT no tiene todavía diagnóstico IA guardado.");
+    try{const sup=window.supTexto?window.supTexto(i):"";if(sup)L.push("OBSERVACIONES DEL SUPERVISOR AUTOMÁTICO:\n"+sup);}catch(_){}
+    L.push("MODO COPILOTO: el diagnóstico oficial es el de la caja IA; no propongas otro distinto salvo que las mediciones del técnico lo contradigan, y si ocurre dilo de forma explícita. Guía paso a paso: una sola comprobación cada vez, pide el valor medido o lo observado y decide el siguiente paso según el resultado. Si el técnico anota algo incoherente o peligroso, corrígelo.");
     return L.join("\n");
   }
   window.pbbAgenteOT=id=>{const i=(typeof inc!=="undefined"?inc:[]).find(x=>x.id==id);if(!i)return;
     if(typeof window.pbbAgenteConsulta!=="function"){alert("El Agente PBB requiere iniciar sesión (admin o técnico).");return;}
-    window.pbbAgenteConsulta(ctxOT(i),`PBB ${i.pos||""} · ${i.tipo||""}${i.orden?" · OT "+i.orden:""}`);};
+    let hilo=null;try{hilo=localStorage.getItem("pbb_aghilo_"+i.id)}catch(_){}
+    window.pbbAgenteConsulta(ctxOT(i),`PBB ${i.pos||""} · ${i.tipo||""}${i.orden?" · OT "+i.orden:""}`,
+      "Partiendo del diagnóstico oficial de la PWA, dime la primera comprobación concreta (instrumento, puntos de medida, condición de máquina y valor esperado) y espera a que te dé el resultado.",{ot:i.id,hilo});};
+  /* v1177: el agente CONTINÚA el diagnóstico oficial (caja IA): botón dentro de la caja, no una consulta aparte. */
   try{if(typeof card==="function"){const ow=card;card=function(i){const h=ow.apply(this,arguments);
     if(!i||!(typeof admin!=="undefined"&&admin||typeof tecnico!=="undefined"&&tecnico))return h;
-    const b=`<button class="sec agOT" title="Consultar al Agente Supervisor PBB con los datos de esta OT" onclick="event.preventDefault();event.stopPropagation();pbbAgenteOT('${i.id}')">✦ Agente</button>`;
-    const k=h.indexOf('<span class="cacl">');return k>=0?h.slice(0,k+19)+b+h.slice(k+19):h;};}}catch(_){}
+    const b=`<button class="sec agSig" title="Seguir con el agente a partir de este diagnóstico" onclick="event.preventDefault();event.stopPropagation();pbbAgenteOT('${i.id}')">💬 Seguir con el agente</button>`;
+    const k=h.indexOf('<span class="rcBts">');return k>=0?h.slice(0,k)+b+h.slice(k):h;};}}catch(_){}
   async function boot(){
     try{
       if(typeof sb==="undefined"||!sb?.auth)return;

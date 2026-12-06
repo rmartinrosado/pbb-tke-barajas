@@ -1,20 +1,48 @@
-# Agente Supervisor PBB — integración v4
+# Agente Supervisor PBB — integración v5 (copiloto + supervisor)
 
 Responsable de la integración desde el 06/12/2026: Claude (repositorio y despliegue sincronizados).
 El código de `supabase/functions/agente-supervisor/index.ts` **es el que está desplegado** (versión 22 de la función).
 Cualquier cambio se hace aquí y se despliega desde aquí; no se editan funciones directamente en el panel de Supabase.
 
-## Alcance
+## Enfoque (v1177)
 
-- Panel «Agente Supervisor · PBB» (`agente-supervisor.js`) para admin y técnico con sesión.
-- Botón **✦ Agente** en la ficha de cada OT: abre un expediente nuevo con los datos de la OT como contexto
-  (posición, tipo, OT, estado, descripción, observaciones, alarmas RCS con texto, alarma Magelis, componentes señalados
-  y resumen del diagnóstico IA) y lanza la primera consulta. El contexto queda guardado en `agente_hilos.contexto.ot`
-  y se reutiliza en las preguntas siguientes del mismo expediente.
-- Lanzador **✦** pequeño en el borde derecho, arrastrable en vertical (posición recordada). Se oculta mientras hay una
-  hoja (`#sheet`), una pantalla completa (`.insov`), un diálogo, el modo arrastre o el propio panel abiertos, para no
-  tapar la fila del SOS, CIERRE CGA ni el simulador.
-- Gestión documental (`agente-documentos.js`, solo admin) desde «📚 Documentos» en el panel.
+Un solo cerebro: el **diagnóstico IA de la caja de la OT es la respuesta oficial**. El agente no da un segundo
+diagnóstico: lo **continúa** como copiloto, y un **supervisor sin IA** vigila las OT en segundo plano.
+
+### 1 · Copiloto (agente-supervisor.js)
+- Botón **«💬 Seguir con el agente»** dentro de la caja de diagnóstico IA de la ficha (y en el detalle del supervisor).
+- Contexto enviado: datos de la OT, actuación anotada, **diagnóstico oficial completo**, observaciones del supervisor e
+  instrucción de MODO COPILOTO (no contradecir el diagnóstico salvo que las medidas lo contradigan; una comprobación cada
+  vez; pedir el valor medido; corregir lo incoherente o peligroso).
+- El técnico escribe lo que mide u observa («24,1 V en E-X51:29») y el agente decide el siguiente paso.
+- El expediente de cada OT se recuerda en el teléfono (`localStorage pbb_aghilo_<id OT>`): al volver, continúa la conversación.
+- La lengüeta **«✦ AGENTE»** del borde derecho abre el chat libre; muestra en rojo el nº de errores del supervisor.
+
+### 2 · Supervisor (supervisor.js, reglas fijas, sin IA)
+Se evalúa al pintar y al guardar las OT. Franja «🛡 Supervisor» en la ficha, panel «🛡 Supervisor» en el agente y
+ventana **«Reabrir y corregir / Mantener cerrada»** al cerrar una OT con errores. «No aplica» silencia una regla en esa OT
+(`i.supOk`); «Mantener cerrada» queda registrado (`i.supCierre`). Las OT importadas de la hoja CGA no pasan reglas de cierre.
+
+| Regla | Nivel | Qué detecta |
+|---|---|---|
+| llegada | error | Cerrada sin hora de llegada |
+| horas | aviso | Cierre antes de llegada / llegada antes de inicio |
+| actuacion | error / aviso | Cerrada sin actuación (o solo con el texto automático del SOS) |
+| prueba | aviso | Sin «Maniobra completa en Remoto» o reparación sin prueba funcional |
+| noexiste | error | Componentes que no existen (C-S4 → C-S15/C-S16) |
+| codigo | aviso | Códigos que no figuran en catálogo/planos |
+| capota | error | Capota/dosel con FC de traslación, rotonda o extensión |
+| puente | error / aviso | Puente anotado sin retirada; «Puentes retirados» sin marcar |
+| tension | aviso | Medidas 24 V fuera de 22,8–25,2 V (criterio PWA) |
+| repetida | aviso | Misma PBB, mismo equipo y síntoma parecido en 7 días (o antes el mismo día) |
+| plano | aviso | PBB 504/507/508 citando la rev. J |
+| abierta | aviso | Abierta ≥ 3 días sin estar en espera |
+
+Para añadir una regla: un objeto más en `REGLAS` de `supervisor.js` (`k`, `f(i)` → `["err"|"av", texto]`).
+
+## Alcance técnico
+
+- Gestión documental (`agente-documentos.js`, solo admin) desde «📚 Documentos» en el panel del agente.
 
 ## Jerarquía de fuentes
 
