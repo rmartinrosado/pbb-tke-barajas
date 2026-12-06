@@ -475,7 +475,7 @@ Deno.serve(async (req) => {
             pagina_pdf: first.pagina_pdf,
             folio: first.folio,
             numero_fragmento: first.numero_fragmento,
-            contenido: contents.join("\\n[OTRO FRAGMENTO DE LA MISMA PÁGINA]\\n"),
+            contenido: contents.join("\n[OTRO FRAGMENTO DE LA MISMA PÁGINA]\n"),
             identificadores: [...new Set(rows.flatMap((row: any) => row.identificadores || []))],
             ...doc,
             puntuacion: 1.2,
