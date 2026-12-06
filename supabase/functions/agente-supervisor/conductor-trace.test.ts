@@ -20,6 +20,7 @@ Deno.test("no confunde el color de otro conductor", () => {
   if (!matchesConductorOccurrence("189 RD 1", "189", "RD")) throw new Error("Debe aceptar 189 RD");
   if (!matchesConductorOccurrence("1 RD 189", "189", "RD")) throw new Error("Debe aceptar RD 189");
   if (!matchesConductorOccurrence("Conductor etiqueta 189, color RD", "189", "RD")) throw new Error("Debe aceptar etiqueta 189, color RD");
+  if (!matchesConductorOccurrence("Conductor etiquetado con número 189 y color rojo (RD)", "189", "RD")) throw new Error("Debe aceptar la descripción española de número y color");
   if (!matchesConductorOccurrence("189 RD; 205 WH", "189", "RD")) throw new Error("Debe localizar 189 RD");
 });
 
