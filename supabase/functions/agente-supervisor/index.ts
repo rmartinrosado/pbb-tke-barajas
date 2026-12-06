@@ -1,5 +1,6 @@
 // Agente Supervisor PBB v1 — Edge Function (no ejecuta acciones sobre la pasarela).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { extractPdfFilename, extractRequestedPages } from "./document-query-utils.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -138,6 +139,40 @@ Deno.serve(async (req) => {
       console.error("Error en búsqueda documental del Agente Supervisor", e);
       documentSearchStatus = "no se pudo consultar el índice documental";
     }
+  }
+
+  // Recuperación determinista de páginas expresamente citadas por el técnico.
+  // Evita depender de coincidencias léxicas que pueden omitir una hoja relevante.
+  const requestedPages = extractRequestedPages(message);
+  const requestedPdf = extractPdfFilename(message);
+  let exactPageContext = "";
+  let exactPageCount = 0;
+  if (requestedPages.length && requestedPdf) {
+    try {
+      const { data: exactRows, error: exactError } = await admin.from("kb_paginas")
+        .select("doc,pag,txt")
+        .ilike("doc", `%${requestedPdf}%`)
+        .in("pag", requestedPages)
+        .limit(20);
+      if (exactError) throw exactError;
+      const orderedRows = (exactRows || []).sort((a: any, b: any) => a.pag - b.pag);
+      exactPageCount = orderedRows.length;
+      exactPageContext = orderedRows.map((row: any) =>
+        `[PÁGINA SOLICITADA DIRECTAMENTE] Documento: ${row.doc} | Página física PDF: ${row.pag}\nTexto íntegro indexado de esta página:\n${String(row.txt || "").slice(0, 7000)}`
+      ).join("\n\n");
+      if (orderedRows.length) {
+        documentSearchStatus += `; ${orderedRows.length} páginas exactas recuperadas`;
+      } else {
+        documentSearchStatus += `; no se encontró el PDF/página solicitado de forma exacta`;
+      }
+    } catch (e) {
+      console.error("Error recuperando páginas exactas", e);
+      documentSearchStatus += "; falló la recuperación de páginas exactas";
+    }
+  }
+
+  if (exactPageContext) {
+    documentContext = [documentContext, exactPageContext].filter(Boolean).join("\n\n");
   }
 
   const documentInstruction = documentContext
