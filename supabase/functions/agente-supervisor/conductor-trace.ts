@@ -12,7 +12,7 @@ export function parseConductorQuery(input: string): ConductorQuery | null {
   const text = String(input || "").toUpperCase();
   const labelledNumber = text.match(/\b(?:CONDUCTOR|CABLE|HILO)\s*(?:N[.º°]?\s*)?(\d{1,4})\b/)
     || text.match(/\bN[ÚU]MERO\s+(\d{1,4})\b/);
-  const explicitColor = text.match(/\b(?:COLOR|COLOUR)\s*[:=]?\s*(?:ROJO\s*)?\(?([A-Z]{1,4})\)?\b);
+  const explicitColor = text.match(new RegExp(`\\b(?:COLOR|COLOUR)\\s*[:=]?\\s*(?:ROJO\\s*)?\\(?(${COLOR_ALT})\\)?\\b`));
   const paired = text.match(new RegExp(`\\b(\\d{1,4})\\b\\s*(?:[,;:]?\\s*|\\(\\s*)(?:COLOR\\s*)?(${COLOR_ALT})\\b`))
     || text.match(new RegExp(`\\b(${COLOR_ALT})\\b\\s+(\\d{1,4})\\b`));
 
