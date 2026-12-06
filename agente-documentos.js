@@ -33,8 +33,8 @@
     style.id = "pbb-rag-style";
     style.textContent = `
       #pbb-rag-open{border:1px solid #ffffff88;border-radius:9px;background:#ffffff18;color:#fff;padding:6px 9px;font-size:12px;font-weight:700;margin-left:8px}
-      #pbb-rag-modal{position:fixed;inset:0;z-index:2147483000;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:12px;background:#0009;color:inherit;display:none;align-items:center;justify-content:center}
-      #pbb-rag-modal.open{display:flex}
+      #pbb-rag-modal{position:fixed;inset:0;z-index:2147483000;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:12px;background:#0009;color:inherit;align-items:center;justify-content:center}
+      #pbb-rag-modal:open{display:flex}
       #pbb-rag-card{width:min(720px,100%);max-height:88dvh;display:flex;flex-direction:column;background:var(--card,#fff);color:var(--tx,#222);border:1px solid var(--bd,#ccc);border-radius:16px;box-shadow:0 12px 40px #0006;overflow:hidden}
       #pbb-rag-title{padding:14px 16px;font-weight:800;border-bottom:1px solid var(--bd,#ddd);display:flex;align-items:center;justify-content:space-between}
       #pbb-rag-list{padding:12px 16px;overflow:auto;min-height:80px}
