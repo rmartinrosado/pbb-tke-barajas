@@ -66,7 +66,7 @@
         const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId}});
         if(error)throw error;
         if(data?.error)throw new Error(data.detail||data.error);
-        threadId=data.thread_id;wait.textContent=(data.answer||"Sin respuesta").replace(/\\*\\*(.*?)\\*\\*/g,"$1").replace(/^[-*] /gm,"• ");
+        threadId=data.thread_id;wait.textContent=(data.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• ");
       }catch(err){wait.textContent="Error del agente: "+await readableError(err);}
       finally{send.disabled=false;send.textContent="Enviar";syncViewport();log.scrollTop=log.scrollHeight;}
     });
