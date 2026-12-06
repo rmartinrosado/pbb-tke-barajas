@@ -10,8 +10,9 @@ function escapeRegex(value: string): string {
 /** Extracts a conductor number and, when explicitly supplied, its exact color code. */
 export function parseConductorQuery(input: string): ConductorQuery | null {
   const text = String(input || "").toUpperCase();
-  const labelledNumber = text.match(/\b(?:CONDUCTOR|CABLE|HILO)\s*(?:N[.º°]?\s*)?(\d{1,4})\b/);
-  const explicitColor = text.match(/\b(?:COLOR|COLOUR)\s*[:=]?\s*([A-Z]{1,4})\b/);
+  const labelledNumber = text.match(/\b(?:CONDUCTOR|CABLE|HILO)\s*(?:N[.º°]?\s*)?(\d{1,4})\b/)
+    || text.match(/\bN[ÚU]MERO\s+(\d{1,4})\b/);
+  const explicitColor = text.match(/\b(?:COLOR|COLOUR)\s*[:=]?\s*(?:ROJO\s*)?\(?([A-Z]{1,4})\)?\b);
   const paired = text.match(new RegExp(`\\b(\\d{1,4})\\b\\s*(?:[,;:]?\\s*|\\(\\s*)(?:COLOR\\s*)?(${COLOR_ALT})\\b`))
     || text.match(new RegExp(`\\b(${COLOR_ALT})\\b\\s+(\\d{1,4})\\b`));
 
