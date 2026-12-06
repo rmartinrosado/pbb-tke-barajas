@@ -187,7 +187,7 @@
         canvas.height = 0;
         if (visualText) {
           text = text
-            ? "TEXTO EXTRAÍDO DEL PDF:\\n" + text + "\\n\\nANÁLISIS VISUAL DE LA PÁGINA:\\n" + visualText
+            ? "TEXTO EXTRAÍDO DEL PDF:\n" + text + "\n\nANÁLISIS VISUAL DE LA PÁGINA:\n" + visualText
             : visualText;
           extraction = visualAnalysis ? "texto_pdf+ocr_vision_grafica" : "ocr_vision";
           visualIndexed = visualAnalysis;
@@ -220,7 +220,7 @@
     if (!fileName) { status("Selecciona primero un documento de la lista."); return; }
     const file = sourceFiles.find((item) => item.name === fileName);
     if (!file) { status("El documento seleccionado ya no está disponible. Actualiza la lista."); return; }
-    if (!window.confirm("Se va a indexar el documento completo:\\n\\n" + file.name + "\\n\\nLa operación puede tardar y consumir cuota de embeddings. ¿Deseas continuar?")) return;
+    if (!window.confirm("Se va a indexar el documento completo:\n\n" + file.name + "\n\nLa operación puede tardar y consumir cuota de embeddings. ¿Deseas continuar?")) return;
     running = true;
     const accept = document.getElementById("pbb-rag-accept");
     const select = document.getElementById("pbb-rag-select");
