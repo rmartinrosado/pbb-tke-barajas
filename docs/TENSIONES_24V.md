@@ -1,4 +1,4 @@
-# Tensiones 24 VDC / 0 VDC · fuente · señales de mando (rev. 04/12/2026)
+# Tensiones 24 VDC / 0 VDC · fuente · señales de mando (rev. 06/12/2026)
 
 Documento vivo generado con `python3 tools/plc-pdf/tensiones.py`.
 
@@ -21,3 +21,5 @@ Documento vivo generado con `python3 tools/plc-pdf/tensiones.py`.
 - **181 / UT** · 24 V pulsado · E-A8 / E-A9 / E-A10 salidas de test UT → cadenas de seguridad · Señal de test del módulo safety (el polímetro marca algo menos de 24 V) (folio 68-70)
 
 Señales de PLC: 229
+
+**Referencia de medida:** 24 V ± 5 % (22,8 – 25,2 V) es un *criterio de mantenimiento TKE Barajas (PWA)*, no una tolerancia del fabricante indicada en los planos. Por debajo de 21,6 V sospechar caída de tensión o mala conexión.

@@ -176,7 +176,7 @@ span.h189{{color:#fff;background:#d32f2f;border-radius:3px;padding:0 3px;font-we
 <p><small>Entrada (ENT): 24 V en la borna del PLC = LED encendido. Salida (SAL): el PLC da 24 V a la bobina / piloto; vuelve por 0 V (205). Seguridad (SEG): módulo safety, alimentado por su salida de test UT. Recorrido desde el PLC hacia el campo.</small></p>
 <table><thead><tr><th>PLC</th><th>Hilo</th><th>Señal</th><th>Recorrido por borneros (hilo / manguera·vena)</th><th>Elemento de campo · común</th><th>Folio</th></tr></thead><tbody>{tabla_sen()}</tbody></table>
 <h2>4 · REFERENCIAS PARA EL POLÍMETRO (comprobación de 24 VDC / 0 VDC)</h2>
-<p>Polímetro en <b>V DC</b> (escala 200 V o autorango). <b>⚫ Punta negra (COM)</b> al 0 V de la ubicación; <b>🔴 punta roja</b> a la borna a comprobar. Valor correcto: <b>24 V ± 5 % (22,8 – 25,2 V)</b>; por debajo de 21,6 V hay caída de tensión o mala conexión. En las salidas de test UT del safety la lectura es algo menor por los pulsos.
+<p>Polímetro en <b>V DC</b> (escala 200 V o autorango). <b>⚫ Punta negra (COM)</b> al 0 V de la ubicación; <b>🔴 punta roja</b> a la borna a comprobar. Valor de referencia: <b>24 V ± 5 % (22,8 – 25,2 V)</b> — <i>criterio de mantenimiento TKE Barajas (PWA), no tolerancia indicada por el fabricante en los planos</i>; por debajo de 21,6 V (−10 %) sospechar caída de tensión o mala conexión. En las salidas de test UT del safety la lectura es algo menor por los pulsos.
 Señal: con el contacto cerrado / sensor detectando → 24 V; abierto → 0 V. Para localizar un corte, ir midiendo de borna en borna desde el +24 V hacia el PLC: el punto donde aparece 0 V está justo después del corte. Continuidad en Ω <b>siempre sin tensión</b>.</p>
 <table><thead><tr><th>Ubicación</th><th>Punta negra (0 V)</th><th>Punta roja (+24 V)</th><th>Comprobación</th></tr></thead><tbody>{tabla_refs()}</tbody></table>
 <h2>5 · VARIACIONES DETECTADAS EN CAMPO (anotar y comunicar)</h2>
@@ -194,6 +194,6 @@ out = os.path.join(DOCS, 'Tensiones_24V_0V_senales_de_mando.pdf')
 with sync_playwright() as pw:
     b = pw.chromium.launch(); pg = b.new_page(); pg.goto('file://' + p); pg.pdf(path=out, format='A4', landscape=True, print_background=True); b.close()
 md = [f"# Tensiones 24 VDC / 0 VDC · fuente · señales de mando (rev. {REV})", "", "Documento vivo generado con `python3 tools/plc-pdf/tensiones.py`.", "",
-      "## Fuente y distribución", ""] + [f"- **{a}** · {b} · {c} · {d} (folio {e})" for a, b, c, d, e in FUENTE] + ["", f"Señales de PLC: {nsen}", ""]
+      "## Fuente y distribución", ""] + [f"- **{a}** · {b} · {c} · {d} (folio {e})" for a, b, c, d, e in FUENTE] + ["", f"Señales de PLC: {nsen}", "", "**Referencia de medida:** 24 V ± 5 % (22,8 – 25,2 V) es un *criterio de mantenimiento TKE Barajas (PWA)*, no una tolerancia del fabricante indicada en los planos. Por debajo de 21,6 V sospechar caída de tensión o mala conexión.", ""]
 open(os.path.join(DOCS, 'TENSIONES_24V.md'), 'w').write("\n".join(md))
 print('tensiones ok', nsen, {z: len(v) for z, v in SEN.items()})

@@ -100,6 +100,7 @@ G.pbbConocimientoSync=async function(forzar,aviso){if(corriendo)return {ok:false
   const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{action:"kb_sync",sync_id:sid,records:R.slice(i,i+150),final:i+150>=R.length}});
   if(error||!data||data.error)throw new Error((data&&data.error)||(error&&error.message)||"sin respuesta")}
  localStorage.setItem("pbb_kb_huella",hu);return {ok:true,msg:"actualizada",n:R.length}}catch(e){return {ok:false,msg:String(e.message||e)}}finally{corriendo=false}};
-/* automática: admin con sesión, 20 s después de cargar y una vez por cambio de datos */
-setTimeout(async()=>{try{let a=false;try{a=!!admin}catch(e){}if(!a||typeof sb=="undefined")return;const r=await G.pbbConocimientoSync(false);if(!r.ok)console.warn("fuente verificada:",r.msg)}catch(e){}},20000);
+/* automática: cuando haya un admin con sesión (se comprueba cada minuto desde los 20 s), una vez por cambio de datos */
+let hecho=false;const auto=async()=>{if(hecho||typeof document!="undefined"&&document.hidden)return;try{let a=false;try{a=!!admin}catch(e){}if(!a||typeof sb=="undefined")return;const r=await G.pbbConocimientoSync(false);if(r.ok)hecho=true;else console.warn("fuente verificada:",r.msg)}catch(e){}};
+if(typeof document!="undefined"){setTimeout(auto,20000);setInterval(auto,60000)}
 })(typeof window!="undefined"?window:globalThis);

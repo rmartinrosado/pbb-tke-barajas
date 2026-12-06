@@ -3,7 +3,9 @@
   if (window.__pbbAgenteLoaded) return;
   window.__pbbAgenteLoaded = true;
   const css = `
-  #pbb-agent-launch{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:9998;border:0;border-radius:28px;padding:12px 16px;background:linear-gradient(120deg,#7a12b5,#f0700a);color:#fff;font-weight:700;box-shadow:0 4px 18px #0005}
+  #pbb-agent-launch{position:fixed;right:0;top:var(--pbb-ly,62vh);z-index:30;border:0;border-radius:22px 0 0 22px;width:46px;height:46px;padding:0 0 0 4px;background:linear-gradient(120deg,#7a12b5,#f0700a);color:#fff;font-weight:800;font-size:20px;line-height:46px;box-shadow:0 3px 12px #0005;touch-action:none;opacity:.92}
+  #pbb-agent-launch.oculto{display:none}
+  .card .agOT{background:linear-gradient(120deg,#7a12b5,#f0700a)!important;color:#fff!important;border:0!important;font-weight:700}
   #pbb-agent-panel{position:fixed;left:10px;right:10px;top:var(--pbb-vtop, 8px);height:calc(var(--pbb-vh, 100dvh) - 16px);max-height:none;z-index:9999;background:var(--card,#fff);color:var(--tx,#222);border:1px solid var(--bd,#ccc);border-radius:16px;box-shadow:0 8px 32px #0006;display:none;flex-direction:column;overflow:hidden;min-height:0}
   #pbb-agent-panel.open{display:flex}
   #pbb-agent-head{padding:12px;flex:none;background:linear-gradient(110deg,#7a12b5,#f0700a);color:white;display:flex;justify-content:space-between;align-items:center;font-weight:700}
@@ -35,7 +37,7 @@
       window.visualViewport.addEventListener("scroll",syncViewport);
     }
     window.addEventListener("orientationchange",()=>setTimeout(syncViewport,250));
-    const launch=document.createElement("button");launch.id="pbb-agent-launch";launch.type="button";launch.textContent="✦ Agente PBB";
+    const launch=document.createElement("button");launch.id="pbb-agent-launch";launch.type="button";launch.textContent="✦";launch.title="Agente Supervisor PBB";launch.setAttribute("aria-label","Agente Supervisor PBB");
     const panel=document.createElement("section");panel.id="pbb-agent-panel";panel.setAttribute("aria-label","Agente Supervisor PBB");
     panel.innerHTML='<div id="pbb-agent-head"><span>AGENTE SUPERVISOR · PBB</span><div id="pbb-agent-head-actions"><button id="pbb-agent-new-case" type="button" title="Abrir un expediente nuevo">＋ Nuevo expediente</button><button id="pbb-rag-open" type="button" title="Gestión documental" style="display:none">📚 Documentos</button><button id="pbb-agent-close" type="button" aria-label="Cerrar">×</button></div></div><div id="pbb-agent-log"><div class="pbb-agent-msg pbb-agent-ai">Asistente técnico. Cada OT se trata como un caso independiente. Consultaré los documentos técnicos que estén indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.</div></div><form id="pbb-agent-form"><textarea id="pbb-agent-input" rows="2" placeholder="Describe la OT, síntomas y mediciones…" required readonly autocomplete="off" autocapitalize="sentences" spellcheck="true"></textarea><button id="pbb-agent-send" type="submit">Enviar</button></form>';
     document.body.append(launch,panel);
@@ -43,7 +45,7 @@
     const newCaseButton=panel.querySelector("#pbb-agent-new-case");
     const welcome="Asistente técnico. Expediente nuevo: describe la OT, síntomas y mediciones. Consultaré los documentos técnicos indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.";
     newCaseButton?.addEventListener("click",()=>{
-      threadId=null;
+      threadId=null;caseCtx="";
       log.replaceChildren();
       add(welcome,"assistant");
       input.value="";
@@ -61,8 +63,21 @@
     syncRagAccess();
     if(adminToggle&&window.MutationObserver){const observer=new MutationObserver(syncRagAccess);observer.observe(adminToggle,{attributes:true,attributeFilter:["class"]});}
     ragButton?.addEventListener("click",()=>window.dispatchEvent(new CustomEvent("pbb:open-documents")));
-    let threadId=null;
-    launch.onclick=()=>{
+    let threadId=null,caseCtx="";
+    /* v1175: lanzador pequeño en el borde derecho, arrastrable en vertical (posición recordada) y oculto mientras hay
+       hojas, pantallas completas o el SOS abiertos, para no tapar botones (fila del SOS, CIERRE CGA, simulador…). */
+    try{const y=+localStorage.getItem("pbb_agent_ly");if(y>60)launch.style.setProperty("--pbb-ly",Math.min(y,innerHeight-120)+"px");}catch(_){}
+    let drag=null,moved=false;
+    launch.addEventListener("pointerdown",e=>{drag={y0:e.clientY,t0:launch.getBoundingClientRect().top};moved=false;launch.setPointerCapture(e.pointerId);});
+    launch.addEventListener("pointermove",e=>{if(!drag)return;const dy=e.clientY-drag.y0;if(Math.abs(dy)>6)moved=true;if(moved){const y=Math.max(70,Math.min(innerHeight-120,drag.t0+dy));launch.style.setProperty("--pbb-ly",y+"px");}});
+    launch.addEventListener("pointerup",()=>{if(moved){try{localStorage.setItem("pbb_agent_ly",parseInt(launch.style.getPropertyValue("--pbb-ly")))}catch(_){}}drag=null;});
+    const tapa=()=>{const sh=document.getElementById("sheet");if(sh&&sh.style.display&&sh.style.display!=="none")return true;
+      if(panel.classList.contains("open"))return true;
+      if(document.documentElement.classList.contains("arrc"))return true;
+      for(const el of document.querySelectorAll(".insov,dialog[open],#pbb-rag-modal[open]"))if(el.offsetParent!==null||el.open)return true;
+      return false;};
+    setInterval(()=>{launch.classList.toggle("oculto",tapa());},500);
+    launch.onclick=()=>{if(moved){moved=false;return;}
       const opening=!panel.classList.contains("open");
       panel.classList.toggle("open");
       input.blur();
@@ -82,19 +97,46 @@
       }
       return err?.message||String(err);
     }
+    /* v1175: «Consultar al Agente» desde la ficha de la OT: expediente nuevo con los datos de la OT como contexto. */
+    window.pbbAgenteConsulta=(ctx,titulo,pregunta)=>{
+      newCaseButton?.click();caseCtx=String(ctx||"").slice(0,6000);
+      log.replaceChildren();add("Expediente de "+(titulo||"OT")+".\n"+caseCtx,"assistant");
+      panel.classList.add("open");syncViewport();
+      input.value=pregunta||"Analiza esta OT con la fuente verificada de la PWA y los planos: causas posibles ordenadas y la primera comprobación concreta (instrumento, puntos de medida, condición y valor esperado).";
+      form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event("submit",{cancelable:true}));
+    };
     form.addEventListener("submit",async e=>{
       e.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;
       input.blur();input.value="";add(message,"user");send.disabled=true;send.textContent="…";
       const wait=add("Analizando…","assistant");
       try{
-        const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId}});
+        const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:caseCtx||undefined}});
         if(error)throw error;
         if(data?.error)throw new Error(data.detail||data.error);
-        threadId=data.thread_id;wait.textContent=(data.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• ");
+        threadId=data?.thread_id||threadId;wait.textContent=(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• ");
       }catch(err){wait.textContent="Error del agente: "+await readableError(err);}
       finally{send.disabled=false;send.textContent="Enviar";syncViewport();log.scrollTop=log.scrollHeight;}
     });
   }
+  function ctxOT(i){
+    const L=[];const al=(c)=>{try{const a=(window.RCS_AL||[]).find(x=>x.c==c);return a?c+" "+a.t:c}catch(_){return c}};
+    L.push(`PBB ${i.pos||"?"} · tipo ${i.tipo||"?"}${i.orden?" · OT "+i.orden:""}${i.estado?" · estado "+i.estado:""}${i.fecha?" · "+i.fecha:""}`);
+    if(i.desc)L.push("Descripción: "+i.desc);
+    if(i.obs)L.push("Observaciones: "+String(i.obs).slice(0,1200));
+    const cods=[].concat(i.alCod||[]).filter(Boolean);
+    if(cods.length)L.push("Alarmas RCS: "+cods.map(al).join(" | "));
+    if(i.alMag)L.push("Alarma Magelis: "+i.alMag);
+    try{const cs=typeof window.instrComps==="function"?window.instrComps(i.id):[];if(cs&&cs.length)L.push("Componentes señalados en la PWA: "+cs.slice(0,15).join(", "));}catch(_){}
+    if(i.resClaude&&i.resClaude.txt)L.push("Resumen del diagnóstico IA guardado (no es medición de campo): "+String(i.resClaude.txt).replace(/\s+/g," ").slice(0,1500));
+    return L.join("\n");
+  }
+  window.pbbAgenteOT=id=>{const i=(typeof inc!=="undefined"?inc:[]).find(x=>x.id==id);if(!i)return;
+    if(typeof window.pbbAgenteConsulta!=="function"){alert("El Agente PBB requiere iniciar sesión (admin o técnico).");return;}
+    window.pbbAgenteConsulta(ctxOT(i),`PBB ${i.pos||""} · ${i.tipo||""}${i.orden?" · OT "+i.orden:""}`);};
+  try{if(typeof card==="function"){const ow=card;card=function(i){const h=ow.apply(this,arguments);
+    if(!i||!(typeof admin!=="undefined"&&admin||typeof tecnico!=="undefined"&&tecnico))return h;
+    const b=`<button class="sec agOT" title="Consultar al Agente Supervisor PBB con los datos de esta OT" onclick="event.preventDefault();event.stopPropagation();pbbAgenteOT('${i.id}')">✦ Agente</button>`;
+    const k=h.indexOf('<span class="cacl">');return k>=0?h.slice(0,k+19)+b+h.slice(k+19):h;};}}catch(_){}
   async function boot(){
     try{
       if(typeof sb==="undefined"||!sb?.auth)return;
