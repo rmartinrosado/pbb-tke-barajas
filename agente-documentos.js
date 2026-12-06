@@ -232,7 +232,7 @@
       const started = await invoke({ action: "index_start", storage_path: file.name, file_name: file.name, ...meta });
       docId = started.document_id;
       status("Indexando documento seleccionado: " + file.name);
-      const visualAnalysis = ["RCS", "PLC"].includes(meta.tipo);
+      const visualAnalysis = ["RCS", "PLC"].includes(meta.tipo) || /T87911031210ES_BARAJAS_T4T4S_Rev_J_ESQUEMA\.pdf$/i.test(file.name);
       if (visualAnalysis) status("Documento técnico detectado. Se analizarán gráficamente todas sus páginas, además de extraer el texto. El proceso tardará más y consumirá cuota de IA.");
       const result = await extractPdf(file.name, docId, 0, 1, visualAnalysis);
       progress(100);
