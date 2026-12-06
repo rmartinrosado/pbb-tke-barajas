@@ -1,0 +1,33 @@
+name: Pruebas del agente supervisor
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/agente-supervisor/**"
+      - ".github/workflows/agente-supervisor-tests.yml"
+  push:
+    branches:
+      - main
+      - "fix/**"
+    paths:
+      - "supabase/functions/agente-supervisor/**"
+      - ".github/workflows/agente-supervisor-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  conductor-trace:
+    name: Pruebas de seguimiento de conductores
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Ejecutar pruebas unitarias
+        run: deno test --no-check supabase/functions/agente-supervisor/conductor-trace.test.ts
