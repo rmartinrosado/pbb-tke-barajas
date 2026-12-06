@@ -27,4 +27,5 @@ Deno.test("no confunde el color de otro conductor", () => {
 
 Deno.test("mantiene consultas sin color", () => {
   assertEquals(parseConductorQuery("seguimiento del conductor 189"), { number: "189", color: null }, "número sin color");
+  assertEquals(parseConductorQuery("conductor 189, color DE"), { number: "189", color: null, invalidColor: true }, "código de color no reconocido");
 });
