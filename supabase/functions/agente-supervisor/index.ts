@@ -27,10 +27,16 @@ REGLAS OBLIGATORIAS:
 Responde en español técnico, claro y conciso.`;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+let lastDocumentEmbeddingAt = 0;
 
 async function embedText(text: string, taskType: "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY", key: string): Promise<number[]> {
   let last = "No se pudo generar el embedding";
   for (let attempt = 0; attempt < 3; attempt++) {
+    if (taskType === "RETRIEVAL_DOCUMENT") {
+      const remaining = 650 - (Date.now() - lastDocumentEmbeddingAt);
+      if (remaining > 0) await wait(remaining);
+      lastDocumentEmbeddingAt = Date.now();
+    }
     try {
       const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent", {
         method: "POST",
@@ -272,7 +278,26 @@ Deno.serve(async (req) => {
       match_count: 8,
     });
     if (searchError) throw new Error(searchError.message);
-    sources = (matches || []).slice(0, 8);
+    const firstPass = matches || [];
+    // Segundo salto: seguir los identificadores de componente/cable encontrados para recuperar las hojas de destino.
+    const linkedIds = [...new Set(firstPass.flatMap((item: any) => item.identificadores || []))].slice(0, 20);
+    let secondPass: any[] = [];
+    if (linkedIds.length) {
+      const { data: related, error: relatedError } = await admin.rpc("buscar_fragmentos_pbb", {
+        query_embedding: JSON.stringify(queryVector),
+        query_text: message + " " + linkedIds.join(" "),
+        match_count: 12,
+      });
+      if (!relatedError) secondPass = related || [];
+    }
+    const unique = new Map<number, any>();
+    for (const item of [...firstPass, ...secondPass]) {
+      if (item?.fragmento_id != null) {
+        const previous = unique.get(item.fragmento_id);
+        if (!previous || Number(item.puntuacion || 0) > Number(previous.puntuacion || 0)) unique.set(item.fragmento_id, item);
+      }
+    }
+    sources = [...unique.values()].sort((a, b) => Number(b.puntuacion || 0) - Number(a.puntuacion || 0)).slice(0, 10);
     if (sources.length) {
       evidence = sources.map((item: any, index: number) => {
         const ref = `[Fuente ${index + 1}: ${item.nombre_archivo || "Documento sin título"}; revisión ${item.revision || "no indicada"}; página PDF ${item.pagina_pdf}${item.folio ? `; folio impreso ${item.folio}` : ""}]`;
