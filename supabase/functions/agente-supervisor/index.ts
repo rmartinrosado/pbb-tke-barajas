@@ -24,6 +24,7 @@ REGLAS OBLIGATORIAS:
 - Para consultas de seguimiento de conductor/cable (número y, si se indica, color), activa trazabilidad literal: busca las apariciones del número exacto junto al color exacto dentro del esquema general y revisión solicitados. Separa coincidencias literales de inferencias. Una coincidencia del mismo número/color en otra hoja NO demuestra continuidad eléctrica por sí sola. Solo enlaza tramos cuando el propio esquema muestre una referencia cruzada explícita, el mismo conector/borne o una conexión inequívoca. No agrupes por proximidad textual, por color aislado ni por pertenecer a la misma alimentación. No incorpores planos específicos de otros Stands salvo petición expresa. Devuelve tabla de apariciones confirmadas y, aparte, enlaces demostrados y tramos pendientes. Si el OCR ha perdido la geometría del dibujo, declara que hace falta inspección visual del plano; no reconstruyas líneas eléctricas a partir del texto plano.
 - En modo seguimiento de conductor, el bloque documental RAG debe contener exclusivamente fragmentos del esquema general solicitado. Ignora resultados semánticos de otros archivos aunque sean similares; no los cites ni los nombres como fuentes recuperadas. Si no hay coincidencias literales en el esquema general, informa que no hay evidencia suficiente.
 - Interpreta el color aunque el usuario lo escriba como 'conductor 189, color RD', '189 RD' o 'conductor 189 (RD)'. En estas consultas, si se solicita color, la coincidencia debe contener el número exacto y el color exacto; no relajes el filtro.
+- Si la consulta de conductor NO especifica color, informa únicamente de las apariciones del número. Está prohibido inferir, escoger o declarar un color principal por aparecer junto al número en algún fragmento; otros colores del mismo fragmento pueden corresponder a otros hilos. Si el usuario indica un color no reconocido, la validación debe detener la búsqueda antes de consultar el índice.
 - Una coincidencia literal en el texto OCR de una página solo confirma que el conductor aparece en esa página; NO confirma por sí sola a qué componente, cable, manguera o borne pertenece. En la tabla, asigna componente/borne únicamente cuando la asociación esté explícita y localmente vinculada en el esquema. Si el OCR lineal no conserva la posición o agrupación gráfica, escribe 'Componente no atribuible con OCR; verificar plano gráfico'. No asignes automáticamente el primer componente o conector mencionado en el fragmento.
 - Distingue estrictamente el color del conductor de los colores/códigos de otros hilos dentro de la misma página. 'BN 189' es marrón 189, no RD 189. 'RD 189' solo se atribuye al conductor rojo 189. No asocies un conductor RD 189 con una manguera que contiene BN 189 salvo que el dibujo muestre expresamente esa relación.
 - En la tabla de apariciones, separa tres niveles: (1) presencia literal del conductor en la página, (2) componente/borne asociado de forma inequívoca por el dibujo, (3) referencias cruzadas del circuito. No presentes los niveles 1 y 3 como si demostraran el nivel 2. Cita el fragmento exacto de OCR que acredita la presencia, y marca como pendiente toda asociación ambigua.
@@ -362,6 +363,24 @@ Deno.serve(async (req) => {
     .eq("hilo_id", threadId).eq("user_id", user.id).order("created_at", { ascending: true }).limit(30);
   if (historyError) return json({ error: "No se pudo recuperar el historial" }, 500);
 
+  // Validar el color ANTES de embeddings, RAG o consultas al índice.
+  const conductorMatch = parseConductorQuery(message);
+  if (conductorMatch?.invalidColor) {
+    const answer = `Código de color no reconocido para el conductor ${conductorMatch.number}. No se ha consultado el índice documental, no se ha buscado el conductor sin color y no se han recuperado ni mezclado resultados.`;
+    const { error: saveError } = await admin.from("agente_mensajes").insert({
+      hilo_id: threadId, user_id: user.id, rol: "assistant", contenido: answer,
+    });
+    if (saveError) return json({ error: "Respuesta generada pero no se pudo guardar" }, 500);
+    await admin.from("agente_hilos").update({ updated_at: new Date().toISOString() }).eq("id", threadId).eq("user_id", user.id);
+    return json({
+      thread_id: threadId,
+      answer,
+      sources: [],
+      retrieval: "color_no_reconocido",
+      retrieval_warning: "Código de color no reconocido; búsqueda documental no ejecutada.",
+    });
+  }
+
   // Recuperación RAG: la misma consulta se vectoriza como RETRIEVAL_QUERY y se combina con búsqueda literal.
   let sources: any[] = [];
   let evidence = "";
@@ -397,7 +416,6 @@ Deno.serve(async (req) => {
     }
 
     // Motor conservador de trazabilidad literal de conductores: una aparición no equivale a continuidad.
-    const conductorMatch = parseConductorQuery(message);
     const conductorNumber = conductorMatch?.number || null;
     const conductorColor = (conductorMatch?.color || "").toUpperCase();
     let conductorPass: any[] = [];
@@ -440,13 +458,32 @@ Deno.serve(async (req) => {
         const hits = candidateRows.filter((row: any) =>
           matchesConductorOccurrence(String(row.contenido || ""), conductorNumber, conductorColor || null)
         );
-        conductorPass = hits.map((row: any) => ({
-          fragmento_id: row.id, ...row,
-          ...(generalDocs || []).find((doc: any) => doc.id === row.documento_id),
-          puntuacion: 1.2,
-          trazabilidad_conductor_literal: true,
-          conductor_consultado: conductorTraceLabel,
-        }));
+        // Una única fuente por página: evita repetir la misma hoja por cada fragmento OCR.
+        const pageGroups = new Map<string, any[]>();
+        for (const row of hits) {
+          const key = String(row.documento_id) + ":" + String(row.pagina_pdf);
+          if (!pageGroups.has(key)) pageGroups.set(key, []);
+          pageGroups.get(key)!.push(row);
+        }
+        conductorPass = [...pageGroups.values()].map((rows: any[]) => {
+          const first = rows[0];
+          const doc = (generalDocs || []).find((item: any) => item.id === first.documento_id);
+          const contents = [...new Set(rows.map((row: any) => String(row.contenido || "").trim()).filter(Boolean))];
+          return {
+            fragmento_id: first.id,
+            documento_id: first.documento_id,
+            pagina_pdf: first.pagina_pdf,
+            folio: first.folio,
+            numero_fragmento: first.numero_fragmento,
+            contenido: contents.join("\\n[OTRO FRAGMENTO DE LA MISMA PÁGINA]\\n"),
+            identificadores: [...new Set(rows.flatMap((row: any) => row.identificadores || []))],
+            ...doc,
+            puntuacion: 1.2,
+            trazabilidad_conductor_literal: true,
+            conductor_consultado: conductorTraceLabel,
+            fragmentos_agrupados: rows.length,
+          };
+        }).sort((a: any, b: any) => Number(a.pagina_pdf) - Number(b.pagina_pdf));
         exactPass.push(...conductorPass);
       }
     }
@@ -553,7 +590,9 @@ Deno.serve(async (req) => {
       evidence = [...byDocument.entries()].map(([documentName, items], docIndex) => {
         const header = `========== DOCUMENTO ${docIndex + 1}: ${documentName} | Revisión: ${items[0]?.revision || "no indicada"} | Tipo: ${items[0]?.tipo || "no indicado"} ==========`;
         const traceHeader = conductorTraceLabel && items.some((item: any) => item.trazabilidad_conductor_literal)
-          ? "COINCIDENCIAS LITERALES VERIFICADAS PARA " + conductorTraceLabel + ": estas páginas contienen el número/color solicitado. Esto NO demuestra continuidad entre ellas. Solo se puede enlazar una conexión si el propio fragmento muestra una referencia cruzada/borne inequívoco."
+          ? conductorColor
+            ? "COINCIDENCIAS LITERALES VERIFICADAS PARA " + conductorTraceLabel + ": estas páginas contienen el número y color exactos solicitados. Esto NO demuestra continuidad entre ellas ni permite asignar componentes por proximidad OCR."
+            : "CONSULTA SIN COLOR: se han recuperado páginas con el número " + conductorNumber + ". NO atribuyas un color al conductor ni selecciones uno como principal aunque aparezca en algún fragmento. Los colores que aparezcan en el texto OCR pueden pertenecer a otros conductores de la misma página. Esto NO demuestra continuidad entre páginas."
           : "";
         const fragments = items.map((item: any, index: number) => {
           const ref = `[CITA ${documentName} · fragmento ${index + 1}] Página PDF: ${item.pagina_pdf} | Folio impreso: ${item.folio || "no recuperado"}.`;
