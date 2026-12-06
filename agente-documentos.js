@@ -192,8 +192,7 @@
     } finally {
       running = false;
       button.disabled = false;
-      button.textContent = "Indexar pendientes";
-    }
+      }
   }
 
   async function attachButton() {
