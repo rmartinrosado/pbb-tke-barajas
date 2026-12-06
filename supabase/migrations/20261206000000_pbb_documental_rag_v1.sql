@@ -80,7 +80,7 @@ set search_path = public, extensions
 as $$
   with codigos as (
     select coalesce(array_agg(distinct upper(m[1])), '{}'::text[]) as lista
-    from regexp_matches(coalesce(query_text,''), '\\+?([A-Z]{1,4}[0-9]?-[A-Z]{1,3}[0-9]+(\\.[0-9]+)?)', 'gi') as m
+    from regexp_matches(coalesce(query_text,''), '\+?([A-Z]{1,4}[0-9]?-[A-Z]{1,3}[0-9]+(\.[0-9]+)?)', 'gi') as m
   ),
   vector_hits as (
     select f.id, (1 - (f.embedding <=> query_embedding))::double precision as sem
