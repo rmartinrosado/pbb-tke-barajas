@@ -195,22 +195,16 @@
       }
   }
 
-  async function attachButton() {
-    const header = document.querySelector("#pbb-agent-head");
-    if (!header || document.getElementById("pbb-rag-open")) return false;
-    const button = make("button", "📚 Documentos");
-    button.id = "pbb-rag-open";
-    header.insertBefore(button, header.querySelector("#pbb-agent-close"));
-    button.onclick = async () => {
-      buildModal();
-      document.getElementById("pbb-rag-modal").classList.add("open");
-      document.getElementById("pbb-rag-run").disabled = true;
-      try { await loadFiles(); }
-      catch (error) { status("No se pudo acceder al índice: " + (error.message || error)); }
-      finally { document.getElementById("pbb-rag-run").disabled = false; }
-    };
-    return true;
+  async function openDocuments() {
+    buildModal();
+    document.getElementById("pbb-rag-modal").classList.add("open");
+    document.getElementById("pbb-rag-run").disabled = true;
+    try { await loadFiles(); }
+    catch (error) { status("No se pudo acceder al índice: " + (error.message || error)); }
+    finally { document.getElementById("pbb-rag-run").disabled = false; }
   }
+
+  window.addEventListener("pbb:open-documents", openDocuments);
 
   async function boot() {
     try {
@@ -230,23 +224,8 @@
         console.info("Documentos oculto: el rol de perfiles.rol no es admin", profile?.rol);
         return;
       }
-      // El panel del agente se crea al pulsar su botón flotante. No limitar la búsqueda
-      // a los primeros 30 segundos: el administrador puede abrirlo más tarde.
-      if (await attachButton()) return;
-      const observer = new MutationObserver(async () => {
-        if (await attachButton()) observer.disconnect();
-      });
-      observer.observe(document.documentElement, { childList: true, subtree: true });
-      // Reintento de respaldo por si el panel se inserta en una actualización no observada.
-      const timer = setInterval(async () => {
-        if (await attachButton()) { clearInterval(timer); observer.disconnect(); }
-      }, 1000);
-      sb.auth.onAuthStateChange((_event, session) => {
-        if (!session) {
-          clearInterval(timer);
-          observer.disconnect();
-        }
-      });
+      // El botón se crea directamente en el encabezado del agente supervisor.
+      // Este script solo registra el evento de apertura y gestiona la ventana documental.
       sb.auth.onAuthStateChange((_event, session) => {
         if (!session) {
           document.getElementById("pbb-rag-open")?.remove();
