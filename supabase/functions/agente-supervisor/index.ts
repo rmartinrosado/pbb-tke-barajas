@@ -404,9 +404,14 @@ Deno.serve(async (req) => {
     let conductorTraceLabel = "";
     let conductorAllowedDocIds: string[] = [];
     if (conductorNumber) {
-      conductorTraceLabel = conductorColor
-        ? "CONDUCTOR " + conductorNumber + " COLOR " + conductorColor
-        : "CONDUCTOR " + conductorNumber;
+      conductorTraceLabel = conductorMatch?.invalidColor
+        ? "CONDUCTOR " + conductorNumber + " COLOR NO RECONOCIDO"
+        : conductorColor
+          ? "CONDUCTOR " + conductorNumber + " COLOR " + conductorColor
+          : "CONDUCTOR " + conductorNumber;
+      if (conductorMatch?.invalidColor) {
+        retrievalWarning = "Código de color no reconocido. No se ha relajado el filtro ni se ha buscado el conductor sin color.";
+      }
       // Por defecto, limitar al esquema general T4/T4S Rev. J; no mezclar planos específicos de Stands.
       const { data: generalDocs, error: generalDocsError } = await admin.from("pbb_documentos")
         .select("id,nombre_archivo,revision,tipo")
@@ -415,7 +420,7 @@ Deno.serve(async (req) => {
       if (generalDocsError) throw new Error("No se pudo localizar el esquema general Rev. J: " + generalDocsError.message);
       const generalDocIds = (generalDocs || []).filter((doc: any) => doc.tipo === "RCS").map((doc: any) => doc.id);
       conductorAllowedDocIds = generalDocIds;
-      if (generalDocIds.length) {
+      if (generalDocIds.length && !conductorMatch?.invalidColor) {
         // Paginación determinista: no perder apariciones si el número aparece en más de 500 fragmentos.
         const candidateRows: any[] = [];
         const pageSize = 500;
