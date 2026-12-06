@@ -42,8 +42,10 @@
       .pbb-rag-file small{display:block;color:var(--mu,#777);margin-top:3px}
       #pbb-rag-status{padding:10px 16px;min-height:42px;font-size:13px;white-space:pre-wrap;border-top:1px solid var(--bd,#ddd)}
       #pbb-rag-actions{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--bd,#ddd)}
+      #pbb-rag-actions{flex-wrap:wrap}
       #pbb-rag-actions button{flex:1;border:0;border-radius:10px;padding:11px 12px;font-weight:700}
-      #pbb-rag-run{background:#7a12b5;color:white}#pbb-rag-close{background:var(--bg,#eee);color:var(--tx,#222)}
+      #pbb-rag-select{width:100%;min-width:0;padding:11px;border:1px solid var(--bd,#ccc);border-radius:10px;background:var(--card,#fff);color:var(--tx,#222);font:inherit}
+      #pbb-rag-accept{background:#7a12b5;color:white}#pbb-rag-close{background:var(--bg,#eee);color:var(--tx,#222)}
       #pbb-rag-progress{height:5px;background:var(--bd,#ddd)}#pbb-rag-progress>i{display:block;height:100%;width:0;background:#7a12b5;transition:width .2s}
     `;
     document.head.appendChild(style);
@@ -68,27 +70,21 @@
     status.id = "pbb-rag-status";
     const actions = make("div");
     actions.id = "pbb-rag-actions";
-    const test = make("button", "Probar 1 PDF");
-    test.id = "pbb-rag-test";
-    test.style.background = "#167c52";
-    test.style.color = "#fff";
-    const target = make("button", "Indexar folio 58 (Rev. J)");
-    target.id = "pbb-rag-target";
-    target.style.background = "#245a9a";
-    target.style.color = "#fff";
-    const run = make("button", "Indexar pendientes");
-    run.id = "pbb-rag-run";
+    const select = make("select");
+    select.id = "pbb-rag-select";
+    select.setAttribute("aria-label", "Seleccionar documento para indexar");
+    select.append(make("option", "Selecciona el documento que quieres indexar"));
+    const accept = make("button", "Aceptar e indexar documento");
+    accept.id = "pbb-rag-accept";
     const close = make("button", "Cerrar");
     close.id = "pbb-rag-close";
-    actions.append(test, target, run, close);
+    actions.append(select, accept, close);
     card.append(head, progress, list, status, actions);
     modal.append(card);
     document.body.append(modal);
-    close.onclick = () => { if (!run.disabled && modal.open) modal.close(); };
-    modal.addEventListener("click", (event) => { if (event.target === modal && !run.disabled && modal.open) modal.close(); });
-    test.onclick = () => runIndex(1);
-    target.onclick = () => indexTargetPages();
-    run.onclick = () => runIndex(0);
+    close.onclick = () => { if (!accept.disabled && modal.open) modal.close(); };
+    modal.addEventListener("click", (event) => { if (event.target === modal && !accept.disabled && modal.open) modal.close(); });
+    accept.onclick = () => runSelectedIndex(select.value);
   }
 
   let sourceFiles = [];
@@ -109,7 +105,12 @@
       status("No hay archivos para indexar.");
       return;
     }
+    const selector = document.getElementById("pbb-rag-select");
+    selector.replaceChildren(make("option", "Selecciona el documento que quieres indexar"));
     for (const file of sourceFiles) {
+      const option = make("option", file.name);
+      option.value = file.name;
+      selector.append(option);
       const row = make("div", null, "pbb-rag-file");
       const name = make("b", file.name);
       const indexed = file.indexed;
@@ -122,7 +123,7 @@
     }
     const pending = sourceFiles.filter((file) => file.indexed?.estado_indexacion !== "indexado").length;
     status(`${sourceFiles.length} PDF encontrados · ${pending} pendientes o parciales. Los archivos originales no se modificarán.`);
-    document.getElementById("pbb-rag-run").textContent = pending ? `Indexar ${pending} pendientes` : "Reindexar todos";
+
   }
 
   function metadataFromName(name) {
@@ -168,47 +169,35 @@
     return finished;
   }
 
-  async function runIndex(limit = 0) {
+  async function runSelectedIndex(fileName) {
     if (running) return;
+    if (!fileName) { status("Selecciona primero un documento de la lista."); return; }
+    const file = sourceFiles.find((item) => item.name === fileName);
+    if (!file) { status("El documento seleccionado ya no está disponible. Actualiza la lista."); return; }
+    if (!window.confirm("Se va a indexar el documento completo:\\n\\n" + file.name + "\\n\\nLa operación puede tardar y consumir cuota de embeddings. ¿Deseas continuar?")) return;
     running = true;
-    const button = document.getElementById("pbb-rag-run");
-    button.disabled = true;
-    document.getElementById("pbb-rag-test").disabled = true;
-    let pending = sourceFiles.filter((file) => file.indexed?.estado_indexacion !== "indexado");
-    if (!pending.length) pending = sourceFiles;
-    if (limit > 0) {
-      const testPdf = pending.find((file) => /PBB_504\.pdf$/i.test(file.name));
-      pending = (testPdf ? [testPdf] : pending.slice(0, limit));
-    }
-    let completed = 0;
+    const accept = document.getElementById("pbb-rag-accept");
+    const select = document.getElementById("pbb-rag-select");
+    accept.disabled = true;
+    select.disabled = true;
+    let docId = null;
     try {
-      for (let i = 0; i < pending.length; i++) {
-        const file = pending[i];
-        let docId = null;
-        try {
-          const meta = metadataFromName(file.name);
-          const started = await invoke({ action: "index_start", storage_path: file.name, file_name: file.name, ...meta });
-          docId = started.document_id;
-          const result = await extractPdf(file.name, docId, i, pending.length);
-          completed++;
-          status(`Completado ${i + 1}/${pending.length}: ${file.name}\nEstado: ${result.status} · ${result.indexed_pages}/${result.total_pages} páginas con texto.`);
-        } catch (error) {
-          if (docId) {
-            try { await invoke({ action: "index_fail", document_id: docId, reason: String(error.message || error) }); } catch (_) {}
-          }
-          status(`Error en ${file.name}: ${error.message || error}\nSe continúa con el siguiente PDF.`);
-        }
-      }
+      const meta = metadataFromName(file.name);
+      const started = await invoke({ action: "index_start", storage_path: file.name, file_name: file.name, ...meta });
+      docId = started.document_id;
+      status("Indexando documento seleccionado: " + file.name);
+      const result = await extractPdf(file.name, docId, 0, 1);
       progress(100);
       await loadFiles();
-      status(`Proceso terminado. ${completed} de ${pending.length} PDF procesados. Los documentos parciales tienen páginas sin texto extraíble y necesitarán OCR o revisión.`);
+      status("Indexación terminada: " + file.name + "\\nEstado: " + result.status + " · " + result.indexed_pages + "/" + result.total_pages + " páginas con texto. Revisa las páginas sin texto extraíble; pueden necesitar OCR.");
     } catch (error) {
-      status("No se pudo completar la indexación: " + (error.message || error));
+      if (docId) { try { await invoke({ action: "index_fail", document_id: docId, reason: String(error.message || error) }); } catch (_) {} }
+      status("Error al indexar " + file.name + ": " + (error.message || error));
     } finally {
       running = false;
-      button.disabled = false;
-      document.getElementById("pbb-rag-test").disabled = false;
-      }
+      accept.disabled = false;
+      select.disabled = false;
+    }
   }
 
   async function indexTargetPages() {
