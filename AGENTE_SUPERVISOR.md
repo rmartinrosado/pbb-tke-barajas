@@ -127,3 +127,9 @@ son conocimiento aplicable, no «averías históricas». Los puentes solo se men
 
 - Abrir la app como admin una vez (sincroniza la fuente verificada sola) y, en Documentos, pulsar «Indexar pendientes»
   con la pantalla encendida para reanudar los documentos que quedaron en error.
+
+## v1202 · Diagnóstico difícil → modelo superior
+- El agente (Gemini) termina con `[DIFICIL]motivo[/DIFICIL]` cuando quedan varias causas sin medida que las separe, hay contradicciones, no hay recorrido verificado, la avería es intermitente o lo evidente ya se hizo. La función lo añade sola si no hay ninguna fuente.
+- La PWA pinta el aviso «⚠️ Diagnóstico difícil» con el botón «🧠 Consultar modelo superior»: reenvía el expediente con `motor:"superior"`.
+- Modelo superior: Claude (`ANTHROPIC_MODEL_AGENTE`, por defecto `claude-opus-5-5`) con las mismas herramientas PWA. Clave: la propia del usuario («Mi clave IA») o `ANTHROPIC_API_KEY`.
+- Las averías del Examen técnico marcadas ✔ «Comprobada en campo» (tabla `examen_validado`) entran en la fuente verificada como `validado:<id>` (tipo regla).

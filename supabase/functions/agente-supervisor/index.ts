@@ -49,7 +49,9 @@ REGLAS OBLIGATORIAS:
 - En seguimiento gráfico distingue evidencia OCR textual de evidencia visual asistida (MAPA GRÁFICO); no confundas cruces con uniones; no declares un recorrido completo sin verificar todos los enlaces; si la imagen no se lee, pide una captura ampliada.
 - CROQUIS: en cada respuesta que proponga una medida, un seguimiento de hilo, un puente provisional o revisar un componente, termina con UNA línea exacta [CROQUIS]{json}[/CROQUIS] (JSON válido, sin texto dentro de la línea) con: "hilo" (número) o "borna" ("E-A2 7.1" o "E-X57:21") del circuito, sacados de la fuente verificada o de tus herramientas; "roja" y "negra" (puntos de medida "BORNERO:borna"; usa "0V" para el común 0 V hilo 205); "esperado" (valor y condición de máquina); "ok" (lista de bornas ya comprobadas correctas por el técnico); "fallo" (borna o elemento donde se ha localizado el fallo, si se sabe); "puente" ({"modulo":"E-A3","de":"7.2","a":"7.1"}) SOLO si citas el procedimiento provisional validado y nunca en capota; "comp" (código del componente a revisar). Usa solo bornas del recorrido verificado. Si no hay recorrido verificado, no pongas croquis. La PWA lo dibuja con su cableado.
 - HERRAMIENTAS: tienes funciones para consultar los datos verificados de la PWA (trazar_hilo, consultar_borna, buscar_componente, consultar_alarma, historial_pbb, buscar_conocimiento). ÚSALAS antes de dar un borne, hilo, recorrido o código que no venga ya en la fuente verificada del mensaje, y cuando el técnico te dé una medida en una borna. Si la herramienta dice que algo no existe en la PWA, no lo uses.
+- DIAGNÓSTICO DIFÍCIL: si el caso es difícil, termina con UNA línea exacta [DIFICIL]motivo en una frase[/DIFICIL]. Es difícil cuando: quedan dos o más causas compatibles y ninguna medida hecha las separa; las medidas del técnico contradicen la fuente verificada o los planos; no hay recorrido verificado del circuito afectado; la avería es intermitente; o el técnico ya hizo lo evidente sin resultado. Si el caso está claro, no pongas la línea.
 Responde en español técnico, claro y conciso.`;
+const SUPERIOR = `\n\nMODO MODELO SUPERIOR: te consultan porque el diagnóstico se ha marcado como DIFÍCIL. Actúa como ingeniero superior del proyecto electromecánico de pasarelas PBB TKE: revisa el caso completo y la respuesta anterior del agente, señala lo que esté mal o incompleto, razona con el esquema (alimentación, común 0 V, módulo, bornero, manguera, campo), ordena las hipótesis por probabilidad y da el plan de comprobaciones que las separa, de la más rápida y segura a la más larga. No pongas la línea [DIFICIL].`;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 let lastDocumentEmbeddingAt = 0;
@@ -583,7 +585,49 @@ Deno.serve(async (req) => {
   const db = { url, key: service };
   const usadas: string[] = [];
   let answerText = "";
-  for (let ronda = 0; ronda < 5; ronda++) {
+  let modeloUsado = MODEL;
+  const superior = body?.motor === "superior";
+  if (superior) {
+    // v1202: MODELO SUPERIOR (Claude) para diagnósticos difíciles · clave propia del usuario o la central
+    let ka = "";
+    try { const { data: kp } = await admin.rpc("ia_clave_usuario", { u: user.id, p: "anthropic" }); if (typeof kp === "string") ka = kp; } catch { /* */ }
+    if (!ka) ka = Deno.env.get("ANTHROPIC_API_KEY") || "";
+    if (!ka) { try { const { data: kv } = await admin.rpc("clave_lector", { n: "ANTHROPIC_API_KEY" }); if (typeof kv === "string") ka = kv; } catch { /* */ } }
+    if (!ka) return json({ error: "Sin clave de Claude", detail: "Falta ANTHROPIC_API_KEY (o tu clave propia en «Mi clave IA») para consultar el modelo superior" }, 503);
+    modeloUsado = Deno.env.get("ANTHROPIC_MODEL_AGENTE") || "claude-opus-5-5";
+    const tipo = (t: any): any => { if (!t || typeof t !== "object") return t; const o: any = Array.isArray(t) ? [] : {};
+      for (const [k, v] of Object.entries(t)) o[k] = k === "type" && typeof v === "string" ? v.toLowerCase() : tipo(v); return o; };
+    const tools = DECLARACIONES.map((d: any) => ({ name: d.name, description: d.description, input_schema: tipo(d.parameters) }));
+    const msgs: any[] = [];
+    for (const c of contents) {
+      const role = c.role === "model" ? "assistant" : "user";
+      const text = (c.parts || []).map((p: any) => p.text || "").join("").trim();
+      if (!text) continue;
+      if (msgs.length && msgs[msgs.length - 1].role === role) msgs[msgs.length - 1].content += "\n\n" + text; else msgs.push({ role, content: text });
+    }
+    while (msgs.length && msgs[0].role !== "user") msgs.shift();
+    for (let ronda = 0; ronda < 6; ronda++) {
+      const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
+        headers: { "x-api-key": ka, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify({ model: modeloUsado, max_tokens: 6000, system: SYSTEM + SUPERIOR, messages: msgs, ...(ronda < 5 ? { tools } : {}) }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) return json({ error: "El modelo superior ha rechazado la consulta", detail: j?.error?.message || `Claude HTTP ${r.status}` }, 502);
+      const blocks: any[] = j.content || [];
+      const uses = blocks.filter((b: any) => b.type === "tool_use");
+      if (!uses.length || j.stop_reason !== "tool_use") { answerText = blocks.filter((b: any) => b.type === "text").map((b: any) => b.text).join("").trim(); break; }
+      msgs.push({ role: "assistant", content: blocks });
+      const res: any[] = [];
+      for (const u of uses.slice(0, 6)) {
+        usadas.push(`${u.name}(${Object.values(u.input || {}).join(" ")})`);
+        const out = await ejecuta(db, u.name, u.input || {});
+        res.push({ type: "tool_result", tool_use_id: u.id, content: JSON.stringify(out).slice(0, 20000) });
+      }
+      msgs.push({ role: "user", content: res });
+    }
+    answerText = answerText.replace(/\[DIFICIL\][\s\S]*?\[\/DIFICIL\]/gi, "").trim();
+    if (answerText) answerText = `🧠 MODELO SUPERIOR (${modeloUsado})\n\n` + answerText;
+  }
+  for (let ronda = 0; ronda < 5 && !superior; ronda++) {
     const ai = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
@@ -608,6 +652,12 @@ Deno.serve(async (req) => {
     contents.push({ role: "user", parts: respuestas });
   }
   if (!answerText) return json({ error: "La IA no ha devuelto una respuesta" }, 502);
+  // v1202: aviso de diagnóstico difícil (lo marca el modelo o, si no hay ninguna fuente, la propia función)
+  let dificil = (answerText.match(/\[DIFICIL\]([\s\S]*?)\[\/DIFICIL\]/i) || ["", ""])[1].trim();
+  if (!superior && !dificil && !verified.length && !sources.length) {
+    dificil = "No hay fuente verificada ni planos recuperados para este caso";
+    answerText += `\n[DIFICIL]${dificil}[/DIFICIL]`;
+  }
 
   const pwaLines = verified.slice(0, 8).map((r: any) => `  - PWA · ${r.titulo}`);
   const sourceGroups = new Map<string, any[]>();
@@ -638,5 +688,7 @@ Deno.serve(async (req) => {
     sources: sources.slice(0, 8).map((item: any) => ({ document: item.nombre_archivo, revision: item.revision, page_pdf: item.pagina_pdf, folio: item.folio, score: item.puntuacion })),
     retrieval: sources.length || verified.length ? "ok" : "sin_resultados",
     tools: usadas,
+    dificil: dificil || null,
+    modelo: modeloUsado,
   });
 });

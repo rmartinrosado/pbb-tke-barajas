@@ -19,6 +19,10 @@
   #pbb-agent-new-case{border:1px solid #ffffff99;border-radius:9px;background:#ffffff20;color:#fff;padding:6px 9px;font-size:12px;font-weight:700;white-space:nowrap}
   @media(max-width:390px){#pbb-agent-head{padding:9px 7px;font-size:12px}#pbb-agent-head-actions{gap:3px}#pbb-agent-new-case{padding:6px;font-size:11px}#pbb-rag-open{padding:6px;font-size:11px}}
   #pbb-agent-log{padding:12px;overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;-webkit-overflow-scrolling:touch}
+  .pbb-agent-dif{margin-top:10px;padding:9px 10px;border-radius:10px;border:1.5px solid #f59e0b;background:#f59e0b1f;display:flex;flex-direction:column;gap:6px;white-space:normal}
+  .pbb-agent-dif b{color:#b45309;font-size:13.5px}.pbb-agent-dif span{font-size:13px;line-height:1.35}
+  .pbb-agent-dif button{align-self:flex-start;margin:0!important;width:auto!important;padding:8px 12px!important;border-radius:999px!important;border:0!important;background:#d97706!important;color:#fff!important;font-weight:800!important;font-size:13px!important}
+  .pbb-agent-ai.pbb-agent-sup{border:1.5px solid #d97706}
   .pbb-agent-src{margin-top:10px;border-top:1px dashed #8884;padding-top:6px;white-space:normal}
   .pbb-agent-src>summary{cursor:pointer;font-size:12px;font-weight:700;opacity:.75;list-style:none}
   .pbb-agent-src>summary::-webkit-details-marker{display:none}.pbb-agent-src>summary::after{content:" ▸"}.pbb-agent-src[open]>summary::after{content:" ▾"}
@@ -120,11 +124,15 @@
        plegadas al final en «📎 Fuentes», para que la conversación se lea mejor. */
     const MARCA=/\n\s*\n(?=Herramientas PWA consultadas:|Fuente verificada PWA consultada:|Fuentes documentales recuperadas|\*?\*?Cotejo documental:)/;
     /* v1188: bloque [CROQUIS]{json}[/CROQUIS] → croquis dibujado con el cableado verificado (agente-croquis.js) */
-    const pinta=(d,text)=>{text=String(text||"");let cro=[];
+    const pinta=(d,text)=>{text=String(text||"");let cro=[];let dif="";
+      text=text.replace(/\[DIFICIL\]([\s\S]*?)\[\/DIFICIL\]/gi,(m,t)=>{dif=t.trim()||"Caso con varias causas posibles";return ""});
       text=text.replace(/\[CROQUIS\]([\s\S]*?)\[\/CROQUIS\]/gi,(m,j)=>{try{cro.push(JSON.parse(j.replace(/[“”]/g,'"')))}catch(_){}return ""}).replace(/\n{3,}/g,"\n\n");
       const k=text.search(MARCA);d.replaceChildren();
       const main=(k<0?text:text.slice(0,k)).trimEnd();d.append(document.createTextNode(main));
       if(cro.length&&typeof window.agCroquis=="function"){const w=document.createElement("div");w.innerHTML=cro.map(c=>window.agCroquis(c)).join("");if(w.innerHTML)d.append(w)}
+      if(dif){const b=document.createElement("div");b.className="pbb-agent-dif";
+        b.innerHTML='<b>⚠️ Diagnóstico difícil</b><span></span><button type="button">🧠 Consultar modelo superior</button>';
+        b.querySelector("span").textContent=dif;b.querySelector("button").onclick=()=>window.pbbAgenteSuperior&&window.pbbAgenteSuperior(b);d.append(b)}
       if(k<0)return;
       const tail=text.slice(k).trim().replace(/\*\*(.*?)\*\*/g,"$1");
       const nh=(tail.match(/^Herramientas PWA consultadas: (.*)$/m)||["",""])[1].split(" · ").filter(Boolean).length;
@@ -172,6 +180,18 @@
       }catch(err){add("No se pudo recuperar el último chat: "+(err.message||err),"assistant")}
       finally{lastButton.disabled=false}
     });
+    /* v1202: diagnóstico DIFÍCIL → consulta al modelo superior (Claude) con todo el expediente */
+    window.pbbAgenteSuperior=async(btn)=>{if(!threadId){add("Primero haz la consulta al agente.","assistant");return}
+      if(!confirm("🧠 CONSULTAR MODELO SUPERIOR (Claude)\n\nEl agente marca este diagnóstico como difícil. Se envía el expediente completo a Claude para que lo revise como ingeniero superior.\n\nTiene coste por consulta (tu clave propia si la tienes en «Mi clave IA», si no la central). ¿Continuar?"))return;
+      const bt=btn&&btn.querySelector("button");if(bt){bt.disabled=true;bt.textContent="Consultando…"}
+      const message="Revisa a fondo este caso como ingeniero superior: comprueba el diagnóstico anterior, corrige lo que no cuadre y dame las hipótesis ordenadas con el plan de comprobaciones que las separa.";
+      add("🧠 Consulta al modelo superior","user");const wait=add("El modelo superior está revisando el expediente…","assistant");send.disabled=true;
+      try{const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:caseCtx||undefined,motor:"superior"}});
+        if(error)throw error;if(data?.error)throw new Error(data.detail||data.error);
+        pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));wait.classList.add("pbb-agent-sup");
+        if(btn)btn.remove();
+      }catch(err){wait.textContent="Error del modelo superior: "+await readableError(err);if(bt){bt.disabled=false;bt.textContent="🧠 Reintentar con el modelo superior"}}
+      finally{send.disabled=false;syncViewport();log.scrollTop=log.scrollHeight}};
     form.addEventListener("submit",async e=>{
       e.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;
       input.blur();input.value="";add(message,"user");send.disabled=true;send.textContent="…";
