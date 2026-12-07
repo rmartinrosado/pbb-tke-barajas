@@ -85,9 +85,10 @@ window.agCroquisFoto=function(el){const src=el.dataset.src;if(!src)return;const 
  document.body.appendChild(o)};
 /* objeto [CROQUIS] → HTML */
 window.agCroquis=function(o){if(!o||typeof o!=="object")return"";const e=busca(o);let h="";
+ /* v1204: con elemento activado (puente) primero el puente para sacar la PBB, como en «Puentes» de la PWA; luego recorrido y componente */
+ if(o.puente)h+=puenteHTML(o.puente,e);
  if(e){const s=svg(o,e);h+=`<div class="agcrT">📐 ${E(s.tit)}</div><div class="agcrS" onclick="agCroquisZoom(this)">${s.svg}</div>${s.avisos.map(a=>`<div class="agcrA">⚠️ ${E(a)}</div>`).join("")}`}
  else if(o.hilo||o.borna)h+=`<div class="agcrA">Sin recorrido verificado en la PWA para ${E(o.borna||("hilo "+o.hilo))}: no se dibuja croquis.</div>`;
- if(o.puente)h+=puenteHTML(o.puente,e);
  if(o.comp)h+=compHTML(o.comp);
  return h?`<div class="agcr">${h}</div>`:""};
 window.agCroquisZoom=function(el){const o=document.createElement("div");o.className="agcrZ";o.innerHTML=`<div>${el.innerHTML}</div><button type="button">Cerrar</button>`;

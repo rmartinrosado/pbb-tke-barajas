@@ -90,12 +90,22 @@ export async function puentesProvisionales(db: Db, texto: string) {
   const all: Reg[] = await rest(db, "pbb_conocimiento?select=clave,tipo,titulo,contenido,identificadores&tipo=eq.puente&limit=200").catch(() => []);
   const nunca = all.find((r) => r.clave === "puente:NUNCA");
   const q = nrm(texto), ids = idsDeTexto(String(texto || "")).ids;
-  const pal = [...new Set((q.match(/[a-z0-9ñ.]{3,}/g) || []).filter((w) => !["para", "sacar", "puente", "puentes", "provisional", "provisionales", "pbb", "pasarela", "como", "los", "las", "del", "que", "con"].includes(w)))];
-  const sc = (r: Reg) => { const t = nrm(r.titulo + " " + r.contenido);
-    return (r.identificadores || []).filter((i) => ids.includes(i)).length * 5 + pal.filter((w) => t.includes(w)).length + (/VALIDADO EN LA PWA/.test(r.contenido) ? 0.5 : 0); };
-  const L = all.filter((r) => r.clave !== "puente:NUNCA").map((r) => ({ r, s: sc(r) })).filter((x) => x.s >= 1.5).sort((a, b) => b.s - a.s).slice(0, 8);
-  return { puentes: L.map((x) => ({ titulo: x.r.titulo, contenido: x.r.contenido })), nunca: nunca ? corta(nunca.contenido, 1600) : "",
-    nota: L.length ? "Da EXACTAMENTE estos puentes de la PWA (uno por elemento activado) con sus condiciones; los «REVISAR EN CAMPO» no están validados." : "No hay puente validado en la PWA para eso: no inventes uno; indica la actuación de reparación." };
+  // v1204: sinónimos de campo → palabra de la lista de puentes (retracción = FC de extensión ET-S1, etc.)
+  const SIN: [RegExp, string][] = [[/retrac|recog.*tunel|tunel.*recog/, "extension"], [/telescop/, "extension"], [/porton|portal/, "porton"], [/radar|\bala\b/, "ala"],
+    [/rueda|traslac/, "traslacion"], [/atrapa/, "antiatrapamiento"], [/bumper|borde/, "bumper"], [/giro de cabina|cabina/, "cabina"], [/tunel b\b|freno.*tunel/, "tunel"]];
+  const STOPW = new Set(["para", "sacar", "saca", "sacame", "puente", "puentes", "provisional", "provisionales", "pbb", "pasarela", "como", "los", "las", "del", "que", "con",
+    "final", "finales", "carrera", "activado", "activada", "activo", "pisado", "tengo", "esta", "este", "dame", "ahora", "fc", "ya", "por", "una", "uno", "hay", "the"]);
+  const pal = [...new Set([...(q.match(/[a-z0-9ñ.]{3,}/g) || []).filter((w) => !STOPW.has(w)), ...SIN.filter(([rx]) => rx.test(q)).map(([, w]) => w)])];
+  const sc = (r: Reg) => { const ti = nrm(r.titulo), co = nrm(r.contenido);
+    return (r.identificadores || []).filter((i) => ids.includes(i)).length * 5 + pal.filter((w) => ti.includes(w)).length * 2 + pal.filter((w) => !ti.includes(w) && co.includes(w)).length * 0.3; };
+  const L0 = all.filter((r) => r.clave !== "puente:NUNCA").map((r) => ({ r, s: sc(r) })).filter((x) => x.s >= 2).sort((a, b) => b.s - a.s);
+  const L = L0.filter((x) => x.s >= Math.max(2, (L0[0]?.s || 0) - 1.5)).slice(0, 6);
+  const croquis = L.filter((x) => /VALIDADO EN LA PWA/.test(x.r.contenido)).map((x) => {
+    try { const j = JSON.parse((x.r.contenido.match(/CROQUIS: (\{.*\})\s*$/) || [])[1] || "null"); if (!j?.puente) return null;
+      const comp = (x.r.titulo.match(/\b([A-Z]{1,2}-[A-Z]{1,2}\d+(?:\.\d)?)\b/g) || []).find((c) => c !== j.puente.modulo);
+      return { borna: `${j.puente.modulo} ${j.puente.de}`, puente: j.puente, ...(comp ? { comp } : {}) }; } catch { return null; } }).filter(Boolean);
+  return { puentes: L.map((x) => ({ titulo: x.r.titulo, contenido: x.r.contenido })), croquis, nunca: nunca ? corta(nunca.contenido, 1600) : "",
+    nota: L.length ? "Da EXACTAMENTE estos puentes de la PWA (uno por elemento activado) con sus condiciones y una línea [CROQUIS] por cada uno (campo croquis); los «REVISAR EN CAMPO» no están validados." : "No hay puente validado en la PWA para eso: no inventes uno; indica la actuación de reparación." };
 }
 
 // ---------- declaraciones para Gemini (function calling) ----------
