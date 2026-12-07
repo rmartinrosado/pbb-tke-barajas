@@ -9,7 +9,7 @@
 //  · corrige: filtro DIN que no casaba, escape del número de conductor, bucle vacío, return muerto, identificadores
 //    pedidos solo «E-…».
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
-import { DECLARACIONES, ejecuta, puentesProvisionales } from "./herramientas.ts";
+import { DECLARACIONES, ejecuta, puentesProvisionales, camarasRcs } from "./herramientas.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -63,7 +63,8 @@ Fuente verificada PWA y planos (bornas, hilos, folios, tablas y discrepancias) c
 - Propón una comprobación cada vez: instrumento, puntos de medida documentados, condición de máquina y resultado esperado.
 - En seguimiento gráfico distingue evidencia OCR textual de evidencia visual asistida (MAPA GRÁFICO); no confundas cruces con uniones; no declares un recorrido completo sin verificar todos los enlaces; si la imagen no se lee, pide una captura ampliada.
 - CROQUIS: en cada respuesta que proponga una medida, un seguimiento de hilo, un puente provisional o revisar un componente, termina con UNA línea exacta [CROQUIS]{json}[/CROQUIS] (JSON válido, sin texto dentro de la línea) con: "hilo" (número) o "borna" ("E-A2 7.1" o "E-X57:21") del circuito, sacados de la fuente verificada o de tus herramientas; "roja" y "negra" (puntos de medida "BORNERO:borna"; usa "0V" para el común 0 V hilo 205); "esperado" (valor y condición de máquina); "ok" (lista de bornas ya comprobadas correctas por el técnico); "fallo" (borna o elemento donde se ha localizado el fallo, si se sabe); "puente" ({"modulo":"E-A8","de":"6.1","a":"6.2"}, con las bornas que dé puentes_provisionales) SOLO para puentes validados de la PWA y nunca en capota; si hay varios elementos, una línea [CROQUIS] por cada puente; "comp" (código del componente a revisar). Usa solo bornas del recorrido verificado. Si no hay recorrido verificado, no pongas croquis. La PWA lo dibuja con su cableado.
-- HERRAMIENTAS: tienes funciones para consultar los datos verificados de la PWA (trazar_hilo, consultar_borna, buscar_componente, consultar_alarma, historial_pbb, puentes_provisionales, buscar_conocimiento). ÚSALAS antes de dar un borne, hilo, recorrido o código que no venga ya en la fuente verificada del mensaje, y cuando el técnico te dé una medida en una borna. Si la herramienta dice que algo no existe en la PWA, no lo uses.
+- GUÍA DE CAMPO DE LA OT: antes de decir que no sabes un dato de la PBB de la OT, inspecciona lo que tiene la guía de campo de la PWA para esa posición. Cámaras RCS, vídeo, dirección IP o web, red, ping, switch E-V1, PLC, Magelis, encoder o anticolisión → llama a camaras_rcs con la posición de la OT (y la cámara o zona si la nombran) y da la IP y la dirección web http://IP de cada cámara pedida, su ubicación, el puerto del switch E-V1 y la comprobación (ping). Si el mensaje trae el bloque «GUÍA DE CAMPO · CÁMARAS RCS», úsalo directamente. Nunca respondas que no sabes una IP o una cámara sin haberla consultado; si la PBB no tiene direcciones cargadas, dilo así. Estos datos son de la guía de campo de la PWA: van en el apartado 1 (o 2 si hay que comprobar) y su cita en el 6.
+- HERRAMIENTAS: tienes funciones para consultar los datos verificados de la PWA (trazar_hilo, consultar_borna, buscar_componente, consultar_alarma, historial_pbb, puentes_provisionales, camaras_rcs, buscar_conocimiento). ÚSALAS antes de dar un borne, hilo, recorrido o código que no venga ya en la fuente verificada del mensaje, y cuando el técnico te dé una medida en una borna. Si la herramienta dice que algo no existe en la PWA, no lo uses.
 - DIAGNÓSTICO DIFÍCIL: si el caso es difícil, termina con UNA línea exacta [DIFICIL]motivo en una frase[/DIFICIL]. Es difícil cuando: quedan dos o más causas compatibles y ninguna medida hecha las separa; las medidas del técnico contradicen la fuente verificada o los planos; no hay recorrido verificado del circuito afectado; la avería es intermitente; o el técnico ya hizo lo evidente sin resultado. Si el caso está claro, no pongas la línea.
 Responde en español técnico, claro y conciso.`;
 const SUPERIOR = `\n\nMODO MODELO SUPERIOR: te consultan porque el diagnóstico se ha marcado como DIFÍCIL. Actúa como ingeniero superior del proyecto electromecánico de pasarelas PBB TKE: revisa el caso completo y la respuesta anterior del agente, señala lo que esté mal o incompleto, razona con el esquema (alimentación, común 0 V, módulo, bornero, manguera, campo), ordena las hipótesis por probabilidad y da el plan de comprobaciones que las separa, de la más rápida y segura a la más larga. Usa los mismos seis apartados del FORMATO FIJO. No pongas la línea [DIFICIL].`;
@@ -601,6 +602,12 @@ Deno.serve(async (req) => {
       puentesPre = await puentesProvisionales(db, message + " " + prev + " " + datosOT); } } catch { puentesPre = null; }
     if (!puentesPre?.puentes?.length) puentesPre = null;
   }
+  // v1218: GUÍA DE CAMPO · cámaras RCS y red de la PBB de la OT cuando se pregunta por cámaras, IP, web, red, ping o switch
+  let camBlock = "";
+  if (/c[aá]mara|v[ií]deo|\bip\b|direcci[oó]n web|\bweb\b|\burl\b|http|\bred\b|\bping\b|switch|e-v1|poe/i.test(message)) {
+    const posM = (message.match(/\b(5\d\d)\b/) || caseContext.match(/\bPBB\s*(5\d\d)\b/i) || [])[1];
+    if (posM) { try { const cr = await camarasRcs(db, posM, ""); if (!(cr as any).error) { camBlock = `\n\n=== GUÍA DE CAMPO · CÁMARAS RCS Y RED DE LA PBB ${posM} (PWA) ===\n${JSON.stringify(cr)}\n=== FIN GUÍA DE CAMPO ===`; } } catch { camBlock = ""; } }
+  }
   const contents = (history || []).map((m: any) => ({ role: m.rol === "assistant" ? "model" : "user", parts: [{ text: String(m.contenido).slice(0, 12000) }] }));
   const last = contents[contents.length - 1];
   if (last?.role === "user") {
@@ -612,7 +619,7 @@ Deno.serve(async (req) => {
       ? `\n\n=== FRAGMENTOS DOCUMENTALES RECUPERADOS (RAG) ===\n${evidence}\n=== FIN DE FRAGMENTOS ===\nUsa solo los datos que respaldan la fuente verificada y estos fragmentos, y cita sus referencias.`
       : `\n\n=== ESTADO DE LA BÚSQUEDA DOCUMENTAL ===\n${retrievalWarning}\nNo presentes bornes, módulos ni conexiones como confirmados sin evidencia (PWA o documental).`;
     const pzBlock = puentesPre ? `\n\n=== PUENTES PROVISIONALES VALIDADOS PWA PARA ESTA CONSULTA (preséntalos PRIMERO si el técnico tiene que sacar la PBB) ===\n${JSON.stringify({ puentes: puentesPre.puentes, nunca: puentesPre.nunca })}\n=== FIN PUENTES ===` : "";
-    last.parts[0].text += otBlock + pzBlock + pwaBlock + ragBlock;
+    last.parts[0].text += otBlock + pzBlock + camBlock + pwaBlock + ragBlock;
   }
 
   // v1184: bucle de function calling (máx. 4 rondas de herramientas)
