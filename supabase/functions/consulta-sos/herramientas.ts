@@ -84,6 +84,20 @@ export async function buscarConocimiento(db: Db, texto: string) {
   return { registros: rs.map((r) => reg(r, 1200)) };
 }
 
+// v1203: puentes provisionales VALIDADOS de la PWA (lista del botón «Puentes») para sacar la PBB a zona segura
+const nrm = (t: string) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+export async function puentesProvisionales(db: Db, texto: string) {
+  const all: Reg[] = await rest(db, "pbb_conocimiento?select=clave,tipo,titulo,contenido,identificadores&tipo=eq.puente&limit=200").catch(() => []);
+  const nunca = all.find((r) => r.clave === "puente:NUNCA");
+  const q = nrm(texto), ids = idsDeTexto(String(texto || "")).ids;
+  const pal = [...new Set((q.match(/[a-z0-9ñ.]{3,}/g) || []).filter((w) => !["para", "sacar", "puente", "puentes", "provisional", "provisionales", "pbb", "pasarela", "como", "los", "las", "del", "que", "con"].includes(w)))];
+  const sc = (r: Reg) => { const t = nrm(r.titulo + " " + r.contenido);
+    return (r.identificadores || []).filter((i) => ids.includes(i)).length * 5 + pal.filter((w) => t.includes(w)).length + (/VALIDADO EN LA PWA/.test(r.contenido) ? 0.5 : 0); };
+  const L = all.filter((r) => r.clave !== "puente:NUNCA").map((r) => ({ r, s: sc(r) })).filter((x) => x.s >= 1.5).sort((a, b) => b.s - a.s).slice(0, 8);
+  return { puentes: L.map((x) => ({ titulo: x.r.titulo, contenido: x.r.contenido })), nunca: nunca ? corta(nunca.contenido, 1600) : "",
+    nota: L.length ? "Da EXACTAMENTE estos puentes de la PWA (uno por elemento activado) con sus condiciones; los «REVISAR EN CAMPO» no están validados." : "No hay puente validado en la PWA para eso: no inventes uno; indica la actuación de reparación." };
+}
+
 // ---------- declaraciones para Gemini (function calling) ----------
 export const DECLARACIONES = [
   { name: "trazar_hilo", description: "Recorrido verificado borna a borna de un hilo/cable/conductor del proyecto (cableado de la PWA): módulo PLC, bornas, borneros, mangueras y elemento de campo.", parameters: { type: "OBJECT", properties: { hilo: { type: "STRING", description: "Número de hilo, p. ej. 274" } }, required: ["hilo"] } },
@@ -91,6 +105,7 @@ export const DECLARACIONES = [
   { name: "buscar_componente", description: "Ficha de un componente por su código (C-S15, ET-B9, E-K0…): si existe en el proyecto, función, datos técnicos y señales/reglas donde interviene.", parameters: { type: "OBJECT", properties: { codigo: { type: "STRING" } }, required: ["codigo"] } },
   { name: "consultar_alarma", description: "Texto, grupo y actuación de una alarma, advertencia o evento de la Magelis/RCS por su número de 3 cifras.", parameters: { type: "OBJECT", properties: { codigo: { type: "STRING", description: "p. ej. 009" } }, required: ["codigo"] } },
   { name: "historial_pbb", description: "OT abiertas y últimas OT cerradas de una posición PBB (para detectar reincidencias).", parameters: { type: "OBJECT", properties: { posicion: { type: "STRING", description: "p. ej. 524" }, limite: { type: "NUMBER" } }, required: ["posicion"] } },
+  { name: "puentes_provisionales", description: "Puentes provisionales VALIDADOS en la PWA para sacar la PBB a zona segura con un elemento activado (frenos = finales de carrera, FC de seguridad, límites, bumpers, antiatrapamientos, portón, láser de ala…): módulo, borna IN, borna de puente o soltar hilo, condiciones; y la lista de lo que NUNCA se puentea.", parameters: { type: "OBJECT", properties: { texto: { type: "STRING", description: "Elemento, alarma o síntoma, p. ej. «FC extensión», «freno cabina 009», «límite giro derecha»" } }, required: ["texto"] } },
   { name: "buscar_conocimiento", description: "Búsqueda libre en la fuente verificada de la PWA (reglas, procedimientos validados en campo, señales, componentes).", parameters: { type: "OBJECT", properties: { texto: { type: "STRING" } }, required: ["texto"] } },
 ];
 export async function ejecuta(db: Db, nombre: string, a: any): Promise<any> {
@@ -102,6 +117,7 @@ export async function ejecuta(db: Db, nombre: string, a: any): Promise<any> {
       case "consultar_alarma": return await consultarAlarma(db, a?.codigo);
       case "historial_pbb": return await historialPbb(db, a?.posicion, a?.limite);
       case "buscar_conocimiento": return await buscarConocimiento(db, a?.texto);
+      case "puentes_provisionales": return await puentesProvisionales(db, a?.texto);
     }
     return { error: "herramienta desconocida" };
   } catch (e) { return { error: String((e as Error)?.message || e) }; }

@@ -69,9 +69,9 @@ function svg(o,e){const L=nodos(e);const roja=punto(o.roja),negra=punto(o.negra)
   tit:`${ref(e.m)} ${e.b} · ${e.d||""}${e.f?" · folio "+e.f:""}`}}
 function puenteHTML(p,e){if(!p||typeof croquisPuente!="function")return"";
  const m=ref(p.modulo||(e&&e.m));const a=String(p.de||""),b=String(p.a||"");if(!m||!a||!b)return"";
- const b1=/\.1$/.test(a)?a:/\.1$/.test(b)?b:a,b2=b1===a?b:a;
+ const b1=a,b2=b;const amar=/^E-A(8|9|10)$/.test(m),ext=/^E-X/i.test(b2),suelta=b1===b2;
  let d="";try{const C=window.CABLEADO||{};const k=Object.keys(C).find(k=>{const [mm,bb]=k.split("|");return ref(mm)===m&&bb===b1});if(k)d=C[k].d||""}catch(_){}
- try{return `<div class="agcrP"><div class="agcrT">🔌 Puente provisional · ${E(m)} ${E(b2)} → ${E(b1)} <small>(solo para sacar a zona segura, en MANUAL, con compañero, etiqueta y autorización)</small></div>${croquisPuente({mod:m,b1,b2,ch:parseInt(b1,10)||1,d:d||"",k1:"IN",k2:"+24 V"},5)}</div>`}catch(_){return""}}
+ try{return `<div class="agcrP"><div class="agcrT">🔌 Puente provisional · ${suelta?"soltar el hilo de IN "+E(b1)+" en "+E(m):E(m)+" IN "+E(b1)+" ↔ "+(amar&&!ext?"UT ":ext?"":"+24 V ")+E(b2)} <small>(solo para sacar a zona segura, en MANUAL, con compañero, etiqueta y autorización)</small></div>${croquisPuente(ext?{mod:m,b1,b2,k1:"IN "+b1,k2:"+24 V · hilo 613",d:d||"",ext:1}:suelta?{mod:m,b1,b2:b1,k1:"IN "+b1,k2:"",d:d||"",suelta:true}:{mod:m,b1,b2,ch:parseInt(b1,10)||1,d:d||"",k1:"IN "+b1,k2:(amar?"UT ":"+24 V ")+b2},5)}</div>`}catch(_){return""}}
 function compHTML(c){c=ref(c);if(!c)return"";const L=[].concat(window.COMP_CAMPO||[],window.COMP||[]);const x=L.find(z=>z&&ref(z.id||z.c)===c);
  let f="";try{f=x&&window.fotoCat?window.fotoCat(x):""}catch(_){}
  const t=(x&&(x.t||x.n))||(window.NOMBRES_EL&&window.NOMBRES_EL[c])||"";

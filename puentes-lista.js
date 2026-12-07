@@ -60,6 +60,7 @@ const NUN=[
  ["Estados e información",24,"E-A0 2.1 a 2.4 y 4.3 / 4.4 · E-A2 1.1, 2.2, 2.3, 3.4, 4.1 · E-A3 2.1 a 2.3, 3.1, 3.3, 4.3, 4.4 · P-A5 2.2, 2.3, 3.4, 4.1 a 4.3","No bloquean o tienen su actuación propia (reset del autonivelador)"],
  ["Barrera de rotonda",1,"E-A10 3.1 · R-B1 / R-B2 · R-B3 / R-B4 (la 3.2 sin hilo)","No es una seguridad con contactores: al cortar el haz salta la advertencia de PBB en remoto y no deja la conducción remota; no queda bloqueada y al quedar libre la rotonda vuelve sola. Con un obstáculo fijo cortando el haz: retirarlo; si no se puede, conducir en local desde el pupitre"],
  ["Reservas",5,"E-A9 4.1 · P-A4 1.1 · P-A5 4.4 · P-A6 4.3 / 4.4","Sin señal"]];
+window.PBB_PUENTES={SOL,V24,UT,NUN}; /* v1203: el agente supervisor recibe esta misma lista como puentes validados */
 const SAL=[["E-A1","Salidas digitales armario",32,"54–57"],["E-A6","Salidas de seguridad (hacia E-K0)",8,"64–65"],["E-A7","Salidas de seguridad",8,"66–67"],["P-A1","Salidas digitales pupitre",16,"73–76"],["P-A2","Salidas digitales pupitre",16,"77–80"]];
 const ICO=`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v5"/></svg>`;
 let F="todas",Q="";

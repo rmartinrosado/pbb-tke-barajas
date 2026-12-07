@@ -133,3 +133,8 @@ son conocimiento aplicable, no «averías históricas». Los puentes solo se men
 - La PWA pinta el aviso «⚠️ Diagnóstico difícil» con el botón «🧠 Consultar modelo superior»: reenvía el expediente con `motor:"superior"`.
 - Modelo superior: Claude (`ANTHROPIC_MODEL_AGENTE`, por defecto `claude-opus-5-5`) con las mismas herramientas PWA. Clave: la propia del usuario («Mi clave IA») o `ANTHROPIC_API_KEY`.
 - Las averías del Examen técnico marcadas ✔ «Comprobada en campo» (tabla `examen_validado`) entran en la fuente verificada como `validado:<id>` (tipo regla).
+
+## v1203 · Puentes provisionales y capota ≠ retracción
+- La lista del botón «Puentes» (puentes-lista.js, `window.PBB_PUENTES`) se sube a la fuente verificada: un registro `puente:<módulo>|<IN>` por entrada (validado o «REVISAR EN CAMPO») y `puente:NUNCA`.
+- Herramienta nueva `puentes_provisionales(texto)`: el agente da EXACTAMENTE el puente validado de la PWA para cada elemento activado, con condiciones y croquis (UT en módulos amarillos, +24 V en verdes, E-X68:6, soltar hilo).
+- Regla `EXT-RETRAC`: FC de extensión/retracción = túnel (ET-S1 → E-A8 6.1; ET-B6/ET-B7 → E-A2 4.1/3.4), nunca la capota (C-S15/C-S16).
