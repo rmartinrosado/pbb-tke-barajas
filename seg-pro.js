@@ -37,7 +37,7 @@ function pinta(c){if(c.classList.contains("fltpl")===FLT)c.classList.toggle("flt
 function arma(){if(typeof view=="undefined"){return}if(view!="track"){VPREV=view;return}if(VPREV&&VPREV!="track"){FLT=false;VPREV="track"}else if(!VPREV)VPREV="track";const c=document.querySelector("#app>.card");if(!c||!c.querySelector("#bq"))return;
  c.classList.add("segpro");try{document.body.classList.toggle("esadm",!!admin)}catch(e){}
  let L=[];try{L=inc||[]}catch(e){}
- const ab=L.filter(x=>x.estado=="abierta").length,ce=L.filter(x=>x.estado=="cerrada").length,es=L.filter(x=>x.espera||x.estado=="espera"||x.sincond).length;
+ const ab=L.filter(x=>x.estado=="abierta"&&!x.espera&&!x.sincond).length,ce=L.filter(x=>x.estado=="cerrada").length,es=L.filter(x=>x.espera||x.estado=="espera"||x.sincond).length;
  let k=c.querySelector(".spk");const h3=c.querySelector(":scope>h3");
  const html=`<div><b>${n2(L.length)}</b><small>Total</small></div><div class="a"><b>${n2(ab)}</b><small>Abiertas</small></div><div class="c"><b>${n2(ce)}</b><small>Cerradas</small></div><div class="e"><b>${n2(es)}</b><small>Espera</small></div>`;
  if(!k&&h3){k=document.createElement("div");k.className="spk";const sc=document.createElement("div");sc.className="spsc";h3.after(k,sc)}

@@ -6,6 +6,19 @@
  const PREG="Analiza esta OT recién abierta con la información introducida en el SOS (posición, alarmas, componente y síntomas en campo): causas posibles ordenadas y la primera comprobación concreta (instrumento, puntos de medida, condición de máquina y valor esperado). Si hay un elemento activado y hay que sacar la PBB, da primero el puente provisional validado de la PWA.";
  const listaInc=()=>typeof inc!="undefined"&&Array.isArray(inc)?inc:[];
  const puede=()=>(typeof admin!="undefined"&&admin)||(typeof tecnico!="undefined"&&tecnico);
+ /* v1210: aviso de chat preparado · el globo del agente parpadea y suenan pitidos (el audio se desbloquea con el toque de «Aceptar y analizar») */
+ let AC=null;const audio=()=>{try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==="suspended")AC.resume()}catch(_){}return AC};
+ const pita=()=>{const a=audio();if(!a)return;try{[0,0.22,0.44].forEach((t,k)=>{const o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=k==2?1320:990;
+   g.gain.setValueAtTime(0.0001,a.currentTime+t);g.gain.exponentialRampToValueAtTime(0.35,a.currentTime+t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+t+0.16);
+   o.connect(g);g.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.18)})}catch(_){} try{navigator.vibrate&&navigator.vibrate([120,80,120,80,200])}catch(_){}};
+ const st=document.createElement("style");st.textContent=`@keyframes agListo{0%,100%{transform:scale(1);filter:drop-shadow(0 0 1px #0009)}50%{transform:scale(1.25);filter:drop-shadow(0 0 10px #22c55e) drop-shadow(0 0 4px #fff)}}
+ #pbb-agent-launch.aglisto .agchat{animation:agListo .7s ease-in-out infinite!important}
+ #pbb-agent-launch.aglisto::after{content:"1";position:absolute;top:-6px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:#22c55e;color:#fff;font:800 11px/18px system-ui;text-align:center;box-shadow:0 0 0 2px #fff;writing-mode:horizontal-tb!important;transform:none!important}`;
+ document.head.appendChild(st);
+ const avisaListo=()=>{const l=document.getElementById("pbb-agent-launch");if(l)l.classList.add("aglisto");pita()};
+ document.addEventListener("click",e=>{const l=document.getElementById("pbb-agent-launch");if(!l||!l.classList.contains("aglisto"))return;
+  if(e.target.closest&&(e.target.closest("#pbb-agent-launch")||e.target.closest(".agSig")))l.classList.remove("aglisto")},true);
+ window.pbbAgenteAvisoListo=avisaListo;
  window.pbbAgentePrepara=function(id){
   if(window.__agPrep[id])return window.__agPrep[id];
   const i=listaInc().find(x=>x.id==id);if(!i||i.agHilo||!puede()||typeof sb=="undefined")return Promise.resolve();
@@ -22,12 +35,13 @@
    }
    const x=listaInc().find(z=>z.id==id)||i;if(!ok)x.agPrep="error";
    try{sv("pbb_inc",inc)}catch(_){}try{if(typeof render=="function")render()}catch(_){}
+   if(ok)avisaListo();
    try{if(typeof aviso=="function")aviso(ok?`💬 Agente preparado · PBB ${x.pos||""}: pulsa «Seguir con el agente» para ver su primera respuesta`:"💬 El agente no se pudo preparar ahora; se preparará al pulsar «Seguir con el agente»")}catch(_){}
   })().finally(()=>{delete window.__agPrep[id]});
   window.__agPrep[id]=p;return p};
  /* engancha «Aceptar y analizar» */
  const eng=()=>{const f=window.sosGuardaAnaliza;if(typeof f!="function"||f.__agPrep)return false;
-  const w=function(){const antes=window.__sosOT;const r=f.apply(this,arguments);
+  const w=function(){audio();const antes=window.__sosOT;const r=f.apply(this,arguments);
    setTimeout(()=>{const id=window.__sosOT;if(id&&id!==antes)window.pbbAgentePrepara(id)},1500);return r};
   w.__agPrep=true;window.sosGuardaAnaliza=w;return true};
  if(!eng()){let k=0;const t=setInterval(()=>{if(eng()||++k>40)clearInterval(t)},500)}
