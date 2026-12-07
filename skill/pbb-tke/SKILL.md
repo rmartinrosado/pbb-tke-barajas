@@ -39,7 +39,7 @@ experto de TKE, a un técnico que está delante de la pasarela con el polímetro
 | references/senales-plc.md | 229 señales del PLC con recorrido borna a borna |
 | references/borneros.md | 20 borneros con todas sus bornas |
 | references/componentes.md | 383 componentes de campo |
-| references/alarmas.md | 216 alarmas, advertencias y eventos |
+| references/alarmas.md | 217 alarmas, advertencias y eventos |
 | references/revisiones-campo.md | revisiones en campo pendientes |
 | references/tensiones-24v.md | hilos de 24 VDC / 0 VDC y puntos de medida |
 | references/advertencias-hmi-magelis.md | eventos de la Magelis fuera del manual |

@@ -5,14 +5,14 @@
           si la copia de Planos es más antigua se sube la nueva. En Planos solo se ve la copia más nueva; un admin borra las viejas.
    v1042: también «PLC del pupitre · vista de conjunto» (docs/PLC_pupitre_conjunto.pdf, tools/plc-pdf/pdf.py P).
    v1038: también «Revisiones en campo · pendientes» (docs/Revisiones_en_campo_pendientes.pdf, tools/plc-pdf/revisiones.py). ===== */
-(function(){const V="1181",K="pbb_planosApp_"+V;let enCurso=false;
+(function(){const V="1185",K="pbb_planosApp_"+V;let enCurso=false;
  const DOCS=[{nom:"PLC_armario_electrico_conjunto.pdf",rev:"2026-12-01T13:10:00Z",t:"PLC armario eléctrico · vista de conjunto"},
              {nom:"Revisiones_en_campo_pendientes.pdf",rev:"2026-12-02T08:00:00Z",t:"Revisiones en campo · pendientes"},
              {nom:"PLC_pupitre_conjunto.pdf",rev:"2026-11-30T11:41:12Z",t:"PLC del pupitre · vista de conjunto"},
              /* v1154: documento vivo · tools/plc-pdf/tensiones.py */
              {nom:"Tensiones_24V_0V_senales_de_mando.pdf",rev:"2026-12-06T14:53:11Z",t:"Tensiones 24 VDC / 0 VDC · fuente y señales de mando"},
              /* v1181: documento vivo · tools/plc-pdf/magelis_eventos.py (fuente: magelis-eventos.js) */
-             {nom:"Advertencias_HMI_Magelis.pdf",rev:"2026-12-06T23:06:03Z",t:"Advertencias HMI Magelis · eventos fuera del manual RCS"}];
+             {nom:"Advertencias_HMI_Magelis.pdf",rev:"2026-12-07T01:06:37Z",t:"Advertencias HMI Magelis · eventos fuera del manual RCS"}];
  const es=(n,d)=>typeof n=="string"&&n.endsWith("_"+d.nom),deQuien=n=>DOCS.find(d=>es(n,d));
  const aviso=t=>{try{if(typeof msg=="function")msg(t);else console.log(t)}catch(e){}};
  /* solo la copia más nueva de cada documento en las listas de planos */
