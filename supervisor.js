@@ -107,7 +107,7 @@
 
   /* ---------- estilos ---------- */
   const st = document.createElement("style");
-  st.textContent = `.supS{display:flex;align-items:center;gap:6px;margin:0 0 6px;padding:5px 10px;border-radius:9px;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer;background:#fff4e5;color:#8a4b00;border:1px solid #f0a33a}
+  st.textContent = `.card>.supS{display:flex!important;visibility:visible!important;height:auto!important;overflow:visible!important}.supS{display:flex;align-items:center;gap:6px;margin:8px 0 0;padding:5px 10px;border-radius:9px;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer;background:#fff4e5;color:#8a4b00;border:1px solid #f0a33a}
 .supS.err{background:#fdecec;color:#a11;border-color:#e57373}.supS b{font-weight:800}
 #pbb-agent-launch[data-sup]:not([data-sup="0"])::after{content:attr(data-sup);position:absolute;left:-7px;top:-7px;min-width:20px;height:20px;border-radius:10px;background:#d32f2f;color:#fff;font:800 12px/20px system-ui;writing-mode:horizontal-tb;text-align:center;box-shadow:0 0 0 2px #fff}
 #supOv{position:fixed;inset:0;z-index:2147482500;background:#000a;display:flex;align-items:flex-end;justify-content:center}
@@ -191,7 +191,8 @@
       const h = ocard.apply(this, arguments); if (!i) return h; const A = evalOT(i); if (!A.length) return h;
       const ne = A.filter((a) => a.n === "err").length, na = A.length - ne;
       const s = `<div class="supS ${ne ? "err" : ""}" onclick="event.preventDefault();event.stopPropagation();supVer('${i.id}')">🛡 Supervisor · ${ne ? `<b>${ne} error${ne > 1 ? "es" : ""}</b>` : ""}${ne && na ? " · " : ""}${na ? `${na} aviso${na > 1 ? "s" : ""}` : ""} ›</div>`;
-      const k = h.indexOf(">"); return k > 0 ? h.slice(0, k + 1) + s + h.slice(k + 1) : h;
+      /* v1182: al FINAL de la ficha (como primer hijo la tomaban por la cabecera de la OT y la ocultaban) */
+      const k = h.lastIndexOf("</div>"); return k > 0 ? h.slice(0, k) + s + h.slice(k) : h;
     };
   } catch (_) {}
   try { const orender = render; render = function () { const r = orender.apply(this, arguments); snapshot(); marca(); return r; }; } catch (_) {}
@@ -206,5 +207,9 @@
       p.insertBefore(b, p.firstChild);
     }
   }
+  /* la franja va como hijo directo de la ficha, al final (dentro de .obd quedaba oculta con la ficha plegada) */
+  function coloca() { document.querySelectorAll("#app .card .supS").forEach((x) => { const c = x.closest(".card"); if (c && x.parentElement !== c) c.appendChild(x); }); }
+  try { let q = 0; const ob = new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; coloca(); }); });
+    const go = () => { const a = document.getElementById("app"); if (!a) return setTimeout(go, 300); ob.observe(a, { childList: true, subtree: true }); coloca(); }; go(); } catch (_) {}
   snapshot(); setInterval(marca, 3000); setTimeout(marca, 1500);
 })();
