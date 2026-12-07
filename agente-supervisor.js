@@ -5,8 +5,12 @@
   const css = `
   #pbb-agent-launch{position:fixed;right:0;top:var(--pbb-ly,46vh);z-index:30;border:0;border-radius:14px 0 0 14px;width:34px;height:108px;padding:0;background:linear-gradient(180deg,#7a12b5,#f0700a);color:#fff;font:800 13px/1 system-ui,sans-serif;letter-spacing:1.5px;writing-mode:vertical-rl;box-shadow:0 3px 12px #0005;touch-action:none}
   #pbb-agent-launch.oculto{display:none}
+  #pbb-agent-launch.izq{right:auto;left:0;border-radius:0 14px 14px 0}
+  #pbb-agent-launch.izq .agchat{left:auto;right:-46px}
+  #pbb-agent-launch.izq[data-sup]:not([data-sup="0"])::after{left:auto;right:-7px}
+  #pbb-agent-launch.arr{border-radius:14px;opacity:.85;transition:none}
   /* v1190: icono de chat (silueta blanca) pegado a la izquierda de la lengüeta: hay chat disponible con el agente */
-  #pbb-agent-launch{overflow:visible!important}#pbb-agent-launch .agchat{position:absolute;left:-46px;top:50%;margin-top:-21px;width:42px;height:42px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z'/><circle cx='8.5' cy='12' r='.6' fill='white'/><circle cx='12' cy='12' r='.6' fill='white'/><circle cx='15.5' cy='12' r='.6' fill='white'/></svg>") no-repeat center/40px 40px;filter:drop-shadow(0 0 2px #000a) drop-shadow(0 1px 3px #0008);writing-mode:horizontal-tb;pointer-events:none;display:block}
+  #pbb-agent-launch{overflow:visible!important}#pbb-agent-launch .agchat{position:absolute;left:-46px;top:50%;margin-top:-21px;width:42px;height:42px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z'/><circle cx='8.5' cy='12' r='.6' fill='white'/><circle cx='12' cy='12' r='.6' fill='white'/><circle cx='15.5' cy='12' r='.6' fill='white'/></svg>") no-repeat center/40px 40px;filter:drop-shadow(0 0 1px #0009);writing-mode:horizontal-tb;pointer-events:none;display:block}
   .card .agSig{margin-right:auto;font-size:13px;padding:6px 10px;border-radius:9px;background:linear-gradient(120deg,#7a12b5,#f0700a)!important;color:#fff!important;border:0!important;font-weight:700}
   #pbb-agent-panel{position:fixed;left:10px;right:10px;top:var(--pbb-vtop, 8px);height:calc(var(--pbb-vh, 100dvh) - 16px);max-height:none;z-index:9999;background:var(--card,#fff);color:var(--tx,#222);border:1px solid var(--bd,#ccc);border-radius:16px;box-shadow:0 8px 32px #0006;display:none;flex-direction:column;overflow:hidden;min-height:0}
   #pbb-agent-panel.open{display:flex}
@@ -82,9 +86,15 @@
        hojas, pantallas completas o el SOS abiertos, para no tapar botones (fila del SOS, CIERRE CGA, simulador…). */
     try{const y=+localStorage.getItem("pbb_agent_ly");if(y>60)launch.style.setProperty("--pbb-ly",Math.min(y,innerHeight-120)+"px");}catch(_){}
     let drag=null,moved=false;
-    launch.addEventListener("pointerdown",e=>{drag={y0:e.clientY,t0:launch.getBoundingClientRect().top};moved=false;launch.setPointerCapture(e.pointerId);});
-    launch.addEventListener("pointermove",e=>{if(!drag)return;const dy=e.clientY-drag.y0;if(Math.abs(dy)>6)moved=true;if(moved){const y=Math.max(70,Math.min(innerHeight-120,drag.t0+dy));launch.style.setProperty("--pbb-ly",y+"px");}});
-    launch.addEventListener("pointerup",()=>{if(moved){try{localStorage.setItem("pbb_agent_ly",parseInt(launch.style.getPropertyValue("--pbb-ly")))}catch(_){}}drag=null;});
+    /* v1193: se arrastra en vertical y también de un lado a otro; al soltar se queda pegada al borde más cercano */
+    try{if(localStorage.getItem("pbb_agent_lado")==="izq")launch.classList.add("izq");}catch(_){}
+    launch.addEventListener("pointerdown",e=>{drag={x0:e.clientX,y0:e.clientY,t0:launch.getBoundingClientRect().top};moved=false;launch.setPointerCapture(e.pointerId);});
+    launch.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;if(Math.abs(dy)>6||Math.abs(dx)>10)moved=true;if(!moved)return;
+      const y=Math.max(70,Math.min(innerHeight-120,drag.t0+dy));launch.style.setProperty("--pbb-ly",y+"px");
+      const x=Math.max(0,Math.min(innerWidth-34,e.clientX-17));launch.style.left=x+"px";launch.style.right="auto";launch.classList.add("arr");});
+    launch.addEventListener("pointerup",e=>{if(moved){const izq=e.clientX<innerWidth/2;launch.style.left="";launch.style.right="";launch.classList.remove("arr");launch.classList.toggle("izq",izq);
+      try{localStorage.setItem("pbb_agent_ly",parseInt(launch.style.getPropertyValue("--pbb-ly")));localStorage.setItem("pbb_agent_lado",izq?"izq":"der")}catch(_){}}drag=null;});
+    launch.addEventListener("pointercancel",()=>{launch.style.left="";launch.style.right="";launch.classList.remove("arr");drag=null;});
     const tapa=()=>{const sh=document.getElementById("sheet");if(sh&&sh.style.display&&sh.style.display!=="none")return true;
       if(panel.classList.contains("open"))return true;
       if(document.documentElement.classList.contains("arrc"))return true;
