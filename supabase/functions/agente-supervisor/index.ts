@@ -654,6 +654,19 @@ Deno.serve(async (req) => {
     answerText = r.texto.replace(/\[DIFICIL\][\s\S]*?\[\/DIFICIL\]/gi, "").trim();
     if (answerText) answerText = `🧠 MODELO SUPERIOR (${modeloUsado})\n\n` + answerText;
   }
+  // v1208: CLAUDE es el motor PRINCIPAL del agente (Sonnet); Gemini queda de respaldo si Claude falla o no hay clave
+  let claudeProbado = false, avisoMotor = "";
+  if (!superior && (Deno.env.get("AGENTE_MOTOR") || "claude") === "claude") {
+    const ka = await claveClaude();
+    if (ka) {
+      claudeProbado = true;
+      const m = Deno.env.get("ANTHROPIC_MODEL_PRINCIPAL") || "claude-sonnet-5-5";
+      let r = await conClaude(ka, m, "");
+      if (!r.ok && /overloaded|529|rate|limit|unavailable/i.test(r.error || "")) { await wait(2000); r = await conClaude(ka, m, ""); }
+      if (r.ok && r.texto) { answerText = r.texto; modeloUsado = m; }
+      else avisoMotor = `⚡ Claude no ha respondido (${(r.error || "sin texto").slice(0, 120)}) · responde Gemini\n\n`;
+    }
+  }
   // v1207: Gemini con reintentos y modelos de respaldo si está saturado (429 / 500 / 503 «high demand»)
   const MODELOS = [MODEL, ...String(Deno.env.get("GEMINI_RESPALDO") || "gemini-3.5-flash,gemini-2.5-flash").split(",").map((x) => x.trim()).filter((x) => x && x !== MODEL)];
   const saturado = (st: number, msg: string) => st === 429 || st >= 500 || /high demand|overloaded|unavailable|try again later|exhausted/i.test(msg);
@@ -679,7 +692,7 @@ Deno.serve(async (req) => {
     return { __error: errorGemini };
   };
   let geminiCaido = false;
-  for (let ronda = 0; ronda < 5 && !superior; ronda++) {
+  for (let ronda = 0; ronda < 5 && !superior && !answerText; ronda++) {
     const result = await llamaGemini(ronda);
     if (result?.__error) {
       if (result.__fatal) return json({ error: "El proveedor IA ha rechazado la consulta", detail: result.__error }, 502);
@@ -699,6 +712,8 @@ Deno.serve(async (req) => {
     }
     contents.push({ role: "user", parts: respuestas });
   }
+  if (geminiCaido && claudeProbado) return json({ error: "IA saturada", detail: "Claude y Google Gemini están saturados en este momento. Reintenta en un minuto." }, 503);
+  if (answerText && avisoMotor) answerText = avisoMotor + answerText;
   if (geminiCaido) {
     // Respaldo final: Claude (rápido) con las mismas herramientas, si hay clave
     const ka = await claveClaude();

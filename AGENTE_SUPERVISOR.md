@@ -138,3 +138,9 @@ son conocimiento aplicable, no «averías históricas». Los puentes solo se men
 - La lista del botón «Puentes» (puentes-lista.js, `window.PBB_PUENTES`) se sube a la fuente verificada: un registro `puente:<módulo>|<IN>` por entrada (validado o «REVISAR EN CAMPO») y `puente:NUNCA`.
 - Herramienta nueva `puentes_provisionales(texto)`: el agente da EXACTAMENTE el puente validado de la PWA para cada elemento activado, con condiciones y croquis (UT en módulos amarillos, +24 V en verdes, E-X68:6, soltar hilo).
 - Regla `EXT-RETRAC`: FC de extensión/retracción = túnel (ET-S1 → E-A8 6.1; ET-B6/ET-B7 → E-A2 4.1/3.4), nunca la capota (C-S15/C-S16).
+
+## v1207–v1208 · Motores
+- Motor principal del agente: **Claude Sonnet** (`ANTHROPIC_MODEL_PRINCIPAL`, por defecto `claude-sonnet-5-5`; `AGENTE_MOTOR=gemini` lo revierte). Clave: la propia del usuario o `ANTHROPIC_API_KEY`.
+- Si Claude falla o no hay clave → Gemini (3.5 Flash-Lite con reintentos y respaldo 3.5 Flash / 2.5 Flash, `GEMINI_RESPALDO`). La respuesta lo indica con «⚡ Claude no ha respondido…».
+- Diagnóstico difícil → modelo superior Claude Opus (`ANTHROPIC_MODEL_AGENTE`).
+- La PWA muestra «⏳ La IA está saturada…» con «↻ Reintentar» (no duplica la pregunta: `reintento:true`).
