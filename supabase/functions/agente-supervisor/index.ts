@@ -376,7 +376,13 @@ Deno.serve(async (req) => {
     threadId = thread.id;
   }
 
-  const { error: saveUserError } = await admin.from("agente_mensajes").insert({ hilo_id: threadId, user_id: user.id, rol: "user", contenido: message });
+  // v1207: «Reintentar» tras un fallo del proveedor: no se duplica la pregunta si ya es la última guardada
+  let yaGuardado = false;
+  if (body?.reintento === true) {
+    const { data: ult } = await admin.from("agente_mensajes").select("rol,contenido").eq("hilo_id", threadId).eq("user_id", user.id).order("created_at", { ascending: false }).limit(1);
+    yaGuardado = !!(ult && ult[0] && ult[0].rol === "user" && ult[0].contenido === message);
+  }
+  const { error: saveUserError } = yaGuardado ? { error: null } : await admin.from("agente_mensajes").insert({ hilo_id: threadId, user_id: user.id, rol: "user", contenido: message });
   if (saveUserError) return json({ error: "No se pudo guardar el mensaje" }, 500);
   const { data: history, error: historyError } = await admin.from("agente_mensajes").select("rol,contenido")
     .eq("hilo_id", threadId).eq("user_id", user.id).order("created_at", { ascending: true }).limit(30);
@@ -599,14 +605,15 @@ Deno.serve(async (req) => {
   let answerText = "";
   let modeloUsado = MODEL;
   const superior = body?.motor === "superior";
-  if (superior) {
-    // v1202: MODELO SUPERIOR (Claude) para diagnósticos difíciles · clave propia del usuario o la central
+  // v1202/v1207: Claude con las mismas herramientas PWA (modelo superior o respaldo si Gemini está saturado)
+  const claveClaude = async () => {
     let ka = "";
     try { const { data: kp } = await admin.rpc("ia_clave_usuario", { u: user.id, p: "anthropic" }); if (typeof kp === "string") ka = kp; } catch { /* */ }
     if (!ka) ka = Deno.env.get("ANTHROPIC_API_KEY") || "";
     if (!ka) { try { const { data: kv } = await admin.rpc("clave_lector", { n: "ANTHROPIC_API_KEY" }); if (typeof kv === "string") ka = kv; } catch { /* */ } }
-    if (!ka) return json({ error: "Sin clave de Claude", detail: "Falta ANTHROPIC_API_KEY (o tu clave propia en «Mi clave IA») para consultar el modelo superior" }, 503);
-    modeloUsado = Deno.env.get("ANTHROPIC_MODEL_AGENTE") || "claude-opus-5-5";
+    return ka;
+  };
+  const conClaude = async (ka: string, modelo: string, extra: string): Promise<{ ok: boolean; texto: string; error?: string }> => {
     const tipo = (t: any): any => { if (!t || typeof t !== "object") return t; const o: any = Array.isArray(t) ? [] : {};
       for (const [k, v] of Object.entries(t)) o[k] = k === "type" && typeof v === "string" ? v.toLowerCase() : tipo(v); return o; };
     const tools = DECLARACIONES.map((d: any) => ({ name: d.name, description: d.description, input_schema: tipo(d.parameters) }));
@@ -621,12 +628,12 @@ Deno.serve(async (req) => {
     for (let ronda = 0; ronda < 6; ronda++) {
       const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
         headers: { "x-api-key": ka, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({ model: modeloUsado, max_tokens: 6000, system: SYSTEM + SUPERIOR, messages: msgs, ...(ronda < 5 ? { tools } : {}) }) });
+        body: JSON.stringify({ model: modelo, max_tokens: 6000, system: SYSTEM + extra, messages: msgs, ...(ronda < 5 ? { tools } : {}) }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) return json({ error: "El modelo superior ha rechazado la consulta", detail: j?.error?.message || `Claude HTTP ${r.status}` }, 502);
+      if (!r.ok) return { ok: false, texto: "", error: j?.error?.message || `Claude HTTP ${r.status}` };
       const blocks: any[] = j.content || [];
       const uses = blocks.filter((b: any) => b.type === "tool_use");
-      if (!uses.length || j.stop_reason !== "tool_use") { answerText = blocks.filter((b: any) => b.type === "text").map((b: any) => b.text).join("").trim(); break; }
+      if (!uses.length || j.stop_reason !== "tool_use") return { ok: true, texto: blocks.filter((b: any) => b.type === "text").map((b: any) => b.text).join("").trim() };
       msgs.push({ role: "assistant", content: blocks });
       const res: any[] = [];
       for (const u of uses.slice(0, 6)) {
@@ -636,19 +643,48 @@ Deno.serve(async (req) => {
       }
       msgs.push({ role: "user", content: res });
     }
-    answerText = answerText.replace(/\[DIFICIL\][\s\S]*?\[\/DIFICIL\]/gi, "").trim();
+    return { ok: true, texto: "" };
+  };
+  if (superior) {
+    const ka = await claveClaude();
+    if (!ka) return json({ error: "Sin clave de Claude", detail: "Falta ANTHROPIC_API_KEY (o tu clave propia en «Mi clave IA») para consultar el modelo superior" }, 503);
+    modeloUsado = Deno.env.get("ANTHROPIC_MODEL_AGENTE") || "claude-opus-5-5";
+    const r = await conClaude(ka, modeloUsado, SUPERIOR);
+    if (!r.ok) return json({ error: "El modelo superior ha rechazado la consulta", detail: r.error }, 502);
+    answerText = r.texto.replace(/\[DIFICIL\][\s\S]*?\[\/DIFICIL\]/gi, "").trim();
     if (answerText) answerText = `🧠 MODELO SUPERIOR (${modeloUsado})\n\n` + answerText;
   }
+  // v1207: Gemini con reintentos y modelos de respaldo si está saturado (429 / 500 / 503 «high demand»)
+  const MODELOS = [MODEL, ...String(Deno.env.get("GEMINI_RESPALDO") || "gemini-3.5-flash,gemini-2.5-flash").split(",").map((x) => x.trim()).filter((x) => x && x !== MODEL)];
+  const saturado = (st: number, msg: string) => st === 429 || st >= 500 || /high demand|overloaded|unavailable|try again later|exhausted/i.test(msg);
+  let errorGemini = "";
+  const llamaGemini = async (ronda: number): Promise<any> => {
+    for (const m of MODELOS) {
+      for (let intento = 0; intento < 2; intento++) {
+        const ai = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents,
+            tools: ronda < 4 ? [{ functionDeclarations: DECLARACIONES }] : undefined,
+            generationConfig: { temperature: 0.15, maxOutputTokens: 2600 } }),
+        });
+        const result = await ai.json().catch(() => ({}));
+        if (ai.ok) { modeloUsado = m; return result; }
+        errorGemini = result?.error?.message || `Gemini HTTP ${ai.status}`;
+        if (ai.status === 404) break;                       // ese modelo no existe en esta cuenta: siguiente
+        if (!saturado(ai.status, errorGemini)) return { __error: errorGemini, __fatal: true };
+        if (intento === 0) await wait(1500);
+      }
+    }
+    return { __error: errorGemini };
+  };
+  let geminiCaido = false;
   for (let ronda = 0; ronda < 5 && !superior; ronda++) {
-    const ai = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents,
-        tools: ronda < 4 ? [{ functionDeclarations: DECLARACIONES }] : undefined,
-        generationConfig: { temperature: 0.15, maxOutputTokens: 2600 } }),
-    });
-    const result = await ai.json().catch(() => ({}));
-    if (!ai.ok) return json({ error: "El proveedor IA ha rechazado la consulta", detail: result?.error?.message || "Error de proveedor" }, 502);
+    const result = await llamaGemini(ronda);
+    if (result?.__error) {
+      if (result.__fatal) return json({ error: "El proveedor IA ha rechazado la consulta", detail: result.__error }, 502);
+      geminiCaido = true; break;
+    }
     const content = result?.candidates?.[0]?.content;
     const parts: any[] = content?.parts || [];
     const llamadas = parts.filter((p: any) => p.functionCall);
@@ -662,6 +698,17 @@ Deno.serve(async (req) => {
       respuestas.push({ functionResponse: { name: nombre, response: { resultado: r } } });
     }
     contents.push({ role: "user", parts: respuestas });
+  }
+  if (geminiCaido) {
+    // Respaldo final: Claude (rápido) con las mismas herramientas, si hay clave
+    const ka = await claveClaude();
+    if (!ka) return json({ error: "Gemini saturado", detail: "Google Gemini está saturado en este momento (alta demanda) y no hay clave de Claude de respaldo. Reintenta en un minuto o guarda tu clave en «Mi clave IA»." }, 503);
+    // quitar del historial las partes de herramientas de Gemini (Claude no las entiende)
+    for (let k = contents.length - 1; k >= 0; k--) if ((contents[k].parts || []).some((p: any) => p.functionCall || p.functionResponse)) contents.splice(k, 1);
+    modeloUsado = Deno.env.get("ANTHROPIC_MODEL_RESPALDO") || "claude-sonnet-5-5";
+    const r = await conClaude(ka, modeloUsado, "");
+    if (!r.ok) return json({ error: "Gemini saturado y el respaldo Claude ha fallado", detail: r.error }, 502);
+    answerText = r.texto ? `⚡ Gemini saturado · responde ${modeloUsado}\n\n` + r.texto : "";
   }
   if (!answerText) return json({ error: "La IA no ha devuelto una respuesta" }, 502);
   // v1204: croquis de los elementos activados como en la PWA (puente + recorrido + componente), aunque el modelo no los haya puesto

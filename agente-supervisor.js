@@ -23,6 +23,7 @@
   .pbb-agent-dif b{color:#b45309;font-size:13.5px}.pbb-agent-dif span{font-size:13px;line-height:1.35}
   .pbb-agent-dif button{align-self:flex-start;margin:0!important;width:auto!important;padding:8px 12px!important;border-radius:999px!important;border:0!important;background:#d97706!important;color:#fff!important;font-weight:800!important;font-size:13px!important}
   .pbb-agent-ai.pbb-agent-sup{border:1.5px solid #d97706}
+  .pbb-agent-retry{margin-top:8px!important;width:auto!important;padding:7px 14px!important;border-radius:999px!important;border:0!important;background:#7a12b5!important;color:#fff!important;font-weight:800!important;font-size:13px!important}
   .pbb-agent-src{margin-top:10px;border-top:1px dashed #8884;padding-top:6px;white-space:normal}
   .pbb-agent-src>summary{cursor:pointer;font-size:12px;font-weight:700;opacity:.75;list-style:none}
   .pbb-agent-src>summary::-webkit-details-marker{display:none}.pbb-agent-src>summary::after{content:" ▸"}.pbb-agent-src[open]>summary::after{content:" ▾"}
@@ -192,9 +193,26 @@
         if(btn)btn.remove();
       }catch(err){wait.textContent="Error del modelo superior: "+await readableError(err);if(bt){bt.disabled=false;bt.textContent="🧠 Reintentar con el modelo superior"}}
       finally{send.disabled=false;syncViewport();log.scrollTop=log.scrollHeight}};
+    /* v1207: si el proveedor IA está saturado, mensaje claro y botón «Reintentar» (no duplica la pregunta) */
+    const errAgente=async(wait,err,message)=>{let t=await readableError(err);
+      const sat=/high demand|overloaded|saturad|try again later|unavailable|503|429/i.test(t);
+      wait.textContent=sat?"⏳ La IA está saturada en este momento (alta demanda de Google Gemini). No es un fallo de la PWA ni de tu consulta.":"Error del agente: "+t;
+      const b=document.createElement("button");b.type="button";b.className="pbb-agent-retry";b.textContent="↻ Reintentar";
+      b.onclick=()=>{wait.remove();enviar(message,true)};wait.append(document.createElement("br"),b)};
+    const enviar=async(message,reintento)=>{send.disabled=true;send.textContent="…";
+      const wait=add(reintento?"Reintentando…":"Analizando…","assistant");
+      try{
+        const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:caseCtx||undefined,reintento:!!reintento}});
+        if(error)throw error;
+        if(data?.error)throw new Error(data.detail||data.error);
+        threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));
+      }catch(err){await errAgente(wait,err,message)}
+      finally{send.disabled=false;send.textContent="Enviar";syncViewport();log.scrollTop=log.scrollHeight}};
     form.addEventListener("submit",async e=>{
       e.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;
-      input.blur();input.value="";add(message,"user");send.disabled=true;send.textContent="…";
+      input.blur();input.value="";add(message,"user");
+      if(true){await enviar(message,false);return}
+      send.disabled=true;send.textContent="…";
       const wait=add("Analizando…","assistant");
       try{
         const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:caseCtx||undefined}});
