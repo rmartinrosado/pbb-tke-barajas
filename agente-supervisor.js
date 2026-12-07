@@ -145,7 +145,7 @@
       text=text.replace(/\[DIFICIL\]([\s\S]*?)\[\/DIFICIL\]/gi,(m,t)=>{dif=t.trim()||"Caso con varias causas posibles";return ""});
       text=text.replace(/\[CROQUIS\]([\s\S]*?)\[\/CROQUIS\]/gi,(m,j)=>{try{cro.push(JSON.parse(j.replace(/[“”]/g,'"')))}catch(_){}return ""}).replace(/\n{3,}/g,"\n\n");
       const k=text.search(MARCA);d.replaceChildren();
-      const main=(k<0?text:text.slice(0,k)).trimEnd();d.append(document.createTextNode(main));
+      const main=(k<0?text:text.slice(0,k)).trimEnd();/* v1217: apartados numerados y plegables (agente-formato.js) */if(typeof window.agFormatea=="function"&&!d.classList.contains("pbb-agent-user")){d.classList.add("agf-on");d.append(window.agFormatea(main))}else d.append(document.createTextNode(main));
       if(cro.length&&typeof window.agCroquis=="function"){const w=document.createElement("div");w.innerHTML=cro.map(c=>window.agCroquis(c)).join("");if(w.innerHTML)d.append(w)}
       if(dif){const b=document.createElement("div");b.className="pbb-agent-dif";
         b.innerHTML='<b>⚠️ Diagnóstico difícil</b><span></span><button type="button">🧠 Consultar modelo superior</button>';
