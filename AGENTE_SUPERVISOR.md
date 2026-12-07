@@ -144,3 +144,7 @@ son conocimiento aplicable, no «averías históricas». Los puentes solo se men
 - Si Claude falla o no hay clave → Gemini (3.5 Flash-Lite con reintentos y respaldo 3.5 Flash / 2.5 Flash, `GEMINI_RESPALDO`). La respuesta lo indica con «⚡ Claude no ha respondido…».
 - Diagnóstico difícil → modelo superior Claude Opus (`ANTHROPIC_MODEL_AGENTE`).
 - La PWA muestra «⏳ La IA está saturada…» con «↻ Reintentar» (no duplica la pregunta: `reintento:true`).
+
+## v1209 · Corrección de puentes de otros elementos (OT 530, alarma 085)
+- Causa: la búsqueda automática de puentes usaba la pregunta genérica de «preparar OT» («…puente provisional validado…») y puntuaba sobre el título completo, donde todos dicen «Puente validado»; además el servidor añadía los croquis que el modelo no había puesto.
+- Ahora: búsqueda con la descripción y alarmas de la OT (no con la pregunta genérica), puntuación solo con el nombre del elemento, palabras genéricas excluidas, y croquis automáticos solo si el modelo no dibujó ningún puente y la coincidencia es única (≤ 2).

@@ -92,15 +92,22 @@ export async function puentesProvisionales(db: Db, texto: string) {
   const q = nrm(texto), ids = idsDeTexto(String(texto || "")).ids;
   // v1204: sinónimos de campo → palabra de la lista de puentes (retracción = FC de extensión ET-S1, etc.)
   const SIN: [RegExp, string][] = [[/retrac|recog.*tunel|tunel.*recog/, "extension"], [/telescop/, "extension"], [/porton|portal/, "porton"], [/radar|\bala\b/, "ala"],
-    [/rueda|traslac/, "traslacion"], [/atrapa/, "antiatrapamiento"], [/bumper|borde/, "bumper"], [/giro de cabina|cabina/, "cabina"], [/tunel b\b|freno.*tunel/, "tunel"]];
+    [/rueda|traslac/, "traslacion"], [/atrapa/, "antiatrapamiento"], [/(bumper|borde|banda)s?( de)? (la )?(traslac|rueda|carro)|bordes? de ruedas/, "bandas"], [/(bumper|borde|banda)s?( de)? (la )?(traslac|rueda|carro)|bordes? de ruedas/, "ruedas"], [/giro de cabina|cabina/, "cabina"], [/tunel b\b|freno.*tunel/, "tunel"]];
+  // v1209: palabras genéricas (de la pregunta o de los títulos «Puente validado · …») que NO identifican el elemento activado
   const STOPW = new Set(["para", "sacar", "saca", "sacame", "puente", "puentes", "provisional", "provisionales", "pbb", "pasarela", "como", "los", "las", "del", "que", "con",
-    "final", "finales", "carrera", "activado", "activada", "activo", "pisado", "tengo", "esta", "este", "dame", "ahora", "fc", "ya", "por", "una", "uno", "hay", "the"]);
+    "final", "finales", "carrera", "activado", "activada", "activo", "pisado", "tengo", "esta", "este", "dame", "ahora", "fc", "ya", "por", "una", "uno", "hay", "the",
+    "validado", "validados", "valida", "pwa", "analiza", "abierta", "recien", "informacion", "introducida", "sos", "posicion", "alarma", "alarmas", "componente", "componentes",
+    "sintoma", "sintomas", "campo", "causas", "posibles", "ordenadas", "primera", "comprobacion", "concreta", "instrumento", "puntos", "medida", "condicion", "maquina", "valor",
+    "esperado", "elemento", "hay", "primero", "fallo", "aviso", "seleccionada", "actuacion", "observaciones", "descripcion", "estado", "tipo", "pas", "rcs", "magelis", "grupo"]);
   const pal = [...new Set([...(q.match(/[a-z0-9ñ.]{3,}/g) || []).filter((w) => !STOPW.has(w)), ...SIN.filter(([rx]) => rx.test(q)).map(([, w]) => w)])];
-  const sc = (r: Reg) => { const ti = nrm(r.titulo), co = nrm(r.contenido);
-    return (r.identificadores || []).filter((i) => ids.includes(i)).length * 5 + pal.filter((w) => ti.includes(w)).length * 2 + pal.filter((w) => !ti.includes(w) && co.includes(w)).length * 0.3; };
+  // v1209: solo cuenta el NOMBRE DEL ELEMENTO (3.ª parte del título), nunca el texto común de condiciones ni «Puente validado»
+  const elem = (r: Reg) => nrm(String(r.titulo || "").split(" · ").slice(2).join(" · "));
+  const sc = (r: Reg) => { const ti = elem(r);
+    return (r.identificadores || []).filter((i) => ids.includes(i) && !/^[A-Z]-A\d+$/.test(i)).length * 3 + pal.filter((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.]/g, "\\.")}`).test(ti)).length * 2; };
   const L0 = all.filter((r) => r.clave !== "puente:NUNCA").map((r) => ({ r, s: sc(r) })).filter((x) => x.s >= 2).sort((a, b) => b.s - a.s);
-  const L = L0.filter((x) => x.s >= Math.max(2, (L0[0]?.s || 0) - 1.5)).slice(0, 6);
-  const croquis = L.filter((x) => /VALIDADO EN LA PWA/.test(x.r.contenido)).map((x) => {
+  const top = L0[0]?.s || 0;
+  const L = L0.filter((x) => x.s >= top - 1).slice(0, 4);
+  const croquis = L.filter((x) => x.s >= top && /VALIDADO EN LA PWA/.test(x.r.contenido)).map((x) => {
     try { const j = JSON.parse((x.r.contenido.match(/CROQUIS: (\{.*\})\s*$/) || [])[1] || "null"); if (!j?.puente) return null;
       const comp = (x.r.titulo.match(/\b([A-Z]{1,2}-[A-Z]{1,2}\d+(?:\.\d)?)\b/g) || []).find((c) => c !== j.puente.modulo);
       return { borna: `${j.puente.modulo} ${j.puente.de}`, puente: j.puente, ...(comp ? { comp } : {}) }; } catch { return null; } }).filter(Boolean);

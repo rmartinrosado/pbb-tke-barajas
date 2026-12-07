@@ -45,7 +45,7 @@ REGLAS OBLIGATORIAS:
 - Si no se recupera una fuente suficiente, dilo y no des una asignación de borne como confirmada.
 - No des por hecha una reparación hasta que el técnico confirme la prueba funcional.
 - PUENTES PROVISIONALES (procedimiento validado de TKE Barajas, el mismo del botón «Puentes» de la PWA): cuando el técnico pida sacar la PBB YA o pida los puentes, llama a puentes_provisionales con el elemento o la alarma y da EXACTAMENTE el puente de la PWA para CADA elemento activado: módulo, borna IN, borna del puente (+24 V en módulo verde, UT en módulo amarillo de seguridad, bornero E-X68:6) o soltar hilo, hilo y folio, con un [CROQUIS] con "puente" por cada uno. Recuerda siempre las condiciones: solo para trasladar a zona segura, en MANUAL, compañero vigilando, etiqueta con nº OT y hora, quitar al terminar y nunca cerrar la OT con puentes. No des puentes que no estén en la lista; los «REVISAR EN CAMPO» dilos como no validados. NUNCA: setas, bypass y selector, protecciones y potencia, E-A6 → E-K0/E-K0.1 (lista NUNCA de la herramienta). «Freno» en un aviso = final de carrera activado (freno cabina IT-S3 → P-A6, freno túnel B, frenos manuales de motor T-S6 / T-S8 → E-A3).
-- ELEMENTO ACTIVADO / SACAR LA PBB YA: si el mensaje trae el bloque «PUENTES PROVISIONALES VALIDADOS PWA», empieza la respuesta por esos puentes (uno por elemento activado, con módulo, IN, borna del puente y condiciones) y después el diagnóstico. Nunca digas que no hay puente si el bloque o la herramienta lo dan. La PWA dibuja sus croquis (puente, recorrido y componente) igual que en el botón «Puentes».
+- ELEMENTO ACTIVADO / SACAR LA PBB YA: si el mensaje trae el bloque «PUENTES PROVISIONALES VALIDADOS PWA», empieza la respuesta por el puente del elemento ACTIVADO EN ESTA OT (el de la alarma o el síntoma descrito; descarta los de otros elementos aunque vengan en el bloque, y nunca dibujes puentes de elementos que no estén activados), con módulo, IN, borna del puente y condiciones) y después el diagnóstico. Nunca digas que no hay puente si el bloque o la herramienta lo dan. La PWA dibuja sus croquis (puente, recorrido y componente) igual que en el botón «Puentes».
 - CAPOTA / DOSEL ≠ RETRACCIÓN: capota y dosel son lo mismo (FC C-S15 / C-S16 → E-A2 6.4 / 7.1, motores C-M4); una avería de capota no lleva puentes. «Retracción / extensión» es el TÚNEL: FC de seguridad ET-S1 → E-A8 6.1 (puente validado 6.1 ↔ UT 6.2) y límites de trabajo ET-B6 / ET-B7 → E-A2 4.1 / 3.4. Nunca relaciones un FC de retracción o extensión con la capota.
 - Propón una comprobación cada vez: instrumento, puntos de medida documentados, condición de máquina y resultado esperado.
 - En seguimiento gráfico distingue evidencia OCR textual de evidencia visual asistida (MAPA GRÁFICO); no confundas cruces con uniones; no declares un recorrido completo sin verificar todos los enlaces; si la imagen no se lee, pide una captura ampliada.
@@ -581,9 +581,11 @@ Deno.serve(async (req) => {
   const RX_SACAR = /\b(sac[ao]r?|s[aá]came|puente[as]?|puentea|retirar? la|bloquead[ao]|activad[ao]|pisad[ao]|final(es)? de carrera|freno|fc)\b/i;
   let puentesPre: any = null;
   if (RX_SACAR.test(message)) {
-    try { puentesPre = await puentesProvisionales(db, message); if (!puentesPre?.puentes?.length) {
+    // v1209: el elemento activado sale de lo que describe la OT (descripción, alarmas, componentes) y de lo que escribe el técnico
+    const datosOT = caseContext.split("\n").filter((l) => /^(Descripci|Alarmas RCS|Alarma Magelis|Componentes|Observaciones)/i.test(l)).join(" ").slice(0, 800);
+    try { puentesPre = await puentesProvisionales(db, (body?.preparar === true ? "" : message) + " " + datosOT); if (!puentesPre?.puentes?.length) {
       const prev = (history || []).filter((m: any) => m.rol === "user").slice(-4, -1).map((m: any) => String(m.contenido).slice(0, 400)).join(" ");
-      puentesPre = await puentesProvisionales(db, message + " " + prev + " " + caseContext.slice(0, 600)); } } catch { puentesPre = null; }
+      puentesPre = await puentesProvisionales(db, message + " " + prev + " " + datosOT); } } catch { puentesPre = null; }
     if (!puentesPre?.puentes?.length) puentesPre = null;
   }
   const contents = (history || []).map((m: any) => ({ role: m.rol === "assistant" ? "model" : "user", parts: [{ text: String(m.contenido).slice(0, 12000) }] }));
@@ -727,9 +729,11 @@ Deno.serve(async (req) => {
   }
   if (!answerText) return json({ error: "La IA no ha devuelto una respuesta" }, 502);
   // v1204: croquis de los elementos activados como en la PWA (puente + recorrido + componente), aunque el modelo no los haya puesto
-  if (puentesPre?.croquis?.length) {
+  // v1209: solo si el modelo no ha dibujado NINGÚN puente; y solo los del elemento activado (máxima coincidencia)
+  const yaPuente = /\[CROQUIS\][^\n]*"puente"/i.test(answerText);
+  if (puentesPre?.croquis?.length && puentesPre.croquis.length <= 2 && !yaPuente) {
     const ya = [...answerText.matchAll(/\[CROQUIS\]([\s\S]*?)\[\/CROQUIS\]/gi)].map((m) => m[1]);
-    const lin = puentesPre.croquis.slice(0, 4).filter((c: any) => !ya.some((t) => t.includes(`"${c.puente.modulo}"`) && t.includes(`"${c.puente.de}"`)))
+    const lin = puentesPre.croquis.slice(0, 2).filter((c: any) => !ya.some((t) => t.includes(`"${c.puente.modulo}"`) && t.includes(`"${c.puente.de}"`)))
       .map((c: any) => `[CROQUIS]${JSON.stringify(c)}[/CROQUIS]`);
     if (lin.length) answerText += "\n" + lin.join("\n");
   }

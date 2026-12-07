@@ -14,7 +14,7 @@
    let ok=false;
    for(let n=0;n<2&&!ok;n++){
     try{const ctx=typeof window.pbbCtxOT=="function"?window.pbbCtxOT(i):"PBB "+i.pos+"\n"+(i.desc||"");
-     const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message:PREG,context:ctx}});
+     const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message:PREG,context:ctx,preparar:true}});
      if(!error&&data&&data.thread_id&&!data.error){const x=listaInc().find(z=>z.id==id)||i;x.agHilo=data.thread_id;x.agPrep="listo";
       try{localStorage.setItem("pbb_aghilo_"+id,data.thread_id)}catch(_){}ok=true}
     }catch(_){}
