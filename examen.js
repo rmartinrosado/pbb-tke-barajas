@@ -135,8 +135,25 @@ const E=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;","
 const ul=L=>`<ul>${L.map(x=>`<li>${E(x)}</li>`).join("")}</ul>`;
 const ol=L=>`<ol>${L.map(x=>`<li>${E(x)}</li>`).join("")}</ol>`;
 let TEC=false;
+/* v1201: ✔ «comprobada en campo» junto al número · se guarda en Supabase (examen_validado) y pasa a la fuente verificada del agente */
+let VAL={};try{VAL=JSON.parse(localStorage.getItem("pbb_exval")||"{}")}catch(e){}
+window.EXAMEN_VALIDADO=()=>VAL;
+const fF=t=>{try{const d=new Date(t);return d.toLocaleDateString("es-ES",{day:"2-digit",month:"2-digit",year:"2-digit"})}catch(e){return""}};
+function okBtn(id){const v=VAL[id];return `<button type="button" class="exok${v?" on":""}" data-exok="${E(id)}" title="${v?E("Comprobada en campo · "+(v.por||"")+" · "+fF(v.validado_en)):"Marcar como comprobada en campo"}">${v?"✔ Comprobada en campo":"☐ Comprobar"}</button>${v?`<span class="exokf">${E((v.por||"").split("@")[0])} · ${fF(v.validado_en)}</span>`:""}`}
+async function cargaVal(){try{if(typeof sb=="undefined")return;const r=await sb.from("examen_validado").select("id,por,nota,validado_en");if(r.error||!Array.isArray(r.data))return;
+ const n={};r.data.forEach(x=>n[x.id]=x);VAL=n;localStorage.setItem("pbb_exval",JSON.stringify(VAL));pinta()}catch(e){}}
+async function marcaVal(id){const a=EXAMEN.find(x=>x.id==id);if(!a)return;const ya=VAL[id];
+ if(ya){if(!confirm(`¿Quitar la validación de campo de ${id}? Dejará de ser una resolución confirmada para el agente.`))return}
+ else if(!confirm(`${id} · ¿Comprobada en campo y con todos los pasos correctos?\n\nQuedará como resolución confirmada de averías para el agente supervisor.`))return;
+ let por="";try{por=(user&&user.email)||""}catch(e){}
+ try{const q=ya?await sb.from("examen_validado").delete().eq("id",id):await sb.from("examen_validado").upsert({id,por,validado_en:new Date().toISOString()});
+  if(q.error)throw q.error}catch(e){msg&&msg("No se pudo guardar: "+((e&&e.message)||e));return}
+ if(ya)delete VAL[id];else VAL[id]={id,por,validado_en:new Date().toISOString()};localStorage.setItem("pbb_exval",JSON.stringify(VAL));pinta();
+ try{msg(ya?`${id}: validación quitada`:`${id}: comprobada en campo ✔ · actualizando el agente…`)}catch(e){}
+ try{if(typeof window.pbbConocimientoSync=="function"){const r=await window.pbbConocimientoSync(true);try{msg(r.ok?"Agente supervisor actualizado con la resolución validada":"Agente: "+r.msg)}catch(e){}}}catch(e){}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-exok]");if(b){e.preventDefault();marcaVal(b.dataset.exok)}});
 function ficha(a,i){const tot=a.puntos.reduce((s,p)=>s+p[1],0);
- return `<article class="exc"><div class="exch"><span class="exn">${E(a.id)}</span><span class="exl" style="background:${NIV[a.nv][1]}">Nivel ${a.nv} · ${E(NIV[a.nv][0])}</span><span class="ext">⏱ ${a.min} min · ${E(a.tipo)}</span></div>
+ return `<article class="exc"><div class="exch"><span class="exn">${E(a.id)}</span>${TEC?"":okBtn(a.id)}<span class="exl" style="background:${NIV[a.nv][1]}">Nivel ${a.nv} · ${E(NIV[a.nv][0])}</span><span class="ext">⏱ ${a.min} min · ${E(a.tipo)}</span></div>
  <h3>${E(TEC?"Avería "+a.id:a.t)}</h3>${TEC?"":`<p class="exs">${E(a.sis)}</p>`}
  <div class="exbox ext1"><b>👷 Hoja del técnico</b>${ul(a.tecnico)}</div>
  ${TEC?"":`<details><summary>🔒 Solución del examinador</summary>
@@ -158,7 +175,7 @@ window.examen=function(){try{const n=document.getElementById("navd");if(n&&typeo
   <div class="exbar"><button type="button" class="exvt"></button></div><div class="exl0"></div>`;
   v.querySelector(".exx").onclick=()=>{v.classList.remove("on");document.documentElement.classList.remove("exOn")};
   v.querySelector(".exvt").onclick=()=>{TEC=!TEC;pinta()};document.body.appendChild(v)}
- TEC=false;pinta();v.classList.add("on");document.documentElement.classList.add("exOn");v.scrollTop=0};
+ TEC=false;pinta();cargaVal();v.classList.add("on");document.documentElement.classList.add("exOn");v.scrollTop=0};
 const st=document.createElement("style");st.textContent=`
 #exV{position:fixed;inset:0;z-index:100005;background:var(--bg,#f3f4f6);color:var(--tx,#111);overflow:auto;-webkit-overflow-scrolling:touch;display:none;padding:0 12px 40px}
 #exV.on{display:block}html.exOn #fab,html.exOn #fabb,html.exOn #navtab,html.exOn #navdtab{visibility:hidden!important}
@@ -170,6 +187,7 @@ const st=document.createElement("style");st.textContent=`
 #exV .exc{background:var(--card,#fff);border-radius:16px;padding:14px;margin-bottom:14px;border:1.5px solid rgba(109,40,217,.35);box-shadow:0 6px 18px -10px #0005}
 #exV .exch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
 #exV .exn{font:800 13px/1 ui-monospace,Menlo,monospace;background:#37474f;color:#fff;padding:5px 8px;border-radius:7px}
+#exV .exok{margin:0!important;width:auto!important;padding:5px 10px!important;border-radius:999px!important;font-weight:800!important;font-size:12px!important;line-height:1!important;background:transparent!important;color:#2e7d32!important;border:1.5px dashed #2e7d32!important}#exV .exok.on{background:#2e7d32!important;color:#fff!important;border-style:solid!important}#exV .exokf{font-size:11px;font-weight:700;color:#2e7d32}
 #exV .exl{font-weight:800;font-size:12px;background:#c62828;color:#fff;padding:5px 9px;border-radius:999px}#exV .ext{font-size:12px;opacity:.75}
 #exV h3{margin:0 0 4px;font-size:16px;line-height:1.3}#exV .exs{margin:0 0 10px;font-size:13px;opacity:.75}
 #exV .exbox{border-radius:12px;padding:10px 12px;margin:8px 0;background:rgba(2,136,209,.10);border:1px solid rgba(2,136,209,.35)}#exV .exbox b{font-size:13.5px}

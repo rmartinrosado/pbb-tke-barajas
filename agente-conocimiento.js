@@ -85,7 +85,21 @@ function alarmas(){const A=G.RCS_AL||[],GR=G.RCS_G||{};return A.map(a=>{const g=
 function reglas(){return REGLAS.map(([k,t,c,i])=>({clave:"regla:"+k,tipo:"regla",titulo:t,prioridad:10,contenido:c,identificadores:ids(c,i)}))}
 function revisiones(R){return (R||[]).filter(r=>r&&r.estado!="confirmada").map(r=>({clave:"revision:"+r.id,tipo:"revision",titulo:`${r.id} · revisión en campo PENDIENTE · ${r.modulo||""} ${r.borna||""}`,prioridad:2,
  contenido:`PENDIENTE DE CONFIRMAR EN CAMPO (${r.fecha||""}). ${r.nota||""} Comprobar: ${r.comprobar||""} Origen: ${r.origen||""}.`,identificadores:ids([r.modulo,r.nota,r.comprobar].join(" "),[r.modulo])}))}
-G.pbbConocimientoRegistros=function(revs){return [].concat(reglas(),senales(),borneros(),componentes(),alarmas(),revisiones(revs))};
+/* v1201: averías del Examen técnico COMPROBADAS EN CAMPO (✔ del administrador) → resolución contrastada (tipo regla, prioridad máxima) */
+function validadas(V){const L=(G.EXAMEN_TECNICO||[]);return Object.values(V||{}).map(v=>{const a=L.find(x=>x.id==v.id);if(!a)return null;
+ const f=String(v.validado_en||"").slice(0,10);
+ const c=`AVERÍA COMPROBADA EN CAMPO Y PASOS VALIDADOS por TKE Barajas (${f}${v.por?" · "+String(v.por).split("@")[0]:""}). Úsala como resolución contrastada cuando el síntoma coincida.
+SISTEMA: ${a.sis}.
+SÍNTOMA QUE VE EL TÉCNICO: ${(a.tecnico||[]).join(" ")}
+CAUSA: ${a.t}.
+RECORRIDO AFECTADO: ${a.cadena}
+TRAMPAS (lo que NO hay que hacer): ${(a.trampas||[]).join(" ")}
+DIAGNÓSTICO CORRECTO: ${(a.diag||[]).join(" ")}
+REPARACIÓN Y PRUEBA: ${(a.repara||[]).join(" ")}${a.variante?`
+MISMO SÍNTOMA CON OTRA CAUSA POSIBLE: ${a.variante}`:""}${v.nota?`
+NOTA DE CAMPO: ${v.nota}`:""}`;
+ return {clave:"validado:"+a.id,tipo:"regla",titulo:`Resolución validada en campo · ${a.id} · ${a.t}`,prioridad:10,contenido:c,identificadores:ids(c,[...new Set([...((a.tecnico||[]).join(" ")+" "+a.t).matchAll(/«(\d{3})\s/g)].map(m=>"AL:"+m[1]))])}}).filter(Boolean)}
+G.pbbConocimientoRegistros=function(revs,val){return [].concat(reglas(),validadas(val),senales(),borneros(),componentes(),alarmas(),revisiones(revs))};
 G.PBB_REGLAS_VERIFICADAS=REGLAS;
 /* ---- sincronización (solo navegador, solo admin) ---- */
 if(typeof document=="undefined")return;
@@ -93,7 +107,8 @@ async function revsJSON(){try{const r=await fetch("docs/revisiones-campo.json?t=
 function huella(R){let h=0;const s=JSON.stringify(R);for(let i=0;i<s.length;i+=7)h=(h*31+s.charCodeAt(i))|0;return String(h>>>0)+":"+R.length}
 let corriendo=false;
 G.pbbConocimientoSync=async function(forzar,aviso){if(corriendo)return {ok:false,msg:"ya en curso"};corriendo=true;try{
- const R=G.pbbConocimientoRegistros(await revsJSON());const hu=huella(R);
+ let val={};try{const q=await sb.from("examen_validado").select("id,por,nota,validado_en");if(!q.error&&Array.isArray(q.data))q.data.forEach(x=>val[x.id]=x);else val=JSON.parse(localStorage.getItem("pbb_exval")||"{}")}catch(e){}
+ const R=G.pbbConocimientoRegistros(await revsJSON(),val);const hu=huella(R);
  if(!forzar&&localStorage.getItem("pbb_kb_huella")===hu)return {ok:true,msg:"sin cambios",n:R.length};
  const sid=Date.now().toString(36);const T=Math.ceil(R.length/150);
  for(let i=0;i<R.length;i+=150){aviso&&aviso(`Fuente verificada: lote ${i/150+1}/${T}…`);
