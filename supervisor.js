@@ -1,4 +1,4 @@
-/* v1177 (v1212: botón «Aplica») · SUPERVISOR PBB (en segundo plano, sin IA).
+/* v1177 (v1212-13: botón «Aplica», pregunta lo realizado) · SUPERVISOR PBB (en segundo plano, sin IA).
    Revisa las OT con reglas fijas de TKE Barajas cada vez que se guardan o se pintan:
    · en la ficha: franja «🛡 Supervisor» con los errores y avisos de esa OT (pulsar = detalle);
    · al CERRAR una OT con errores: ventana «Reabrir y corregir» / «Mantener cerrada» (queda registrado);
@@ -147,22 +147,33 @@
   };
   /* v1212: «Aplica» → lo realizado pasa a Observaciones de la OT, el aviso queda resuelto (i.supOk) y, si no quedan más, se cierra la caja */
   const hm = () => { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
-  function realizado(i, k, t) {
-    if (k === "actuacion") {
-      const x = U(i.act || (i.sosAct && i.sosAct.txt)).replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim();
-      return x ? "Actuación realizada: " + x : "Actuación realizada según la actuación del SOS.";
-    }
-    if (k === "prueba") { if (i.verif) i.verif.maniobra = true; return "Prueba funcional realizada: maniobra completa en Remoto correcta."; }
-    if (k === "puente") { i.verif = Object.assign({}, i.verif, { puentes: true }); return "Puentes provisionales retirados antes del cierre."; }
-    if (k === "llegada" || k === "horas") return "Horas revisadas por el técnico: " + t;
-    return "Revisado por el técnico: " + t;
+  /* v1213: «Aplica» PREGUNTA primero qué se encontró y qué se hizo; al guardar, ese texto pasa a Observaciones */
+  const PREG = {
+    actuacion: ["¿Qué se encontró y qué se hizo?", "Ej.: seta VDG enclavada por golpe; se rearma, se comprueba el circuito y la PBB queda operativa."],
+    prueba: ["¿Qué movimiento se probó y con qué resultado?", "Ej.: maniobra completa en Remoto (traslación, elevación y giro) correcta."],
+    puente: ["¿Qué puentes se retiraron?", "Ej.: retirado el puente provisional en P-X92.2; sin puentes puestos."],
+  };
+  function realizado(i, k) {
+    if (k === "prueba") { if (i.verif) i.verif.maniobra = true; }
+    if (k === "puente") { i.verif = Object.assign({}, i.verif, { puentes: true }); }
   }
   window.supAplica = (id, k) => {
     const i = L().find((x) => x.id == id); if (!i) return;
-    const a = evalOT(i).find((x) => x.k === k);
-    const r = realizado(i, k, a ? a.t : "");
-    const ob = U(i.obs).trim();
-    if (r && ob.indexOf(r) < 0) i.obs = (ob ? ob + "\n" : "") + `[${hm()}] ${r}`;
+    const a = evalOT(i).find((x) => x.k === k); const q = PREG[k] || ["¿Qué se ha revisado o corregido?", "Describe lo realizado."];
+    ventana(`<h3>🛡 Supervisor · ${tit(i)}</h3>${a ? fila(i, a, false) : ""}
+      <label for="supTx" style="display:block;margin:12px 0 6px;font-weight:800">${E(q[0])}</label>
+      <textarea id="supTx" rows="4" placeholder="${E(q[1])}" style="width:100%;box-sizing:border-box;font-size:16px;padding:10px;border-radius:10px"></textarea>
+      <div class="mu" id="supErr" style="color:#c62828;min-height:18px"></div>
+      <div class="supB"><button class="supA" onclick="supAplicaOk('${i.id}','${k}')">Guardar en Observaciones</button>
+      <button class="sec" onclick="supVer('${i.id}')">Volver</button></div>`);
+    setTimeout(() => { try { document.getElementById("supTx").focus(); } catch (_) {} }, 80);
+  };
+  window.supAplicaOk = (id, k) => {
+    const i = L().find((x) => x.id == id); if (!i) return;
+    const tx = U((document.getElementById("supTx") || {}).value).replace(/[ \t]+/g, " ").trim();
+    if (tx.length < 12) { const e = document.getElementById("supErr"); if (e) e.textContent = "Escribe lo realizado (mínimo 12 caracteres)."; return; }
+    realizado(i, k);
+    const ob = U(i.obs).trim(); i.obs = (ob ? ob + "\n" : "") + `[${hm()}] ${k === "actuacion" ? "Actuación realizada: " : ""}${tx}`;
     i.supOk = [...new Set([].concat(i.supOk || [], k))];
     i.supAplica = [].concat(i.supAplica || [], { k, ts: Date.now() });
     snapshot(); sv("pbb_inc", inc);
