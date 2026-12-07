@@ -238,9 +238,13 @@
     L.push("MODO COPILOTO: el diagnóstico oficial es el de la caja IA; no propongas otro distinto salvo que las mediciones del técnico lo contradigan, y si ocurre dilo de forma explícita. Guía paso a paso: una sola comprobación cada vez, pide el valor medido o lo observado y decide el siguiente paso según el resultado. Si el técnico anota algo incoherente o peligroso, corrígelo.");
     return L.join("\n");
   }
-  window.pbbAgenteOT=id=>{const i=(typeof inc!=="undefined"?inc:[]).find(x=>x.id==id);if(!i)return;
+  window.pbbCtxOT=ctxOT;
+  window.pbbAgenteOT=async id=>{const i=(typeof inc!=="undefined"?inc:[]).find(x=>x.id==id);if(!i)return;
     if(typeof window.pbbAgenteConsulta!=="function"){alert("El Agente PBB requiere iniciar sesión (admin o técnico).");return;}
-    let hilo=null;try{hilo=localStorage.getItem("pbb_aghilo_"+i.id)}catch(_){}
+    /* v1208: si el agente se está preparando en segundo plano (tras «Aceptar y analizar»), se espera a su primera respuesta */
+    const pr=window.__agPrep&&window.__agPrep[i.id];
+    if(pr){try{if(typeof aviso=="function")aviso("💬 El agente está terminando de preparar la OT…")}catch(_){}try{await pr}catch(_){}}
+    let hilo=i.agHilo||null;if(!hilo){try{hilo=localStorage.getItem("pbb_aghilo_"+i.id)}catch(_){}}
     window.pbbAgenteConsulta(ctxOT(i),`PBB ${i.pos||""} · ${i.tipo||""}${i.orden?" · OT "+i.orden:""}`,
       "Partiendo del diagnóstico oficial de la PWA, dime la primera comprobación concreta (instrumento, puntos de medida, condición de máquina y valor esperado) y espera a que te dé el resultado.",{ot:i.id,hilo});};
   /* v1177: el agente CONTINÚA el diagnóstico oficial (caja IA): botón dentro de la caja, no una consulta aparte. */
