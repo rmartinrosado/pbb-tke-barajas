@@ -50,6 +50,14 @@ Para añadir una regla: un objeto más en `REGLAS` de `supervisor.js` (`k`, `f(i
   alarmas y la PBB, ejecuta las herramientas y añade el bloque «DATOS VERIFICADOS DE LA PWA» con prioridad sobre el
   texto de los planos (Claude y Gemini).
 
+## Croquis en el chat (v1188)
+
+El agente termina cada paso con `[CROQUIS]{"hilo"|"borna","roja","negra","esperado","ok":[],"fallo","puente":{},"comp"}[/CROQUIS]`.
+`agente-croquis.js` lo dibuja con el **CABLEADO verificado** de la PWA: cadena de bornas desde el módulo PLC hasta el común,
+con mangueras/hilos, puntas roja (+) y negra (−), valor esperado, tramos comprobados (✔ verde) y fallo (✖ rojo). Si un punto
+no está en el recorrido, no se dibuja y se avisa. Puente provisional → croquis del módulo (`croquisPuente`); componente →
+foto del catálogo. Toque en el croquis = ampliar.
+
 ## Skill de Claude «pbb-tke»
 
 `python3 tools/skill/genera.py` → `skill/pbb-tke/` y `dist/pbb-tke.skill`: SKILL.md con las reglas de campo,

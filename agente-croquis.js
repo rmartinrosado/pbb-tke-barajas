@@ -1,0 +1,86 @@
+/* v1188 · CROQUIS EN EL CHAT DEL AGENTE
+   El agente termina cada paso con un bloque [CROQUIS]{json}[/CROQUIS]. Aquí se dibuja con el CABLEADO VERIFICADO de la PWA
+   (no con lo que diga la IA): la IA solo elige el circuito (hilo o borna) y qué marcar (puntas de medida, valor esperado,
+   tramos comprobados, fallo, puente provisional, componente). Si un punto no está en el recorrido verificado, no se dibuja.
+   Campos: hilo · borna («E-A2 7.1» / «E-X57:21») · roja · negra («0V» o BORNERO:borna) · esperado · ok[] · fallo · puente{modulo,de,a} · comp */
+(function(){"use strict";
+if(window.agCroquis)return;
+const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ref=t=>String(t||"").replace(/^\+/,"").trim().toUpperCase();
+const COMUN=new Set(["189","205"]);
+/* «E-X57:21», «E-A2 7.1», «E-A2:7.1», «E-X57 borna 21» → {r,b} */
+function punto(s){s=String(s||"").toUpperCase().replace(/^\+/,"").trim();if(!s)return null;
+ if(/^0\s*V|^0V|HILO\s*205|^205$/.test(s))return{cero:true};
+ const m=s.match(/^([A-Z]{1,4}\d?(?:\.\d)?-[A-Z]{1,4}\d+(?:\.\d+)?)(?:\s*(?:BORNA\s*|:\s*|\s+)([0-9]+(?:\.[0-9]+)?(?:-[0-9]+)?))?/);
+ return m?{r:m[1],b:m[2]||""}:null}
+function nodos(e){const L=[{r:ref(e.m),b:e.b,tipo:/^E-A(5|6|8|9|10)$/.test(ref(e.m))?"safe":"plc",d:[e.k,e.d].filter(Boolean).join(" · "),f:e.f}];
+ (e.n||[]).forEach(x=>{
+  const via=(x.v||[]).map(w=>w.h?`hilo ${w.h}${w.c?" "+w.c:""}`:w.m?`${w.m}${w.d?" · "+w.d:""}`:"").filter(Boolean).join(", ");
+  if(x.k=="J"){L.push({r:"Ramas",b:"",tipo:"nota",d:(x.br||[]).map((br,i)=>`rama ${i+1}: `+br.map(y=>ref(y.t)+(y.p?":"+y.p:"")).join(" → ")).join(" | "),via});return}
+  if(x.k=="C"){L.push({r:"Común",b:"",tipo:"com",d:String(x.w||"")+(/^189/.test(x.w)?" · +24 V":/^205/.test(x.w)?" · 0 V":""),via});return}
+  const t=ref(x.t);if(!t)return;
+  L.push({r:t,b:(x.ps&&x.ps.length)?x.ps.join("-"):(x.p||""),tipo:x.k=="B"?"bor":"eq",d:x.d||"",l:x.l||"",via,f:x.f})});
+ return L}
+function busca(o){const C=window.CABLEADO||{};const K=Object.keys(C);
+ const pb=punto(o.borna);
+ if(pb&&pb.r){const k=K.find(k=>{const [m,b]=k.split("|");return ref(m)===pb.r&&(!pb.b||b===pb.b)});if(k&&pb.b)return C[k];
+  const k2=K.find(k=>(C[k].n||[]).some(x=>ref(x.t)===pb.r&&(!pb.b||String(x.p)===pb.b||(x.ps||[]).includes(pb.b))));if(k2)return C[k2];if(k)return C[k]}
+ const h=String(o.hilo||"").replace(/\D/g,"");
+ if(h&&!COMUN.has(h)){const k=K.find(k=>(C[k].n||[]).some(x=>(x.v||[]).some(w=>String(w.h)===h)));if(k)return C[k]}
+ return null}
+const igual=(n,p)=>p&&!p.cero&&n.r===p.r&&(!p.b||String(n.b)===p.b||String(n.b).split("-").includes(p.b));
+const COL={safe:["#fff4c2","#c99a00"],plc:["#e2f5e6","#2e8b47"],bor:["#eef0f4","#6b7280"],eq:["#ffe8d6","#e0640a"],com:["#e3edff","#2f6fe0"],nota:["#f5f5f5","#999"],cero:["#e3edff","#2f6fe0"]};
+function svg(o,e){const L=nodos(e);const roja=punto(o.roja),negra=punto(o.negra);
+ const ok=(Array.isArray(o.ok)?o.ok:o.ok?[o.ok]:[]).map(punto).filter(Boolean),fallo=punto(o.fallo);
+ if(negra&&negra.cero&&!L.some(n=>n.tipo=="com"&&/205/.test(n.d)))L.push({r:"0 V",b:"",tipo:"cero",d:"común 0 V · hilo 205",via:""});
+ const W=360,BH=46,GAP=34,X=78,BW=210;let y=10,out="",avisos=[];
+ const marcado={roja:false,negra:false};
+ L.forEach((n,i)=>{
+  if(i>0){const y0=y-GAP;out+=`<line x1="${X+BW/2}" y1="${y0}" x2="${X+BW/2}" y2="${y}" stroke="#555" stroke-width="2"/>`;
+   if(n.via)out+=`<text x="${X+BW/2+8}" y="${y0+GAP/2+4}" font-size="10.5" fill="#666">${E(n.via.slice(0,42))}</text>`}
+  const [bg,bd]=COL[n.tipo]||COL.bor;const esOk=ok.some(p=>igual(n,p)),esF=igual(n,fallo);
+  const sw=esF?3.5:esOk?3:1.5,sc=esF?"#d32f2f":esOk?"#2e7d32":bd;
+  out+=`<rect x="${X}" y="${y}" width="${BW}" height="${BH}" rx="9" fill="${bg}" stroke="${sc}" stroke-width="${sw}"${n.tipo=="cero"?' stroke-dasharray="5 4"':""}/>`;
+  out+=`<text x="${X+10}" y="${y+19}" font-size="14" font-weight="800" fill="#1d1d1f">${E(n.r)}${n.b?`<tspan fill="${bd}">${E((n.tipo=="eq"?" ":":")+n.b)}</tspan>`:""}</text>`;
+  out+=`<text x="${X+10}" y="${y+36}" font-size="10.5" fill="#444">${E((n.d||n.l||"").slice(0,40))}</text>`;
+  if(esOk)out+=`<text x="${X+BW-20}" y="${y+28}" font-size="18" fill="#2e7d32">✔</text>`;
+  if(esF)out+=`<text x="${X+BW-20}" y="${y+28}" font-size="18" fill="#d32f2f">✖</text>`;
+  const pr=(p,c,s,lado)=>{const cx=lado<0?X-30:X+BW+30;return `<line x1="${lado<0?X-16:X+BW+16}" y1="${y+BH/2}" x2="${lado<0?X:X+BW}" y2="${y+BH/2}" stroke="${c}" stroke-width="3"/><circle cx="${cx}" cy="${y+BH/2}" r="14" fill="${c}"/><text x="${cx}" y="${y+BH/2+5}" font-size="15" font-weight="900" text-anchor="middle" fill="#fff">${s}</text>`};
+  if(igual(n,roja)){out+=pr(roja,"#d32f2f","+",-1);marcado.roja=true}
+  if((negra&&negra.cero&&(n.tipo=="cero"||(n.tipo=="com"&&/205/.test(n.d))))||igual(n,negra)){out+=pr(negra,"#111","−",igual(n,roja)?1:-1);marcado.negra=true}
+  y+=BH+GAP});
+ y-=GAP;
+ if(roja&&!marcado.roja)avisos.push(`Punta roja «${o.roja}» fuera del recorrido verificado: no se dibuja.`);
+ if(negra&&!marcado.negra)avisos.push(`Punta negra «${o.negra}» fuera del recorrido verificado: no se dibuja.`);
+ if(o.esperado){const ls=[];let cur="";("Esperado: "+o.esperado).split(/\s+/).forEach(w=>{if((cur+" "+w).trim().length>46){ls.push(cur.trim());cur=w}else cur+=" "+w});if(cur.trim())ls.push(cur.trim());
+  const L3=ls.slice(0,3),hh=14+L3.length*16;out+=`<rect x="10" y="${y+12}" width="${W-20}" height="${hh}" rx="8" fill="#fff8e1" stroke="#f0a33a"/>`+L3.map((l,i)=>`<text x="${W/2}" y="${y+30+i*16}" font-size="12.5" font-weight="700" text-anchor="middle" fill="#6b3a00">${E(l)}</text>`).join("");y+=hh+16}
+ return {svg:`<svg viewBox="0 0 ${W} ${y+10}" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,sans-serif">${out}</svg>`,avisos,
+  tit:`${ref(e.m)} ${e.b} · ${e.d||""}${e.f?" · folio "+e.f:""}`}}
+function puenteHTML(p,e){if(!p||typeof croquisPuente!="function")return"";
+ const m=ref(p.modulo||(e&&e.m));const a=String(p.de||""),b=String(p.a||"");if(!m||!a||!b)return"";
+ const b1=/\.1$/.test(a)?a:/\.1$/.test(b)?b:a,b2=b1===a?b:a;
+ let d="";try{const C=window.CABLEADO||{};const k=Object.keys(C).find(k=>{const [mm,bb]=k.split("|");return ref(mm)===m&&bb===b1});if(k)d=C[k].d||""}catch(_){}
+ try{return `<div class="agcrP"><div class="agcrT">🔌 Puente provisional · ${E(m)} ${E(b2)} → ${E(b1)} <small>(solo para sacar a zona segura, en MANUAL, con compañero, etiqueta y autorización)</small></div>${croquisPuente({mod:m,b1,b2,ch:parseInt(b1,10)||1,d:d||"",k1:"IN",k2:"+24 V"},5)}</div>`}catch(_){return""}}
+function compHTML(c){c=ref(c);if(!c)return"";const L=[].concat(window.COMP_CAMPO||[],window.COMP||[]);const x=L.find(z=>z&&ref(z.id||z.c)===c);
+ let f="";try{f=x&&window.fotoCat?window.fotoCat(x):""}catch(_){}
+ const t=(x&&(x.t||x.n))||(window.NOMBRES_EL&&window.NOMBRES_EL[c])||"";
+ if(!x&&!t)return `<div class="agcrA">⚠️ ${E(c)} no figura en el catálogo de la PWA.</div>`;
+ return `<div class="agcrC">${f?`<img src="${E(f)}" alt="" loading="lazy">`:""}<div><b>${E(c)}</b><br><small>${E(t)}</small></div></div>`}
+/* objeto [CROQUIS] → HTML */
+window.agCroquis=function(o){if(!o||typeof o!=="object")return"";const e=busca(o);let h="";
+ if(e){const s=svg(o,e);h+=`<div class="agcrT">📐 ${E(s.tit)}</div><div class="agcrS" onclick="agCroquisZoom(this)">${s.svg}</div>${s.avisos.map(a=>`<div class="agcrA">⚠️ ${E(a)}</div>`).join("")}`}
+ else if(o.hilo||o.borna)h+=`<div class="agcrA">Sin recorrido verificado en la PWA para ${E(o.borna||("hilo "+o.hilo))}: no se dibuja croquis.</div>`;
+ if(o.puente)h+=puenteHTML(o.puente,e);
+ if(o.comp)h+=compHTML(o.comp);
+ return h?`<div class="agcr">${h}</div>`:""};
+window.agCroquisZoom=function(el){const o=document.createElement("div");o.className="agcrZ";o.innerHTML=`<div>${el.innerHTML}</div><button type="button">Cerrar</button>`;
+ o.onclick=()=>o.remove();document.body.appendChild(o)};
+const st=document.createElement("style");st.textContent=`.agcr{margin-top:10px;padding:8px;border-radius:10px;background:#fff;color:#1d1d1f;white-space:normal;border:1px solid #0002}
+.agcrT{font-size:12px;font-weight:800;margin:2px 0 6px}.agcrT small{font-weight:600;opacity:.75}.agcrS{cursor:zoom-in}
+.agcrA{font-size:12px;color:#8a4b00;background:#fff4e5;border-radius:8px;padding:5px 8px;margin-top:6px}
+.agcrP{margin-top:8px}.agcrC{display:flex;gap:10px;align-items:center;margin-top:8px}.agcrC img{width:64px;height:64px;object-fit:contain;border-radius:8px;background:#f4f4f4}
+.agcrZ{position:fixed;inset:0;z-index:2147483000;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px}
+.agcrZ>div{background:#fff;border-radius:12px;padding:8px;width:100%;max-width:700px;max-height:82vh;overflow:auto}.agcrZ>button{margin-top:10px;min-height:44px;padding:0 24px;border-radius:10px;font-weight:700}`;
+document.head.appendChild(st);
+window.agCroquisBusca=busca;
+})();

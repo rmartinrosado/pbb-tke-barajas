@@ -104,8 +104,13 @@
     /* v1186: la respuesta se pinta limpia y las fuentes (herramientas PWA, fuente verificada, documentos y páginas) van
        plegadas al final en «📎 Fuentes», para que la conversación se lea mejor. */
     const MARCA=/\n\s*\n(?=Herramientas PWA consultadas:|Fuente verificada PWA consultada:|Fuentes documentales recuperadas|\*?\*?Cotejo documental:)/;
-    const pinta=(d,text)=>{text=String(text||"");const k=text.search(MARCA);d.replaceChildren();
-      const main=(k<0?text:text.slice(0,k)).trimEnd();d.append(document.createTextNode(main));if(k<0)return;
+    /* v1188: bloque [CROQUIS]{json}[/CROQUIS] → croquis dibujado con el cableado verificado (agente-croquis.js) */
+    const pinta=(d,text)=>{text=String(text||"");let cro=[];
+      text=text.replace(/\[CROQUIS\]([\s\S]*?)\[\/CROQUIS\]/gi,(m,j)=>{try{cro.push(JSON.parse(j.replace(/[“”]/g,'"')))}catch(_){}return ""}).replace(/\n{3,}/g,"\n\n");
+      const k=text.search(MARCA);d.replaceChildren();
+      const main=(k<0?text:text.slice(0,k)).trimEnd();d.append(document.createTextNode(main));
+      if(cro.length&&typeof window.agCroquis=="function"){const w=document.createElement("div");w.innerHTML=cro.map(c=>window.agCroquis(c)).join("");if(w.innerHTML)d.append(w)}
+      if(k<0)return;
       const tail=text.slice(k).trim().replace(/\*\*(.*?)\*\*/g,"$1");
       const nh=(tail.match(/^Herramientas PWA consultadas: (.*)$/m)||["",""])[1].split(" · ").filter(Boolean).length;
       const np=(tail.match(/^\s+- PWA · /gm)||[]).length, nd=(tail.match(/^DOCUMENTO: /gm)||[]).length;
