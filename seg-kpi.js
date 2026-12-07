@@ -28,7 +28,7 @@ function marca(){const hd=document.getElementById("seghd");if(!hd)return;
  [0,1,2].forEach(n=>[ks[n],sp[n]].forEach(x=>{if(!x)return;const on=n===j,c="kfon"+n;if(x.classList.contains(c)!==on)x.classList.toggle(c,on)}))}
 function aplica(j){if(j===-1||(KF&&FL[j]===KF)){quita();return}
  KF=FL[j];pon(KF);try{render()}catch(e){}scrollTo({top:0});marca()}
-function quita(){KF=null;DESDE=null;pon("todas");try{render()}catch(e){}marca()}
+function quita(){if(KF==="abierta")NOAUTO=true;KF=null;DESDE=null;pon("todas");try{render()}catch(e){}marca()}
 /* toques: en captura para que no los tomen el «toque → Inicio» ni el doble toque → Registrar OT */
 const para=e=>{if(vista()!="track"||!e.target||!e.target.closest)return;if(idx(e.target)==null)return;e.stopPropagation();e.stopImmediatePropagation()};
 ["dblclick","touchend","pointerup"].forEach(t=>document.addEventListener(t,para,true));
@@ -50,8 +50,32 @@ document.addEventListener("click",e=>{if(vista()!="dash"||!e.target||!e.target.c
  const b=e.target.closest("button,[onclick]");if(!b||!/go\(\s*['"]track['"]/.test(b.getAttribute("onclick")||""))return;
  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
  KF="abierta";DESDE="dash";try{go("track","abierta")}catch(_){pon("abierta");try{view="track";render()}catch(x){}}marca()},true);
+/* v1214 (07/12/2026): ACTUANDO SOBRE UNA OT ABIERTA → solo fichas abiertas.
+   Si hay una OT abierta activa con resolución / diagnóstico IA o con aviso del agente (Supervisor), Seguimiento OT
+   pone solo el filtro «OT abiertas» (marcado en su contador): las cerradas y las de espera de condiciones quedan ocultas.
+   Siguen a un toque en sus contadores; la flecha atrás (o volver a tocar «OT abiertas») quita el filtro y enseña todas
+   hasta salir de Seguimiento. Con la lupa o la fecha escritas, o pedida una OT cerrada / en espera, no se aplica. */
+let NOAUTO=false;
+const activa=i=>!!i&&i.estado=="abierta"&&!i.espera;
+const conIA=i=>{try{if(typeof window.motoresIA=="function"&&window.motoresIA(i))return true}catch(e){}
+ try{if(typeof window.supEval=="function"&&window.supEval(i).length)return true}catch(e){}return false};
+const buscando=()=>{try{if(String(bqOT||"").trim())return true}catch(e){}try{if(bqF)return true}catch(e){}return false};
+const pedidaOtra=()=>{try{for(const id of segAb){const i=inc.find(x=>x.id==id);if(i&&!activa(i))return true}}catch(e){}return false};
+function auto(){if(NOAUTO||vista()!="track"||fil()!=="todas"||KF||buscando()||pedidaOtra())return false;
+ let L=[];try{L=inc}catch(e){}if(!L.some(i=>activa(i)&&conIA(i)))return false;
+ KF="abierta";DESDE="ia";pon("abierta");return true}
+window.segSoloAbiertas=function(){NOAUTO=false;if(auto()){try{render()}catch(e){}marca()}};
+try{const og=go;go=function(v,f){if(v!=="track"||f)NOAUTO=false;return og.apply(this,arguments)};try{window.go=go}catch(_){}}catch(e){}
+/* elegir el estado a mano en «Filtros» manda: no se vuelve a forzar hasta salir de Seguimiento */
+document.addEventListener("change",e=>{const t=e.target;if(vista()=="track"&&t&&t.tagName=="SELECT"&&/filtro\s*=/.test(t.getAttribute("onchange")||""))NOAUTO=true},true);
+/* al buscar con la lupa o la fecha se quita el filtro automático para encontrar también las cerradas */
+const busca=e=>{const t=e.target;if(vista()!="track"||!t||!t.id||!/^bq/.test(t.id)||DESDE!=="ia"||KF!=="abierta")return;
+ NOAUTO=true;KF=null;DESDE=null;pon("todas");const v=t.value,ps=t.selectionStart;try{render()}catch(_){}marca();
+ const n=document.getElementById(t.id);if(n&&n!==t){try{n.value=v;n.focus();if(ps!=null&&n.setSelectionRange)n.setSelectionRange(ps,ps)}catch(_){}}
+ try{bqAplica()}catch(_){}};
+document.addEventListener("input",busca,true);document.addEventListener("change",busca,true);
 /* «OT abiertas» desde el contador: solo las activas (sin espera de condiciones), igual que el número del contador */
-try{const o=vTrack;vTrack=function(){if(KF!=="abierta"||fil()!=="abierta")return o.apply(this,arguments);
+try{const o=vTrack;vTrack=function(){auto();if(KF!=="abierta"||fil()!=="abierta")return o.apply(this,arguments);
  const g=inc;try{inc=g.filter(i=>!i.espera);return o.apply(this,arguments)}finally{inc=g}}}catch(e){}
 /* flecha atrás: con un filtro de contador puesto, primero lo quita y vuelve a la lista completa */
 window.segKpiAtras=function(){if(vista()!="track"||!KF||fil()!==KF){KF=null;DESDE=null;return false}
