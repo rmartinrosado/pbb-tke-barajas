@@ -76,7 +76,13 @@ function compHTML(c){c=ref(c);if(!c)return"";const L=[].concat(window.COMP_CAMPO
  let f="";try{f=x&&window.fotoCat?window.fotoCat(x):""}catch(_){}
  const t=(x&&(x.t||x.n))||(window.NOMBRES_EL&&window.NOMBRES_EL[c])||"";
  if(!x&&!t)return `<div class="agcrA">⚠️ ${E(c)} no figura en el catálogo de la PWA.</div>`;
- return `<div class="agcrC">${f?`<img src="${E(f)}" alt="" loading="lazy">`:""}<div><b>${E(c)}</b><br><small>${E(t)}</small></div></div>`}
+ return `<div class="agcrC"${f?` onclick="agCroquisFoto(this)" data-src="${E(f)}" data-t="${E(c+" · "+t)}"`:""}>${f?`<img src="${E(f)}" alt="" loading="lazy"><span class="agcrL">🔍</span>`:""}<div><b>${E(c)}</b><br><small>${E(t)}</small>${f?`<br><small class="agcrH">Toca la foto para ampliar</small>`:""}</div></div>`}
+/* v1194: foto del componente a pantalla completa (pellizcar para ampliar más) */
+window.agCroquisFoto=function(el){const src=el.dataset.src;if(!src)return;const o=document.createElement("div");o.className="agcrZ agcrF";
+ o.innerHTML=`<div class="agcrFt">${E(el.dataset.t||"")}</div><div class="agcrFi"><img src="${E(src)}" alt=""></div><button type="button">Cerrar</button>`;
+ o.querySelector("button").onclick=()=>o.remove();o.addEventListener("click",e=>{if(e.target===o)o.remove()});
+ const im=o.querySelector("img");let z=1;im.addEventListener("dblclick",()=>{z=z>1?1:2.5;im.style.transform=`scale(${z})`});
+ document.body.appendChild(o)};
 /* objeto [CROQUIS] → HTML */
 window.agCroquis=function(o){if(!o||typeof o!=="object")return"";const e=busca(o);let h="";
  if(e){const s=svg(o,e);h+=`<div class="agcrT">📐 ${E(s.tit)}</div><div class="agcrS" onclick="agCroquisZoom(this)">${s.svg}</div>${s.avisos.map(a=>`<div class="agcrA">⚠️ ${E(a)}</div>`).join("")}`}
@@ -89,7 +95,11 @@ window.agCroquisZoom=function(el){const o=document.createElement("div");o.classN
 const st=document.createElement("style");st.textContent=`.agcr{margin-top:10px;padding:8px;border-radius:10px;background:#fff;color:#1d1d1f;white-space:normal;border:1px solid #0002}
 .agcrT{font-size:12px;font-weight:800;margin:2px 0 6px}.agcrT small{font-weight:600;opacity:.75}.agcrS{cursor:zoom-in}
 .agcrA{font-size:12px;color:#8a4b00;background:#fff4e5;border-radius:8px;padding:5px 8px;margin-top:6px}
-.agcrP{margin-top:8px}.agcrC{display:flex;gap:10px;align-items:center;margin-top:8px}.agcrC img{width:64px;height:64px;object-fit:contain;border-radius:8px;background:#f4f4f4}
+.agcrP{margin-top:8px}.agcrC{display:flex;gap:10px;align-items:center;margin-top:8px;position:relative}.agcrC[data-src]{cursor:zoom-in}.agcrC img{width:72px;height:72px;object-fit:contain;border-radius:8px;background:#f4f4f4}
+.agcrL{position:absolute;left:50px;top:50px;font-size:14px;background:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px #0005}.agcrH{opacity:.6;font-size:11px}
+.agcrF .agcrFt{color:#fff;font-weight:800;margin-bottom:8px;text-align:center;background:none!important;padding:0!important;max-height:none!important}.agcrF .agcrFi{background:#fff;border-radius:12px;padding:6px;max-width:700px;width:100%;max-height:78vh;overflow:auto;touch-action:pinch-zoom pan-x pan-y}
+.agcrF .agcrFi img{width:100%;height:auto;display:block;transform-origin:center;transition:transform .2s}
+.agcr svg text.bortap,.agcr svg rect.bortapr{animation:none!important}
 .agcrZ{position:fixed;inset:0;z-index:2147483000;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px}
 .agcrZ>div{background:#fff;border-radius:12px;padding:8px;width:100%;max-width:700px;max-height:82vh;overflow:auto}.agcrZ>button{margin-top:10px;min-height:44px;padding:0 24px;border-radius:10px;font-weight:700}`;
 document.head.appendChild(st);
