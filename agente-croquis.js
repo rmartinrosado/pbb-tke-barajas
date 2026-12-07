@@ -99,7 +99,6 @@ const st=document.createElement("style");st.textContent=`.agcr{margin-top:10px;p
 .agcrL{position:absolute;left:50px;top:50px;font-size:14px;background:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px #0005}.agcrH{opacity:.6;font-size:11px}
 .agcrF .agcrFt{color:#fff;font-weight:800;margin-bottom:8px;text-align:center;background:none!important;padding:0!important;max-height:none!important}.agcrF .agcrFi{background:#fff;border-radius:12px;padding:6px;max-width:700px;width:100%;max-height:78vh;overflow:auto;touch-action:pinch-zoom pan-x pan-y}
 .agcrF .agcrFi img{width:100%;height:auto;display:block;transform-origin:center;transition:transform .2s}
-.agcr svg text.bortap,.agcr svg rect.bortapr{animation:none!important}
 .agcrZ{position:fixed;inset:0;z-index:2147483000;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px}
 .agcrZ>div{background:#fff;border-radius:12px;padding:8px;width:100%;max-width:700px;max-height:82vh;overflow:auto}.agcrZ>button{margin-top:10px;min-height:44px;padding:0 24px;border-radius:10px;font-weight:700}`;
 document.head.appendChild(st);
