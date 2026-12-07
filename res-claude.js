@@ -373,6 +373,10 @@ Analiza todo lo descrito con la documentación del proyecto PBB TKE (planos, gu�
 .rcVot button b{font-size:19px;line-height:1}.rcVot button.on.v-util{background:#16a34a!important;border-color:#16a34a!important;color:#fff!important}
 .rcVot button.on.v-no_util{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}.rcVot button.on.v-otra{background:#d97706!important;border-color:#d97706!important;color:#fff!important}
 .rcVotN{font-size:11.5px;text-align:center;opacity:.9}
+/* v1206: «Seguir con el agente» bajo de altura y centrado con el texto; valoración, WhatsApp y papelera del mismo tamaño */
+.rcF1 .agSig{flex:0 0 auto;align-self:center;margin:0!important;width:auto!important;min-height:0!important;height:auto!important;padding:5px 10px!important;font-size:12px!important;line-height:1.15!important;border-radius:9px!important;white-space:nowrap}
+.rcF2 .rcVot button,.rcF2 .rcBts button{box-sizing:border-box;width:44px!important;min-width:44px!important;height:40px!important;min-height:0!important;padding:2px 0!important;margin:0!important;border-radius:10px!important;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:8.5px!important;line-height:1!important}
+.rcF2 .rcVot button b{font-size:15px!important;line-height:1}.rcF2 .rcBts button svg{width:17px;height:17px}.rcF2 .rcBts{gap:6px}.rcF2 .rcBts button{font-size:15px!important}
 .rcDel{padding:4px 10px;margin:0}
 .rcBts{display:flex;gap:6px;flex:0 0 auto}.rcWAr{color:#25D366;display:inline-flex;align-items:center}
 .cacts .gwa{order:-1}html body #app#app .rcSum>button.gwa{flex:none!important;width:44px!important;height:34px!important;min-height:0!important;margin:0 0 0 6px!important;padding:0!important;border-radius:999px!important;display:inline-flex!important;align-items:center;justify-content:center}html body #app#app .rcSum>button.gwa svg{width:20px!important;height:20px!important}.gwa{color:#1fa855!important;border-color:#25d366!important}.gwa svg{width:22px!important;height:22px!important}
