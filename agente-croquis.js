@@ -28,12 +28,17 @@ function busca(o){const C=window.CABLEADO||{};const K=Object.keys(C);
  const h=String(o.hilo||"").replace(/\D/g,"");
  if(h&&!COMUN.has(h)){const k=K.find(k=>(C[k].n||[]).some(x=>(x.v||[]).some(w=>String(w.h)===h)));if(k)return C[k]}
  return null}
+/* punto accesible de 0 V (hilo 205) según la zona donde se mide (BOR_ST) */
+const CERO={P:["P-X92","2","0 V del pupitre"],C:["C-X51","2","0 V de la cabina (desde E-X57:2)"],H:["H-X51","2","0 V de la elevación"],ET:["ET-X51","2","0 V del túnel C (desde E-X54:2)"],E:["E-X68","2","0 V del armario E"]};
+function ceroDe(zref){const z=String(zref||"").split("-")[0];const c=CERO[z]||CERO.E;return {r:c[0],b:c[1],d:c[2]+" · hilo 205"}}
 const igual=(n,p)=>p&&!p.cero&&n.r===p.r&&(!p.b||String(n.b)===p.b||String(n.b).split("-").includes(p.b));
 const COL={safe:["#fff4c2","#c99a00"],plc:["#e2f5e6","#2e8b47"],bor:["#eef0f4","#6b7280"],eq:["#ffe8d6","#e0640a"],com:["#e3edff","#2f6fe0"],nota:["#f5f5f5","#999"],cero:["#e3edff","#2f6fe0"]};
 function svg(o,e){const L=nodos(e);const roja=punto(o.roja),negra=punto(o.negra);
  const ok=(Array.isArray(o.ok)?o.ok:o.ok?[o.ok]:[]).map(punto).filter(Boolean),fallo=punto(o.fallo);
- if(negra&&negra.cero&&!L.some(n=>n.tipo=="com"&&/205/.test(n.d)))L.push({r:"0 V",b:"",tipo:"cero",d:"común 0 V · hilo 205",via:""});
- const W=360,BH=46,GAP=34,X=78,BW=210;let y=10,out="",avisos=[];
+ if(negra&&negra.cero&&!L.some(n=>n.tipo=="com"&&/205/.test(n.d))){const c=ceroDe(roja&&roja.r||L[0].r);L.push({r:c.r,b:c.b,tipo:"cero",d:c.d,via:""})}
+ const W=360,BH=46,GAP=34,X=46,BW=190,LX=X+BW+8;let y=10,out="",avisos=[];
+ /* etiqueta a la DERECHA de la caja: dónde pinchar cada punta */
+ const etq=(txt1,txt2,col,txt3)=>`<text x="${LX}" y="${y+15}" font-size="11" font-weight="800" fill="${col}">◀ ${E(txt1)}</text><text x="${LX}" y="${y+30}" font-size="11.5" font-weight="800" fill="#1d1d1f">${E(txt2.slice(0,17))}</text>${txt3?`<text x="${LX}" y="${y+44}" font-size="10" fill="#555">${E(txt3.slice(0,22))}</text>`:""}`;
  const marcado={roja:false,negra:false};
  L.forEach((n,i)=>{
   if(i>0){const y0=y-GAP;out+=`<line x1="${X+BW/2}" y1="${y0}" x2="${X+BW/2}" y2="${y}" stroke="#555" stroke-width="2"/>`;
@@ -42,12 +47,18 @@ function svg(o,e){const L=nodos(e);const roja=punto(o.roja),negra=punto(o.negra)
   const sw=esF?3.5:esOk?3:1.5,sc=esF?"#d32f2f":esOk?"#2e7d32":bd;
   out+=`<rect x="${X}" y="${y}" width="${BW}" height="${BH}" rx="9" fill="${bg}" stroke="${sc}" stroke-width="${sw}"${n.tipo=="cero"?' stroke-dasharray="5 4"':""}/>`;
   out+=`<text x="${X+10}" y="${y+19}" font-size="14" font-weight="800" fill="#1d1d1f">${E(n.r)}${n.b?`<tspan fill="${bd}">${E((n.tipo=="eq"?" ":":")+n.b)}</tspan>`:""}</text>`;
-  out+=`<text x="${X+10}" y="${y+36}" font-size="10.5" fill="#444">${E((n.d||n.l||"").slice(0,40))}</text>`;
+  out+=`<text x="${X+10}" y="${y+36}" font-size="10.5" fill="#444">${E((n.d||n.l||"").slice(0,32))}</text>`;
   if(esOk)out+=`<text x="${X+BW-20}" y="${y+28}" font-size="18" fill="#2e7d32">✔</text>`;
   if(esF)out+=`<text x="${X+BW-20}" y="${y+28}" font-size="18" fill="#d32f2f">✖</text>`;
-  const pr=(p,c,s,lado)=>{const cx=lado<0?X-30:X+BW+30;return `<line x1="${lado<0?X-16:X+BW+16}" y1="${y+BH/2}" x2="${lado<0?X:X+BW}" y2="${y+BH/2}" stroke="${c}" stroke-width="3"/><circle cx="${cx}" cy="${y+BH/2}" r="14" fill="${c}"/><text x="${cx}" y="${y+BH/2+5}" font-size="15" font-weight="900" text-anchor="middle" fill="#fff">${s}</text>`};
-  if(igual(n,roja)){out+=pr(roja,"#d32f2f","+",-1);marcado.roja=true}
-  if((negra&&negra.cero&&(n.tipo=="cero"||(n.tipo=="com"&&/205/.test(n.d))))||igual(n,negra)){out+=pr(negra,"#111","−",igual(n,roja)?1:-1);marcado.negra=true}
+  const pr=(c,s,dy)=>{const cy=y+BH/2+(dy||0);return `<line x1="${X-14}" y1="${cy}" x2="${X}" y2="${cy}" stroke="${c}" stroke-width="3"/><circle cx="${X-26}" cy="${cy}" r="13" fill="${c}"/><text x="${X-26}" y="${cy+5}" font-size="15" font-weight="900" text-anchor="middle" fill="#fff">${s}</text>`};
+  const pto=n=>n.r+(n.b?(n.tipo=="eq"?" ":":")+n.b:"");
+  const esR=igual(n,roja),esN=(negra&&negra.cero&&(n.tipo=="cero"||(n.tipo=="com"&&/205/.test(n.d))))||igual(n,negra);
+  if(esR){out+=pr("#d32f2f","+",esN?-10:0);marcado.roja=true}
+  if(esN){out+=pr("#111","−",esR?10:0);marcado.negra=true}
+  const hiloDe=k=>{const a=(L[k+1]&&L[k+1].via)||n.via||"";const m=a.match(/hilo \d+/);return m?m[0]:""};
+  if(esR&&esN)out+=etq("Roja y negra",pto(n),"#d32f2f",hiloDe(i));
+  else if(esR)out+=etq("Punta ROJA",pto(n),"#d32f2f",hiloDe(i));
+  else if(esN)out+=etq("Punta NEGRA",n.tipo=="com"?"común 205":pto(n),"#111",n.tipo=="cero"||n.tipo=="com"?"0 V · hilo 205":hiloDe(i));
   y+=BH+GAP});
  y-=GAP;
  if(roja&&!marcado.roja)avisos.push(`Punta roja «${o.roja}» fuera del recorrido verificado: no se dibuja.`);
