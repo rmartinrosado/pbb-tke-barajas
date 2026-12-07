@@ -1,0 +1,57 @@
+# Reglas y procedimientos validados en campo (TKE Barajas)
+
+Conocimiento confirmado en campo. Prioridad máxima.
+
+### Final de carrera de seguridad ≠ límite de trabajo
+Una cosa es LÍMITE DE TRABAJO activado (tope programado o de ajuste: sensor / inductivo en un módulo de entradas digitales VERDE, p. ej. E-A2, E-A3, P-A6; el PLC corta solo ese sentido, no caen los contactores) y otra FC LÍMITE activado o FRENO activado (final de carrera de SEGURIDAD pisado por sobrecarrera: módulo safety AMARILLO E-A8/E-A9/E-A10, abre la línea de seguridades, caen E-K0 / E-K0.1 y para todo). Presentar exactamente lo que dice el aviso. Si solo dice «límite» va primero el límite de trabajo (verde). Un límite de trabajo (p. ej. extensión) no activa ningún FC: sin puente en E-A8.
+
+### «Freno» = final de carrera activado
+«Freno» en un aviso es un final de carrera activado. «Freno de seguridad cabina activado» (alarma 009) = FC del freno del GIRO DE CABINA: IT-S3 (CABIZ) → P-A6 2.4 izquierdo e IT-S3 (CABDE) → P-A6 3.1 derecho (folio 87). «Límite izquierdo / derecho de cabina» (246 / 247) es una ADVERTENCIA (límite de trabajo). Si el aviso es de cabina es giro de cabina: nada de inclinación ni extensión. IT-S3 se nombra solo «Final de carrera (FC)».
+
+### Límite de giro de traslación izquierda / derecha · inductivos H-B3 / H-B4
+Inductivos PNP H-B3 (izquierda) y H-B4 (derecha) → E-A3 7.1 (IN13) y 8.1 (IN14), LED ● en servicio; al llegar al límite la entrada se APAGA. Procedimiento validado (PBB 542, OT 611305): para liberar es PUENTE 7.2 → 7.1 (8.2 → 8.1 derecha) en el módulo verde, no soltar hilo. Reparación: ajustar el inductivo a la almena a 1-4 mm (medida de campo 2 mm), quitar el puente y dejar la .2 libre.
+
+### Almena del giro de ruedas
+13 pestañas / huecos, 14° por pestaña; 4 inductivos en el mismo soporte (contaje H-B1 / H-B2 y límites H-B3 / H-B4); un único FC de límite para derecha e izquierda (FC de traslación E-A8 IN05S 5.1 · UT1 5.2, H-S1) que actúa en los extremos por un resalte. Medidas de campo: 100 mm entre columnas de inductivos, pestaña 35 mm, hueco 35 mm, resalte 70 mm, inductivo–almena 2 mm. Si no cuenta bien el giro o la Magelis no presenta los grados: inductivos de contaje H-B1 / H-B2.
+
+### Bornas .2 con hilo en el armario E (comprobado en campo 25/11/2026)
+E-A1: 1.2, 2.2, 4.2, 5.2, 7.2 y 8.2. E-A2, E-A3 y E-A4: ninguna. E-A8: 2.2 a 8.2 (1.2 libre). E-A9: 1.2, 3.2 y 4.2. E-A10: 1.2, 2.2, 5.2, 6.2, 7.2 y 8.2. El resto de .2 de esos módulos, sin hilo.
+
+### Puentes provisionales (procedimiento de la PWA)
+Con un elemento de seguridad activado la PWA presenta el puente provisional con hilo en la entrada / salida del módulo PLC del elemento SOLO para trasladar la PBB a zona segura, en MANUAL y con un compañero vigilando, con etiqueta (nº OT y hora), y nunca se cierra la OT con puentes. Nunca se puentean E-A6 → E-K0 / E-K0.1 ni las setas de emergencia. El agente puede indicar que existe ese procedimiento y sus condiciones, pero no ordenarlo.
+
+### Sensor del portón C-S9
+C-S9 → E-A8 1.1 (hilo 377, desde P-X92.2:2 por EP-W4 · 2 y E-X68.1:2). Comprobado en campo (01/12/2026): soltando el hilo 377 de 1.1 y con puente 1.1 ↔ 1.2 (UT) se quita la alarma y el LED se enciende. Traslación hacia atrás con AAA y HZ conectados al avión: BAJAR PORTÓN de cabina y, si hace falta, anular C-S9 así.
+
+### Capota / dosel (son lo mismo)
+FC de capota: C-S15 IZQUIERDA → C-X51:20 → E-X57:20 (hilo 273) → E-A2 6.4 (mód. 3 LED 4); C-S16 DERECHA → C-X51:21 → E-X57:21 (hilo 274) → E-A2 7.1 (mód. 4 LED 1); contacto NC 11-12, folio 59, +24 V común hilo 189 en C-X51:1; ● = capota echada. NO EXISTE C-S4. Motores C-M4 (izq.) y C-M4.1 (dcha.): mismo repuesto, montados en espejo (giran en sentido contrario); la cinta va sujeta a cada esquina y se enrolla en una polea en el piñón; al sustituir un motor se ajustan sus finales de carrera de giro de plegado y desplegado para que corten el motor y los dos lados queden sincronizados. Inversores E-K41/42 (izq.) y E-K43/44 (dcha.); salidas E-A1 4.2 / 4.3 desplegar y 3.3 / 3.4 recoger; pulsadores CP-S7 desplegar (P-A4 3.4) y CP-S8 recoger (P-A4 4.4); guardamotores E-Q4 / E-Q4.1 → E-A0 2.4. Una avería de capota NO lleva FC de seguridad, ni de traslación, extensión, rotonda o inclinación, ni puentes ni bypass: la PBB sigue operativa. Primera actuación: si la cinta está rota, reparar; si no, plegar a mano el lado que falla y comprobar con autonivelación (los dos lados deben desplegar y plegar juntos).
+
+### Tres tipos de «bumper»
+«Bumper de traslación» (alarma 010) = bordes de seguridad de ruedas T-B5 (delantero) y T-B6 (trasero) EN SERIE, por el relé E-U5 → E-A8 2.1; recorrido E-U5 Z1/Z2 → E-X55:21/22 → H-X51:21/22 → H-W18 → CAJA BORDE 1/2 (caja de paso junto al motor de la rueda derecha) → CON-ELEV → bordes. Bordes resistivos: se miden en Ω sin tensión. «Bumper del ala» (alarma 015) son los bordes / bandas que protegen la cabina contra el fuselaje, NO el radar de ala. Los bumpers de cabina y de brazo van en 2 grupos (2 de cabina y 2 de brazo); el puente en el bornero del pupitre P-X92.1 sirve para saber cuál falla (1ª opción el puente en el PLC).
+
+### Antiatrapamiento de túnel interior / medio
+«Antiatrapamiento izquierdo / derecho de túnel interior activado» = ha entrado el FC del túnel. Causas: 1) inductivos de límite de trabajo de extensión-retracción desajustados o averiados (la principal); 2) barra pulsada; 3) el antiatrapamiento golpea la caja del AAC. Solución validada (PBB 546, OT 600520): adelantar el soporte guía de inductivos del lateral izquierdo del túnel A exterior para que no golpee el cajón del AAC. Prueba: EXT y RET el recorrido de trabajo comprobando que la Magelis marca el límite.
+
+### Radar de ala (láser detector de ala)
+Está en la cabina, zona derecha; evita la aproximación al ala del avión. Al detectar ala la PAS se para con ese aviso y la actuación es salir con traslación a zona segura. «Láser» con extensión / retracción / medida es el láser de medida ET-B9 (SICK DL50), no el radar de ala.
+
+### Manguera de 400 Hz (PDS 400)
+Con el conector PDS 400 insertado en el avión el IN del armario AO no opera (seguridad, no avería): se recoge SOLO con el botón IN del conector y desbloqueo de PAS con el selector del AO. Desconectado, se recoge con el botón IN del conector; a 4 m del final se termina desde el AO. Con la manguera extendida la PBB se bloquea y no traslada: terminar de enrollar desde el AO; si no, señales de bloqueo en el módulo P-A5 del pupitre. En las OT HZ nada de capota.
+
+### Bloqueo por equipo (carro A/A, máquina A/A, 400 Hz…)
+Primera opción: cerrar el carro / actuar en el equipo; segunda: desbloqueo por el módulo PLC correspondiente. «Carrito aire abierto · PAS bloqueada» es bloqueo por carro de aire, no por portón. AAA: cerrar la puerta del carro y ajustar el FC del carro + cierre de puerta; con la máquina ADX sin alimentación, rearmar DIF zona de mando y zona de fuerza.
+
+### Lectura de alarmas de la Magelis
+La alarma de FALLO es la prioritaria: indica la avería presente. «Máquina off / ON» (307 / 308) se refiere a la PBB, no a la máquina de aire ADX. «Fallo sensor sirena» (138) es la sirena de CABINA C-H41, no la del tren de ruedas ET-H1. La Magelis suele indicar «LÍNEA DE SEGURIDAD ACTIVADA» y en el estado de alarmas aparece el elemento.
+
+### Alimentación 24 VDC (esquema rev. J, folios 29 y 36-40)
+Fuente E-V3 (230 Vac por E-Q22) → +24 V hilo 206 / 0 V hilo 207 → E-Q30 (2P 10 A) → 204 (+24 V) / 205 (0 V). E-Q30.1 (4 A) CPU hilo 208; E-Q30.2 (10 A) módulos E/S hilo 215 → E-X68:4; E-Q30.3 (10 A) común de entradas y campo hilo 189 → E-X68:1; E-Q30.4 (8 A) seguridades hilo 613 → E-X68:6 → E-A5. Alarma de protecciones hilo 612 → E-A3 4.4. Pupitre: E-X59:1/2 → EP-W1 → P-X51:1/2 → P-Q30.0; P-Q30.2 hilo 332 → P-X92:1; P-Q30.3 hilo 330 → P-X92:3 (display CP-A1 y zapata P-U5). 0 V común = hilo 205 en todo el sistema; +24 V común de campo = hilo 189. Lunetas de cabina 183 / 184 = 24 Vac. La tolerancia de tensión no la da el fabricante en estos planos (en la hoja de tensiones de la PWA se usa ±5 % como criterio de mantenimiento).
+
+### Manguera EIT-W1 · numeración de campo
+La manguera EIT-W1 (E-X51 ↔ IT-X51) tiene en campo una numeración distinta de la de planos (hoja de campo aportada 25/11/2026): p. ej. 261 en campo = 189 en planos (+24 V) y 263 en campo = 205 (0 V). Usar la hoja de campo y citar las dos numeraciones.
+
+### Qué plano aplica a cada PBB
+Común a todas: PLC_RCS. Las PBB 504 y 508 usan PBB_504; el resto el esquema general T87911031210ES rev. J (RCS_PLANOS); la 507 tiene su propio esquema T87911031230ES. Posiciones 538, 539, 580, 581 y 582 son remotas, sin pasarela ni aire de pasarela. No mezclar planos de otra PBB.
+
+### Casos nuevos y procedimientos validados
+Cada OT nueva es un caso independiente: no se toma una avería anterior como causa probable. Pero los PROCEDIMIENTOS VALIDADOS EN CAMPO de esta fuente (puente del límite de giro, solución del antiatrapamiento, capota, C-S9…) sí son conocimiento técnico aplicable y se pueden citar como «procedimiento validado PWA».

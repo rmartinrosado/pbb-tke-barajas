@@ -1,5 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { datosVerificados } from "./herramientas.ts";
 
+// v1184: DATOS VERIFICADOS DE LA PWA (hilos, bornas, componentes, alarmas, historial de la PBB) consultados en el servidor y
+// añadidos a la consulta con prioridad sobre el texto extraído de los planos.
 // v351 (v362: tiempos máximos por modelo y sin datos; v364: modo croquis; v373: gemini-3.8-flash, sin 2.5-flash retirado; v377: croquis estricto; v379: Claude primero y Gemini de reserva si Claude falla o agota su uso; v403: procedimiento FC de seguridad validado en campo; v617: posiciones del selector CP-S16; v760: clave IA propia del usuario) · Consulta IA del SOS (actuación directa) en segundo plano.
 // La PWA manda el texto de la consulta (posición, alarma, observaciones) y el CONTEXTO ya preparado en el móvil:
 // guía de campo, comprobaciones por sistema, primera actuación, casos parecidos y las páginas de los planos
@@ -29,6 +32,7 @@ Reglas:
 - Selector del pupitre CP-S16, 4 posiciones de izquierda a derecha: REMOTO (izquierda del todo) · 0 = PBB apagada, alimentación de mando sin tensión · 1 = LOCAL / MANUAL (en las OT «selector en ON», «modo ON» o «PBB activada») · 2 = AUTO (autonivelación). Entradas del módulo de seguridad E-A10 (folio 70): DIS05 «Modo auto» (5.1/5.2, hilos 684/685, contactos 1-2) · DIS06 «Modo manual» (6.1/6.2, hilos 686/687, contactos 3-4) · DIS07 «Modo local/remoto» (7.1/7.2, hilos 688/689, contactos 5-6). Úsalo para interpretar el aviso: «selector en ON» es posición 1 LOCAL/MANUAL (entrada DIS06); «en AUTO», autonivelación (DIS05); «en REMOTO», izquierda del todo (DIS07).
 - Final de carrera de SEGURIDAD pisado (alarmas «Límite FC …», «Línea de seguridades activada», «Contactor de seguridades 1/2»): en «Primera actuación en campo» da SIEMPRE este procedimiento validado en campo (PBB 546, 11/11/2026), en este orden: 1) puente provisional indicado en el módulo del PLC (entrada safety del FC); 2) accionar el bypass CP-S33 ANTES de encender la PBB en LOCAL; 3) encender en LOCAL y, con el bypass + sentido contrario al FC pisado (p. ej. FC de retracción → mover en EXTENSIÓN), liberar el final de carrera; 4) quitar el puente, bypass a normal, comprobar LED y alarmas, y buscar la causa de la sobrecarrera.
 - No generes ni registres órdenes de trabajo (OT).
+- DATOS VERIFICADOS DE LA PWA (bloque propio, si viene): cableado borna a borna, borneros, componentes, alarmas y revisiones confirmados por TKE Barajas. Tienen PRIORIDAD sobre el texto extraído de los planos: úsalos para bornas, hilos y recorridos y cítalos como «PWA». Si un componente figura como «no existe en la PWA», no lo uses (p. ej. C-S4 no existe; FC de capota C-S15/C-S16). Las revisiones «PENDIENTE» no están confirmadas. El historial de la PBB solo sirve para detectar reincidencias.
 
 Formato (Markdown sencillo, se convierte a un PDF A4):
 - Título con «# ».
@@ -185,7 +189,16 @@ Deno.serve(async (req) => {
   try { const b = await req.json(); pregunta = String(b.pregunta || ""); contexto = String(b.contexto || ""); modo = String(b.modo || ""); motor = String(b.motor || ""); } catch { /* */ }
   if (!pregunta.trim()) return json({ error: "sin_pregunta" }, 400);
   if (contexto.length > 400_000) contexto = contexto.slice(0, 400_000);
-  const usuario = `DOCUMENTACIÓN DEL PROYECTO PBB TKE (seleccionada para esta consulta):\n\n${contexto}\n\n==============================\nCONSULTA DEL TÉCNICO:\n\n${pregunta}`;
+  let verificados = "";
+  if (modo !== "croquis") {
+    try {
+      const u = Deno.env.get("SUPABASE_URL"), k = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      if (u && k) { const t0 = Date.now(); const v = await datosVerificados({ url: u, key: k }, pregunta, 14000); verificados = v.bloque; console.log(`consulta-sos: datos PWA ${v.usados.join(", ") || "ninguno"} · ${Date.now() - t0} ms`); }
+    } catch (e) { console.log("consulta-sos: datos PWA error", String((e as Error).message || e).slice(0, 160)); }
+  }
+  const usuario = `DOCUMENTACIÓN DEL PROYECTO PBB TKE (seleccionada para esta consulta):\n\n${contexto}\n\n` +
+    (verificados ? `==============================\nDATOS VERIFICADOS DE LA PWA (prioritarios sobre el texto de los planos):\n\n${verificados}\n\n` : "") +
+    `==============================\nCONSULTA DEL TÉCNICO:\n\n${pregunta}`;
 
   let ka = (await propia(req, "anthropic")) || Deno.env.get("ANTHROPIC_API_KEY") || await deVault("ANTHROPIC_API_KEY");
   let kg = (await propia(req, "gemini")) || Deno.env.get("GEMINI_API_KEY") || await deVault("GEMINI_API_KEY");

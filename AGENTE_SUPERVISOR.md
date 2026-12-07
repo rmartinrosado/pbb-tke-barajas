@@ -40,6 +40,22 @@ ventana **«Reabrir y corregir / Mantener cerrada»** al cerrar una OT con error
 
 Para añadir una regla: un objeto más en `REGLAS` de `supervisor.js` (`k`, `f(i)` → `["err"|"av", texto]`).
 
+## Herramientas PWA (v1184)
+
+`supabase/functions/_shared/pbb-herramientas.ts` (copiado a cada función con `tools/agente/copia-herramientas.sh`):
+`trazar_hilo`, `consultar_borna`, `buscar_componente` (dice si el código existe), `consultar_alarma`, `historial_pbb`
+(OT abiertas + `ot_historico`) y `buscar_conocimiento`.
+- **agente-supervisor**: function calling de Gemini (hasta 4 rondas); la respuesta lista «Herramientas PWA consultadas».
+- **consulta-sos** (diagnóstico IA / SOS, en streaming): el servidor detecta en la consulta hilos, bornas, códigos,
+  alarmas y la PBB, ejecuta las herramientas y añade el bloque «DATOS VERIFICADOS DE LA PWA» con prioridad sobre el
+  texto de los planos (Claude y Gemini).
+
+## Skill de Claude «pbb-tke»
+
+`python3 tools/skill/genera.py` → `skill/pbb-tke/` y `dist/pbb-tke.skill`: SKILL.md con las reglas de campo,
+`references/` (reglas, señales PLC, borneros, componentes, alarmas, revisiones, tensiones, eventos HMI) y
+`scripts/buscar.py` (hilo / borna / comp / alarma / texto). Se regenera con los datos de la PWA cada vez que cambian.
+
 ## Alcance técnico
 
 - Gestión documental (`agente-documentos.js`, solo admin) desde «📚 Documentos» en el panel del agente.

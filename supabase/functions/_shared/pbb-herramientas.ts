@@ -1,0 +1,140 @@
+// Herramientas PWA PBB TKE (v1184) · copia idéntica en agente-supervisor/herramientas.ts y consulta-sos/herramientas.ts
+// (fuente: supabase/functions/_shared/pbb-herramientas.ts · tools/agente/copia-herramientas.sh).
+// La IA consulta los DATOS VERIFICADOS de la PWA (tabla pbb_conocimiento: cableado borna a borna, borneros, componentes,
+// alarmas, reglas y revisiones de campo; tabla ot_historico: OT cerradas) en vez de deducirlos del texto de los planos.
+export type Db = { url: string; key: string };
+
+async function rest(db: Db, path: string, body?: unknown): Promise<any> {
+  const r = await fetch(`${db.url}/rest/v1/${path}`, {
+    method: body === undefined ? "GET" : "POST",
+    headers: { apikey: db.key, Authorization: `Bearer ${db.key}`, "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(`${path.split("?")[0]} HTTP ${r.status}`);
+  return await r.json();
+}
+const corta = (s: unknown, n: number) => { const t = String(s ?? ""); return t.length > n ? t.slice(0, n) + " …" : t; };
+type Reg = { clave: string; tipo: string; titulo: string; contenido: string; identificadores?: string[] };
+
+async function kb(db: Db, ids: string[], q = "", n = 12): Promise<Reg[]> {
+  return (await rest(db, "rpc/buscar_conocimiento_pbb", { q, ids: ids.length ? ids : null, n })) || [];
+}
+async function porClave(db: Db, patron: string, n = 20): Promise<Reg[]> {
+  return (await rest(db, `pbb_conocimiento?select=clave,tipo,titulo,contenido&clave=like.${encodeURIComponent(patron)}&limit=${n}`)) || [];
+}
+const lineas = (txt: string, rx: RegExp, max = 12) => String(txt || "").split("\n").filter((l) => rx.test(l)).slice(0, max).join("\n");
+const reg = (r: Reg, n = 1600) => ({ tipo: r.tipo, titulo: r.titulo, contenido: corta(r.contenido, n) });
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// ---------- herramientas ----------
+export async function trazarHilo(db: Db, hilo: string) {
+  const h = String(hilo || "").replace(/\D/g, "");
+  if (!h) return { error: "número de hilo no válido" };
+  const rs = await kb(db, ["H:" + h], "", 16);
+  const bors: Reg[] = await rest(db, `pbb_conocimiento?select=clave,tipo,titulo,contenido,identificadores&tipo=eq.bornero&contenido=ilike.*${encodeURIComponent("hilo " + h)}*&limit=8`).catch(() => []);
+  for (const b of bors || []) if (!rs.some((r) => r.clave === b.clave)) rs.push(b);
+  const rx = new RegExp(`\\bhilo ${h}\\b|\\b${h} (RD|BU|BN|BK|WH|GY|GN|YE|OG|VT|PK)\\b|·${h}\\b`);
+  const out = rs.filter((r) => (r.identificadores || []).includes("H:" + h) || rx.test(r.contenido)).map((r) =>
+    r.tipo === "bornero" ? { tipo: r.tipo, titulo: r.titulo, contenido: lineas(r.contenido, rx) } : reg(r, 1400));
+  return { hilo: h, registros: out.slice(0, 12), nota: out.length ? "Recorridos de la PWA (cableado verificado). Distingue el hilo de los comunes 189 (+24 V) y 205 (0 V)." : "Sin registros de ese hilo en la PWA." };
+}
+export async function consultarBorna(db: Db, modulo: string, borna: string) {
+  const m = String(modulo || "").toUpperCase().replace(/^\+/, "").trim(), b = String(borna || "").trim();
+  if (!m || !b) return { error: "módulo y borna obligatorios" };
+  const sen = await porClave(db, `senal:${m}|${b}|*`, 6);
+  const bor = await porClave(db, `bornero:${m}`, 1);
+  const rx = new RegExp(`^${esc(m)}:${esc(b)}\\b`);
+  const lin = bor[0] ? lineas(bor[0].contenido, rx, 6) : "";
+  const res: any[] = sen.map((r) => reg(r, 1400));
+  if (lin) res.push({ tipo: "bornero", titulo: bor[0].titulo, contenido: lin });
+  const delMod = await kb(db, [m], "", 40);
+  if (!res.length) { const rp = new RegExp(`${esc(m)}:${esc(b)}(?![\\d.])`); for (const r of delMod) if (r.tipo === "senal" && rp.test(r.contenido)) res.push(reg(r, 1200)); }
+  const rev = delMod.filter((r) => r.tipo === "revision" && r.contenido.includes(b)).map((r) => reg(r, 600));
+  return { modulo: m, borna: b, registros: [...res, ...rev], nota: res.length ? "" : "La PWA no tiene esa borna: no la des por confirmada." };
+}
+export async function buscarComponente(db: Db, codigo: string) {
+  const c = String(codigo || "").toUpperCase().replace(/^\+/, "").trim();
+  if (!c) return { error: "código obligatorio" };
+  const rs = await kb(db, [c], c, 16);
+  const comp = rs.filter((r) => r.tipo === "componente" && (r.identificadores || [])[0] === c).map((r) => reg(r, 1500));
+  const otros = rs.filter((r) => r.tipo !== "componente" && (r.identificadores || []).includes(c)).slice(0, 8).map((r) => reg(r, 900));
+  const existe = comp.length > 0 || rs.some((r) => ["senal", "bornero"].includes(r.tipo) && (r.identificadores || []).includes(c));
+  return { codigo: c, existe, componente: comp, relacionados: otros,
+    nota: existe ? "" : `${c} no figura en el catálogo ni en el cableado de la PWA: no lo des por existente (lee las reglas relacionadas, si las hay).` };
+}
+export async function consultarAlarma(db: Db, codigo: string) {
+  const c = String(codigo || "").replace(/\D/g, "").padStart(3, "0").slice(-3);
+  const rs = await kb(db, ["AL:" + c], "", 8);
+  return { alarma: c, registros: rs.filter((r) => (r.identificadores || []).includes("AL:" + c)).map((r) => reg(r, 1400)) };
+}
+export async function historialPbb(db: Db, posicion: string, limite = 8) {
+  const p = String(posicion || "").replace(/\D/g, "");
+  if (!p) return { error: "posición no válida" };
+  const n = Math.max(1, Math.min(20, Number(limite) || 8));
+  const h = await rest(db, `ot_historico?select=orden,fecha,tipo,datos&pos=eq.${p}&order=fecha.desc.nullslast&limit=${n}`).catch(() => []);
+  const a = await rest(db, `incidencias?select=datos&datos->>pos=eq.${p}&limit=10`).catch(() => []);
+  const fila = (d: any) => ({ orden: d.orden, fecha: d.fecha, tipo: d.tipo, estado: d.estado, desc: corta(d.desc, 200), actuacion: corta(d.act || d.def || d.com, 300), alarmas: d.alCod || d.alMag || undefined });
+  return { posicion: p, abiertas: (a || []).map((x: any) => x.datos).filter((d: any) => d && d.estado !== "cerrada").map(fila),
+    cerradas: (h || []).map((x: any) => fila({ ...x.datos, orden: x.orden, fecha: x.fecha, tipo: x.tipo })),
+    nota: "Historial para contexto: cada OT nueva es un caso independiente; úsalo solo para detectar reincidencias." };
+}
+export async function buscarConocimiento(db: Db, texto: string) {
+  const t = String(texto || "");
+  const rs = await kb(db, idsDeTexto(t).ids, fts(t), 10);
+  return { registros: rs.map((r) => reg(r, 1200)) };
+}
+
+// ---------- declaraciones para Gemini (function calling) ----------
+export const DECLARACIONES = [
+  { name: "trazar_hilo", description: "Recorrido verificado borna a borna de un hilo/cable/conductor del proyecto (cableado de la PWA): módulo PLC, bornas, borneros, mangueras y elemento de campo.", parameters: { type: "OBJECT", properties: { hilo: { type: "STRING", description: "Número de hilo, p. ej. 274" } }, required: ["hilo"] } },
+  { name: "consultar_borna", description: "Qué hay en una borna concreta de un módulo PLC (E-A2 7.1) o de un bornero (E-X51 29): señal, hilo, recorrido y revisiones de campo pendientes.", parameters: { type: "OBJECT", properties: { modulo: { type: "STRING", description: "Módulo o bornero, p. ej. E-A2 o E-X51" }, borna: { type: "STRING", description: "Borna, p. ej. 7.1 o 29" } }, required: ["modulo", "borna"] } },
+  { name: "buscar_componente", description: "Ficha de un componente por su código (C-S15, ET-B9, E-K0…): si existe en el proyecto, función, datos técnicos y señales/reglas donde interviene.", parameters: { type: "OBJECT", properties: { codigo: { type: "STRING" } }, required: ["codigo"] } },
+  { name: "consultar_alarma", description: "Texto, grupo y actuación de una alarma, advertencia o evento de la Magelis/RCS por su número de 3 cifras.", parameters: { type: "OBJECT", properties: { codigo: { type: "STRING", description: "p. ej. 009" } }, required: ["codigo"] } },
+  { name: "historial_pbb", description: "OT abiertas y últimas OT cerradas de una posición PBB (para detectar reincidencias).", parameters: { type: "OBJECT", properties: { posicion: { type: "STRING", description: "p. ej. 524" }, limite: { type: "NUMBER" } }, required: ["posicion"] } },
+  { name: "buscar_conocimiento", description: "Búsqueda libre en la fuente verificada de la PWA (reglas, procedimientos validados en campo, señales, componentes).", parameters: { type: "OBJECT", properties: { texto: { type: "STRING" } }, required: ["texto"] } },
+];
+export async function ejecuta(db: Db, nombre: string, a: any): Promise<any> {
+  try {
+    switch (nombre) {
+      case "trazar_hilo": return await trazarHilo(db, a?.hilo);
+      case "consultar_borna": return await consultarBorna(db, a?.modulo, a?.borna);
+      case "buscar_componente": return await buscarComponente(db, a?.codigo);
+      case "consultar_alarma": return await consultarAlarma(db, a?.codigo);
+      case "historial_pbb": return await historialPbb(db, a?.posicion, a?.limite);
+      case "buscar_conocimiento": return await buscarConocimiento(db, a?.texto);
+    }
+    return { error: "herramienta desconocida" };
+  } catch (e) { return { error: String((e as Error)?.message || e) }; }
+}
+
+// ---------- detección en texto libre (para la consulta SOS, que va en streaming sin function calling) ----------
+const RX_ID = /\+?\b([A-Z]{1,4}\d?(?:\.\d)?-[A-Z]{1,4}\d+(?:\.\d+)?)\b/g;
+export function idsDeTexto(t: string) {
+  const up = String(t || "").toUpperCase();
+  const codigos = [...new Set([...up.matchAll(RX_ID)].map((m) => m[1]))].slice(0, 12);
+  const hilos = [...new Set([...up.matchAll(/\b(?:HILO|CABLE|CONDUCTOR)S?\s+(?:N[ºO.]*\s*)?(\d{2,4})\b/g)].map((m) => m[1]))].slice(0, 6);
+  const bornas = [...up.matchAll(/\b([A-Z]{1,3}\d?-[A-Z]\d+(?:\.\d)?)(?:\s*(?:BORNA\s*|:\s*)(\d{1,2}(?:\.\d)?)|\s+(\d\.\d))\b/g)].map((m) => ({ modulo: m[1], borna: m[2] || m[3] })).slice(0, 6);
+  const alarmas = [...new Set([...up.matchAll(/(?:ALARMA|ADVERTENCIA|AVISO|EVENTO|\bAL)\s*(?:N[ºO.]*\s*)?(\d{3})\b/g), ...up.matchAll(/(?:^|\n|·|\|)\s*(\d{3})\s+[A-ZÁÉÍÓÚ]{3,}/g)]
+    .map((m) => m[1]).filter((n) => +n > 0 && +n < 400))].slice(0, 6);
+  const pos = [...new Set([...up.matchAll(/\b(?:PBB|POSICI[ÓO]N|PASARELA)\s*:?\s*(5\d\d)\b/g)].map((m) => m[1]))].slice(0, 2);
+  const ids = [...codigos, ...hilos.map((h) => "H:" + h), ...alarmas.map((a) => "AL:" + a)];
+  return { codigos, hilos, bornas, alarmas, pos, ids };
+}
+const STOP = new Set(["para", "como", "donde", "cuando", "desde", "hasta", "sobre", "esta", "este", "tiene", "pero", "porque", "pasarela", "averia", "avería", "fallo", "problema", "favor", "ahora", "solo", "todo"]);
+function fts(t: string) { return [...new Set((String(t).toLowerCase().match(/[a-záéíóúüñ]{4,}/g) || []).filter((w) => !STOP.has(w)))].slice(0, 12).join(" OR "); }
+
+// Bloque «DATOS VERIFICADOS DE LA PWA» con todo lo que se detecta en el texto (hilos, bornas, códigos, alarmas, PBB).
+export async function datosVerificados(db: Db, texto: string, max = 12000): Promise<{ bloque: string; usados: string[] }> {
+  const d = idsDeTexto(texto); const partes: string[] = []; const usados: string[] = [];
+  const add = (t: string, o: unknown) => { const s = JSON.stringify(o); if (s.length > 40) { partes.push(`## ${t}\n${s}`); usados.push(t); } };
+  try {
+    for (const h of d.hilos) add(`trazar_hilo(${h})`, await trazarHilo(db, h));
+    for (const b of d.bornas) add(`consultar_borna(${b.modulo} ${b.borna})`, await consultarBorna(db, b.modulo, b.borna));
+    for (const a of d.alarmas) add(`consultar_alarma(${a})`, await consultarAlarma(db, a));
+    for (const c of d.codigos.slice(0, 6)) { const r = await buscarComponente(db, c); add(`buscar_componente(${c})`, { ...r, relacionados: (r as any).relacionados?.slice(0, 3) }); }
+    for (const p of d.pos) add(`historial_pbb(${p})`, await historialPbb(db, p, 6));
+  } catch (e) { console.warn("datosVerificados", e); }
+  let bloque = partes.join("\n\n");
+  if (bloque.length > max) bloque = bloque.slice(0, max) + "\n…";
+  return { bloque, usados };
+}

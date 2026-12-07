@@ -1,4 +1,5 @@
-// Agente Supervisor PBB v4 — RAG híbrido + FUENTE VERIFICADA DE LA PWA (prioritaria) + trazabilidad conservadora.
+// Agente Supervisor PBB v5 (v1184: HERRAMIENTAS PWA con function calling: trazar_hilo, consultar_borna, buscar_componente,
+// consultar_alarma, historial_pbb, buscar_conocimiento) · v4 — RAG híbrido + FUENTE VERIFICADA DE LA PWA (prioritaria) + trazabilidad conservadora.
 // v4 (06/12/2026, Claude): parte de la v21 desplegada (v3 de ChatGPT) y añade:
 //  · consulta a `pbb_conocimiento` (cableado borna a borna, borneros, componentes, alarmas, reglas y revisiones de campo)
 //    ANTES que el OCR de los PDF, con segundo salto por los identificadores de las reglas;
@@ -8,6 +9,7 @@
 //  · corrige: filtro DIN que no casaba, escape del número de conductor, bucle vacío, return muerto, identificadores
 //    pedidos solo «E-…».
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { DECLARACIONES, ejecuta } from "./herramientas.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -45,6 +47,7 @@ REGLAS OBLIGATORIAS:
 - Nunca ordenes puentear, anular o inhibir seguridades, finales de carrera, bumpers o enclavamientos. Si la PWA tiene un procedimiento validado de puente provisional, puedes indicar que existe y sus condiciones (solo para trasladar a zona segura, en manual, con compañero vigilando, etiqueta, procedimiento TKE, autorización y consignación), sin ordenarlo. Nunca se puentean E-A6 → E-K0/E-K0.1 ni las setas.
 - Propón una comprobación cada vez: instrumento, puntos de medida documentados, condición de máquina y resultado esperado.
 - En seguimiento gráfico distingue evidencia OCR textual de evidencia visual asistida (MAPA GRÁFICO); no confundas cruces con uniones; no declares un recorrido completo sin verificar todos los enlaces; si la imagen no se lee, pide una captura ampliada.
+- HERRAMIENTAS: tienes funciones para consultar los datos verificados de la PWA (trazar_hilo, consultar_borna, buscar_componente, consultar_alarma, historial_pbb, buscar_conocimiento). ÚSALAS antes de dar un borne, hilo, recorrido o código que no venga ya en la fuente verificada del mensaje, y cuando el técnico te dé una medida en una borna. Si la herramienta dice que algo no existe en la PWA, no lo uses.
 Responde en español técnico, claro y conciso.`;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -575,14 +578,34 @@ Deno.serve(async (req) => {
     last.parts[0].text += otBlock + pwaBlock + ragBlock;
   }
 
-  const ai = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents, generationConfig: { temperature: 0.15, maxOutputTokens: 2600 } }),
-  });
-  const result = await ai.json().catch(() => ({}));
-  if (!ai.ok) return json({ error: "El proveedor IA ha rechazado la consulta", detail: result?.error?.message || "Error de proveedor" }, 502);
-  const answerText = result?.candidates?.[0]?.content?.parts?.map((part: any) => part.text || "").join("").trim();
+  // v1184: bucle de function calling (máx. 4 rondas de herramientas)
+  const db = { url, key: service };
+  const usadas: string[] = [];
+  let answerText = "";
+  for (let ronda = 0; ronda < 5; ronda++) {
+    const ai = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents,
+        tools: ronda < 4 ? [{ functionDeclarations: DECLARACIONES }] : undefined,
+        generationConfig: { temperature: 0.15, maxOutputTokens: 2600 } }),
+    });
+    const result = await ai.json().catch(() => ({}));
+    if (!ai.ok) return json({ error: "El proveedor IA ha rechazado la consulta", detail: result?.error?.message || "Error de proveedor" }, 502);
+    const content = result?.candidates?.[0]?.content;
+    const parts: any[] = content?.parts || [];
+    const llamadas = parts.filter((p: any) => p.functionCall);
+    if (!llamadas.length) { answerText = parts.map((part: any) => part.text || "").join("").trim(); break; }
+    contents.push({ role: "model", parts });
+    const respuestas: any[] = [];
+    for (const p of llamadas.slice(0, 6)) {
+      const nombre = String(p.functionCall.name || ""), args = p.functionCall.args || {};
+      usadas.push(`${nombre}(${Object.values(args).join(" ")})`);
+      const r = await ejecuta(db, nombre, args);
+      respuestas.push({ functionResponse: { name: nombre, response: { resultado: r } } });
+    }
+    contents.push({ role: "user", parts: respuestas });
+  }
   if (!answerText) return json({ error: "La IA no ha devuelto una respuesta" }, 502);
 
   const pwaLines = verified.slice(0, 8).map((r: any) => `  - PWA · ${r.titulo}`);
@@ -597,6 +620,7 @@ Deno.serve(async (req) => {
     ...items.slice(0, 6).map((item: any) => `  - Página PDF ${item.pagina_pdf}${item.folio ? ` · folio impreso ${item.folio}` : ""}`),
   ]);
   let tail = "";
+  if (usadas.length) tail += `\n\nHerramientas PWA consultadas: ${[...new Set(usadas)].join(" · ")}`;
   if (pwaLines.length) tail += `\n\nFuente verificada PWA consultada:\n${pwaLines.join("\n")}`;
   if (docLines.length) tail += `\n\nFuentes documentales recuperadas (agrupadas por archivo; no mezclar):\n${docLines.join("\n")}`;
   if (!pwaLines.length && !docLines.length) tail += `\n\n**Cotejo documental:** ${retrievalWarning || "No se han recuperado fuentes relevantes. No se confirman asignaciones eléctricas."}`;
@@ -612,5 +636,6 @@ Deno.serve(async (req) => {
     verified: verified.slice(0, 10).map((r: any) => ({ clave: r.clave, tipo: r.tipo, titulo: r.titulo })),
     sources: sources.slice(0, 8).map((item: any) => ({ document: item.nombre_archivo, revision: item.revision, page_pdf: item.pagina_pdf, folio: item.folio, score: item.puntuacion })),
     retrieval: sources.length || verified.length ? "ok" : "sin_resultados",
+    tools: usadas,
   });
 });

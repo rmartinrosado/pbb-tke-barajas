@@ -1,0 +1,233 @@
+# Señales del PLC · recorrido borna a borna
+
+Una entrada por borna de módulo PLC (clave MÓDULO|borna|folio). Comunes: +24 V hilo 189, 0 V hilo 205.
+
+- **AUX Bordes ruedas · BUCLE BORDES DE RUEDAS (relé E-U5 Z1-Z2) · folio 41** — E-X55:21 (hilo 260 RD) → H-X51:21 (EH-W1·21) → CAJA BORDE:1 (H-W18·BN) → T-CON10:1 (H-W18·BN) → T-B5 1-2 (T1-W1·BK) → T-CON10:3 (T1-W1·239 BK) → T-B6 2-1 (T1-W2·239 BK) → T-CON10:2 (T1-W2·BK) → CAJA BORDE:2 (H-W18·BK) → H-X51:22 (H-W18·BK) → E-X55:22 (EH-W1·22) → E-U5:Z2 (hilo 622 RD). Hilos: 260, 622.
+- **AUX CBTH-X61:18 · SEÑAL CARRO A/A AL CBTH (CBTH-X61:18) · folio 11** — CBTH-X61:18 (ECBTH-W·18) → E-X61:18 (hilo 16 RD) → E-S100 14-13 (E-WCARRO·16 GY) → E-X61:17 (E-WCARRO·17 BU) → CBTH-X61:17 (ECBTH-W·17) → CBTH:24V-COMUN-A/A (hilo 17 RD). Hilos: 16, 17.
+- **AUX CBTH-X61:2 · SEÑAL AL CBTH: PBB ACTIVADA (CBTH-X61:2) · folio 11** — CBTH-X61:2 (ECBTH-W·2) → E-X61:2 (hilo 29 RD) → E-K85 11-14 (hilo 29 RD) → E-X61:1 (hilo 182 RD) → CBTH-X61:1 (ECBTH-W·1) → CBTH:24V-COMUN-CBTH (hilo 182 RD). Hilos: 29, 182.
+- **AUX CBTH-X61:3 · SEÑAL AL CBTH: PBB SERVICIO (CBTH-X61:3) · folio 11** — CBTH-X61:3 (ECBTH-W·3) → E-X61:3 (hilo 28 RD) → E-K86 11-14 (hilo 28 RD) → E-X61:1 (hilo 182 RD) → CBTH-X61:1 (ECBTH-W·1) → CBTH:24V-COMUN-CBTH (hilo 182 RD). Hilos: 28, 182.
+- **AUX CBTH-X61:4 · SEÑAL AL CBTH: PBB MANTENIMIENTO (CBTH-X61:4) · folio 11** — CBTH-X61:4 (ECBTH-W·4) → E-X61:4 (hilo 27 RD) → E-K87 11-14 (hilo 27 RD) → E-X61:1 (hilo 182 RD) → CBTH-X61:1 (ECBTH-W·1) → CBTH:24V-COMUN-CBTH (hilo 182 RD). Hilos: 27, 182.
+- **AUX CBTH-X61:5 · SEÑAL AL CBTH: AVERIA PBB (CBTH-X61:5) · folio 11** — CBTH-X61:5 (ECBTH-W·5) → E-X61:5 (hilo 26 RD) → E-K88 11-14 (hilo 26 RD) → E-X61:1 (hilo 182 RD) → CBTH-X61:1 (ECBTH-W·1) → CBTH:24V-COMUN-CBTH (hilo 182 RD). Hilos: 26, 182.
+- **AUX Valvula bajar · ELECTROVALVULA BAJAR H-Y2 (contacto E-K62 11-14) · folio 44** — E-X55:5 (hilo 302 RD) → H-X51:5 (EH-W1·5) → H-Y2 x1-x2 (H-W10·BN) → H-X51:31 (H-W10·BU) → común 205 WH. Hilos: 302, 205.
+- **AUX Valvula subir · ELECTROVALVULA SUBIR H-Y1 (contacto E-K61 11-14) · folio 44** — E-X55:4 (hilo 301 RD) → H-X51:4 (EH-W1·4) → H-Y1 x1-x2 (H-W9·BN) → H-X51:31 (H-W9·BU) → común 205 WH. Hilos: 301, 205.
+- **AUX Zapata · BUCLE ZAPATA DE SEGURIDAD (relé P-U5 Z1-Z2) · folio 45** — P-U5:Z1 (hilo 387 RD) → C-B4 1-2 (CP-W14·BN) → P-U5:Z2 (CP-W14·BU). Hilos: 387.
+- **E-A0 1.1 · ESTADO E-K0 CONTACTOR SEGURIDAD (LINEA DE SEGURIDADES) · folio 52** — E-K0 22-21 (hilo 250 RD) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 250, 189.
+- **E-A0 1.1 · SIRENA MOVIMIENTO · folio 53** — E-X54:3 (hilo 288 RD) → ET-X51:3 (EET-W1·3) → ET-H1 (ET-W2·BK) · - → ET-X51:2 (ET-W2·BU, hilo 205). Hilos: 288, 205.
+- **E-A0 1.4 · DISYUNTOR BOMBA · folio 52** — E-Q3 14-13 (hilo 253 RD) · 14 → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 253, 189.
+- **E-A0 1.4 · ILUMINACION INTERIOR · folio 53** — E-K10 A1-A2 (hilo 289 RD) · A2 24V A2 → común 205 WH. Hilos: 289, 205.
+- **E-A0 2.1 · DISYUNTOR VARIADORES · folio 52** — E-Q1 14-13 (hilo 252 RD) · 14 14 → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 252, 189.
+- **E-A0 2.1 · SISTEMA DE VIDEO · folio 53** — E-K14 A1-A2 (hilo 292 RD) · 24VDC A2 → común 205 WH. Hilos: 292, 205.
+- **E-A0 2.4 · DISYUNTOR CAPOTA · folio 52** — E-Q4 14-13 (hilo 254 RD) · 14 → E-Q4.1 14-13 (hilo 255 RD) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 254, 255, 189.
+- **E-A0 2.4 · ILUMINACION EXTERIOR · folio 53** — E-K15 A1-A2 (hilo 291 RD) · 24V A2 → común 205 WH. Hilos: 291, 205.
+- **E-A0 3.1 · DISYUNTOR PORTON · folio 52** — E-Q8 14-13 (hilo 500 RD) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 500, 189.
+- **E-A0 3.4 · DETECTOR 1 GIRO ROTONDA · folio 52** — E-X51:20 (hilo 264 RD) → IT-X51:20 (EIT-W1·20) → CO3-X51:5 (ITCO3-W1·5) → CO-B1 BN-BU (CO3-W2·BN) → CO3-X51:1 (CO3-W2·BU) → IT-X51:1 (ITCO3-W1·1) → E-X51:1 (EIT-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 264, 189.
+- **E-A0 4.1 · PROTECTOR SOBRETENSIONES · folio 52** — E-F21 12-11 (hilo 256 RD) → E-F20 12-11 → E-F19 12-11 → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 256, 189.
+- **E-A0 4.4 · DETECTOR 2 GIRO ROTONDA · folio 52** — E-X51:21 (hilo 265 RD) → IT-X51:21 (EIT-W1·21) → CO3-X51:6 (ITCO3-W1·6) → CO-B2 BN-BU (CO3-W3·BN) → CO3-X51:1 (CO3-W3·BU) → IT-X51:1 (ITCO3-W1·1) → E-X51:1 (EIT-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 265, 189.
+- **E-A10 1.1 · BUMPER BRAZO AUTONIVELADOR · folio 70** — E-X68.1:12 (hilo 668 RD) → P-X92.1:12 (EP-W4·12) → C-B27 1-2 (CP-W60·668 BK) · BORDE SEGURIDAD 1 BRAZO AUTONIVELADOR → P-X92.1:28 (CP-W60·672 BK) → C-B28 2-1 (CP-W61·672 BK) · BORDE SEGURIDAD 2 BRAZO AUTONIVELADOR → P-X92.1:13 (CP-W61·669 BK) → E-X68.1:13 (EP-W4·13) → E-A10 1.2 (hilo 669 RD) [UT1]. Hilos: 668, 669.
+- **E-A10 1.2 · AUTONIVELADOR · folio 70** — E-X68.1:13 (hilo 669 RD) → P-X92.1:13 (EP-W4·13) → C-B28 1-2 (CP-W61·669 BK) · BORDE SEGURIDAD 2 BRAZO AUTONIVELADOR → P-X92.1:28 (CP-W61·672 BK) → C-B27 2-1 (CP-W60·672 BK) · BORDE SEGURIDAD 1 BRAZO AUTONIVELADOR → P-X92.1:12 (CP-W60·668 BK) → E-X68.1:12 (EP-W4·12) → E-A10 1.1 (hilo 668 RD). Hilos: 669, 668.
+- **E-A10 2.1 · BUMPER LATERAL IZDO CABINA · folio 70** — E-X68.1:14 (hilo 670 RD) → P-X92.1:14 (EP-W4·14) → C-B30 1-2 (CP-W62·670 BK) · BORDE SEGURIDAD 2 CABINA IZQUIERDO → P-X92.1:29 (CP-W62·673 BK) → C-B29 2-1 (CP-W63·673 BK) · BORDE SEGURIDAD 1 CABINA IZQUIERDO → P-X92.1:15 (CP-W63·671 BK) → E-X68.1:15 (EP-W4·15) → E-A10 2.2 (hilo 671 RD) [UT2]. Hilos: 670, 671.
+- **E-A10 2.2 · LATERAL CABINA · folio 70** — E-X68.1:15 (hilo 671 RD) → P-X92.1:15 (EP-W4·15) → C-B29 1-2 (CP-W63·671 BK) · BORDE SEGURIDAD 1 CABINA IZQUIERDO → P-X92.1:29 (CP-W63·673 BK) → C-B30 2-1 (CP-W62·673 BK) · BORDE SEGURIDAD 2 CABINA IZQUIERDO → P-X92.1:14 (CP-W62·670 BK) → E-X68.1:14 (EP-W4·14) → E-A10 2.1 (hilo 670 RD). Hilos: 671, 670.
+- **E-A10 3.1 · BARRERA SEGURIDAD ROTONDA · folio 70** — E-X70:6 (hilo 646 RD) → IT-X50:6 (EIT-W10·646 PKBN) → R-B4 4-1 (ITR-W4·646 BK) → IT-X50:4 (ITR-W4·613 BN) → E-X70:4 (EIT-W10·613 YE) → E-X68:6 (hilo 613 RD) → común 613 RD. Hilos: 646, 613.
+- **E-A10 4.1 · INDUCTIVO PUERTA SERVICIO · folio 70** — E-X68:8 (hilo 674 RD) → SS-B15 4-1 (ESS-W20·BK) → E-X68:6 (hilo 613 RD) → común 613 RD. Hilos: 674, 613.
+- **E-A10 4.3 ·  · folio 70** — E-X68:9 (hilo 675 WH) → SS-B15 3 (ESS-W20·BU). Hilos: 675.
+- **E-A10 5.1 · MODO AUTO · folio 70** — E-X68.1:16 (hilo 684 RD) → P-X92.1:16 (EP-W4·16) → P-X59:1 (hilo 684 RD) → CP-S16 2-1 → P-X59:2 (hilo 685 RD) → P-X92.1:17 → E-X68.1:17 (EP-W4·17). Hilos: 684, 685.
+- **E-A10 5.2 · AUTO · folio 70** — E-X68.1:17 (hilo 685 RD) → P-X92.1:17 (EP-W4·17) → P-X59:2 (hilo 685 RD) → CP-S16 1-2 → P-X59:1 (hilo 684 RD) → P-X92.1:16 → E-X68.1:16 (EP-W4·16) → E-A10 (hilo 684 RD) [IN05S]. Hilos: 685, 684.
+- **E-A10 6.1 · MODO MANUAL · folio 70** — E-X68.1:18 (hilo 686 RD) → P-X92.1:18 (EP-W4·18) → P-X59:3 (hilo 686 RD) → CP-S16 4-3 → P-X59:4 (hilo 687 RD) → P-X92.1:19 → E-X68.1:19 (EP-W4·19) → E-A10 (hilo 687 RD) [UT2]. Hilos: 686, 687.
+- **E-A10 6.2 · MANUAL · folio 70** — E-X68.1:19 (hilo 687 RD) → P-X92.1:19 (EP-W4·19) → P-X59:4 (hilo 687 RD) → CP-S16 3-4 → P-X59:3 (hilo 686 RD) → P-X92.1:18 → E-X68.1:18 (EP-W4·18) → E-A10 (hilo 686 RD) [IN06S]. Hilos: 687, 686.
+- **E-A10 7.1 · MODO LOCAL REMOTO · folio 70** — E-X68.1:20 (hilo 688 RD) → P-X92.1:20 (EP-W4·20) → P-X59:5 (hilo 688 RD) → CP-S16 6-5 → P-X59:6 (hilo 689 RD) → P-X92.1:21 → E-X68.1:21 (EP-W4·21) → E-A10 (hilo 689 RD) [UT1]. Hilos: 688, 689.
+- **E-A10 7.2 · REMOTO · folio 70** — E-X68.1:21 (hilo 689 RD) → P-X92.1:21 (EP-W4·21) → P-X59:6 (hilo 689 RD) → CP-S16 5-6 → P-X59:5 (hilo 688 RD) → P-X92.1:20 → E-X68.1:20 (EP-W4·20) → E-A10 (hilo 688 RD) [IN07S]. Hilos: 689, 688.
+- **E-A10 8.1 · ZAPATA ACTIVADA · folio 70** — E-X59:10 (hilo 412 RD) → P-X51:10 (EP-W1·10) → P-U5 14-13 (hilo 412 RD) → P-X51:9 (hilo 411 RD) → E-X59:9 (EP-W1·9). Hilos: 412, 411.
+- **E-A10 8.2 · ACTIVADA · folio 70** — E-X59:9 (hilo 411 RD) → P-X51:9 (EP-W1·9) → P-U5 13 (hilo 411 RD) · GELBAU (3W) +24VDC RESET. Hilos: 411.
+- **E-A1 1.1 · VARIADOR U1 ADELANTE · folio 54** — E-U1 LI1 (hilo 191 RD). Hilos: 191.
+- **E-A1 1.2 · VARIADOR U2 ADELANTE · folio 54** — E-U2 LI1 (hilo 197 RD). Hilos: 197.
+- **E-A1 1.3 · VARIADOR U1 VELOCIDAD 1 · folio 54** — E-U1 LI3 (hilo 194 RD). Hilos: 194.
+- **E-A1 1.4 · VARIADOR U2 VELOCIDAD 1 · folio 54** — E-U2 LI3 (hilo 199 RD). Hilos: 199.
+- **E-A1 2.1 · VARIADOR U1 ATRAS · folio 54** — E-U1 LI2 (hilo 192 RD). Hilos: 192.
+- **E-A1 2.2 · VARIADOR U2 ATRAS · folio 54** — E-U2 LI2 (hilo 198 RD). Hilos: 198.
+- **E-A1 2.3 · VARIADOR U1 VELOCIDAD 2 · folio 54** — E-U1 LI4 (hilo 195 RD). Hilos: 195.
+- **E-A1 2.4 · VARIADOR U2 VELOCIDAD 2 · folio 54** — E-U2 LI4 (hilo 200 RD). Hilos: 200.
+- **E-A1 3.1 · BAJA 1 ELEVACION · folio 55** — E-K61 A1-A2 (hilo 600 RD) · A2 → común 205 WH. Hilos: 600, 205.
+- **E-A1 3.3 · CAPOTA IZDA RECOGER · folio 55** — E-K41/42 (hilo 306 RD) · 24V → común 205 WH. Hilos: 306, 205.
+- **E-A1 3.4 · CAPOTA DCHA RECOGER · folio 55** — E-K43/44 (hilo 300 RD) · 24V → común 205 WH. Hilos: 300, 205.
+- **E-A1 4.1 · BAJA 2 ELEVACION · folio 55** — E-K62 A1-A2 (hilo 601 RD) · A2 A2 → común 205 WH. Hilos: 601, 205.
+- **E-A1 4.2 · CAPOTA IZDA DESPLEGAR · folio 55** — E-K41/42 (hilo 305 RD) · 24V → común 205 WH. Hilos: 305, 205.
+- **E-A1 4.3 · CAPOTA DCHA DESPLEGAR · folio 55** — E-K43/44 (hilo 299 RD) · 24V → común 205 WH. Hilos: 299, 205.
+- **E-A1 4.4 · TEST BARRERA SEGURIDAD ROTONDA · folio 55** — E-X70:3 (hilo 645 RD) → IT-X50:3 (EIT-W10·645 GN) → R-B1 4-3 (ITR-W1·645 BK) → IT-X50:2 (ITR-W1·205 BU) → E-X70:2 (EIT-W10·205 BN) → común 205 WH. Hilos: 645, 205.
+- **E-A1 5.1 · PASARELA ACTIVADA · folio 56** — E-K85 A1-A2 (hilo 606 RD) · A2 → común 205 WH. Hilos: 606, 205.
+- **E-A1 5.2 · PASARELA MANTENIMIENTO · folio 56** — E-K87 A1-A2 (hilo 608 RD) · A2 A2 → común 205 WH. Hilos: 608, 205.
+- **E-A1 5.3 · PASARELA AVERIA · folio 56** — E-K88 A1-A2 (hilo 609 RD) · A2 → común 205 WH. Hilos: 609, 205.
+- **E-A1 5.4 · LUCES FLASH · folio 56** — E-K60.1 A1-A2 (hilo 605 RD) · A2 → común 205 WH. Hilos: 605, 205.
+- **E-A1 6.1 · PASARELA EN SERVICIO · folio 56** — E-K86 A1-A2 (hilo 607 RD) · A2 A2 → común 205 WH. Hilos: 607, 205.
+- **E-A1 7.1 · CALDEO ARMARIO Y PUPITRE · folio 57** — E-K60 A1-A2 (hilo 309 RD) · A2 → común 205 WH. Hilos: 309, 205.
+- **E-A1 7.2 · LUNETAS TERMICAS · folio 57** — E-K17 A1-A2 (hilo 296 RD) · A2 24V DC A2 → común 205 WH. Hilos: 296, 205.
+- **E-A1 7.3 · AUTORIZACION ROTONDA · folio 57** — E-X70:8 (hilo 679 RD) → IT-X50:8 (EIT-W10·PK) → R-S2 X1-X2 (ITR-W5·BN) → IT-X50:9 (ITR-W5·BU) → E-X70:9 (EIT-W10·BU) → común 205 WH. Hilos: 679, 205.
+- **E-A1 7.4 · SUBIR PORTON · folio 57** — E-K81/2 (hilo 307 RD) · A2 24V → común 205 WH. Hilos: 307, 205.
+- **E-A1 8.3 · ILUMINACION ESCALERA · folio 57** — E-K18 A1-A2 (hilo 290 RD) · 24VDC A2 → común 205 WH. Hilos: 290, 205.
+- **E-A1 8.4 · BAJAR PORTON · folio 57** — E-K81/2 (hilo 308 RD) · A2 24V → común 205 WH. Hilos: 308, 205.
+- **E-A2 1.1 · TERMOSTATO CALDEO ARMARIO ELECTRICO · folio 58** — E-B3 12-11 (hilo 209 RD) → E-F19:11 (hilo 189 RD). Hilos: 209, 189.
+- **E-A2 1.4 · VARIADOR U2 FALLO · folio 58** — E-U2 X1B.19 (hilo 196 RD). Hilos: 196.
+- **E-A2 2.1 · VARIADOR U1 FALLO · folio 58** — E-U1 X1B.19 (hilo 190 RD). Hilos: 190.
+- **E-A2 2.4 · LIMITE INFERIOR INCLINACION · folio 58** — E-X51:22 (hilo 268 RD) → IT-X51:22 (EIT-W1·22) → IT-B10 3-1 (IT-W15·BK) → IT-X51:1 (IT-W15·189 BN) → E-X51:1 (EIT-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 268, 189.
+- **E-A2 3.1 · LIMITE SUP INCLINACION · folio 58** — E-X51:23 (hilo 248 RD) → IT-X51:23 (EIT-W1·23) → IT-B11 3-1 (IT-W15.1·BK) → IT-X51:1 (IT-W15.1·189 BN) → E-X51:1 (EIT-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 248, 189.
+- **E-A2 3.4 · DETECTOR 2 EXTEN/RETRACCION · folio 58** — E-X54:10 (hilo 272 RD) → ET-X51:10 (EET-W1·10) → ET-B7 3-1 (ET1-W6·BK) → ET-X51:1 (ET1-W6·189 BN) → E-X54:1 (EET-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 272, 189.
+- **E-A2 4.1 · DETECTOR 1 EXTEN/RETRACCION · folio 58** — E-X54:9 (hilo 271 RD) → ET-X51:9 (EET-W1·9) → ET-B6 3-1 (ET1-W5·BK) → ET-X51:1 (ET1-W5·189 BN) → E-X54:1 (EET-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 271, 189.
+- **E-A2 4.4 · BLOQUEO PBB MAQUINA A/A · folio 58** — E-X61:11 (hilo 23 RD) → CBTH-X61:11 (ECBTH-W·11) → CBTH:BLOQUEO-A/A 11-10 → CBTH-X61:10 (ECBTH-W·10) → E-X61:10 (hilo 189 RD) → E-X55:1 (hilo 189 RD) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 23, 189.
+- **E-A2 5.1 · BLOQUEO PBB CARRO A/A · folio 59** — E-X61:12 (hilo 22 RD) → E-S100 11-12 (E-WCARRO·22 BN) → E-X61:8 (E-WCARRO·258 BK). Hilos: 22.
+- **E-A2 5.4 · BLOQUEO PBB 90% CONECTOR · folio 59** — E-X61:15 (hilo 18 RD) → CBTH-X61:15 (ECBTH-W·15) → CBTH:BLOQUEO-90% 15-10 → CBTH-X61:10 (ECBTH-W·10) → E-X61:10 (hilo 189 RD) → E-X55:1 (hilo 189 RD) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 18, 189.
+- **E-A2 6.1 · BLOQUEO PBB CONVER. SERVICIO · folio 59** — E-X61:14 (hilo 20 RD) → CBTH-X61:14 (ECBTH-W·14) → CBTH:BLOQUEO-CONVERTIDOR 14-10 → CBTH-X61:10 (ECBTH-W·10) → E-X61:10 (hilo 189 RD) → E-X55:1 (hilo 189 RD) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 20, 189.
+- **E-A2 6.4 · FC CAPOTA IZQUIERDA · folio 59** — E-X57:20 (hilo 273 RD) → C-X51:20 (EC-W1·20) → C-S15 12-11 (C-W15·BK) · F.C. CAPOTA IZQUIERDA → C-X51:1 (C-W15·BU, hilo 189) → E-X57:1 (EC-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 273, 189.
+- **E-A2 7.1 · FC CAPOTA DERECHA · folio 59** — E-X57:21 (hilo 274 RD) → C-X51:21 (EC-W1·21) → C-S16 12-11 (C-W16·BK) → C-X51:1 (C-W16·BU) → E-X57:1 (EC-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 274, 189.
+- **E-A2 7.4 · PULSADOR ILUMINACION SS · folio 59** — E-X68:7 (hilo 610 RD) → SS-S1 N-L1 → E-X51:1 (hilo 189 RD) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 610, 189.
+- **E-A2 8.1 · VARIADOR U1 FRENO PERDIDO · folio 59** — E-U1 R2A (hilo 733 RD). Hilos: 733.
+- **E-A2 8.4 · PULSADOR ILUMINACION · folio 59** — E-X51:17 (hilo 269 RD) → IT-X51:17 (EIT-W1·17) → IT-S1 N-L1 (IT-W10·BN) → IT-X51:1 (IT-W10·BU) → E-X51:1 (EIT-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 269, 189.
+- **E-A3 1.1 · BLOQUEO PBB SETA AO · folio 60** — E-X61:16 (hilo 19 RD) → CBTH-X61:16 (ECBTH-W·16) → CBTH:SETA-AO 16-10 → CBTH-X61:10 (ECBTH-W·10) → E-X61:10 (hilo 189 RD) → E-X55:1 (hilo 189 RD) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 19, 189.
+- **E-A3 1.4 · SETAS TRASLACION · folio 60** — E-X55:11 (hilo 278 RD) → H-X51:11 (EH-W1·11) → [rama 1] H-S3 → [rama 2] H-S4 → H-X51:28 (H-W3·BU) → H-X51:1 → E-X55:1 (EH-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 278, 189.
+- **E-A3 2.1 · BYPASS AO (DESBLOQUEO PBB AO) · folio 60** — E-X61:13 (hilo 21 RD) → CBTH-X61:13 (ECBTH-W·13) → CBTH:DESBLOQUEO-AO 13-10 → CBTH-X61:10 (ECBTH-W·10) → E-X61:10 (hilo 189 RD) → E-X55:1 (hilo 189 RD) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 21, 189.
+- **E-A3 2.4 · VARIADOR U2 FRENO PERDIDO · folio 60** — E-U2 R2A (hilo 734 RD). Hilos: 734.
+- **E-A3 3.1 · ESTADO E-K1 · folio 60** — E-K1 22-21 (hilo 737 RD) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 737, 189.
+- **E-A3 3.4 · ESTADO E-K24 · folio 60** — E-K24 R2-R1 (hilo 739 RD) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 739, 189.
+- **E-A3 4.1 · ESTADO E-K3 · folio 60** — E-K3 22-21 (hilo 738 RD) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 738, 189.
+- **E-A3 4.4 · ESTADO PROTECCIONES 24VDC · folio 60** — E-Q30.0(PS):Alarm (hilo 612 RD). Hilos: 612.
+- **E-A3 5.1 · FRENO ELEC. MOTOR IZDO · folio 61** — E-X55:7 (hilo 276 RD) → H-X51:7 (EH-W1·7) → T-S5 BU-BK (H-W19·3) · FRENO ELEC. BU → H-X51:1 (H-W19·189 4, hilo 189) → E-X55:1 (EH-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 276, 189.
+- **E-A3 5.4 · FRENO ELEC. MOTOR DCHO · folio 61** — E-X55:9 (hilo 279 RD) → H-X51:9 (EH-W1·9) → T-S7 BU-BK (H-W20·3) → H-X51:26 (H-W20·4 189) → H-X51:1 → E-X55:1 (EH-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 279, 189.
+- **E-A3 6.1 · FRENO MANUAL MOTOR IZDO · folio 61** — E-X55:8 (hilo 277 RD) → H-X51:8 (EH-W1·8) → T-S6 GR-BK (H-W19·5) → H-X51:26 (H-W19·6 189) → H-X51:1 → E-X55:1 (EH-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 277, 189.
+- **E-A3 6.4 · FRENO MANUAL MOTOR DCHO · folio 61** — E-X55:10 (hilo 280 RD) → H-X51:10 (EH-W1·10) → T-S8 GR-BK (H-W20·5) → H-X51:26 (H-W20·6 189) → H-X51:1 → E-X55:1 (EH-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 280, 189.
+- **E-A3 7.1 · LIMITE GIRO TRASLACION IZDA · folio 61** — E-X55:18 (hilo 281 RD) → H-X51:18 (EH-W1·18) → H-B3 2-1 (H-W16·BK) → H-X51:26 (H-W16·BN 189) → H-X51:1 → E-X55:1 (EH-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 281, 189.
+- **E-A3 7.4 · CONTAJE TRASLACION IZDA · folio 61** — E-X55:16 (hilo 283 RD) → H-X51:16 (EH-W1·16) → H-B1 2-1 (H-W14·BK) → H-X51:26 (H-W14·BN 189) → H-X51:1 → E-X55:1 (EH-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 283, 189.
+- **E-A3 8.1 · LIMITE GIRO TRASLACION DCHA · folio 61** — E-X55:19 (hilo 282 RD) → H-X51:19 (EH-W1·19) → H-B4 2-1 (H-W17·BK) → H-X51:26 (H-W17·BN 189) → H-X51:1 → E-X55:1 (EH-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 282, 189.
+- **E-A3 8.4 · CONTAJE TRASLACION DCHA · folio 61** — E-X55:17 (hilo 284 RD) → H-X51:17 (EH-W1·17) → H-B2 2-1 (H-W15·BK) → H-X51:26 (H-W15·BN 189) → H-X51:1 → E-X55:1 (EH-W1·1) → E-X68:1 (hilo 189 RD) → común 189 RD. Hilos: 284, 189.
+- **E-A4 1.1 · MEDIDOR ALTURA (analógica) · folio 62** — E-X62:3 (hilo 341 RD) → P-X62:3 (EP-W8·BK) → C-B14 BK (P-W20·BK). Hilos: 341.
+- **E-A4 1.2 · MEDIDA EXTENSION (analógica) · folio 62** — E-X62:4 (hilo 312 RD) → ET-B9 BK (E-W13·BK). Hilos: 312.
+- **E-A4 1.3 · MEDIDOR CABINA (analógica) · folio 62** — E-R10:7 (hilo 315 RD) → E-R10 1-2-3 (E-W9·BK-BN-GY). Hilos: 315.
+- **E-A4 1.4 · POTENCIOMETRO GIRO ROTONDA (analógica) · folio 62** — E-X62:5 (hilo 316 RD) → IT-X62:1 (EIT-W4·1) → R-R1 x2 (IT-W16·BK). Hilos: 316.
+- **E-A5 1.1 · ALIMENTACION MODULO SEGURIDADES (US 1.1 · UM 1.2 · US 2.1) · folio 63** — E-X68:6 (hilo 613 RD) → común 613 RD. Hilos: 613.
+- **E-A6 1.1 · VARIADORES FRECUENCIA · folio 64** — E-K1 A1-A2 (hilo 303 RD) · 24VDC A2 → E-A6 (hilo 614 WH) [GND]. Hilos: 303, 614.
+- **E-A6 1.3 · n. c. · folio 64** — E-K1 A2-A1 (hilo 614 WH) · 24VDC A2 → E-A6 (hilo 303 RD). Hilos: 614, 303.
+- **E-A6 2.1 · FRENOS TRASLACION · folio 64** — E-K24 A1-A2 (hilo 293 RD) · 24VDC A2. Hilos: 293.
+- **E-A6 2.3 · n. c. · folio 64** — E-K24 A2-A1 (hilo 615 WH) · 24VDC A2 → E-K24 (hilo 293 RD) · 24VDC A2. Hilos: 615, 293.
+- **E-A6 3.1 · CONTACTOR SEGURIDAD 1 · folio 64** — E-K0 A1-A2 (hilo 616 RD) · A2. Hilos: 616.
+- **E-A6 3.3 · n. c. · folio 64** — E-K0 A2-A1 (hilo 617 WH) · A2 → E-K0 (hilo 616 RD) · A2. Hilos: 617, 616.
+- **E-A6 4.1 · CONTACTOR SEGURIDAD 2 · folio 64** — E-K0.1 A1-A2 (hilo 618 RD) · 24VDC A2. Hilos: 618.
+- **E-A6 4.3 · n. c. · folio 64** — E-K0.1 A2-A1 (hilo 619 WH) · 24VDC A2 → E-K0.1 (hilo 618 RD) · 24VDC A2. Hilos: 619, 618.
+- **E-A6 7.1 · SIRENA SEGURIDAD CABINA · folio 65** — E-X70:22 (hilo 664 RD) → C-H41 X1:3-X1:5 (EC-W20·664 1) → E-X70:23 (EC-W20·665 2). Hilos: 664.
+- **E-A6 7.3 · n. c. · folio 65** — E-X70:23 (hilo 665 WH) → C-H41 (EC-W20·665 2) · SIRENA SEGURIDAD CABINA. Hilos: 665.
+- **E-A6 8.1 · BOMBA HIDRAULICA · folio 65** — E-K3 A1-A2 (hilo 603 RD) · 24VDC A2 → E-A6 (hilo 732 WH) [GND]. Hilos: 603, 732.
+- **E-A6 8.3 · n. c. · folio 65** — E-K3 A2-A1 (hilo 732 WH) · 24VDC A2 → E-A6 (hilo 603 RD). Hilos: 732, 603.
+- **E-A7 1.1 · BAJADA RAPIDA · folio 66** — E-X55:6 (hilo 275 RD) → H-X51:6 (EH-W1·6) → H-Y3 x1-x2 (H-W8·BK) → H-X52:11 (H-W8·BU) → E-X56:11 (EH-W2·11). Hilos: 275.
+- **E-A7 1.3 · n.c.  V · folio 66** — E-X56:11 (hilo 8 WH). Hilos: 8.
+- **E-A7 2.1 · BAJADA RAPIDA IZQUIERDA/DERECHA · folio 66** — E-X55:15 (hilo 33 RD) → H-X51:15 (EH-W1·15) → H-Y4 x1-x2 (H-W6·BK) → H-X51:32 (H-W6·BU) → H-Y5 x1-x2 (H-W7·BK) → H-X52:11 (H-W7·BU) → E-X56:11 (EH-W2·11). Hilos: 33.
+- **E-A7 3.1 · SETA VDGS · folio 66** — E-K90 0-1 (hilo 36 RD) · OMR.G7S-3A3B-E_DC24 → E-K90 0 (hilo 41 WH) · OMR.G7S-3A3B-E_DC24. Hilos: 36, 41.
+- **E-A7 3.3 · n.c.  V · folio 66** — E-K90 1-0 (hilo 41 WH) · OMR.G7S-3A3B-E_DC24 → E-K90 (hilo 36 RD) · OMR.G7S-3A3B-E_DC24. Hilos: 41, 36.
+- **E-A7 4.1 · RETORNO AUTONOMO · folio 66** — E-K26 A1-A2 (hilo 735 RD). Hilos: 735.
+- **E-A8 1.1 · SENSOR PORTON ENROLLABLE · folio 68** — E-X68.1:2 (hilo 377 RD) → P-X92.1:2 (EP-W4·2) → C-S9 4-1 (P-W21·BK) → P-X92.1:1 (P-W21·BN) → E-X68.1:1 (EP-W4·1) → E-X68:6 (hilo 613 RD) → común 613 RD. Hilos: 377, 613.
+- **E-A8 1.3 ·  · folio 68** — E-X68.1:3 (hilo 620 WH) → P-X92.2:3 (EP-W4·3) → C-S9 3 (P-W21·BU) · SENSOR PORTON ABAJO. Hilos: 620.
+- **E-A8 2.1 · BORDE RUEDAS · folio 68** — E-U5 14-13 (hilo 260 RD). Hilos: 260.
+- **E-A8 2.2 · RUEDAS · folio 68** — E-U5 14 (hilo 622 RD) · GELBAU (3W) +24VDC RESET. Hilos: 622.
+- **E-A8 3.1 · BYPASS SEGURIDADES · folio 68** — E-X59:14 (hilo 360 RD) → P-X51:14 (EP-W1·14) → P-X53:11 (hilo 360 RD) → CP-S33 13-14 (hilo 212 RD) · BYPASS → P-X53:12 (hilo 241 RD) → P-X51:15 (hilo 623 RD) → E-X59:15 (EP-W1·15). Hilos: 360, 212, 241, 623.
+- **E-A8 3.2 · SEGURIDADES · folio 68** — E-X59:15 (hilo 623 RD) → P-X51:15 (EP-W1·15) → P-X53:12 (hilo 623 RD) → CP-S33 14-13 (hilo 241 RD) · BYPASS → P-X53:11 (hilo 212 RD) → P-X51:14 (hilo 360 RD) → E-X59:14 (EP-W1·14). Hilos: 623, 241, 212, 360.
+- **E-A8 4.1 · SETAS EMERGENCIA · folio 68** — E-X55:14 (hilo 624 RD) → H-X51:14 (EH-W1·14) → H-S3 22-21 (H-W3·BK) → H-X51:29 (H-W3·246 GY) → H-S4 22-21 (H-W4·BK) → H-X51:20 (H-W4·356 GY) → E-X55:20 (EH-W1·20) → E-X59:12 (hilo 356 RD) → P-X51:12 (EP-W1·12) → P-X53:7 (hilo 356 RD) → CP-S5 22-21 (hilo 356 RD) → P-X53:8 (hilo 258 RD) → P-X51:13 (hilo 258 RD) → E-X59:13 (EP-W1·13) → E-X61:8 (hilo 258 RD) → CBTH-X61:8 (ECBTH-W·8) → CBTH:SETA-AO 8-9 → CBTH-X61:9 (ECBTH-W·9) → E-X61:9 (hilo 181 RD). Hilos: 624, 356, 258, 181.
+- **E-A8 4.2 · EMERGENCIA · folio 68** — E-X61:9 (hilo 181 RD) → CBTH-X61:9 (ECBTH-W·181 9). Hilos: 181.
+- **E-A8 5.1 · F.C. TRASLACION · folio 68** — E-X55:12 (hilo 625 RD) → H-X51:12 (EH-W1·12) → H-S1 11-12 (H-W11·BK) · F.C. TRASLACION → H-X51:13 (H-W11·285 GY) → E-X55:13 (EH-W1·13) → E-A8 5.2 (hilo 285 RD) [UT1]. Hilos: 625, 285.
+- **E-A8 5.2 · TRASLACION · folio 68** — E-X55:13 (hilo 285 RD) → H-X51:13 (EH-W1·13) → H-S1 12-11 (H-W11·285 GY) · F.C. TRASLACION → H-X51:12 (H-W11·BK) → E-X55:12 (EH-W1·12) → E-A8 5.1 (hilo 625 RD). Hilos: 285, 625.
+- **E-A8 6.1 · F.C. EXTENSION · folio 68** — E-X54:8 (hilo 626 RD) → ET-X51:8 (EET-W1·8) → ET-S1 11-12 (ET1-W1·BK) · F.C. 12 F.C. TRASLACION → ET-X51:7 (ET1-W1·270 GY) → E-X54:7 (EET-W1·7) → E-A8 6.2 (hilo 270 RD) [UT2]. Hilos: 626, 270.
+- **E-A8 6.2 · EXTENSION · folio 68** — E-X54:7 (hilo 270 RD) → ET-X51:7 (EET-W1·7) → ET-S1 12-11 (ET1-W1·270 GY) · F.C. 12 F.C. TRASLACION → ET-X51:8 (ET1-W1·BK) → E-X54:8 (EET-W1·8) → E-A8 6.1 (hilo 626 RD). Hilos: 270, 626.
+- **E-A8 7.1 · F.C. ROTONDA · folio 68** — E-X51:8 (hilo 627 RD) → IT-X51:8 (EIT-W1·8) → CO3-X51:3 (ITCO3-W1·3) → CO-S1 11-12 (CO3-W1·627 GY) · F.C. 12 → CO3-X51:2 (CO3-W1·BK) → IT-X51:16 (ITCO3-W1·2) → E-X51:16 (EIT-W1·16) → E-A8 7.2 (hilo 225 RD) [UT1]. Hilos: 627, 225.
+- **E-A8 7.2 · ROTONDA · folio 68** — E-X51:16 (hilo 225 RD) → IT-X51:16 (EIT-W1·16) → CO3-X51:2 (ITCO3-W1·2) → CO-S1 12-11 (CO3-W1·BK) · F.C. 12 → CO3-X51:3 (CO3-W1·627 GY) → IT-X51:8 (ITCO3-W1·3) → E-X51:8 (EIT-W1·8) → E-A8 7.1 (hilo 627 RD). Hilos: 225, 627.
+- **E-A8 8.1 · F.C. INCLINACION · folio 68** — E-X51:12 (hilo 266 RD) → IT-X51:12 (EIT-W1·12) → IT-S3 11-12 (IT-W7·BK) · F.C. INCLINACION INFERIOR → IT-X51:18 (IT-W7·242 GY) → IT-S2 12-11 (IT-W8·BK) · F.C. F.C. INCLINACION SUPERIOR → IT-X51:13 (IT-W8·267 GY) → E-X51:13 (EIT-W1·13) → E-A8 8.2 (hilo 267 RD) [UT2]. Hilos: 266, 267.
+- **E-A8 8.2 · INCLINACION · folio 68** — E-X51:13 (hilo 267 RD) → IT-X51:13 (EIT-W1·13) → IT-S2 11-12 (IT-W8·267 GY) · F.C. F.C. INCLINACION SUPERIOR → IT-X51:18 (IT-W8·BK) → IT-S3 12-11 (IT-W7·242 GY) · F.C. INCLINACION INFERIOR → IT-X51:12 (IT-W7·BK) → E-X51:12 (EIT-W1·12) → E-A8 8.1 (hilo 266 RD). Hilos: 267, 266.
+- **E-A9 1.1 · PULSADOR LUMINOSO OK RETIRADA PBB · folio 69** — E-X68.1:8 (hilo 680 RD) → P-X92.2:8 (EP-W4·8) → P-X92.3:3 (hilo 332 RD) → H-S11 14-13 (PH-W1·3) → P-X92.3:4 (PH-W1·4) → P-X92.2:9 (hilo 2000 RD) → E-X68.1:9 (EP-W4·9). Hilos: 680, 332, 2000.
+- **E-A9 1.2 ·  · folio 69** — . Hilos: —.
+- **E-A9 2.1 · ANTIATRAPAMIENTO TUNEL MEDIO IZQUIERDO · folio 69** — -CLEMA:745 (hilo 745 RD) → MT-S3''(INF) 12-11 → MT-S3''(SUP) 12-11 → -CLEMA:613 (hilo 613 RD) → E-X68:6 (hilo 613 RD) → común 613 RD. Hilos: 745, 613.
+- **E-A9 2.2 ·  · folio 69** — . Hilos: —.
+- **E-A9 3.1 · AUTORIZACION ROTONDA · folio 69** — E-X70:12 (hilo 682 RD) → IT-X50:12 (EIT-W10·VT) → R-S2 14-13 (ITR-W5·GY) · 14 → IT-X50:13 (ITR-W5·BK) → E-X70:13 (EIT-W10·GYPK) → E-A9 (hilo 683 RD) [UT1]. Hilos: 682, 683.
+- **E-A9 3.2 ·  · folio 69** — E-X70:13 (hilo 683 RD) → IT-X50:13 (EIT-W10·GYPK) → R-S2 13-14 (ITR-W5·BK) · 14 → IT-X50:12 (ITR-W5·GY) → E-X70:12 (EIT-W10·VT) → E-A9 (hilo 682 RD) [IN03S]. Hilos: 683, 682.
+- **E-A9 4.1 · SIRENA SEGURIDAD CABINA (vigilancia) · folio 69** — E-X70:25 (hilo 666 RD) → C-H41 X3:7-X3:5 (EC-W20·666 6) → E-X70:24 (EC-W20·667 5). Hilos: 666.
+- **E-A9 4.2 · SEGURIDAD · folio 69** — E-X70:24 (hilo 667 RD) → C-H41 (EC-W20·667 5) · SIRENA SEGURIDAD CABINA. Hilos: 667.
+- **E-A9 5.1 · ANTIATRAPAMIENTO TUNEL INTERIOR IZQUIERDO · folio 69** — -CLEMA:743 (hilo 743 RD) → IT-S3''(INF) 12-11 → IT-S3''(SUP) 12-11 → -CLEMA:613 (hilo 613 RD) → E-X68:6 (hilo 613 RD) → común 613 RD. Hilos: 743, 613.
+- **E-A9 5.2 ·  · folio 69** — . Hilos: —.
+- **E-A9 6.1 · ANTIATRAPAMIENTO TUNEL INTERIOR DERECHO · folio 69** — -CLEMA:744 (hilo 744 RD) → IT-S3'(INF) 12-11 → IT-S3'(SUP) 12-11 → -CLEMA:613 (hilo 613 RD) → E-X68:6 (hilo 613 RD) → común 613 RD. Hilos: 744, 613.
+- **E-A9 8.1 · ANTIATRAPAMIENTO TUNEL MEDIO DERECHO · folio 69** — -CLEMA:746 (hilo 746 RD) → MT-S3'(INF) 12-11 → MT-S3'(SUP) 12-11 → -CLEMA:613 (hilo 613 RD) → E-X68:6 (hilo 613 RD) → común 613 RD. Hilos: 746, 613.
+- **P-A1 1.1 · SEÑAL ALARMA · folio 73** — P-X53:10 (hilo 392 RD) → CP-H2 +-- (hilo 392 RD) → P-X53:2 (hilo 389 WH) → P-X52:15 (hilo 389 WH) → común 205 WH. Hilos: 392, 389, 205.
+- **P-A1 1.4 · BUZZER · folio 73** — P-H9 +-- (hilo 395 RD) → común 205 WH. Hilos: 395, 205.
+- **P-A1 2.1 · SEÑAL ESTADO · folio 73** — P-X53:3 (hilo 393 RD) → CP-H1 +-- (hilo 393 RD) → P-X53:2 (hilo 389 WH) → P-X52:15 (hilo 389 WH) → común 205 WH. Hilos: 393, 389, 205.
+- **P-A1 2.4 · BRAZO ADELANTE PE · folio 73** — P-K51/2 (hilo 396 RD) · 24V → común 389 WH. Hilos: 396, 389.
+- **P-A1 3.1 · BRAZO ATRAS · folio 74** — P-K51/2 (hilo 397 RD) → común 389 WH. Hilos: 397, 389.
+- **P-A1 3.4 · CABINA DERECHA PE · folio 74** — P-K61/2 (hilo 399 RD) · A2(K2) 24V → común 389 WH. Hilos: 399, 389.
+- **P-A1 4.1 · CABINA IZQUIERDA PE · folio 74** — P-K61/2 (hilo 398 RD) · A2(K2) 24V → común 389 WH. Hilos: 398, 389.
+- **P-A1 4.4 · SIRENA AUTONIVELACION · folio 74** — C-H4 +-- (P-W3·BN) → común 205 WH. Hilos: 205.
+- **P-A1 5.1 · SUELO SUBIR · folio 75** — P-K71/2 (hilo 400 RD) · 24V → común 389 WH. Hilos: 400, 389.
+- **P-A1 6.1 · SUELO BAJAR PE · folio 75** — P-K71/2 (hilo 401 RD) · 24V → común 389 WH. Hilos: 401, 389.
+- **P-A1 7.1 · FOCO AZAFATA ON · folio 76** — P-K20 A1-A2 (hilo 648 RD) · A2 → común 205 WH. Hilos: 648, 205.
+- **P-A1 7.4 · FOCO AZAFATA VERDE PE · folio 76** — P-K22 A1-A2 (hilo 650 RD) · A2 A2 → común 205 WH. Hilos: 650, 205.
+- **P-A1 8.1 · FOCO AZAFATA ROJO PE · folio 76** — P-K21 A1-A2 (hilo 649 RD) · A2 A2 → común 205 WH. Hilos: 649, 205.
+- **P-A1 8.4 · FOCO AZAFATA AZUL PE · folio 76** — P-K23 A1-A2 (hilo 651 RD) · A2 A2 → común 205 WH. Hilos: 651, 205.
+- **P-A2 1.1 · SEÑAL "Abandono operador" · folio 77** — P-K80 A1-A2 (hilo 710 RD) · PLC-RSC- 24DC/21AU A2 → común 205 WH. Hilos: 710, 205.
+- **P-A2 1.4 · SEÑAL "Presencia conexion" PE · folio 77** — P-K82 A1-A2 (hilo 712 RD) · A2 PLC-RSC- 24DC/21AU A2 → común 205 WH. Hilos: 712, 205.
+- **P-A2 2.1 · SEÑAL "Presencia desconexion" PE · folio 77** — P-K81 A1-A2 (hilo 711 RD) · A2 PLC-RSC- 24DC/21AU A2 → común 205 WH. Hilos: 711, 205.
+- **P-A2 2.4 · SEÑAL PULSADOR LUMINOSO "OK Handling" PE · folio 77** — P-K83 A1-A2 (hilo 725 RD) · A2 PLC-RSC- 24DC/21-21AU A2 → común 205 WH. Hilos: 725, 205.
+- **P-A2 3.1 · SEÑAL "OK Retirada PBB" · folio 78** — P-K84 A1-A2 (hilo 721 RD) · PLC-RSC- 24DC/21-21AU A2 → común 205 WH. Hilos: 721, 205.
+- **P-A2 3.4 · LUZ AZUL BAJO CABINA FIJA PE · folio 78** — P-K68 A1-A2 (hilo 723 RD) · A2 RIF-2-RPT-LDP-24DC/4X21 A2 → común 205 WH. Hilos: 723, 205.
+- **P-A2 4.1 · ZAPATA ACTIVADA PE · folio 78** — P-K85 A1-A2 (hilo 722 RD) · A2 PLC-RSC- 24DC/21AU A2 → común 205 WH. Hilos: 722, 205.
+- **P-A2 4.4 · LUZ AZUL BAJO CABINA INTERMITENTE PE · folio 78** — P-K69 A1-A2 (hilo 724 RD) · A2 RIF-2-RPT-LDP-24DC/4X21 A2 → común 205 WH. Hilos: 724, 205.
+- **P-A2 5.1 · SEÑAL LUMINOSA EN ROTONDA ROJA · folio 79** — P-X92.1:23 (hilo 715 RD) → E-X68.1:23 (EP-W4·23) → E-X70:15 (hilo 715 RD) → IT-X50:15 (EIT-W10·WHGN) → R-CON.M12:2 (ITR-W200·WH) → R-H1 2-3 (RR-W200·WH) → común 205 WH. Hilos: 715, 205.
+- **P-A2 6.1 · SEÑAL LUMINOSA EN ROTONDA VERDE · folio 79** — P-X92.1:25 (hilo 716 RD) → E-X68.1:25 (EP-W4·25) → E-X70:18 (hilo 716 RD) → IT-X50:18 (EIT-W10·YEBN) → R-CON.M12:5 (ITR-W200·GY) → R-H1 5-3 (RR-W200·GY) → común 205 WH. Hilos: 716, 205.
+- **P-A3 1.1 · SETA PUPITRE · folio 81** — P-X53:5 (hilo 340 RD) → CP-S5 14-13 (hilo 312 RD) → P-X53:1 (hilo 309 RD) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 340, 312, 309, 332.
+- **P-A3 1.4 · PBB ADELANTE · folio 81** — P-X54:5 (hilo 343 RD) → CP-S0 13-14 · HOMBRE MUERTO → común 336 RD. Hilos: 343, 336.
+- **P-A3 2.1 · HOMBRE MUERTO · folio 81** — P-X54:2 (hilo 342 RD) → CP-S0 94-93 → P-X54:1 (hilo 336 RD) → común 336 RD. Hilos: 342, 336.
+- **P-A3 2.4 · PBB ATRAS · folio 81** — P-X54:6 (hilo 344 RD) → CP-S0 23-24 · HOMBRE MUERTO → común 336 RD. Hilos: 344, 336.
+- **P-A3 3.1 · PBB IZQUIERDA · folio 81** — P-X54:3 (hilo 345 RD) → CP-S0 73-74 · HOMBRE MUERTO → común 336 RD. Hilos: 345, 336.
+- **P-A3 3.4 · JOYSTICK X1 · folio 81** — P-X54:7 (hilo 347 RD) → CP-S0 63-64 · HOMBRE MUERTO → común 336 RD. Hilos: 347, 336.
+- **P-A3 4.1 · PBB DERECHA · folio 81** — P-X54:4 (hilo 346 RD) → CP-S0 83-84 · HOMBRE MUERTO → común 336 RD. Hilos: 346, 336.
+- **P-A3 4.4 · JOYSTICK X2 · folio 81** — P-X54:8 (hilo 348 RD) → CP-S0 53-54 · HOMBRE MUERTO → común 336 RD. Hilos: 348, 336.
+- **P-A3 5.1 · JOYSTICK Y1 · folio 82** — P-X54:9 (hilo 349 RD) → CP-S0 33-34 · HOMBRE MUERTO → común 336 RD. Hilos: 349, 336.
+- **P-A3 5.4 · SUBIR SUELO · folio 82** — P-X50:5 (hilo 3234 RD) → CP-S14 14-13 → común 309 RD. Hilos: 3234, 309.
+- **P-A3 6.1 · JOYSTICK Y2 · folio 82** — P-X54:10 (hilo 350 RD) → CP-S0 43-44 · HOMBRE MUERTO → común 336 RD. Hilos: 350, 336.
+- **P-A3 6.4 · BAJAR SUELO · folio 82** — P-X50:6 (hilo 3235 RD) → CP-S15 14-13 → común 309 RD. Hilos: 3235, 309.
+- **P-A3 7.1 · PBB SUBIR · folio 82** — P-X57:4 (hilo 352 RD) → CP-S11 14-13 → común 309 RD. Hilos: 352, 309.
+- **P-A3 7.4 · CABINA IZQUIERDA · folio 82** — P-X57:6 (hilo 354 RD) → CP-S9 14-13 → común 309 RD. Hilos: 354, 309.
+- **P-A3 8.1 · PBB BAJAR · folio 82** — P-X57:5 (hilo 353 RD) → CP-S12 14-13 → común 309 RD. Hilos: 353, 309.
+- **P-A3 8.4 · CABINA DERECHA · folio 82** — P-X57:7 (hilo 355 RD) → CP-S10 14-13 → común 309 RD. Hilos: 355, 309.
+- **P-A4 1.4 · RETORNO AUTONOMO · folio 83** — P-X53:3 (hilo 362 RD) → CP-S27 14-13 (hilo 338 RD) → común 309 RD. Hilos: 362, 338, 309.
+- **P-A4 2.1 · PRIORIDAD DE RETORNO · folio 83** — P-X53:6 (hilo 361 RD) → CP-S21 14-13 (hilo 335 RD) → común 309 RD. Hilos: 361, 335, 309.
+- **P-A4 2.4 · ILUMINACION INTERIOR · folio 83** — P-X57:8 (hilo 3344 RD) → CP-S46 14-13 → común 309 RD. Hilos: 3344, 309.
+- **P-A4 3.1 · ILUMINACION EXTERIOR · folio 83** — P-X57:9 (hilo 3341 RD) → CP-S45 14-13 → común 309 RD. Hilos: 3341, 309.
+- **P-A4 3.4 · DESPLEGAR CAPOTA · folio 83** — P-X50:7 (hilo 3236 RD) → CP-S7 14-13 → común 309 RD. Hilos: 3236, 309.
+- **P-A4 4.1 · LUNETAS TERMICAS · folio 83** — P-X57:10 (hilo 3345 RD) → CP-S47 14-13 → común 309 RD. Hilos: 3345, 309.
+- **P-A4 4.4 · RECOGER CAPOTA · folio 83** — P-X50:8 (hilo 3237 RD) → CP-S8 14-13 → común 309 RD. Hilos: 3237, 309.
+- **P-A4 5.1 · SUBIR PORTON · folio 84** — P-X50:9 (hilo 3238 RD) → CP-S29 14-13 → común 309 RD. Hilos: 3238, 309.
+- **P-A4 5.4 · DISYUNTOR BRAZO · folio 84** — P-Q5 14-13 (hilo 363 RD) · 14 → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 363, 332.
+- **P-A4 6.1 · INVERSOR CABINA DCHA · folio 84** — P-K61/2 22(K2)-21(K2) (hilo 636 RD) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 636, 332.
+- **P-A4 6.4 · DISYUNTOR CABINA · folio 84** — P-Q6 14-13 (hilo 364 RD) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 364, 332.
+- **P-A4 7.1 · INVERSOR CABINA IZDA · folio 84** — P-K61/2 22(K1)-21(K1) (hilo 637 RD) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 637, 332.
+- **P-A4 7.4 · ESTADO P-Q30 · folio 84** — P-Q30.0:Alarm (hilo 638 RD). Hilos: 638.
+- **P-A4 8.1 · DISYUNTOR SUELO · folio 84** — P-Q7 14-13 (hilo 365 RD) · 14 → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 365, 332.
+- **P-A4 8.4 · BAJAR PORTON · folio 84** — P-X50:10 (hilo 3239 RD) → CP-S30 14-13 → común 309 RD. Hilos: 3239, 309.
+- **P-A5 1.1 · CONTACTO AVION DERECHA · folio 85** — P-X92:12 (hilo 320 RD) → C-B51 2-1 (P-W17·WH) → P-X92:8 (P-W17·BN) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 320, 332.
+- **P-A5 1.4 · SUELO SUBE DERECHA · folio 85** — C4-X64:3 (P-W24·375 BK) → C-B22 GN-RD (hilo 375 RD) → C4-X64:1 (P-W24·336 BN) → común 336 RD. Hilos: 375, 336.
+- **P-A5 2.1 · 400Hz CABLE EXTENSION · folio 85** — P-X92:18 (hilo 3383 RD) → P-X92:8 (hilo 336 RD). Hilos: 3383, 336.
+- **P-A5 2.4 · SUELO SUBE IZQUIERDA · folio 85** — C4-X64:4 (P-W24·376 BK) → C-B22 2 (hilo 376). Hilos: 376.
+- **P-A5 3.1 · SENSOR PROXIMIDAD · folio 85** — P-X92:13 (hilo 378 RD) → C-B6 4 (P-W19·BK). Hilos: 378.
+- **P-A5 3.4 · ESTADO E-K26 · folio 85** — P-X92.1:6 (hilo 742 RD) → E-X68.1:6 (EP-W4·6) → E-K26 52-51 (hilo 742 RD) → E-X68.1:7 (hilo 332 RD) → P-X92.1:7 (EP-W4·7) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 742, 332.
+- **P-A5 4.1 · ESTADO E-K0.1 CONTACTOR SEGURIDAD · folio 85** — P-X92.1:5 (hilo 741 RD) → E-X68.1:5 (EP-W4·5) → E-K0.1 22-21 (hilo 741 RD) → E-X68.1:7 (hilo 332 RD) → P-X92.1:7 (EP-W4·7) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 741, 332.
+- **P-A5 4.4 · CONTACTO AVION IZQUIERDA · folio 85** — P-X92:7 (hilo 740 RD) → C-B52 2-1 (P-W18·WH) → P-X92:8 (P-W18·BN) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 740, 332.
+- **P-A5 5.1 · BRAZO CONTACTO · folio 86** — C-CON10:2 (P-W10·2 379) → C-B7 4-1 (C-W40·BK) → C-CON10:1 (C-W40·BN 332) → P-X92:8 (P-W10·1) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 332.
+- **P-A5 5.4 · BRAZO ARRIBA SEÑAL 1 · folio 86** — C-CON10:3 (P-W10·3 381) → C-B9 4-1 (C-W42·BK) → C-CON10:1 (C-W42·BN 332) → P-X92:8 (P-W10·1) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 332.
+- **P-A5 6.1 · BRAZO ARRIBA SEÑAL 2 · folio 86** — C-CON10:4 (P-W10·4 380) → C-B8 4-1 (C-W41·BK) → C-CON10:1 (C-W41·BN 332) → P-X92:8 (P-W10·1) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 332.
+- **P-A5 6.4 · BRAZO ABAJO SEÑAL 2 · folio 86** — C-CON10:6 (P-W10·6 382) → C-B10 4-1 (C-W43·BK) → C-CON10:1 (C-W43·BN 332) → P-X92:8 (P-W10·1) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 332.
+- **P-A5 7.1 · BRAZO ABAJO SEÑAL 1 · folio 86** — C-CON10:5 (P-W10·5 383) → C-B11 4-1 (C-W44·BK) → C-CON10:1 (C-W44·BN 332) → P-X92:8 (P-W10·1) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 332.
+- **P-A5 7.4 · BRAZO NEUTRAL SEÑAL 2 · folio 86** — C-CON10:8 (P-W10·8 385) → C-B13 4-1 (C-W46·BK) → C-CON10:1 (C-W46·BN 332) → P-X92:8 (P-W10·1) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 332.
+- **P-A5 8.1 · BRAZO NEUTRAL SEÑAL 1 · folio 86** — C-CON10:7 (P-W10·7 384) → C-B12 4-1 (C-W45·BK) → C-CON10:1 (C-W45·BN 332) → P-X92:8 (P-W10·1) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 332.
+- **P-A6 1.1 · LIMITE CABINA IZDA · folio 87** — P-X92:5 (hilo 366 RD) → C-B2 BN-BU (P-W9·BK) → P-X92:4 (P-W9·BK) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 366, 332.
+- **P-A6 1.4 · FRENO TUNEL B · folio 87** — -CLEMA:2 (hilo 639 RD) → IT-S3(TUNEL) 12-11 (-WS3.2·2) → -CLEMA:1 (-WS3.2·1) → común 336 RD. Hilos: 639, 336.
+- **P-A6 2.1 · LIMITE CABINA DCHA · folio 87** — P-X92:6 (hilo 368 RD) → C-B1 BN-BU (P-W8·BK) → P-X92:4 (P-W8·BK) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 368, 332.
+- **P-A6 2.4 · FRENO CABINA IZDA · folio 87** — -CLEMA:2 (hilo 3381 RD) → IT-S3(CABIZ) 12-11 (-WS3·2) → -CLEMA:1 (-WS3·1) → común 336 RD. Hilos: 3381, 336.
+- **P-A6 3.1 · FRENO CABINA DCHA · folio 87** — -CLEMA:2 (hilo 3382 RD) → IT-S3(CABDE) 12-11 (-WS3.1·2) → -CLEMA:1 (-WS3.1·1) → común 336 RD. Hilos: 3382, 336.
+- **P-A6 3.4 · F.C. LIMITE SUELO IZDA · folio 87** — P-X92:11 (hilo 370 RD) → C-S2 22-21 (P-W13·BN) → P-X92:4 (P-W13·BU) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 370, 332.
+- **P-A6 4.1 · F.C. LIMITE SUELO DCHA · folio 87** — P-X92:10 (hilo 369 RD) → C-S1 22-21 (P-W12·BN) → P-X92:4 (P-W12·BU) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 369, 332.
+- **P-A6 4.4 · BYPASS AKS (solo stand 504/508) · folio 87** — P-X52:11 (hilo 743 RD) → E-X60:11 (EP-W2·11) → E-S7 14-13 (hilo 743 RD) → E-X68.1:4 (hilo 332 RD) → P-X92.1:4 (EP-W4·4) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 743, 332.
+- **P-A6 5.1 · PULSADOR "Abandono operador" · folio 88** — P-X59:8 (hilo 726 RD) → CP-S40 14-13 → P-X59:7 (hilo 332 RD) → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 726, 332.
+- **P-A6 5.4 · PULSADOR "Presencia conexión" · folio 88** — P-X59:10 (hilo 728 RD) → CP-S42 14-13 → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 728, 332.
+- **P-A6 6.1 · PULSADOR "Presencia desconexión" · folio 88** — P-X59:9 (hilo 727 RD) → CP-S41 14-13 → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 727, 332.
+- **P-A6 6.4 · PULSADOR LUMINOSO "OK Handling" · folio 88** — P-X59:11 (hilo 729 RD) → CP-S43 14-13 → P-X92:1 (hilo 332 RD) → común 332 RD. Hilos: 729, 332.
+- **P-A6 7.1 · LASER DETECTOR DE ALA · VELOCIDAD LENTA (Out low speed) · folio 88** — LASER-ALA DIG.OUT 3 → LASER-ALA OUT3-COM → LASER-ALA:POWER V+. Hilos: —.
+- **P-A6 8.1 · LASER DETECTOR DE ALA · PARO (Out stop) · folio 88** — LASER-ALA DIG.OUT 1 → LASER-ALA OUT1-COM → LASER-ALA:POWER V+. Hilos: —.
