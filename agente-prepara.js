@@ -35,8 +35,11 @@
    }
    const x=listaInc().find(z=>z.id==id)||i;if(!ok)x.agPrep="error";
    try{sv("pbb_inc",inc)}catch(_){}try{if(typeof render=="function")render()}catch(_){}
-   if(ok)avisaListo();
-   try{if(typeof aviso=="function")aviso(ok?`💬 Agente preparado · PBB ${x.pos||""}: pulsa «Seguir con el agente» para ver su primera respuesta`:"💬 El agente no se pudo preparar ahora; se preparará al pulsar «Seguir con el agente»")}catch(_){}
+   if(ok){window.__agListoOT=id;avisaListo();
+    /* con el chat del agente ya abierto, la conversación de la OT sale en ese momento */
+    const pn=document.getElementById("pbb-agent-panel");if(pn&&pn.classList.contains("open")&&typeof window.pbbAgenteOT=="function"){window.__agListoOT=null;
+     const l=document.getElementById("pbb-agent-launch");if(l)l.classList.remove("aglisto");window.pbbAgenteOT(id)}} /* v1216: al tocar ✦ AGENTE se abre directamente esta conversación */
+   try{if(typeof aviso=="function")aviso(ok?`💬 Agente preparado · PBB ${x.pos||""}: pulsa ✦ AGENTE para ver su primera respuesta`:"💬 El agente no se pudo preparar ahora; se preparará al pulsar «Seguir con el agente»")}catch(_){}
   })().finally(()=>{delete window.__agPrep[id]});
   window.__agPrep[id]=p;return p};
  /* engancha «Aceptar y analizar» */

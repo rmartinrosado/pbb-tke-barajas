@@ -62,7 +62,7 @@ const conIA=i=>{try{if(typeof window.motoresIA=="function"&&window.motoresIA(i))
 const buscando=()=>{try{if(String(bqOT||"").trim())return true}catch(e){}try{if(bqF)return true}catch(e){}return false};
 const pedidaOtra=()=>{try{for(const id of segAb){const i=inc.find(x=>x.id==id);if(i&&!activa(i))return true}}catch(e){}return false};
 function auto(){if(NOAUTO||vista()!="track"||fil()!=="todas"||KF||buscando()||pedidaOtra())return false;
- let L=[];try{L=inc}catch(e){}if(!L.some(i=>activa(i)&&conIA(i)))return false;
+ let L=[];try{L=inc}catch(e){}if(!L.some(activa))return false; /* v1216: basta con que haya una OT abierta activa (OT nueva, análisis en marcha, resolución IA, agente…) */
  KF="abierta";DESDE="ia";pon("abierta");return true}
 window.segSoloAbiertas=function(){NOAUTO=false;if(auto()){try{render()}catch(e){}marca()}};
 try{const og=go;go=function(v,f){if(v!=="track"||f)NOAUTO=false;return og.apply(this,arguments)};try{window.go=go}catch(_){}}catch(e){}

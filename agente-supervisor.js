@@ -45,6 +45,7 @@
   /* v1195: lo que se abre desde el chat (regletero del bornero, catálogo de componentes, zoom) va por ENCIMA del agente */
   html.pbbAgOpen #compCapa{z-index:10050!important}html.pbbAgOpen #borCapa{z-index:10060!important}
   html.pbbAgOpen #fab,html.pbbAgOpen #fabb,html.pbbAgOpen #fabm,html.pbbAgOpen #fabv,html.pbbAgOpen #navtab,html.pbbAgOpen #navdtab{visibility:hidden!important;pointer-events:none!important}
+  html.pbbAgOpen #iaCons{display:none!important}
   @media(max-height:500px){#pbb-agent-head{padding:7px 10px}#pbb-agent-form{padding:6px}#pbb-agent-input{min-height:42px;max-height:18vh}}
   `;
   function addStyle(){if(document.getElementById("pbb-agent-style"))return;const s=document.createElement("style");s.id="pbb-agent-style";s.textContent=css;document.head.appendChild(s)}
@@ -113,8 +114,23 @@
       const opening=!panel.classList.contains("open");
       panel.classList.toggle("open");
       input.blur();
-      if(opening){input.setAttribute("readonly","");syncViewport();log.scrollTop=log.scrollHeight;}
+      if(opening){input.setAttribute("readonly","");syncViewport();log.scrollTop=log.scrollHeight;
+        /* v1216: VISUALIZACIÓN INICIAL. Al abrir desde la lengüeta (tras el pitido del agente o sin chat en curso) se muestra
+           la conversación de la OT: la que acaba de preparar el agente en segundo plano o, si no, la de la OT abierta más
+           reciente que tenga chat. Ya no hace falta entrar por la caja de la IA de la ficha para verla. */
+        const lst=window.__agListoOT;if(lst||!threadId)abreInicial(lst);}
     };
+    const abreInicial=(lst)=>{try{window.__agListoOT=null;const L=(typeof inc!=="undefined"&&Array.isArray(inc))?inc:[];
+      const act=x=>x&&x.estado=="abierta"&&!x.espera;
+      const hil=x=>{if(x.agHilo)return x.agHilo;try{return localStorage.getItem("pbb_aghilo_"+x.id)}catch(_){return null}};
+      const prep=x=>!!(window.__agPrep&&window.__agPrep[x.id]);
+      let i=lst?L.find(x=>x.id==lst):null;
+      if(!i){const c=L.filter(x=>act(x)&&(hil(x)||prep(x)));
+        const k=x=>String(x.fecha||"").slice(0,10)+" "+String(x.hIni||"");c.sort((a,b)=>k(b).localeCompare(k(a)));i=c[0];}
+      if(!i||typeof window.pbbAgenteOT!=="function")return;
+      if(lst==null&&threadId&&hil(i)===threadId)return;
+      if(prep(i)){log.replaceChildren();add("💬 El agente está preparando la OT de la PBB "+(i.pos||"")+"… en cuanto responda aparece aquí la conversación.","assistant");}
+      window.pbbAgenteOT(i.id);}catch(e){console.warn("agente inicial",e)}};
     panel.querySelector("#pbb-agent-close").onclick=()=>{input.blur();panel.classList.remove("open");input.setAttribute("readonly","");};
     // En iOS el teclado solo se solicita tras una acción explícita sobre el campo.
     input.addEventListener("pointerdown",()=>{
