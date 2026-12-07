@@ -44,13 +44,21 @@ const parchaAlarma=()=>{try{if(typeof llegAudio!="undefined"&&llegAudio&&!llegAu
 let entrado=false;
 /* v1065: antes la app arrancaba en Técnico sin identificar → salía un instante «Identificación obligatoria» y la hoja de turno
    (pantalla de acceso antigua) hasta que esto pasaba a Administrador. Ahora, con el administrador, se entra directo. */
-try{if(typeof lockUI=="function"&&!lockUI.__dev){const oL=lockUI;lockUI=function(){try{if(!entrado&&!admin&&typeof user!="undefined"&&user&&esAdm()){entrado=true;admin=true;tecnico=false;try{view="dash"}catch(e){}}}catch(e){}return oL.apply(this,arguments)};lockUI.__dev=true}}catch(e){}
+/* v1215: además, mientras se lee el rol de la cuenta (red lenta) el rol aún vale «operador» y salía un instante la pantalla
+   «Identificación obligatoria» con la hoja de turnos (cajas Mañana/Tarde/Noche). Con la cuenta del administrador
+   (rmartinrosado@gmail.com) ya no se pinta: se espera al rol sin enseñar ninguna pantalla de acceso. */
+const esCtaAdm=()=>{try{return typeof user!="undefined"&&!!user&&String(user.email||"").toLowerCase()=="rmartinrosado@gmail.com"}catch(e){return false}};
+try{if(typeof lockUI=="function"&&!lockUI.__dev){const oL=lockUI;lockUI=function(){try{if(!entrado&&!admin&&typeof user!="undefined"&&user&&esAdm()){entrado=true;admin=true;tecnico=false;try{view="dash"}catch(e){}}}catch(e){}
+  try{if(!admin&&esCtaAdm()&&!esAdm()){const d=$i("lock");if(d)d.style.display="none";return}}catch(e){}
+  return oL.apply(this,arguments)};lockUI.__dev=true}}catch(e){}
 const arranca=()=>{parchaRPC();parchaAdmin();parchaAlarma();
  try{if(!entrado&&typeof user!="undefined"&&user&&esAdm()){entrado=true;if(!admin||view!="dash")aAdmin()}}catch(e){}};
 new MutationObserver(()=>{auto();parchaAlarma()}).observe(document.body,{childList:true,subtree:true});
 let n=0;const iv=setInterval(()=>{arranca();auto();if(++n>120&&entrado)clearInterval(iv)},250);
 addEventListener("pageshow",e=>{if(e.persisted){entrado=false;arranca()}});
 /* aviso: etiqueta DESARROLLO (v754: elemento propio; body::after lo anulaba otra regla de la app) */
+/* v1215: el candado de Face ID (#fidlk) nunca se ve en desarrollo, ni un instante */
+const stF=document.createElement("style");stF.textContent="#fidlk{display:none!important}";document.head.appendChild(stF);
 const st=document.createElement("style");st.textContent=`#devtag{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 4px);transform:translateX(-50%);z-index:2147483647;pointer-events:none;
  font:800 10px/1 ui-monospace,Menlo,monospace;letter-spacing:2px;color:#fff;background:#c62828;padding:3px 8px;border-radius:6px;box-shadow:0 2px 8px #0006}`;document.head.appendChild(st);
 const tag=()=>{if(!document.body)return;let d=$i("devtag");if(!d){d=document.createElement("div");d.id="devtag";d.textContent="DESARROLLO";document.body.appendChild(d)}else if(d!==document.body.lastElementChild&&d.nextElementSibling&&d.nextElementSibling.id!="devtag"){}};

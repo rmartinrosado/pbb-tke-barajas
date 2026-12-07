@@ -35,13 +35,15 @@ function candado(){if(document.getElementById("fidlk"))return;const o=document.c
   document.getElementById("fid_ok").onclick=ok;document.getElementById("fid_p").onkeydown=e=>{if(e.key=="Enter")ok()};setTimeout(()=>document.getElementById("fid_p").focus(),50)}}
 function abre(){const o=document.getElementById("fidlk");if(o)o.remove();try{sessionStorage.setItem("pbb_fidok","1")}catch(e){}if(AUTO_ADMIN){entraAdmin();setTimeout(()=>{if(!admin)entraAdmin()},1500)}}
 const mira=()=>{try{if(hecho)return;if(typeof user=="undefined"||!user||typeof rol=="undefined")return;if(document.getElementById("login"))return;
- hecho=true;let ya=false;try{ya=sessionStorage.getItem("pbb_fidok")=="1"}catch(e){}
+ hecho=true;
+ /* v1215: en DESARROLLO el candado de Face ID no se crea nunca (antes se pintaba un instante al abrir y lo quitaba modo-desarrollo.js) */
+ if(window.PBB_DEV){try{sessionStorage.setItem("pbb_fidok","1")}catch(e){}if(AUTO_ADMIN&&!admin)entraAdmin();return}let ya=false;try{ya=sessionStorage.getItem("pbb_fidok")=="1"}catch(e){}
  if(ya){if(AUTO_ADMIN&&!admin)entraAdmin();return}
  if(disp())candado();else if(AUTO_ADMIN)entraAdmin()}catch(e){}};
 const iv=setInterval(()=>{mira();if(hecho)clearInterval(iv)},300);
 /* al volver de segundo plano tras más de 5 min, se vuelve a pedir Face ID */
 let oculto=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){oculto=Date.now();return}
- if(oculto&&Date.now()-oculto>5*60*1000&&typeof user!="undefined"&&user&&disp()){try{sessionStorage.removeItem("pbb_fidok")}catch(e){}hecho=false;mira()}});
+ if(!window.PBB_DEV&&oculto&&Date.now()-oculto>5*60*1000&&typeof user!="undefined"&&user&&disp()){try{sessionStorage.removeItem("pbb_fidok")}catch(e){}hecho=false;mira()}});
 /* ---------- «Acceso Administrador» con Face ID ---------- */
 if(typeof adminBtn=="function"){const o=adminBtn;adminBtn=window.adminBtn=function(){if(admin||typeof rol=="undefined"||rol!="admin"||!disp()||!cred())return o.apply(this,arguments);
  faceID().then(ok=>{if(ok){entraAdmin();msg("Modo Administrador · Face ID")}else o.apply(this,arguments)},()=>o.apply(this,arguments))}}
