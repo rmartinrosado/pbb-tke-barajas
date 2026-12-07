@@ -293,7 +293,14 @@ window.pcMotoresHTML=motores;
 .pcmotb button>span:last-child{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}.pcmotb b{font-size:15px;font-weight:900}.pcmotb small{font-size:11px;font-weight:700;opacity:.75}
 .pcmi{width:30px;height:30px;border-radius:7px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(0,0,0,.08);flex:none}
 .pcmi svg{width:22px;height:22px;display:block}.pcmi img{width:24px;height:24px;display:block;object-fit:contain}
-.pcmotb .pcmg{border-color:#9b72cb!important}.pcmotb .pcmc{border-color:#d97757!important}.pcmotb .pcmc.on{background:#d97757!important;color:#fff!important}`;document.head.appendChild(st)})();
+.pcmotb .pcmg{border-color:#9b72cb!important}.pcmotb .pcmc{border-color:#d97757!important}.pcmotb .pcmc.on{background:#d97757!important;color:#fff!important}
+/* v1187: colores propios (antes heredaban el texto claro del modo noche sobre fondo blanco y no se veían) */
+html body .pcmotb button{background:#fff!important;border-width:2px!important;border-style:solid!important;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:12px}
+html body .pcmotb .pcmg,html body .pcmotb .pcmg b{color:#5b2fb3!important}html body .pcmotb .pcmg small{color:#7a5cc9!important;opacity:1!important}
+html body .pcmotb .pcmc,html body .pcmotb .pcmc b{color:#b4471f!important}html body .pcmotb .pcmc small{color:#c4683f!important;opacity:1!important}
+html body .pcmotb .pcmc.on,html body .pcmotb .pcmc.on b,html body .pcmotb .pcmc.on small{background:#d97757!important;color:#fff!important}
+html body .pcmotb .pcmi{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;background:#fff;border-radius:8px;box-shadow:0 0 0 1px #0002}
+html body .pcmotb .pcmi svg,html body .pcmotb .pcmi img{width:24px;height:24px;object-fit:contain}`;document.head.appendChild(st)})();
 /* v519: barra de progreso. Lectura: real (páginas leídas). IA: estimada por tiempo (no hay avance real), se acerca a 95 % y llega a 100 % al responder */
 const motorN=()=>ST.motor=="claude"?"Claude":"Gemini (gratis)";
 const pctIA=()=>{const t=(Date.now()-(ST.iaT0||Date.now()))/1000;return Math.min(95,Math.round(95*(1-Math.exp(-t/45))))};
