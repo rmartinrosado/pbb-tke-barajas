@@ -112,7 +112,13 @@ function puentes(){const P=G.PBB_PUENTES;if(!P)return [];const out=[];
  out.push({clave:"puente:NUNCA",tipo:"puente",titulo:"Entradas que NUNCA se puentean",prioridad:10,
   contenido:"NUNCA se puentean (aunque se pida sacar la PBB): "+(P.NUN||[]).map(n=>`${n[0]}: ${n[2]} (${n[3]})`).join(" · ")+". Tampoco las salidas E-A6 → E-K0 / E-K0.1.",identificadores:["E-A6","E-K0","E-K0.1","E-A8","E-A3","P-A3","E-A10"]});
  return out}
-G.pbbConocimientoRegistros=function(revs,val){return [].concat(reglas(),validadas(val),puentes(),senales(),borneros(),componentes(),alarmas(),revisiones(revs))};
+/* v1205: valoraciones de campo de la resolución IA (👍 útil → regla confirmada · 👎 no útil / ❓ otra → revisión pendiente) */
+function valoraciones(L){const out=[];(L||[]).forEach(x=>{if(!x||!x.voto)return;const res=String(x.resolucion||"").replace(/\s+/g," ").slice(0,1800);
+ const ok=x.voto=="util";const t=ok?"RESOLUCIÓN IA VALORADA ÚTIL EN CAMPO":x.voto=="no_util"?"RESOLUCIÓN IA VALORADA NO ÚTIL EN CAMPO: no repetirla tal cual":"RESOLUCIÓN IA A LA ESPERA DE OTRA RESOLUCIÓN (no resolvió)";
+ const c=`${t}. PBB ${x.pos||"?"} · ${x.tipo||""} · OT ${x.orden||x.ot_id}. SÍNTOMA: ${String(x.descripcion||"").slice(0,800)}.${x.comentario?` COMENTARIO DEL TÉCNICO: ${x.comentario}.`:""} RESOLUCIÓN IA DADA: ${res}`;
+ out.push({clave:"valoracion:"+x.ot_id,tipo:ok?"regla":"revision",titulo:`${ok?"👍 Útil":x.voto=="no_util"?"👎 No útil":"❓ Otra resolución"} · PBB ${x.pos||"?"} · OT ${x.orden||x.ot_id} · ${String(x.descripcion||"").slice(0,90)}`,
+  prioridad:ok?8:6,contenido:c,identificadores:ids(String(x.descripcion||"")+" "+(x.comentario||""))})});return out}
+G.pbbConocimientoRegistros=function(revs,val,vals){return [].concat(reglas(),validadas(val),valoraciones(vals),puentes(),senales(),borneros(),componentes(),alarmas(),revisiones(revs))};
 G.PBB_REGLAS_VERIFICADAS=REGLAS;
 /* ---- sincronización (solo navegador, solo admin) ---- */
 if(typeof document=="undefined")return;
@@ -121,7 +127,9 @@ function huella(R){let h=0;const s=JSON.stringify(R);for(let i=0;i<s.length;i+=7
 let corriendo=false;
 G.pbbConocimientoSync=async function(forzar,aviso){if(corriendo)return {ok:false,msg:"ya en curso"};corriendo=true;try{
  let val={};try{const q=await sb.from("examen_validado").select("id,por,nota,validado_en");if(!q.error&&Array.isArray(q.data))q.data.forEach(x=>val[x.id]=x);else val=JSON.parse(localStorage.getItem("pbb_exval")||"{}")}catch(e){}
- const R=G.pbbConocimientoRegistros(await revsJSON(),val);const hu=huella(R);
+ let vals=[];try{const q=await sb.from("ia_valoracion").select("ot_id,orden,pos,tipo,voto,comentario,descripcion,resolucion").limit(500);if(!q.error&&Array.isArray(q.data))vals=q.data}catch(e){}
+ try{const vis=new Set(vals.map(x=>String(x.ot_id)));(typeof inc!="undefined"&&Array.isArray(inc)?inc:[]).forEach(i=>{if(i&&i.iaVoto&&i.iaVoto.v&&!vis.has(String(i.id)))vals.push({ot_id:String(i.id),orden:i.orden,pos:i.pos,tipo:i.tipo,voto:i.iaVoto.v,comentario:i.iaVoto.c,descripcion:i.desc,resolucion:i.resClaude&&i.resClaude.txt})})}catch(e){}
+ const R=G.pbbConocimientoRegistros(await revsJSON(),val,vals);const hu=huella(R);
  if(!forzar&&localStorage.getItem("pbb_kb_huella")===hu)return {ok:true,msg:"sin cambios",n:R.length};
  const sid=Date.now().toString(36);const T=Math.ceil(R.length/150);
  for(let i=0;i<R.length;i+=150){aviso&&aviso(`Fuente verificada: lote ${i/150+1}/${T}…`);

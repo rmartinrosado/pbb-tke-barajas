@@ -229,6 +229,7 @@
   try{if(typeof card==="function"){const ow=card;card=function(i){const h=ow.apply(this,arguments);
     if(!i||!(typeof admin!=="undefined"&&admin||typeof tecnico!=="undefined"&&tecnico))return h;
     const b=`<button class="sec agSig" title="Seguir con el agente a partir de este diagnóstico" onclick="event.preventDefault();event.stopPropagation();pbbAgenteOT('${i.id}')">💬 Seguir con el agente</button>`;
+    const m='<span class="rcAgSlot"></span>';if(h.includes(m))return h.replace(m,b);
     const k=h.indexOf('<span class="rcBts">');return k>=0?h.slice(0,k)+b+h.slice(k):h;};}}catch(_){}
   async function boot(){
     try{
