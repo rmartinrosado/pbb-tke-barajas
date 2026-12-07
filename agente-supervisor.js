@@ -36,6 +36,8 @@
   #pbb-agent-head-actions>button:not(#pbb-agent-close){flex:1 1 0;min-width:0;min-height:36px;margin:0!important;padding:6px 4px!important;font-size:12px!important;font-weight:700;border-radius:9px!important;border:1px solid #ffffff99!important;background:#ffffff26!important;color:#fff!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #pbb-agent-head-actions>button[style*="display: none"],#pbb-agent-head-actions>button[style*="display:none"]{display:none!important}
   #pbb-agent-close{position:absolute;top:16px;right:8px;width:34px;height:34px;line-height:30px;padding:0!important}
+  /* v1195: lo que se abre desde el chat (regletero del bornero, catálogo de componentes, zoom) va por ENCIMA del agente */
+  html.pbbAgOpen #compCapa{z-index:10050!important}html.pbbAgOpen #borCapa{z-index:10060!important}
   html.pbbAgOpen #fab,html.pbbAgOpen #fabb,html.pbbAgOpen #fabm,html.pbbAgOpen #fabv,html.pbbAgOpen #navtab,html.pbbAgOpen #navdtab{visibility:hidden!important;pointer-events:none!important}
   @media(max-height:500px){#pbb-agent-head{padding:7px 10px}#pbb-agent-form{padding:6px}#pbb-agent-input{min-height:42px;max-height:18vh}}
   `;
