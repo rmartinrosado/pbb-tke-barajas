@@ -13,6 +13,10 @@
   #pbb-agent-new-case{border:1px solid #ffffff99;border-radius:9px;background:#ffffff20;color:#fff;padding:6px 9px;font-size:12px;font-weight:700;white-space:nowrap}
   @media(max-width:390px){#pbb-agent-head{padding:9px 7px;font-size:12px}#pbb-agent-head-actions{gap:3px}#pbb-agent-new-case{padding:6px;font-size:11px}#pbb-rag-open{padding:6px;font-size:11px}}
   #pbb-agent-log{padding:12px;overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;-webkit-overflow-scrolling:touch}
+  .pbb-agent-src{margin-top:10px;border-top:1px dashed #8884;padding-top:6px;white-space:normal}
+  .pbb-agent-src>summary{cursor:pointer;font-size:12px;font-weight:700;opacity:.75;list-style:none}
+  .pbb-agent-src>summary::-webkit-details-marker{display:none}.pbb-agent-src>summary::after{content:" ▸"}.pbb-agent-src[open]>summary::after{content:" ▾"}
+  .pbb-agent-srcb{white-space:pre-wrap;font-size:12px;opacity:.85;margin-top:6px;max-height:40vh;overflow:auto}
   .pbb-agent-msg{padding:10px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:92%;font-size:14px}
   .pbb-agent-user{align-self:flex-end;background:#e8dcf5;color:#21152c}.pbb-agent-ai{align-self:flex-start;background:var(--bg,#f3f3f3);border:1px solid var(--bd,#ddd)}
   #pbb-agent-form{display:flex;align-items:stretch;gap:8px;padding:10px;flex:none;border-top:1px solid var(--bd,#ddd);background:var(--card,#fff);padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
@@ -97,7 +101,20 @@
       if(input.hasAttribute("readonly")){input.removeAttribute("readonly");input.focus();}
     });
     input.addEventListener("focus",syncViewport);
-    const add=(text,who)=>{const d=document.createElement("div");d.className="pbb-agent-msg "+(who==="user"?"pbb-agent-user":"pbb-agent-ai");d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;};
+    /* v1186: la respuesta se pinta limpia y las fuentes (herramientas PWA, fuente verificada, documentos y páginas) van
+       plegadas al final en «📎 Fuentes», para que la conversación se lea mejor. */
+    const MARCA=/\n\s*\n(?=Herramientas PWA consultadas:|Fuente verificada PWA consultada:|Fuentes documentales recuperadas|\*?\*?Cotejo documental:)/;
+    const pinta=(d,text)=>{text=String(text||"");const k=text.search(MARCA);d.replaceChildren();
+      const main=(k<0?text:text.slice(0,k)).trimEnd();d.append(document.createTextNode(main));if(k<0)return;
+      const tail=text.slice(k).trim().replace(/\*\*(.*?)\*\*/g,"$1");
+      const nh=(tail.match(/^Herramientas PWA consultadas: (.*)$/m)||["",""])[1].split(" · ").filter(Boolean).length;
+      const np=(tail.match(/^\s+- PWA · /gm)||[]).length, nd=(tail.match(/^DOCUMENTO: /gm)||[]).length;
+      const det=document.createElement("details");det.className="pbb-agent-src";
+      const sm=document.createElement("summary");const pl=(n,a,b)=>n+" "+(n===1?a:b);
+      sm.textContent="📎 Fuentes"+[nh?pl(nh,"consulta PWA","consultas PWA"):"",np?pl(np,"registro PWA","registros PWA"):"",nd?pl(nd,"documento","documentos"):""].filter(Boolean).map(x=>" · "+x).join("");
+      const pre=document.createElement("div");pre.className="pbb-agent-srcb";pre.textContent=tail;det.append(sm,pre);d.append(det);};
+    const add=(text,who)=>{const d=document.createElement("div");d.className="pbb-agent-msg "+(who==="user"?"pbb-agent-user":"pbb-agent-ai");if(who==="user")d.textContent=text;else pinta(d,text);log.appendChild(d);log.scrollTop=log.scrollHeight;return d;};
+    window.__pbbAgenteAdd=add;
     async function readableError(err){
       const ctx=err?.context;
       if(ctx&&typeof ctx.clone==="function"){
@@ -128,7 +145,7 @@
         const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:caseCtx||undefined}});
         if(error)throw error;
         if(data?.error)throw new Error(data.detail||data.error);
-        threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}wait.textContent=(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• ");
+        threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));
       }catch(err){wait.textContent="Error del agente: "+await readableError(err);}
       finally{send.disabled=false;send.textContent="Enviar";syncViewport();log.scrollTop=log.scrollHeight;}
     });
