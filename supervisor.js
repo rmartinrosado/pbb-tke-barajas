@@ -1,4 +1,4 @@
-/* v1177 · SUPERVISOR PBB (en segundo plano, sin IA).
+/* v1177 (v1212: botón «Aplica») · SUPERVISOR PBB (en segundo plano, sin IA).
    Revisa las OT con reglas fijas de TKE Barajas cada vez que se guardan o se pintan:
    · en la ficha: franja «🛡 Supervisor» con los errores y avisos de esa OT (pulsar = detalle);
    · al CERRAR una OT con errores: ventana «Reabrir y corregir» / «Mantener cerrada» (queda registrado);
@@ -113,7 +113,7 @@
 #supOv{position:fixed;inset:0;z-index:2147482500;background:#000a;display:flex;align-items:flex-end;justify-content:center}
 #supOv .supC{background:var(--card,#fff);color:var(--tx,#222);width:100%;max-width:640px;max-height:86vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 30px #0006}
 #supOv h3{margin:0 0 4px;font-size:18px}#supOv .supI{display:flex;gap:8px;align-items:flex-start;padding:9px 10px;margin:6px 0;border-radius:10px;background:#fff4e5;color:#6b3a00;font-size:14px}
-#supOv .supI.err{background:#fdecec;color:#8b0000}#supOv .supI .supT{flex:1;min-width:0}#supOv .supI>i{flex:none;font-style:normal;width:22px}#supOv .supI button{flex:none;font-size:12px;padding:4px 8px;border-radius:8px}
+#supOv .supI.err{background:#fdecec;color:#8b0000}#supOv .supI .supT{flex:1;min-width:0}#supOv .supI>i{flex:none;font-style:normal;width:22px}#supOv .supI button{flex:none;font-size:12px;padding:4px 8px;border-radius:8px}#supOv .supI .supBt{flex:none;display:flex;flex-direction:column;gap:6px}#supOv .supI .supBt button{width:100%}
 #supOv .supB{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#supOv .supB button{flex:1 1 45%;min-height:44px;border-radius:10px;font-weight:700}
 #supOv .supOT{margin:12px 0 2px;font-weight:800;cursor:pointer}#supOv .supR{background:#d32f2f;color:#fff;border:0}#supOv .supA{background:linear-gradient(120deg,#7a12b5,#f0700a);color:#fff;border:0}`;
   document.head.appendChild(st);
@@ -128,7 +128,8 @@
   function cerrarV() { document.getElementById("supOv")?.remove(); }
   window.supCerrar = cerrarV;
   const tit = (i) => `PBB ${E(i.pos)} · ${E(i.tipo)}${i.orden ? " · OT " + E(i.orden) : ""}`;
-  const fila = (i, a, acepta) => `<div class="supI ${a.n}"><i>${a.n === "err" ? "⛔" : "⚠️"}</i><span class="supT">${E(a.t)}</span>${acepta ? `<button class="sec" onclick="supAcepta('${i.id}','${a.k}')">No aplica</button>` : ""}</div>`;
+  /* v1212: debajo de «No aplica», «Aplica»: da el aviso por bueno, guarda lo realizado en Observaciones y quita el aviso */
+  const fila = (i, a, acepta) => `<div class="supI ${a.n}"><i>${a.n === "err" ? "⛔" : "⚠️"}</i><span class="supT">${E(a.t)}</span>${acepta ? `<span class="supBt"><button class="sec" onclick="supAcepta('${i.id}','${a.k}')">No aplica</button><button class="sec" onclick="supAplica('${i.id}','${a.k}')">Aplica</button></span>` : ""}</div>`;
   const puede = () => (typeof admin !== "undefined" && admin) || (typeof tecnico !== "undefined" && tecnico);
 
   window.supVer = (id) => {
@@ -143,6 +144,31 @@
     const i = L().find((x) => x.id == id); if (!i) return;
     i.supOk = [...new Set([].concat(i.supOk || [], k))]; snapshot(); sv("pbb_inc", inc);
     try { render(); } catch (_) {} window.supVer(id);
+  };
+  /* v1212: «Aplica» → lo realizado pasa a Observaciones de la OT, el aviso queda resuelto (i.supOk) y, si no quedan más, se cierra la caja */
+  const hm = () => { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+  function realizado(i, k, t) {
+    if (k === "actuacion") {
+      const x = U(i.act || (i.sosAct && i.sosAct.txt)).replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim();
+      return x ? "Actuación realizada: " + x : "Actuación realizada según la actuación del SOS.";
+    }
+    if (k === "prueba") { if (i.verif) i.verif.maniobra = true; return "Prueba funcional realizada: maniobra completa en Remoto correcta."; }
+    if (k === "puente") { i.verif = Object.assign({}, i.verif, { puentes: true }); return "Puentes provisionales retirados antes del cierre."; }
+    if (k === "llegada" || k === "horas") return "Horas revisadas por el técnico: " + t;
+    return "Revisado por el técnico: " + t;
+  }
+  window.supAplica = (id, k) => {
+    const i = L().find((x) => x.id == id); if (!i) return;
+    const a = evalOT(i).find((x) => x.k === k);
+    const r = realizado(i, k, a ? a.t : "");
+    const ob = U(i.obs).trim();
+    if (r && ob.indexOf(r) < 0) i.obs = (ob ? ob + "\n" : "") + `[${hm()}] ${r}`;
+    i.supOk = [...new Set([].concat(i.supOk || [], k))];
+    i.supAplica = [].concat(i.supAplica || [], { k, ts: Date.now() });
+    snapshot(); sv("pbb_inc", inc);
+    try { render(); } catch (_) {}
+    if (evalOT(i).length) window.supVer(id); else cerrarV();
+    try { msg("✅ Aplicado · guardado en Observaciones de la OT"); } catch (_) {}
   };
   window.supPanel = () => {
     const ots = L().filter((i) => i.estado === "abierta" || (dia(i.fecha) != null && hoy() - dia(i.fecha) <= 7))
