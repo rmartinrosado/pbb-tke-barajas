@@ -34,6 +34,7 @@
   #pbb-agent-head>span{display:block;text-align:center;white-space:nowrap;font-size:15px;letter-spacing:.5px;padding:0 34px;line-height:26px;margin-top:10px}
   #pbb-agent-head-actions{display:flex!important;gap:6px!important;width:100%}
   #pbb-agent-head-actions>button:not(#pbb-agent-close){flex:1 1 0;min-width:0;min-height:36px;margin:0!important;padding:6px 4px!important;font-size:12px!important;font-weight:700;border-radius:9px!important;border:1px solid #ffffff99!important;background:#ffffff26!important;color:#fff!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pbb-agent-head-actions>button:not(#pbb-agent-close){white-space:normal!important;line-height:1.15!important;font-size:11.5px!important;padding:5px 3px!important;min-height:40px;overflow:visible!important;text-overflow:clip!important;word-break:normal}
   #pbb-agent-head-actions>button[style*="display: none"],#pbb-agent-head-actions>button[style*="display:none"]{display:none!important}
   #pbb-agent-close{position:absolute;top:16px;right:8px;width:34px;height:34px;line-height:30px;padding:0!important}
   /* v1195: lo que se abre desde el chat (regletero del bornero, catálogo de componentes, zoom) va por ENCIMA del agente */
@@ -59,7 +60,7 @@
     window.addEventListener("orientationchange",()=>setTimeout(syncViewport,250));
     const launch=document.createElement("button");launch.id="pbb-agent-launch";launch.type="button";launch.textContent="✦ AGENTE";{const ic=document.createElement("span");ic.className="agchat";ic.setAttribute("aria-hidden","true");launch.appendChild(ic);}launch.title="Agente Supervisor PBB";launch.setAttribute("aria-label","Agente Supervisor PBB");
     const panel=document.createElement("section");panel.id="pbb-agent-panel";panel.setAttribute("aria-label","Agente Supervisor PBB");
-    panel.innerHTML='<div id="pbb-agent-head"><span>AGENTE SUPERVISOR · PBB</span><div id="pbb-agent-head-actions"><button id="pbb-agent-new-case" type="button" title="Abrir un chat nuevo">＋ Nuevo chat</button><button id="pbb-rag-open" type="button" title="Gestión documental" style="display:none">📚 Documentos</button><button id="pbb-agent-close" type="button" aria-label="Cerrar">×</button></div></div><div id="pbb-agent-log"><div class="pbb-agent-msg pbb-agent-ai">Asistente técnico. Cada OT se trata como un caso independiente. Consultaré los documentos técnicos que estén indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.</div></div><form id="pbb-agent-form"><textarea id="pbb-agent-input" rows="2" placeholder="Describe la OT, síntomas y mediciones…" required readonly autocomplete="off" autocapitalize="sentences" spellcheck="true"></textarea><button id="pbb-agent-send" type="submit">Enviar</button></form>';
+    panel.innerHTML='<div id="pbb-agent-head"><span>AGENTE SUPERVISOR · PBB</span><div id="pbb-agent-head-actions"><button id="pbb-agent-new-case" type="button" title="Abrir un chat nuevo">＋ Nuevo chat</button><button id="pbb-agent-last" type="button" title="Recuperar el último chat">↺ Último chat</button><button id="pbb-rag-open" type="button" title="Gestión documental" style="display:none">📚 Documentos</button><button id="pbb-agent-close" type="button" aria-label="Cerrar">×</button></div></div><div id="pbb-agent-log"><div class="pbb-agent-msg pbb-agent-ai">Asistente técnico. Cada OT se trata como un caso independiente. Consultaré los documentos técnicos que estén indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.</div></div><form id="pbb-agent-form"><textarea id="pbb-agent-input" rows="2" placeholder="Describe la OT, síntomas y mediciones…" required readonly autocomplete="off" autocapitalize="sentences" spellcheck="true"></textarea><button id="pbb-agent-send" type="submit">Enviar</button></form>';
     document.body.append(launch,panel);
     const log=panel.querySelector("#pbb-agent-log"),form=panel.querySelector("#pbb-agent-form"),input=panel.querySelector("#pbb-agent-input"),send=panel.querySelector("#pbb-agent-send");
     const newCaseButton=panel.querySelector("#pbb-agent-new-case");
@@ -156,6 +157,21 @@
       input.value=pregunta||"Analiza esta OT con la fuente verificada de la PWA y los planos: causas posibles ordenadas y la primera comprobación concreta (instrumento, puntos de medida, condición y valor esperado).";
       form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event("submit",{cancelable:true}));
     };
+    /* v1196: «↺ Último chat»: recupera el último expediente del usuario (o el anterior, si ya estás en el último) */
+    const lastButton=panel.querySelector("#pbb-agent-last");
+    lastButton?.addEventListener("click",async()=>{
+      lastButton.disabled=true;
+      try{const {data,error}=await sb.from("agente_hilos").select("id,titulo,updated_at").order("updated_at",{ascending:false}).limit(3);
+        if(error)throw error;const L=(data||[]).filter(h=>h.id!==threadId);const h=L[0];
+        if(!h){add("No hay ningún chat anterior guardado.","assistant");return}
+        const {data:ms,error:e2}=await sb.from("agente_mensajes").select("rol,contenido").eq("hilo_id",h.id).order("created_at",{ascending:true}).limit(60);
+        if(e2)throw e2;
+        newCaseButton?.click();threadId=h.id;log.replaceChildren();
+        const f=new Date(h.updated_at);add("↺ Chat recuperado · «"+(h.titulo||"sin título")+"» · "+f.toLocaleDateString("es-ES")+" "+f.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})+". Sigue escribiendo para continuar.","assistant");
+        (ms||[]).forEach(m=>add(m.rol==="assistant"?String(m.contenido).replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "):m.contenido,m.rol==="assistant"?"assistant":"user"));
+      }catch(err){add("No se pudo recuperar el último chat: "+(err.message||err),"assistant")}
+      finally{lastButton.disabled=false}
+    });
     form.addEventListener("submit",async e=>{
       e.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;
       input.blur();input.value="";add(message,"user");send.disabled=true;send.textContent="…";
