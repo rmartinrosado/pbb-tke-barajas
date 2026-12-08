@@ -30,6 +30,13 @@
   .pbb-agent-srcb{white-space:pre-wrap;font-size:12px;opacity:.85;margin-top:6px;max-height:40vh;overflow:auto}
   .pbb-agent-msg{padding:10px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:92%;font-size:14px}
   .pbb-agent-user{align-self:flex-end;background:#e8dcf5;color:#21152c}.pbb-agent-ai{align-self:flex-start;background:var(--bg,#f3f3f3);border:1px solid var(--bd,#ddd)}
+  #pbb-agent-adj{display:none;flex-wrap:wrap;gap:6px;padding:8px 10px 0;background:var(--card,#fff);border-top:1px solid var(--bd,#ddd)}
+  .agadj{display:flex;align-items:center;gap:6px;max-width:100%;padding:3px 4px 3px 3px;border:1px solid var(--bd,#ccc);border-radius:10px;font-size:12px}
+  .agadj img{width:38px;height:38px;object-fit:cover;border-radius:7px}.agadj em{font-style:normal;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .agadj button{width:auto!important;min-height:0!important;margin:0!important;padding:2px 7px!important;border-radius:999px!important;font-size:12px!important}
+  #pbb-agent-clip{flex:none;width:44px!important;min-width:44px;padding:0!important;margin:0!important;font-size:20px!important;border-radius:12px!important;background:transparent!important;border:1.5px solid var(--bd,#ccc)!important}
+  .agmod{margin-top:8px;font-size:11px;opacity:.6;text-align:right}
+  .agadjm{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.agadjm img{width:84px;height:84px;object-fit:cover;border-radius:8px}.agadjm span{font-size:12px;opacity:.85}
   #pbb-agent-form{display:flex;align-items:stretch;gap:8px;padding:10px;flex:none;border-top:1px solid var(--bd,#ddd);background:var(--card,#fff);padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
   #pbb-agent-input{display:block;flex:1 1 auto;width:0;min-width:0;min-height:54px;max-height:24vh;resize:none;overflow:auto;font:16px/1.35 system-ui,-apple-system,sans-serif; -webkit-appearance:none;touch-action:manipulation}
   #pbb-agent-send{flex:0 0 auto;min-width:82px;border:0;border-radius:10px;background:#7a12b5;color:white;padding:10px 14px;font-weight:700}
@@ -66,7 +73,7 @@
     window.addEventListener("orientationchange",()=>setTimeout(syncViewport,250));
     const launch=document.createElement("button");launch.id="pbb-agent-launch";launch.type="button";launch.textContent="✦ AGENTE";{const ic=document.createElement("span");ic.className="agchat";ic.setAttribute("aria-hidden","true");launch.appendChild(ic);}launch.title="Agente Supervisor PBB";launch.setAttribute("aria-label","Agente Supervisor PBB");
     const panel=document.createElement("section");panel.id="pbb-agent-panel";panel.setAttribute("aria-label","Agente Supervisor PBB");
-    panel.innerHTML='<div id="pbb-agent-head"><span>AGENTE SUPERVISOR · PBB</span><div id="pbb-agent-head-actions"><button id="pbb-agent-new-case" type="button" title="Abrir un chat nuevo">＋ Nuevo chat</button><button id="pbb-agent-last" type="button" title="Recuperar el último chat">↺ Último chat</button><button id="pbb-rag-open" type="button" title="Gestión documental" style="display:none">📚 Documentos</button><button id="pbb-agent-close" type="button" aria-label="Cerrar">×</button></div></div><div id="pbb-agent-log"><div class="pbb-agent-msg pbb-agent-ai">Asistente técnico. Cada OT se trata como un caso independiente. Consultaré los documentos técnicos que estén indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.</div></div><form id="pbb-agent-form"><textarea id="pbb-agent-input" rows="2" placeholder="Describe la OT, síntomas y mediciones…" required readonly autocomplete="off" autocapitalize="sentences" spellcheck="true"></textarea><button id="pbb-agent-send" type="submit">Enviar</button></form>';
+    panel.innerHTML='<div id="pbb-agent-head"><span>AGENTE SUPERVISOR · PBB</span><div id="pbb-agent-head-actions"><button id="pbb-agent-new-case" type="button" title="Abrir un chat nuevo">＋ Nuevo chat</button><button id="pbb-agent-last" type="button" title="Recuperar el último chat">↺ Último chat</button><button id="pbb-rag-open" type="button" title="Gestión documental" style="display:none">📚 Documentos</button><button id="pbb-agent-close" type="button" aria-label="Cerrar">×</button></div></div><div id="pbb-agent-log"><div class="pbb-agent-msg pbb-agent-ai">Asistente técnico. Cada OT se trata como un caso independiente. Consultaré los documentos técnicos que estén indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.</div></div><div id="pbb-agent-adj"></div><form id="pbb-agent-form"><button id="pbb-agent-clip" type="button" aria-label="Adjuntar foto o archivo" title="Adjuntar foto o PDF">📎</button><input id="pbb-agent-file" type="file" accept="image/*,application/pdf" multiple hidden><textarea id="pbb-agent-input" rows="2" placeholder="Describe la OT, síntomas y mediciones…" readonly autocomplete="off" autocapitalize="sentences" spellcheck="true"></textarea><button id="pbb-agent-send" type="submit">Enviar</button></form>';
     document.body.append(launch,panel);
     const log=panel.querySelector("#pbb-agent-log"),form=panel.querySelector("#pbb-agent-form"),input=panel.querySelector("#pbb-agent-input"),send=panel.querySelector("#pbb-agent-send");
     const newCaseButton=panel.querySelector("#pbb-agent-new-case");
@@ -213,28 +220,44 @@
       }catch(err){wait.textContent="Error del modelo superior: "+await readableError(err);if(bt){bt.disabled=false;bt.textContent="🧠 Reintentar con el modelo superior"}}
       finally{send.disabled=false;syncViewport();log.scrollTop=log.scrollHeight}};
     /* v1207: si el proveedor IA está saturado, mensaje claro y botón «Reintentar» (no duplica la pregunta) */
-    const errAgente=async(wait,err,message)=>{let t=await readableError(err);
+    const errAgente=async(wait,err,message,adj)=>{let t=await readableError(err);
       const sat=/high demand|overloaded|saturad|try again later|unavailable|503|429/i.test(t);
       wait.textContent=sat?"⏳ La IA está saturada en este momento (alta demanda de Google Gemini). No es un fallo de la PWA ni de tu consulta.":"Error del agente: "+t;
-      const b=document.createElement("button");b.type="button";b.className="pbb-agent-retry";b.textContent="↻ Reintentar";
-      b.onclick=()=>{wait.remove();enviar(message,true)};wait.append(document.createElement("br"),b)};
+      const b=document.createElement("button");b.type="button";b.className="pbb-agent-retry";b.textContent="↻ Reintentar";b.__adj=adj;
+      b.onclick=()=>{wait.remove();enviar(message,true,b.__adj)};wait.append(document.createElement("br"),b)};
     /* v1223: antes de cada pregunta se guarda la medida en el estado del diagnóstico de la OT y se refresca su contexto */
     const refresca=(message,reintento)=>{if(!caseOT)return;const io=(typeof inc!=="undefined"?inc:[]).find(x=>x.id==caseOT);if(!io)return;
       try{if(!reintento&&message&&window.agDiagMedida)window.agDiagMedida(io,message)}catch(_){}try{caseCtx=ctxOT(io).slice(0,6000)}catch(_){}};
     const tras=(wait,answer)=>{if(!caseOT||!answer)return;try{window.agDiagRespuesta&&window.agDiagRespuesta(caseOT,answer)}catch(_){}try{window.agAcciones&&window.agAcciones(wait,caseOT,answer)}catch(_){}};
-    const enviar=async(message,reintento)=>{send.disabled=true;send.textContent="…";refresca(message,reintento);
+    /* v1239: FOTO O ARCHIVO AL CHAT · 📎 adjunta hasta 3 fotos (se reducen a 1600 px en JPG) o PDF (≤ 4 MB); el agente los analiza con la OT */
+    let ADJ=[];const adjBox=panel.querySelector("#pbb-agent-adj"),fileIn=panel.querySelector("#pbb-agent-file");
+    const b64=f=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=()=>ko(r.error);r.readAsDataURL(f)});
+    const reduce=f=>new Promise((ok,ko)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));
+      const c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+      const d=c.toDataURL("image/jpeg",.82);ok({mime:"image/jpeg",data:d.split(",")[1],nombre:(f.name||"foto").replace(/\.[^.]+$/,"")+".jpg",ver:d})};im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error("No se puede leer la imagen"))};im.src=u});
+    const pintaAdj=()=>{adjBox.innerHTML=ADJ.map((a,k)=>`<span class="agadj">${a.ver?`<img src="${a.ver}" alt="">`:"📄"}<em>${a.nombre.replace(/[<&]/g,"")}</em><button type="button" data-k="${k}" aria-label="Quitar">✕</button></span>`).join("");adjBox.style.display=ADJ.length?"flex":"none";syncViewport()};
+    adjBox.addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;ADJ.splice(+b.dataset.k,1);pintaAdj()});
+    panel.querySelector("#pbb-agent-clip").addEventListener("click",()=>fileIn.click());
+    fileIn.addEventListener("change",async()=>{for(const f of [...fileIn.files]){if(ADJ.length>=3){try{msg("Máximo 3 adjuntos por mensaje")}catch(_){}break}
+      try{if(/^image\//.test(f.type)||/\.(heic|jpe?g|png|webp)$/i.test(f.name))ADJ.push(await reduce(f));
+       else if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){if(f.size>4*1024*1024){try{msg("El PDF pasa de 4 MB: envía solo las páginas que hacen falta")}catch(_){}continue}ADJ.push({mime:"application/pdf",data:await b64(f),nombre:f.name||"documento.pdf"})}
+       else{try{msg("Solo fotos o PDF")}catch(_){}}}catch(err){try{msg("No se ha podido adjuntar "+(f.name||"")+": "+(err.message||err))}catch(_){}}}
+      fileIn.value="";pintaAdj()});
+    const enviar=async(message,reintento,adj)=>{send.disabled=true;send.textContent="…";refresca(message,reintento);
       const wait=add(reintento?"Reintentando…":"Analizando…","assistant");
       try{
-        const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:caseCtx||undefined,reintento:!!reintento}});
+        const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:caseCtx||undefined,reintento:!!reintento,adjuntos:(adj||[]).map(a=>({mime:a.mime,data:a.data,nombre:a.nombre}))}});
         if(error)throw error;
         if(data?.error)throw new Error(data.detail||data.error);
-        threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));tras(wait,data?.answer);
-      }catch(err){await errAgente(wait,err,message)}
+        threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));tras(wait,data?.answer);if(data?.modelo){const m=document.createElement("div");m.className="agmod";m.textContent="Motor: "+(/claude-opus/.test(data.modelo)?"Claude Opus":/claude-sonnet/.test(data.modelo)?"Claude Sonnet":/claude/.test(data.modelo)?"Claude":/gemini/.test(data.modelo)?"Google Gemini":"")+" · "+data.modelo;wait.appendChild(m)}
+      }catch(err){await errAgente(wait,err,message,adj)}
       finally{send.disabled=false;send.textContent="Enviar";syncViewport();log.scrollTop=log.scrollHeight}};
     form.addEventListener("submit",async e=>{
-      e.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;
-      input.blur();input.value="";add(message,"user");
-      if(true){await enviar(message,false);return}
+      e.preventDefault();let message=input.value.trim();if((!message&&!ADJ.length)||send.disabled)return;
+      const adj=ADJ;ADJ=[];pintaAdj();if(!message)message="Analiza lo adjunto en el contexto de la OT.";
+      input.blur();input.value="";const ub=add(message,"user");
+      if(adj.length){const w=document.createElement("div");w.className="agadjm";w.innerHTML=adj.map(a=>a.ver?`<img src="${a.ver}" alt="">`:`<span>📄 ${a.nombre.replace(/[<&]/g,"")}</span>`).join("");ub.appendChild(w);log.scrollTop=log.scrollHeight}
+      if(true){await enviar(message,false,adj);return}
       send.disabled=true;send.textContent="…";
       const wait=add("Analizando…","assistant");
       try{

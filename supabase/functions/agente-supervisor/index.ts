@@ -375,10 +375,18 @@ Deno.serve(async (req) => {
   }
 
   // ===================== CONSULTA AL AGENTE =====================
-  const message = String(body?.message || "").trim();
+  // v1239: FOTO O ARCHIVO AL CHAT · hasta 3 adjuntos (fotos JPG/PNG/WEBP o PDF) que se analizan con la OT; no se guardan, solo su nombre
+  const MIME_OK = /^(image\/(jpeg|png|webp|gif)|application\/pdf)$/;
+  const adjuntos = (Array.isArray(body?.adjuntos) ? body.adjuntos : []).slice(0, 3)
+    .map((a: any) => ({ mime: String(a?.mime || ""), data: String(a?.data || "").replace(/\s+/g, ""), nombre: String(a?.nombre || "adjunto").slice(0, 80) }))
+    .filter((a: any) => MIME_OK.test(a.mime) && a.data.length > 100 && a.data.length < 7_000_000 && /^[A-Za-z0-9+/=]+$/.test(a.data));
+  if (adjuntos.reduce((n: number, a: any) => n + a.data.length, 0) > 12_000_000) return json({ error: "Adjuntos demasiado grandes", detail: "Máximo unos 9 MB entre todos los adjuntos" }, 413);
+  let message = String(body?.message || "").trim();
+  if (!message && adjuntos.length) message = "Analiza lo adjunto en el contexto de la OT.";
   const otContext = String(body?.context || "").trim().slice(0, 6000);
   let threadId = body?.thread_id ? String(body.thread_id) : null;
   if (!message || message.length > 12000) return json({ error: "El mensaje debe tener entre 1 y 12000 caracteres" }, 400);
+  const notaAdj = adjuntos.length ? `\n📎 Adjuntos: ${adjuntos.map((a: any) => a.nombre).join(", ")}` : "";
 
   if (threadId) {
     const { data: thread, error } = await admin.from("agente_hilos").select("id,user_id,contexto").eq("id", threadId).maybeSingle();
@@ -395,9 +403,9 @@ Deno.serve(async (req) => {
   let yaGuardado = false;
   if (body?.reintento === true) {
     const { data: ult } = await admin.from("agente_mensajes").select("rol,contenido").eq("hilo_id", threadId).eq("user_id", user.id).order("created_at", { ascending: false }).limit(1);
-    yaGuardado = !!(ult && ult[0] && ult[0].rol === "user" && ult[0].contenido === message);
+    yaGuardado = !!(ult && ult[0] && ult[0].rol === "user" && ult[0].contenido === message + notaAdj);
   }
-  const { error: saveUserError } = yaGuardado ? { error: null } : await admin.from("agente_mensajes").insert({ hilo_id: threadId, user_id: user.id, rol: "user", contenido: message });
+  const { error: saveUserError } = yaGuardado ? { error: null } : await admin.from("agente_mensajes").insert({ hilo_id: threadId, user_id: user.id, rol: "user", contenido: message + notaAdj });
   if (saveUserError) return json({ error: "No se pudo guardar el mensaje" }, 500);
   const { data: history, error: historyError } = await admin.from("agente_mensajes").select("rol,contenido")
     .eq("hilo_id", threadId).eq("user_id", user.id).order("created_at", { ascending: true }).limit(30);
@@ -623,6 +631,11 @@ Deno.serve(async (req) => {
     last.parts[0].text += otBlock + pzBlock + camBlock + pwaBlock + ragBlock;
   }
 
+  // v1239: los adjuntos van en la última pregunta (Gemini: inlineData · Claude: image / document)
+  if (adjuntos.length && last?.role === "user") {
+    last.parts[0].text += `\n\n=== ADJUNTOS DEL TÉCNICO (${adjuntos.length}) ===\nSe adjuntan ${adjuntos.map((a: any) => a.mime === "application/pdf" ? "un PDF «" + a.nombre + "»" : "una foto «" + a.nombre + "»").join(", ")}. Analízalos con la OT: di lo que se ve que sea relevante para la avería (alarmas y su estado en la Magelis, LEDs del PLC, bornas, cableado, componentes, daños, lecturas del polímetro…) en «3. Hechos de campo» como observado en la foto/documento, y úsalo en las hipótesis y en la actuación. Si algo no se lee bien, dilo y pide otra foto concreta.`;
+    for (const a of adjuntos) (last.parts as any[]).push({ inlineData: { mimeType: a.mime, data: a.data } });
+  }
   // v1184: bucle de function calling (máx. 4 rondas de herramientas)
   const usadas: string[] = [];
   let answerText = "";
@@ -644,8 +657,16 @@ Deno.serve(async (req) => {
     for (const c of contents) {
       const role = c.role === "model" ? "assistant" : "user";
       const text = (c.parts || []).map((p: any) => p.text || "").join("").trim();
-      if (!text) continue;
-      if (msgs.length && msgs[msgs.length - 1].role === role) msgs[msgs.length - 1].content += "\n\n" + text; else msgs.push({ role, content: text });
+      const media = (c.parts || []).filter((p: any) => p.inlineData).map((p: any) => p.inlineData.mimeType === "application/pdf"
+        ? { type: "document", source: { type: "base64", media_type: "application/pdf", data: p.inlineData.data } }
+        : { type: "image", source: { type: "base64", media_type: p.inlineData.mimeType, data: p.inlineData.data } });
+      if (!text && !media.length) continue;
+      const bloques: any[] = [...media, ...(text ? [{ type: "text", text }] : [])];
+      const prev = msgs[msgs.length - 1];
+      if (prev && prev.role === role) {
+        if (typeof prev.content === "string") prev.content = [{ type: "text", text: prev.content }];
+        prev.content.push(...bloques);
+      } else msgs.push({ role, content: media.length ? bloques : text });
     }
     while (msgs.length && msgs[0].role !== "user") msgs.shift();
     for (let ronda = 0; ronda < 6; ronda++) {
