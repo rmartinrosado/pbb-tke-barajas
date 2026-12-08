@@ -33,6 +33,15 @@ window.agDiagMedida=function(i,msg){if(!i||!msg)return;const s=est(i);const t=St
  if(RX_PRUEBA.test(t)&&!/no funciona|sigue sin|no hace/i.test(t)){s.prueba={t:Date.now(),txt:t};cambio=true}
  if(cambio){s.ts=Date.now();guarda()}};
 window.agDiagRespuesta=function(id,text){const i=otDe(id);if(!i||!text)return;const s=est(i);
+ /* v1225: si el servidor manda [ESTADO]{json}[/ESTADO], es la fuente fiable del estado (hipótesis, bornas OK, fallo, prueba, paso) */
+ let J=null;{const ms=[...String(text).matchAll(/\[ESTADO\]([\s\S]*?)\[\/ESTADO\]/gi)];if(ms.length){try{J=JSON.parse(ms[ms.length-1][1])}catch(e){J=null}}}
+ if(J){if(Array.isArray(J.vigentes))s.hip=J.vigentes.slice(0,8);
+  (J.descartadas||[]).forEach(t=>{t=String(t).trim();if(t&&!s.desc.some(d=>nrm(d).slice(0,60)===nrm(t).slice(0,60)))s.desc.push(t)});
+  s.hip=s.hip.filter(h=>!s.desc.some(d=>nrm(d).slice(0,60)===nrm(h).slice(0,60)));
+  (J.ok||[]).forEach(b=>{b=String(b).trim();if(b&&!s.ok.includes(b))s.ok.push(b)});
+  if(J.fallo)s.fallo=String(J.fallo);if(J.paso)s.paso=String(J.paso).slice(0,300);
+  if(J.prueba===true&&!s.prueba)s.prueba={t:Date.now(),txt:"Confirmada por el agente con lo que dijo el técnico"};
+  s.ts=Date.now();guarda();window.agDiagCard&&window.agDiagCard(id);return}
  for(const m of String(text).matchAll(/\[CROQUIS\]([\s\S]*?)\[\/CROQUIS\]/gi)){try{const c=JSON.parse(m[1].replace(/[“”]/g,'"'));
   [].concat(c.ok||[]).forEach(b=>{b=String(b).trim();if(b&&!s.ok.includes(b))s.ok.push(b)});if(c.fallo)s.fallo=String(c.fallo)}catch(e){}}
  const A=apartados(text);
@@ -52,7 +61,6 @@ window.agDiagCtx=function(i){const s=i&&i.agDiag;const L=[];
   if(s.hip&&s.hip.length)L.push("- Hipótesis vigentes: "+s.hip.join(" | "));
   if(s.paso)L.push("- Último paso propuesto: "+s.paso);
   if(s.prueba)L.push("- Prueba funcional confirmada: "+s.prueba.txt)}
- L.push("SEGUIMIENTO EN LA PWA: en «4. Hipótesis» escribe «(descartada)» al final de las que las medidas ya descartan; en cada [CROQUIS] pon en \"ok\" todas las bornas ya comprobadas correctas y en \"fallo\" la del fallo; cuando el técnico confirme que la PBB funciona, escribe «prueba funcional OK» en «3. Hechos de campo».");
  return L.join("\n")};
 window.agDiagCroquis=function(c){try{const i=otDe(window.__agCaseOT);const s=i&&i.agDiag;if(!s||!c)return c;const ok=[...new Set([].concat(c.ok||[],s.ok||[]))];
  return Object.assign({},c,ok.length?{ok}:{},!c.fallo&&s.fallo?{fallo:s.fallo}:{})}catch(e){return c}};

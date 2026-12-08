@@ -142,7 +142,7 @@
     const MARCA=/\n\s*\n(?=Herramientas PWA consultadas:|Fuente verificada PWA consultada:|Fuentes documentales recuperadas|\*?\*?Cotejo documental:)/;
     /* v1188: bloque [CROQUIS]{json}[/CROQUIS] → croquis dibujado con el cableado verificado (agente-croquis.js) */
     const pinta=(d,text)=>{text=String(text||"");let cro=[];let dif="";
-      text=text.replace(/\[DIFICIL\]([\s\S]*?)\[\/DIFICIL\]/gi,(m,t)=>{dif=t.trim()||"Caso con varias causas posibles";return ""});
+      text=text.replace(/\[DIFICIL\]([\s\S]*?)\[\/DIFICIL\]/gi,(m,t)=>{dif=t.trim()||"Caso con varias causas posibles";return ""});text=text.replace(/\[ESTADO\][\s\S]*?\[\/ESTADO\]/gi,"");
       text=text.replace(/\[CROQUIS\]([\s\S]*?)\[\/CROQUIS\]/gi,(m,j)=>{try{cro.push(JSON.parse(j.replace(/[“”]/g,'"')))}catch(_){}return ""}).replace(/\n{3,}/g,"\n\n");
       const k=text.search(MARCA);d.replaceChildren();
       const main=(k<0?text:text.slice(0,k)).trimEnd();/* v1217: apartados numerados y plegables (agente-formato.js) */if(typeof window.agFormatea=="function"&&!d.classList.contains("pbb-agent-user")){d.classList.add("agf-on");d.append(window.agFormatea(main))}else d.append(document.createTextNode(main));
@@ -181,7 +181,7 @@
             try{const la=[...data].reverse().find(m=>m.rol==="assistant");if(la&&caseOT&&window.agDiagRespuesta)window.agDiagRespuesta(caseOT,la.contenido);window.agDiagCard&&window.agDiagCard(caseOT);const el=[...log.querySelectorAll(".pbb-agent-ai")].pop();if(la&&el&&caseOT&&window.agAcciones)window.agAcciones(el,caseOT,la.contenido)}catch(_){}
             return;}}catch(_){}
       }
-      add("Expediente de "+(titulo||"OT")+".\n"+caseCtx.split("\nESTADO DEL DIAGNÓSTICO")[0].split("\nSEGUIMIENTO EN LA PWA")[0].split("\nMODO COPILOTO")[0].slice(0,1200),"assistant");try{window.agDiagCard&&window.agDiagCard(caseOT)}catch(_){}
+      add("Expediente de "+(titulo||"OT")+".\n"+caseCtx.split("\nESTADO DEL DIAGNÓSTICO")[0].split("\nMODO COPILOTO")[0].slice(0,1200),"assistant");try{window.agDiagCard&&window.agDiagCard(caseOT)}catch(_){}
       input.value=pregunta||"Analiza esta OT con la fuente verificada de la PWA y los planos: causas posibles ordenadas y la primera comprobación concreta (instrumento, puntos de medida, condición y valor esperado).";
       form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event("submit",{cancelable:true}));
     };

@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1224 · 08/12/2026**
+Última actualización: **v1225 · 08/12/2026**
 
 ---
 
@@ -170,7 +170,7 @@ Los apartados de campo salen abiertos. Las hipótesis y la documentación salen 
 
 - Se guarda en la propia OT y se sincroniza: al volver a la OT horas después, o desde el móvil del turno siguiente, se ve en qué punto está sin releer el chat.
 - Cada mensaje del técnico con una medida (valor con unidad, o borna con su resultado) se anota solo. La respuesta que el agente prepara en segundo plano también alimenta el estado al abrir el chat.
-- De cada respuesta del agente se recogen las bornas OK y el fallo del croquis, las hipótesis (las marcadas «descartada» pasan a tachadas) y el primer paso de «Mediciones en campo».
+- El servidor del agente marca él mismo el estado en cada respuesta (v1225): hipótesis vigentes y descartadas, bornas OK, fallo, siguiente paso y prueba funcional (solo cuando el técnico confirma que la PBB funciona). Nunca descarta una hipótesis sin una medida u observación del técnico. Si una respuesta no lo trae, la PWA lo saca del texto de los apartados.
 - El estado viaja al agente en cada pregunta, para que no vuelva a pedir lo ya medido. El croquis pinta en verde las bornas ya comprobadas.
 
 **Comportamiento**
@@ -235,7 +235,7 @@ _Acciones independientes de la ruta de una OT._
 | Filtro de Seguimiento | `seg-kpi.js` | Contadores como filtro y «solo abiertas» mientras se actúa sobre una OT con IA |
 | Formato del agente | `agente-formato.js` | Apartados numerados y plegables de las respuestas |
 | Agente sobre la OT | `agente-ot.js` | Botones «A la OT», estado del diagnóstico (`i.agDiag`) y supervisor de cierre (envuelve `cerrar()`) |
-| Agente (servidor) | `supabase/functions/agente-supervisor` | Seis apartados fijos y herramientas PWA (hilos, bornas, componentes, alarmas, puentes, cámaras RCS…) |
+| Agente (servidor) | `supabase/functions/agente-supervisor` | Seis apartados fijos, línea [ESTADO] con el estado del diagnóstico y herramientas PWA (hilos, bornas, componentes, alarmas, puentes, cámaras RCS…) |
 
 **Reglas de la casa para cambios**
 

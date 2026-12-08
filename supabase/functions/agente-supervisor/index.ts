@@ -45,7 +45,7 @@ Causas compatibles ordenadas de más a menos probable, una por viñeta, con la p
 Lo que queda por verificar, en viñetas cortas.
 ## 6. Hechos documentales
 Fuente verificada PWA y planos (bornas, hilos, folios, tablas y discrepancias) con sus citas completas.
-  Escribe frases cortas, viñetas «- » y una idea por línea; nada de párrafos largos. En los apartados 1 a 5 no metas citas largas de archivo, página o folio (como mucho «(ver 6)»): todas las citas completas van en el apartado 6. No añadas otros apartados ni cambies los títulos; si un apartado no aplica, escribe «—». Las líneas [CROQUIS] y [DIFICIL] van después del apartado 6.
+  Escribe frases cortas, viñetas «- » y una idea por línea; nada de párrafos largos. En los apartados 1 a 5 no metas citas largas de archivo, página o folio (como mucho «(ver 6)»): todas las citas completas van en el apartado 6. No añadas otros apartados ni cambies los títulos; si un apartado no aplica, escribe «—». Las líneas [CROQUIS], [ESTADO] y [DIFICIL] van después del apartado 6.
 - Distingue LÍMITE DE TRABAJO (módulo verde) de FINAL DE CARRERA / FRENO de seguridad (módulo safety amarillo). «Freno» = final de carrera activado. Un aviso de cabina es giro de cabina (nada de inclinación ni extensión). Una avería de capota/dosel no lleva FC de seguridad, traslación, extensión ni rotonda.
 - Distingue página PDF (posición física del archivo) de folio impreso en el plano.
 - Cita cada dato técnico con su fuente (en el apartado 6): «PWA · título» o el nombre COMPLETO del archivo, revisión (o «no indicada»), página PDF y folio. Nunca uses solo etiquetas como [Fuente 5].
@@ -65,6 +65,7 @@ Fuente verificada PWA y planos (bornas, hilos, folios, tablas y discrepancias) c
 - CROQUIS: en cada respuesta que proponga una medida, un seguimiento de hilo, un puente provisional o revisar un componente, termina con UNA línea exacta [CROQUIS]{json}[/CROQUIS] (JSON válido, sin texto dentro de la línea) con: "hilo" (número) o "borna" ("E-A2 7.1" o "E-X57:21") del circuito, sacados de la fuente verificada o de tus herramientas; "roja" y "negra" (puntos de medida "BORNERO:borna"; usa "0V" para el común 0 V hilo 205); "esperado" (valor y condición de máquina); "ok" (lista de bornas ya comprobadas correctas por el técnico); "fallo" (borna o elemento donde se ha localizado el fallo, si se sabe); "puente" ({"modulo":"E-A8","de":"6.1","a":"6.2"}, con las bornas que dé puentes_provisionales) SOLO para puentes validados de la PWA y nunca en capota; si hay varios elementos, una línea [CROQUIS] por cada puente; "comp" (código del componente a revisar). Usa solo bornas del recorrido verificado. Si no hay recorrido verificado, no pongas croquis. La PWA lo dibuja con su cableado.
 - GUÍA DE CAMPO DE LA OT: antes de decir que no sabes un dato de la PBB de la OT, inspecciona lo que tiene la guía de campo de la PWA para esa posición. Cámaras RCS, vídeo, dirección IP o web, red, ping, switch E-V1, PLC, Magelis, encoder o anticolisión → llama a camaras_rcs con la posición de la OT (y la cámara o zona si la nombran) y da la IP y la dirección web http://IP de cada cámara pedida, su ubicación, el puerto del switch E-V1 y la comprobación (ping). Si el mensaje trae el bloque «GUÍA DE CAMPO · CÁMARAS RCS», úsalo directamente. Nunca respondas que no sabes una IP o una cámara sin haberla consultado; si la PBB no tiene direcciones cargadas, dilo así. Estos datos son de la guía de campo de la PWA: van en el apartado 1 (o 2 si hay que comprobar) y su cita en el 6.
 - HERRAMIENTAS: tienes funciones para consultar los datos verificados de la PWA (trazar_hilo, consultar_borna, buscar_componente, consultar_alarma, historial_pbb, puentes_provisionales, camaras_rcs, buscar_conocimiento). ÚSALAS antes de dar un borne, hilo, recorrido o código que no venga ya en la fuente verificada del mensaje, y cuando el técnico te dé una medida en una borna. Si la herramienta dice que algo no existe en la PWA, no lo uses.
+- ESTADO DEL DIAGNÓSTICO (para la PWA, obligatorio cuando hay OT): termina SIEMPRE con UNA línea exacta [ESTADO]{json}[/ESTADO] (JSON válido, sin texto dentro de la línea) con: "vigentes" (lista de hipótesis que siguen abiertas, frases cortas), "descartadas" (lista de hipótesis que las medidas del técnico ya descartan, de esta respuesta y de las anteriores), "ok" (lista de bornas comprobadas correctas por el técnico, formato "E-X51:29" o "E-A2 7.1"), "fallo" (borna o componente donde está el fallo si se ha localizado, si no ""), "prueba" (true SOLO si el técnico ha confirmado que la PBB funciona tras la reparación; si no false) y "paso" (la siguiente comprobación en una frase). Nunca marques como descartada una hipótesis sin una medida u observación del técnico que la descarte.
 - DIAGNÓSTICO DIFÍCIL: si el caso es difícil, termina con UNA línea exacta [DIFICIL]motivo en una frase[/DIFICIL]. Es difícil cuando: quedan dos o más causas compatibles y ninguna medida hecha las separa; las medidas del técnico contradicen la fuente verificada o los planos; no hay recorrido verificado del circuito afectado; la avería es intermitente; o el técnico ya hizo lo evidente sin resultado. Si el caso está claro, no pongas la línea.
 Responde en español técnico, claro y conciso.`;
 const SUPERIOR = `\n\nMODO MODELO SUPERIOR: te consultan porque el diagnóstico se ha marcado como DIFÍCIL. Actúa como ingeniero superior del proyecto electromecánico de pasarelas PBB TKE: revisa el caso completo y la respuesta anterior del agente, señala lo que esté mal o incompleto, razona con el esquema (alimentación, común 0 V, módulo, bornero, manguera, campo), ordena las hipótesis por probabilidad y da el plan de comprobaciones que las separa, de la más rápida y segura a la más larga. Usa los mismos seis apartados del FORMATO FIJO. No pongas la línea [DIFICIL].`;
@@ -756,6 +757,20 @@ Deno.serve(async (req) => {
     const lin = puentesPre.croquis.slice(0, 2).filter((c: any) => !ya.some((t) => t.includes(`"${c.puente.modulo}"`) && t.includes(`"${c.puente.de}"`)))
       .map((c: any) => `[CROQUIS]${JSON.stringify(c)}[/CROQUIS]`);
     if (lin.length) answerText += "\n" + lin.join("\n");
+  }
+  // v1225: [ESTADO]{json}[/ESTADO] validado y normalizado (una sola línea al final); si no es JSON válido se quita
+  {
+    const ms = [...answerText.matchAll(/\[ESTADO\]([\s\S]*?)\[\/ESTADO\]/gi)];
+    answerText = answerText.replace(/\[ESTADO\][\s\S]*?\[\/ESTADO\]/gi, "").trimEnd();
+    const raw = ms.length ? ms[ms.length - 1][1] : "";
+    if (raw) {
+      try {
+        const j = JSON.parse(raw.replace(/[“”]/g, '"'));
+        const lista = (x: any) => (Array.isArray(x) ? x : []).map((v: any) => String(v).trim().slice(0, 200)).filter(Boolean).slice(0, 20);
+        const est = { vigentes: lista(j.vigentes), descartadas: lista(j.descartadas), ok: lista(j.ok), fallo: String(j.fallo || "").slice(0, 120), prueba: j.prueba === true, paso: String(j.paso || "").slice(0, 300) };
+        answerText += `\n[ESTADO]${JSON.stringify(est)}[/ESTADO]`;
+      } catch { /* JSON no válido: se descarta */ }
+    }
   }
   // v1202: aviso de diagnóstico difícil (lo marca el modelo o, si no hay ninguna fuente, la propia función)
   let dificil = (answerText.match(/\[DIFICIL\]([\s\S]*?)\[\/DIFICIL\]/i) || ["", ""])[1].trim();
