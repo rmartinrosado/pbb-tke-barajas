@@ -178,6 +178,7 @@ document.addEventListener("click",e=>{const p=e.target.closest&&e.target.closest
  const st=document.createElement("style");st.textContent="html body #app#app .card.ot.ot:not(.otguia) .otres .grepc.grepc.grepc{display:none!important}";document.head.appendChild(st)})();
 /* v1232: alarmas de la Magelis de la ficha en UNA columna: la primera junto a «🔔 Magelis» y las demás debajo, alineadas */
 (function(){const st=document.createElement("style");st.textContent=`
-html body #app .card.ot .otalm.otalm{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:8px;row-gap:6px;align-items:start}
+html body #app .card.ot .otalm.otalm{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:8px;row-gap:0;align-items:start}
 html body #app .card.ot .otalm>.otalt{grid-column:1;grid-row:1 / span 30;align-self:start;padding-top:5px;white-space:nowrap}
-html body #app .card.ot .otalm>.otalc{grid-column:2;justify-self:start;width:fit-content;max-width:100%;box-sizing:border-box}`;document.head.appendChild(st)})();
+html body #app .card.ot .otalm>.otalc{grid-column:2;justify-self:start;width:fit-content;max-width:100%;box-sizing:border-box;margin-bottom:6px}
+html body #app .card.ot .otalm>.otalc:last-child{margin-bottom:0}`;document.head.appendChild(st)})();
