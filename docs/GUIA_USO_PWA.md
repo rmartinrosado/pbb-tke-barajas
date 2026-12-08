@@ -45,6 +45,7 @@ Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa p
 
 - **Contadores** (OT abiertas · OT cerradas · OT espera condiciones). Al tocar uno se aplica ese filtro; la flecha atrás lo quita.
   Pilotos: gris = 0 · verde parpadeando = abiertas · rojo fijo = cerradas · amarillo parpadeando = en espera.
+
 - Botones del Panel:
   - **Seguimiento**: abre Seguimiento OT con el filtro «OT abiertas».
   - **Claude · Resolución IA**: consulta IA de la avería.
@@ -79,6 +80,7 @@ _Izquierda (v1215): OT abierta con la primera actuación y la IA consultando. De
 | **DIAGNÓSTICO IA** (en cerradas) | Ver el diagnóstico IA guardado |
 
 **Filtros de Seguimiento**
+
 - Contadores de arriba: abiertas, cerradas o en espera.
 - Lupa: búsqueda por texto y por fecha. Las cerradas de otro turno están ocultas, pero se encuentran buscando.
 - Mientras se actúa sobre una OT abierta con resolución IA o aviso del agente, solo se ven las abiertas. La flecha atrás enseña todas.
@@ -109,6 +111,7 @@ _Captura v1217, antes de la reorganización (v1218-v1222): «Medidas analógicas
 | 11 | Cierre de la actuación | Siempre la última |
 
 **Dentro de cada caso**
+
 - Pasos numerados con casilla ✔. Lo marcado se pasa a la OT con **Pasar a «Actuación guiada» de la OT**.
 - Botón de plano en cada paso: abre el plano en su página.
 - «Elementos y referencias» plegado: datos de consulta.
@@ -117,6 +120,7 @@ _Captura v1217, antes de la reorganización (v1218-v1222): «Medidas analógicas
 - 📹 **Cámaras RCS**: IP, dirección web, ubicación, puerto del switch E-V1 y cable de cada cámara, con sus casos y comprobaciones dentro.
 
 **Qué cajas salen en cada OT**
+
 - Siempre: Seguridad, Actuación más eficaz, Análisis, Componentes y Cierre.
 - Casos: los del análisis de la avería y los que nombran en su título lo que describe la OT.
 - Con IA: también los de un componente que nombra la IA, si sale en pocas cajas.
@@ -149,6 +153,7 @@ _Capturas v1215 y v1217. Desde la v1217 las respuestas salen en apartados numera
 | Caja de texto + **Enviar** | Medidas u observaciones de campo (p. ej. «24,1 V en E-X51:29») |
 
 **Formato fijo de las respuestas**
+
 1. Actuación inmediata
 2. Mediciones en campo
 3. Hechos de campo
@@ -159,6 +164,7 @@ _Capturas v1215 y v1217. Desde la v1217 las respuestas salen en apartados numera
 Los apartados de campo salen abiertos. Las hipótesis y la documentación salen plegadas. Los valores medidos van en amarillo y las bornas en negrita.
 
 **Comportamiento**
+
 - Antes de decir que no sabe algo, consulta la guía de campo de la OT (cámaras RCS, IP, red, PLC, Magelis…).
 - Si el caso es difícil, avisa para consultar el modelo superior.
 
@@ -212,5 +218,6 @@ _Acciones independientes de la ruta de una OT._
 | Agente (servidor) | `supabase/functions/agente-supervisor` | Seis apartados fijos y herramientas PWA (hilos, bornas, componentes, alarmas, puentes, cámaras RCS…) |
 
 **Reglas de la casa para cambios**
+
 - Cada cambio sube la versión (`__APPV` y `version.json`), y los avisos de versión nueva salen en la franja verde.
 - Cada cambio de una pantalla se anota en esta guía.
