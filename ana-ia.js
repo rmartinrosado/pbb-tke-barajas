@@ -184,6 +184,8 @@ function filtraGuia(){if(typeof view=="undefined"||view!="tec")return;const app=
      nombra un componente suyo que sale en muy pocas cajas; un código que sale en muchas cajas (switch E-V1, protecciones…)
      ya no trae por sí solo cajas ajenas (medidas analógicas, climatización…) */
   const caso=d=>{const k=d.dataset.k||"";const f=fija(d,K);if(f!==null)return f;if(d.classList.contains("gef")||d.id=="gpcot"||d.id=="anag")return true;if(K.keys.has(k))return true;
+   /* v1222: el «Mapa de alimentaciones» (consulta) solo sale si la OT habla de tensión, alimentación o protecciones */
+   if(/Mapa de alimentaciones/i.test((d.querySelector(":scope>summary")||{}).textContent||""))return /tensi[oó]n|alimentaci|protecci|magnetot|diferencial|disyunt|fusible|\bsai\b|\b(400|230|24|48)\s?v|sin luz|apagad|sin corriente|salta|cortocirc/i.test([K.i.desc,K.i.def,K.i.com,K.i.obs,K.i.alMag,K.i.alCod].filter(Boolean).join(" "));
    const tr=titRel(d,K);if(K.base)return tr;
    const hits=porDe(d,K);if(!hits.length)return false;const v=tr||hits.some(r=>(K.freq&&K.freq.has(r)?K.freq.get(r):0)<=2);if(v)marca(d,K);return v};
   /* sin IA: si nada de la guía se relaciona con la descripción, no se oculta nada */

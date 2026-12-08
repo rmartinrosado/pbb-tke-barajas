@@ -78,9 +78,41 @@ function camDentro(){
  cam.addEventListener("toggle",()=>{if(cam.open&&!g.open)g.open=true});
  const ds=[...g.querySelectorAll(":scope > details.gd")];
  const h=ds.reduce((a,d)=>{const m=(d.querySelector(":scope > summary").textContent.match(/\((\d+)\/(\d+)\)/)||[0,0,0]);return[a[0]+ +m[1],a[1]+ +m[2]]},[0,0]);
- const n=g.querySelector(":scope > summary .ggn");if(n)n.textContent=`${ds.length} caso${ds.length>1?"s":""}${h[1]?` · ${h[0]}/${h[1]}`:""}`}
-if(typeof vTec=="function"){const o=vTec;vTec=function(){const r=o.apply(this,arguments);try{agrupa()}catch(e){console.warn("grupos",e)}try{camDentro()}catch(e){}return r}}
-new MutationObserver(()=>{try{camDentro()}catch(e){}}).observe(document.body,{childList:true,subtree:true});
+ const n=g.querySelector(":scope > summary .ggn");const tt=`${ds.length} caso${ds.length>1?"s":""}${h[1]?` · ${h[0]}/${h[1]}`:""}`;if(n&&n.textContent!==tt)n.textContent=tt}
+/* ===== v1222: SIN DUPLICADOS en la guía de campo (08/12/2026) =====
+   1. Las «Comprobaciones por sistema» ya no van en un bloque aparte que repetía los grupos de casos: cada sistema se mete al
+      final de SU grupo como «🧰 Comprobaciones del sistema · …». Los sistemas sin grupo en esa OT (PLC, alimentaciones, pupitre…)
+      siguen en la caja, que pasa a llamarse «🧰 Comprobaciones de otros sistemas»; si se queda vacía, desaparece.
+   2. Cámaras en UNA sola caja: dentro de «📹 Cámaras RCS» (IP y ubicación) van el caso «Cámaras, display, comunicaciones»
+      y las comprobaciones del sistema «Cámaras y red». ===== */
+const SIS_GRUPO=[[/^Elevación hidráulica/i,"Hidráulica y elevación"],
+ [/^(Traslación: variadores|Frenos de traslación|Sensores de traslación)/i,"Traslación y giro de ruedas"],
+ [/^(Módulos de seguridad|Setas de emergencia|Finales de carrera de seguridad|Bordes, zapata|Antiatrapamiento entre túneles)/i,"Seguridades y rearme"],
+ [/^(Cabina: giro|Capota|Portón enrollable)/i,"Cabina, capota y portón"],
+ [/^Interfaz con equipos de servicio/i,"Equipos A/A, 400 Hz y carro"],
+ [/^(Señalización:|Iluminación, enchufes)/i,"Iluminación y señalización"]];
+const grupoDe=f=>[...document.querySelectorAll("#app details.ggrp")].find(x=>(x.dataset.g||"").endsWith("|"+f));
+function cuenta(g){const ds=[...g.querySelectorAll(":scope > details.gd")];const n=g.querySelector(":scope > summary .ggn");if(!n)return;
+ const h=ds.reduce((a,d)=>{const m=(d.querySelector(":scope > summary").textContent.match(/\((\d+)\/(\d+)\)/)||[0,0,0]);return[a[0]+ +m[1],a[1]+ +m[2]]},[0,0]);
+ const t=`${ds.length} caso${ds.length>1?"s":""}${h[1]?` · ${h[0]}/${h[1]}`:""}`;if(n.textContent!==t)n.textContent=t}
+const retitula=(d,pre)=>{const b=d.querySelector(":scope > summary > b");if(b&&!b.dataset.rt){b.dataset.rt="1";b.textContent=pre+b.textContent.replace(EMO,"").trim()}};
+function sinDuplicados(){
+ if(typeof view!="undefined"&&view!="tec")return;if(typeof gTipo!="undefined"&&gTipo!="PAS")return;
+ const app=document.getElementById("app");if(!app)return;
+ const sis=app.querySelector(':scope > details.gd[data-k="SIS"]');const cam=app.querySelector('details.gd[data-k="CAM"]');
+ const mueve=(d,dest)=>{d.classList.add("gd","sisx");d.dataset.k="SIS:"+(d.dataset.s||"");dest.appendChild(d)};
+ if(sis){[...sis.querySelectorAll("details.sisd")].forEach(d=>{const t=(d.querySelector(":scope > summary > b")||{}).textContent||"";
+   if(/^Cámaras y red/i.test(t)&&cam){retitula(d,"🧰 Comprobaciones del sistema · ");mueve(d,cam);return}
+   const m=SIS_GRUPO.find(([re])=>re.test(t));const g=m&&grupoDe(m[1]);if(!g)return;retitula(d,"🧰 Comprobaciones del sistema · ");mueve(d,g);cuenta(g)});
+  const b=sis.querySelector(":scope > summary > b");if(b&&!/otros sistemas/.test(b.textContent))b.textContent="🧰 Comprobaciones de otros sistemas";
+  const quedan=sis.querySelectorAll("details.sisd").length;const n=sis.querySelector(":scope > summary > span.mu");if(n&&n.textContent!==`(${quedan})`)n.textContent=`(${quedan})`;
+  if(!quedan)sis.remove()}
+ if(cam){const c=[...app.querySelectorAll("details.gd")].find(d=>d!==cam&&!cam.contains(d)&&/^Cámaras, display/i.test(titulo(d)));
+  if(c){const g=c.closest("details.ggrp");retitula(c,"📋 Casos · ");cam.appendChild(c);c.classList.add("sisx");if(g)cuenta(g)}
+  const g2=cam.closest("details.ggrp");if(g2)cuenta(g2)}}
+const cssX=document.createElement("style");cssX.textContent=`details.gd.sisx{margin:10px 0 0!important;border:1px solid var(--bd);border-radius:10px;padding:6px 10px!important;box-shadow:none!important}`;document.head.appendChild(cssX);
+if(typeof vTec=="function"){const o=vTec;vTec=function(){const r=o.apply(this,arguments);try{agrupa()}catch(e){console.warn("grupos",e)}try{camDentro()}catch(e){}try{sinDuplicados()}catch(e){console.warn("sinDuplicados",e)}return r}}
+new MutationObserver(()=>{try{camDentro()}catch(e){}try{sinDuplicados()}catch(e){}}).observe(document.body,{childList:true,subtree:true});
 /* cajas que otras partes abren por código después de pintar: abrir también su grupo */
 new MutationObserver(ms=>{for(const m of ms){const d=m.target;if(d.open&&d.parentElement&&d.parentElement.matches("details.ggrp")&&!d.parentElement.open)d.parentElement.open=true}})
  .observe(document.body,{subtree:true,attributes:true,attributeFilter:["open"]});
