@@ -16,6 +16,9 @@ function datoAl(a){const R=(window.RCS_AL||[]).find(x=>x.c==a.c);const GG=R&&win
 function creaOT(nav){
  const pos=String(($i("sr_p")||{}).value||"").trim().replace(/\s*·\s*remota$/,"");if(!pos){aviso("Pon la posición (PBB) en la caja 2 para guardar la OT");const p=$i("sr_p");if(p)p.focus();return null}
  if(typeof POS!="undefined"&&Array.isArray(POS)&&POS.length&&!POS.some(p=>String(p)==pos)){aviso("La posición "+pos+" no está dada de alta");return null}
+ /* v1235: SOS UNIDO a su OT (abierto desde la OT nueva o desde la ficha) → se completa ESA OT, no se crea otra */
+ {const vin=window.__sosOT&&(typeof inc!="undefined"?inc:[]).find(x=>x.id==window.__sosOT&&x.estado=="abierta"&&String(x.pos)==pos);
+  if(vin)return completaOT(vin,nav)}
  const A=alarmasSOS();const sint=String(($i("sr_ob")||{}).value||"").replace(/^[·\s]+|[·\s]+$/g,"").replace(/\n·\s*/g," · ").trim();
  const desc=sint||(A[0]?datoAl(A[0]).replace(/ \(lista rápida\)$/,""):"Avería registrada desde Actuación");
  const yaAb=(typeof inc!="undefined"?inc:[]).find(x=>String(x.pos)==pos&&x.estado=="abierta"&&x.desc==desc&&x.fecha==hoyF());
@@ -27,6 +30,20 @@ function creaOT(nav){
  try{inc.unshift(o);sv("pbb_inc",inc)}catch(e){aviso("No se pudo guardar la OT: "+(e.message||e));return null}
  try{if(typeof window.sosAsociaUltimo=="function")window.sosAsociaUltimo(o.id)}catch(e){}
  if(nav){aviso("✅ OT guardada · PBB "+pos+" · llegada "+h+" · en Seguimiento");try{closeSheet()}catch(e){}setTimeout(()=>{try{abrirSegOT(o.id)}catch(e){try{go("track","todas")}catch(_){}}},120)}
+ return o}
+function completaOT(o,nav){const A=alarmasSOS(),mag=A.filter(a=>a.c);const h=hhmm();
+ const sint=String(($i("sr_ob")||{}).value||"").replace(/^[·\s]+|[·\s]+$/g,"").replace(/\n·\s*/g," · ").trim();
+ const V=String(o.alMag||"").split(/\n+/).map(l=>l.trim()).filter(Boolean);
+ mag.forEach(a=>{if(!V.some(l=>l.split(" ")[0]==a.c))V.push(`${a.c} ${a.t}`)});
+ if(V.length){o.alMag=V.join("\n");if(!o.alCod)o.alCod=V[0].split(" ")[0]}
+ const add=t=>{if(t&&!String(o.obs||"").includes(t))o.obs=[String(o.obs||"").trim(),t].filter(Boolean).join(" ")};
+ if(A.length)add("Alarma seleccionada en Actuación: "+A.map(datoAl).join(" · "));
+ {const d0=String(o.desc||"").trim();let ex=sint;if(d0&&ex.startsWith(d0))ex=ex.slice(d0.length).replace(/^[·\s]+/,"").trim();
+  if(ex&&!d0.includes(ex))add("Síntomas en campo: "+ex)}
+ if(!o.hLle)o.hLle=h;
+ try{sv("pbb_inc",inc)}catch(e){aviso("No se pudo guardar la OT: "+(e.message||e));return null}
+ try{if(typeof window.sosAsociaUltimo=="function")window.sosAsociaUltimo(o.id)}catch(e){}
+ if(nav){aviso("✅ OT "+(o.orden||o.pos)+" completada · llegada "+o.hLle+" · en Seguimiento");try{closeSheet()}catch(e){}setTimeout(()=>{try{abrirSegOT(o.id)}catch(e){try{go("track","todas")}catch(_){}}},120)}
  return o}
 window.sosGuardaOT=()=>creaOT(true);
 /* v1138: GUARDAR Y ANALIZAR (fusión de «Guardar OT» + «ANALIZAR»): guarda la OT, lanza el análisis (el local y el de la IA)

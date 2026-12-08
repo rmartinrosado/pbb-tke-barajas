@@ -45,7 +45,7 @@
  /* engancha «Aceptar y analizar» */
  const eng=()=>{const f=window.sosGuardaAnaliza;if(typeof f!="function"||f.__agPrep)return false;
   const w=function(){audio();const antes=window.__sosOT;const r=f.apply(this,arguments);
-   setTimeout(()=>{const id=window.__sosOT;if(id&&id!==antes)window.pbbAgentePrepara(id)},1500);return r};
+   setTimeout(()=>{const id=window.__sosOT;if(id)window.pbbAgentePrepara(id)/* v1235: también si el SOS completa la OT ya registrada */},1500);return r};
   w.__agPrep=true;window.sosGuardaAnaliza=w;return true};
  if(!eng()){let k=0;const t=setInterval(()=>{if(eng()||++k>40)clearInterval(t)},500)}
 })();

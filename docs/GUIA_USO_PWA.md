@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1234 · 08/12/2026**
+Última actualización: **v1235 · 08/12/2026**
 
 ---
 
@@ -39,6 +39,11 @@ Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa p
 5. **Alarma de la Magelis**: desplegable de alarmas y eventos, igual que en el SOS. La alarma no va en la descripción; sale en la ficha y se cambia al editar.
    En todos los listados de alarmas (registro, edición de la OT y SOS): tocar una alarma la **marca ☑**; se pueden marcar varias, también cambiando la búsqueda, y **«✓ Aceptar N alarmas»** las añade todas de una vez. Tocar otra vez una marcada la desmarca.
 6. **Guardar incidencia** → empieza el tiempo. Si hay una primera actuación rápida para esa avería, la ficha lo marca.
+   **(v1235) OT nueva y Actuación van unidas**: al guardar se abre su ficha en Seguimiento y, encima, la **Actuación (SOS) de esa OT** con los datos ya puestos: PBB en la caja 2, la descripción en «Síntoma en campo» y las alarmas de la Magelis en «Alarma registrada».
+   - Arriba sale la caja **📋 Datos de la OT**: ✔ en verde lo que está bien, ⚠️ en naranja lo que falta (PBB, nº CGA, equipo, síntoma demasiado corto, ni alarma ni foto) y 💡 lo recomendable (foto de la Magelis, llegada). Cada aviso lleva su botón (**✍️ Escribir**, **🔔 Elegir**, **📷 Foto**) que lleva a la caja donde se pone.
+   - **💬 El agente pregunta**: en segundo plano el agente revisa los datos y, si le falta algo para un buen análisis, lo pide en 1-3 preguntas cortas (pita y vibra). Se vuelve a revisar solo cuando cambian el síntoma, las alarmas o la foto.
+   - Completa lo que falte y pulsa **✅ ACEPTAR Y ANALIZAR**: completa **esa misma OT** (no crea otra): suma las alarmas nuevas, anota los síntomas en Observaciones, pone la llegada y lanza el análisis y el agente.
+   - Si sales sin aceptar, sale el aviso «Avería sin aceptar». La OT queda guardada igualmente y la Actuación se puede abrir después desde la ficha.
 7. Si se acerca el tiempo límite, suena una alarma con la OT prioritaria y el aviso de llamar a CGA, también con el móvil bloqueado.
 
 ## A2. Panel de control y llegada
@@ -243,6 +248,9 @@ _Acciones independientes de la ruta de una OT._
 | Filtro de Seguimiento | `seg-kpi.js` | Contadores como filtro y «solo abiertas» mientras se actúa sobre una OT con IA |
 | Formato del agente | `agente-formato.js` | Apartados numerados y plegables de las respuestas |
 | Agente sobre la OT | `agente-ot.js` | Botones «A la OT», estado del diagnóstico (`i.agDiag`) y supervisor de cierre (envuelve `cerrar()`) |
+| OT nueva → Actuación | `ot-sos-enlace.js` | Envuelve `guardar()`: abre la ficha y la Actuación unida a la OT (`window.__sosOT`), la rellena, pinta «📋 Datos de la OT» y pide la revisión al agente |
+| Aceptar sobre una OT unida | `sos-guarda-ot.js` · `completaOT()` | Con la Actuación unida a una OT abierta de la misma PBB, «Aceptar y analizar» completa esa OT en vez de crear otra |
+| Revisión de datos (servidor) | `supabase/functions/agente-datos` | Gemini: con los datos de la OT y de la Actuación devuelve hasta 3 preguntas de lo que falta. No guarda nada ni abre chat |
 | Agente (servidor) | `supabase/functions/agente-supervisor` | Seis apartados fijos, línea [ESTADO] con el estado del diagnóstico y herramientas PWA (hilos, bornas, componentes, alarmas, puentes, cámaras RCS…) |
 
 **Reglas de la casa para cambios**
