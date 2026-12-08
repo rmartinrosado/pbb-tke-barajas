@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1232 · 08/12/2026**
+Última actualización: **v1233 · 08/12/2026**
 
 ---
 
@@ -37,6 +37,7 @@ Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa p
 3. **Nº de OT**, **Reportado por**, **Tipo** (PAS, AAA, HZ…).
 4. **Descripción**: el aviso tal como lo da CGA.
 5. **Alarma de la Magelis**: desplegable de alarmas y eventos, igual que en el SOS. La alarma no va en la descripción; sale en la ficha y se cambia al editar.
+   En todos los listados de alarmas (registro, edición de la OT y SOS): tocar una alarma la **marca ☑**; se pueden marcar varias, también cambiando la búsqueda, y **«✓ Aceptar N alarmas»** las añade todas de una vez. Tocar otra vez una marcada la desmarca.
 6. **Guardar incidencia** → empieza el tiempo. Si hay una primera actuación rápida para esa avería, la ficha lo marca.
 7. Si se acerca el tiempo límite, suena una alarma con la OT prioritaria y el aviso de llamar a CGA, también con el móvil bloqueado.
 

@@ -827,3 +827,34 @@ document.head.appendChild(st);
 /* v867: lista de alarmas · ya añadidas y botón Listo */
 (function(){const st=document.createElement("style");st.textContent=`#rcs_l .rcsit.rcsya{opacity:.6;border-left-color:#2e7d32!important}#rcs_l .rcsit.rcsya::after{content:" ✓";color:#2e7d32;font-weight:900}
 #rcs_l .rcsok{position:sticky;top:0;z-index:2;display:block;width:100%;margin:0 0 4px!important;padding:11px 10px!important;border-radius:10px!important;border:0!important;background:#2e7d32!important;color:#fff!important;font-weight:800;font-size:14px;text-align:center;cursor:pointer}`;document.head.appendChild(st)})();
+/* ===== v1233 (08/12/2026): VARIAS ALARMAS A LA VEZ en los listados de alarmas (SOS / Actuación y registro / edición de la OT) =====
+   Tocar una alarma ya no la añade: la MARCA (☑). Se pueden marcar varias (también cambiando la búsqueda) y el botón
+   «✓ Aceptar N alarmas» de arriba del listado las añade todas de una vez. Volver a tocar una marcada la desmarca. ===== */
+(function(){"use strict";
+const LS="#rcs_l, .otrcsl";const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pend=l=>l.__pend||(l.__pend=[]);
+function pinta(l){const P=pend(l);l.querySelectorAll(".rcsit").forEach(b=>{const on=P.includes(b.dataset.c);if(b.classList.contains("rcspend")!==on)b.classList.toggle("rcspend",on)});
+ let a=l.querySelector(":scope>.rcsacep");
+ if(P.length){if(!a){a=document.createElement("button");a.type="button";a.className="rcsacep";l.prepend(a)}else if(l.firstElementChild!==a)l.prepend(a);
+  const t=`✓ Aceptar ${P.length} alarma${P.length>1?"s":""}`;if(a.textContent!==t)a.textContent=t}
+ else if(a)a.remove()}
+function acepta(l){const P=pend(l).slice();l.__pend=[];if(!P.length)return;
+ const d=l.parentElement;
+ if(l.classList.contains("otrcsl")&&d&&typeof d.ponSel=="function"){const X=P.map(c=>(window.RCS_AL||[]).find(x=>x.c==c)).filter(Boolean);d.ponSel(X);l.innerHTML="";l.classList.remove("on");
+  const q=d.querySelector("input");if(q){q.value="";q.blur()}}
+ else{window.__rcsPass=true;try{for(const c of P){const L=document.getElementById("rcs_l");if(!L)break;let b=L.querySelector(`.rcsit[data-c="${CSS.escape(c)}"]`);
+   if(!b){L.insertAdjacentHTML("beforeend",`<button type="button" class="rcsit" data-c="${E(c)}" style="display:none"></button>`);b=L.querySelector(`.rcsit[data-c="${CSS.escape(c)}"]`)}
+   if(b)b.click()}}finally{window.__rcsPass=false}
+  const L=document.getElementById("rcs_l");if(L){L.innerHTML="";L.classList.remove("on")}const q=document.getElementById("rcs_q");if(q){q.value="";q.blur()}}
+ try{msg(`${P.length} alarma${P.length>1?"s":""} añadida${P.length>1?"s":""}`)}catch(e){}}
+document.addEventListener("click",e=>{if(window.__rcsPass||!e.target.closest)return;
+ const a=e.target.closest(".rcsacep"),la=a&&a.closest(LS);if(a&&la){e.stopPropagation();e.preventDefault();acepta(la);return}
+ const b=e.target.closest(".rcsit"),l=b&&b.closest(LS);if(!b||!l)return;
+ e.stopPropagation();e.preventDefault();const P=pend(l),c=b.dataset.c,k=P.indexOf(c);if(k>=0)P.splice(k,1);else P.push(c);pinta(l)},true);
+new MutationObserver(()=>document.querySelectorAll(LS).forEach(l=>{if(l.__pend&&l.__pend.length)pinta(l)})).observe(document.body,{childList:true,subtree:true});
+const st=document.createElement("style");st.textContent=`
+.rcsit.rcspend{background:color-mix(in srgb,#22c55e 18%,transparent)!important;border-left-color:#22c55e!important;opacity:1!important}
+.rcsit.rcspend::after{content:" ☑";color:#22c55e;font-weight:900;float:right}
+.rcsacep{position:sticky;top:0;z-index:2;width:100%!important;margin:0 0 4px!important;padding:12px 10px!important;border-radius:10px!important;border:0!important;
+ background:#16a34a!important;color:#fff!important;font:800 15px/1.2 inherit!important;letter-spacing:.3px;box-shadow:0 4px 12px #0006}`;document.head.appendChild(st);
+})();
