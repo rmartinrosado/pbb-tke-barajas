@@ -55,7 +55,7 @@ const st=document.createElement("style");st.textContent=`.gniv{display:none!impo
 const corto=t=>String(t||"").replace(/\(\d+(\/\d+)?\)/g,"").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,"").replace(/\s+/g," ").replace(/^\s*[·:-]\s*/,"").trim();
 function titDe(el){if(el.id=="anag")return "Análisis de la OT";if(el.id=="gpcot")return "Cotejo entre planos";if(el.id=="ginsc")return "Inspección cable a cable";
  const d=el.matches("details")?el:el.querySelector(":scope>details");if(!d)return "";const sm=d.querySelector(":scope>summary");if(!sm)return "";
- const b=sm.querySelector(":scope>b")||sm;const c=b.cloneNode(true);c.querySelectorAll(".gefb,.aipor,.mu,.ggn,small").forEach(x=>x.remove());
+ const b=sm.querySelector(":scope>b")||sm;const c=b.cloneNode(true);c.querySelectorAll(".gefb,.aipor,.mu,.ggn,.g80p,.g80efb").forEach(x=>x.remove());/* v1236: sin títulos pegados («trasladarRescate», «400HzManguera») */c.querySelectorAll("div,p,br,small,span[class],img").forEach(x=>x.after(" "));
  let t=corto(c.textContent);if(el.classList&&el.classList.contains("gef"))t="⭐ "+t;return t}
 const visible=el=>!el.classList.contains("aiox")&&getComputedStyle(el).display!="none"&&el.offsetHeight>0;
 let IDX="";

@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1235 · 08/12/2026**
+Última actualización: **v1236 · 08/12/2026**
 
 ---
 
@@ -129,13 +129,18 @@ _Captura v1217, antes de la reorganización (v1218-v1222): «Medidas analógicas
 - Dentro de cada grupo, al final: «🧰 Comprobaciones del sistema · …».
 - 📹 **Cámaras RCS**: IP, dirección web, ubicación, puerto del switch E-V1 y cable de cada cámara, con sus casos y comprobaciones dentro.
 
-**Qué cajas salen en cada OT**
+**Qué cajas salen en cada OT (v1236 · guía al 80 %)**
 
-- **La alarma manda (v1231)**: si la OT tiene alarmas numeradas (las de la ficha, el aviso, el SOS y las de la **foto de la Magelis** leída con IA), la guía mira en el Manual RCS de qué sistema es cada una y solo enseña las cajas de ese sistema, más las fijas. Ejemplo: 068 «Brazo no contacta», 067 «Sobrecarga del brazo» y 052 «Fallo en el motor del brazo» → solo las cajas del brazo autonivelador. El aviso de arriba dice qué alarmas han filtrado. Los estados de operación (autorización remota, máquina ON…) no filtran.
-- Siempre: Seguridad, Actuación más eficaz, Análisis, Componentes y Cierre.
-- Casos: los del análisis de la avería y los que nombran en su título lo que describe la OT.
-- Con IA: también los de un componente que nombra la IA, si sale en pocas cajas.
-- Sin IA: se filtra igual con la descripción. Si no se relaciona con nada, se ve la guía entera.
+- **Cerrada hasta el análisis**: al entrar no sale ninguna caja. El aviso 🔒 pide pulsar **ANALIZAR** (o **✅ ACEPTAR Y ANALIZAR** en la Actuación); mientras el motor IA trabaja pone «🤖 Consultando el motor IA…». «Ver la guía completa igualmente» la abre entera.
+- **Puntuación de cada caja (0-100 %)**, con varias pruebas juntas:
+  - la caja nombra el **componente o la señal del PLC de la alarma** (alarma → canal del PLC → elemento de campo; ej. 085 → E-A3 6.1 → T-S6);
+  - su título dice la alarma («freno manual»), es del sistema de la alarma (Manual RCS) o tiene una palabra de la alarma;
+  - la **Resolución IA** nombra un componente suyo (más peso si ese componente sale en pocas cajas);
+  - su título habla de lo descrito en la OT.
+- **Solo se ven las cajas con 80 % o más**, con el % en verde en su título. Fijas: cabecera, puente provisional, Seguridad, Cotejo entre planos, Análisis de la OT, Componentes y Cierre. **Inspección cable a cable** y **LEDs del PLC** solo si la avería pasa por una señal del PLC. El nombre del grupo ya no cuenta. Si nada llega al 80 % y no hay señal del PLC, se ve la mejor si pasa del 50 %.
+- **⭐ Actuación más eficaz** = la caja de más puntuación. Si la alarma da una señal del PLC y ninguna caja la nombra, la más eficaz es la **Inspección cable a cable** de esa señal, con el módulo y la señal ya elegidos y, en su título, «Alarma 085 → E-A3 6.1 · T-S6 · bornas E-X55:8 → H-X51:8».
+- **⚠️ El agente avisa**: revisa las cajas ocultas y señala hasta 5 que podrían interferir (bloqueos como la manguera 400 Hz o la puerta de servicio, alimentaciones comunes, el mismo módulo o bornero, el lado contrario…). Cada una tiene **Ver** para abrirla. El chat del agente recibe también qué cajas se ven y cuáles no.
+- El aviso azul de arriba dice las alarmas, la señal del PLC, cuántas cajas se ven y cuántas se ocultan, con **Ver toda la guía** / **Ver solo lo de la OT (≥80 %)**.
 - Palabras parecidas de otro sistema no traen cajas ajenas: una OT de **autonivelación** (brazo autonivelador, alarmas 06x «Fallo Auto») no saca «Suelo basculante · nivelación automática», salvo que la OT hable del suelo.
 - Aviso «🎯 Guía filtrada…» con lo ocultado y **Ver todo**.
 - Todo lo que hay después de la Actuación más eficaz entra plegado.
@@ -250,7 +255,8 @@ _Acciones independientes de la ruta de una OT._
 | Agente sobre la OT | `agente-ot.js` | Botones «A la OT», estado del diagnóstico (`i.agDiag`) y supervisor de cierre (envuelve `cerrar()`) |
 | OT nueva → Actuación | `ot-sos-enlace.js` | Envuelve `guardar()`: abre la ficha y la Actuación unida a la OT (`window.__sosOT`), la rellena, pinta «📋 Datos de la OT» y pide la revisión al agente |
 | Aceptar sobre una OT unida | `sos-guarda-ot.js` · `completaOT()` | Con la Actuación unida a una OT abierta de la misma PBB, «Aceptar y analizar» completa esa OT en vez de crear otra |
-| Revisión de datos (servidor) | `supabase/functions/agente-datos` | Gemini: con los datos de la OT y de la Actuación devuelve hasta 3 preguntas de lo que falta. No guarda nada ni abre chat |
+| Guía al 80 % | `guia-80.js` | Cierra la guía hasta el análisis IA, puntúa cada caja (alarma → señal del PLC → elemento, Resolución IA, descripción), oculta lo que no llega al 80 %, elige la «más eficaz» (`anaOT` envuelto; si no, Inspección cable a cable con `gIAuto` envuelto) y pide al agente que revise las ocultas |
+| Revisión de datos (servidor) | `supabase/functions/agente-datos` | Gemini: con los datos de la OT y de la Actuación devuelve hasta 3 preguntas de lo que falta; en modo «guia» revisa las cajas ocultas y devuelve hasta 5 avisos. No guarda nada ni abre chat |
 | Agente (servidor) | `supabase/functions/agente-supervisor` | Seis apartados fijos, línea [ESTADO] con el estado del diagnóstico y herramientas PWA (hilos, bornas, componentes, alarmas, puentes, cámaras RCS…) |
 
 **Reglas de la casa para cambios**

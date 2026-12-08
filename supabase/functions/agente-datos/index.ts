@@ -1,6 +1,7 @@
 // agente-datos (v1235, 08/12/2026): revisión RÁPIDA de los datos de una OT antes de «Aceptar y analizar».
 // La PWA envía lo que hay en la OT y en la Actuación (SOS) y el agente responde qué falta, en 1-3 preguntas cortas de campo.
 // No guarda nada ni abre hilo: es solo un aviso. Solo admin y técnico.
+// v1236: modo «guia» → revisa las cajas OCULTAS de la guía de campo (≥80 %) y avisa de las que podrían interferir.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 const cors = {
@@ -38,6 +39,41 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ error: "JSON no válido" }, 400); }
   const d = body?.datos || {};
   const s = (v: unknown, n = 600) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+  const modelos = ["gemini-3.5-flash-lite", ...String(Deno.env.get("GEMINI_RESPALDO") || "gemini-3.5-flash,gemini-2.5-flash").split(",").map((x) => x.trim()).filter(Boolean)];
+  const pide = async (sys: string, txt: string) => {
+    let ultimo = "";
+    for (const m of modelos) {
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+          method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: txt }] }],
+            generationConfig: { temperature: 0.2, maxOutputTokens: 900, responseMimeType: "application/json" } }),
+        });
+        const j = await r.json().catch(() => ({}));
+        const t = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("").trim() || "";
+        if (!r.ok || !t) { ultimo = j?.error?.message || `HTTP ${r.status}`; continue; }
+        try { return { o: JSON.parse(t.replace(/^```(?:json)?|```$/g, "")), m }; } catch { ultimo = "respuesta no válida"; }
+      } catch (e) { ultimo = String((e as Error)?.message || e); }
+    }
+    return { err: ultimo };
+  };
+  // v1236 · modo «guia»: la guía de campo enseña solo las cajas ≥80 %; el agente revisa las OCULTAS y avisa de las que podrían interferir
+  if (body?.modo === "guia") {
+    const lista = (v: unknown, n: number, m = 160) => (Array.isArray(v) ? v : []).slice(0, n).map((x) => s(x, m)).filter(Boolean);
+    const vis = lista(d.visibles, 30), ocu = lista(d.ocultas, 60);
+    const txt = [`Posición: ${s(d.pos, 20)}`, `Descripción: ${s(d.desc)}`, `Alarmas de la Magelis: ${lista(d.alarmas, 12).join(" | ") || "ninguna"}`,
+      `Señales del PLC de las alarmas: ${lista(d.senales, 8).join(" | ") || "—"}`, `Resolución IA (resumen): ${s(d.ia, 2500) || "—"}`,
+      `CAJAS VISIBLES: ${vis.join(" · ") || "ninguna"}`, `CAJAS OCULTAS (con su probabilidad): ${ocu.join(" · ")}`].join("\n");
+    const SYS = `Eres el Agente Supervisor de TKE MAINTENANCE (pasarelas PBB TKE, Barajas, sistema RCS). La guía de campo de la OT solo enseña las cajas con al menos un 80 % de relación con la avería.
+Revisa las CAJAS OCULTAS y señala solo las que, sin ser la causa más probable, podrían INTERFERIR en la resolución o explicar la avería si las visibles no la resuelven (bloqueos e interlocks como manguera 400 Hz, puerta de servicio o selector local/remoto; alimentaciones y protecciones comunes; el mismo módulo del PLC o el mismo bornero; el lado contrario; elementos mecánicos del mismo movimiento).
+Máximo 5. Copia el título EXACTO de la caja (sin el %). Motivo de menos de 20 palabras, en castellano, para un técnico en campo. Si ninguna influye, lista vacía.
+Responde SOLO JSON: {"avisos":[{"titulo":"...","motivo":"..."}]}`;
+    const r: any = await pide(SYS, txt);
+    if (r.err) return json({ error: "El agente no ha podido revisar la guía", detail: r.err }, 502);
+    const avisos = (Array.isArray(r.o?.avisos) ? r.o.avisos : []).slice(0, 5)
+      .map((x: any) => ({ titulo: s(x?.titulo, 160).replace(/\s*\(\d+\s*%\)\s*$/, ""), motivo: s(x?.motivo, 200) })).filter((x: any) => x.titulo);
+    return json({ avisos, modelo: r.m });
+  }
   const al = Array.isArray(d.alarmas) ? d.alarmas.slice(0, 12).map((x: unknown) => s(x, 120)).filter(Boolean) : [];
   const texto = [
     `Posición: ${s(d.pos, 20) || "—"}`,
@@ -49,25 +85,10 @@ Deno.serve(async (req) => {
     `Observaciones: ${s(d.obs, 400) || "—"}`,
   ].join("\n");
 
-  const modelos = ["gemini-3.5-flash-lite", ...String(Deno.env.get("GEMINI_RESPALDO") || "gemini-3.5-flash,gemini-2.5-flash").split(",").map((x) => x.trim()).filter(Boolean)];
-  let ultimo = "";
-  for (const m of modelos) {
-    try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents: [{ role: "user", parts: [{ text: texto }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: 600, responseMimeType: "application/json" } }),
-      });
-      const j = await r.json().catch(() => ({}));
-      const t = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("").trim() || "";
-      if (!r.ok || !t) { ultimo = j?.error?.message || `HTTP ${r.status}`; continue; }
-      let o: any = {};
-      try { o = JSON.parse(t.replace(/^```(?:json)?|```$/g, "")); } catch { ultimo = "respuesta no válida"; continue; }
-      const faltan = (Array.isArray(o?.faltan) ? o.faltan : []).slice(0, 3)
-        .map((x: any) => ({ campo: ["alarma", "foto", "sintoma"].includes(String(x?.campo)) ? String(x.campo) : "otro", pregunta: s(x?.pregunta, 160) }))
-        .filter((x: any) => x.pregunta);
-      return json({ faltan, modelo: m });
-    } catch (e) { ultimo = String((e as Error)?.message || e); }
-  }
-  return json({ error: "El agente no ha podido revisar los datos", detail: ultimo }, 502);
+  const r: any = await pide(SYSTEM, texto);
+  if (r.err) return json({ error: "El agente no ha podido revisar los datos", detail: r.err }, 502);
+  const faltan = (Array.isArray(r.o?.faltan) ? r.o.faltan : []).slice(0, 3)
+    .map((x: any) => ({ campo: ["alarma", "foto", "sintoma"].includes(String(x?.campo)) ? String(x.campo) : "otro", pregunta: s(x?.pregunta, 160) }))
+    .filter((x: any) => x.pregunta);
+  return json({ faltan, modelo: r.m });
 });
