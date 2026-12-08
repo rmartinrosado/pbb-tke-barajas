@@ -240,6 +240,12 @@ function cajaHTML(i){const cons=window.insCons(i.id);/* v1237: se ve siempre en 
  return h}
 function botonHTML(i){return "";return window.insCons(i.id)?"":`<button class="sec icbtn" onclick="event.preventDefault();event.stopPropagation();insConsMarca(true)">✅ Actuación más eficaz consultada · sacar la inspección completa cable a cable (origen → destino)</button>`}
 
+/* v1238: pasos de la inspección completa para leer en voz (Manos libres empieza por la ACTUACIÓN PRIORITARIA) */
+window.insPasosVoz=function(i,max){if(!i)return [];let S=[];try{S=senales(i)}catch(e){return []}
+ const sin=h=>String(h||"").replace(/<[^>]+>/g,"").replace(/V⎓/g,"voltios en continua").replace(/⎓/g,"").replace(/≈/g,"unos").replace(/Ω/g,"ohmios").replace(/\s+/g," ").trim();
+ const out=[];S.filter(d=>d.rel).concat(S.filter(d=>!d.rel)).slice(0,max||3).forEach(d=>{const {pasos}=cadena(d);
+  out.push(`Inspección cable a cable de ${sin(d.eq||d.e.d)}: ${d.e.m=="AUX"?d.e.b:"entrada "+d.e.m+" "+d.e.b}, del origen al destino.`);
+  pasos.forEach(p=>out.push(`${sin(p.p)}. ${sin(p.n)}. ${sin(medir(p,d))}.`))});return out};
 window.insCopia=function(){const i=otAct();if(!i)return;const S=senales(i);
  const t=`[Inspección cable a cable completa · origen → destino]\n`+S.filter(d=>d.rel).concat(S.filter(d=>!d.rel)).slice(0,8).map(d=>{const {pasos}=cadena(d);
   return `■ ${d.eq||d.e.d} (${d.e.m=="AUX"?d.e.b:d.e.m+" IN "+d.e.b}, folio ${d.e.f})\n`+pasos.map((p,j)=>`  ☐ → ${p.n} · ${p.p}${p.sale?" · por "+p.sale:""}`).join("\n")}).join("\n");

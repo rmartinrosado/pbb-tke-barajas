@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1237 · 09/12/2026**
+Última actualización: **v1238 · 09/12/2026**
 
 ---
 
@@ -152,7 +152,7 @@ _Captura v1217, antes de la reorganización (v1218-v1222): «Medidas analógicas
 - **Instrucciones IA** lleva la definición y el comentario de la OT al análisis.
 - **AJUSTAR RESOLUCIÓN**: las respuestas a «Datos que faltan» se añaden a la consulta y se vuelve a analizar.
 - Lo pasado a «Actuación guiada» se analiza y al terminar sale el **PDF** para compartir.
-- **Manos libres**: lectura en voz del paso «REPARAR», empezando en el punto 1 de la actuación más eficaz.
+- **Manos libres** (v1238): lee en voz alta empezando por la **🚩 actuación prioritaria en campo**: la señal de la alarma (elemento, entrada del PLC y bornas) y la inspección completa cable a cable de origen a destino, punto por punto con dónde medir. Sigue con la **📘 actuación en estado operativo (Descripción)**. Se avanza con «siguiente», «anterior», «repite» o «para».
 
 ## A6. Agente supervisor
 

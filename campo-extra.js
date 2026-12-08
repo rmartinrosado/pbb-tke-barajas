@@ -123,7 +123,16 @@ function pintaV(){let o=document.getElementById("mlib");if(!V){if(o)o.remove();r
  <div class="mlb"><button onclick="mlMueve(-1)">◀</button><button onclick="mlMueve(0)">🔁</button><button onclick="mlMueve(1)"${V.i>=V.p.length-1?' disabled class="mloff" aria-disabled="true"':""}>▶</button><button onclick="mlPara()">✕</button></div>`}
 window.mlMueve=d=>{if(!V)return;if(d>0&&V.i>=V.p.length-1)return;/* v850: en el último paso no deja seguir */V.i=Math.max(0,Math.min(V.p.length-1,V.i+d));habla()};
 window.mlPara=()=>{const r=V&&V.rec;if(V){clearInterval(V.ka);V.rec=null}try{speechSynthesis.cancel()}catch(e){}try{r&&r.stop()}catch(e){}V=null;pintaV()};
-window.manosLibres=function(){if(!("speechSynthesis" in window)){msg("Este móvil no permite leer en voz alta");return}const p=pasosSOS();if(!p.length){msg("Primero pulsa ANALIZAR para tener la actuación");return}
+/* v1238: Manos libres empieza por la ACTUACIÓN PRIORITARIA EN CAMPO (señal de la alarma e inspección completa cable a cable,
+   origen → destino) y sigue con la ACTUACIÓN EN ESTADO OPERATIVO (Descripción) */
+const pasosPrio=()=>{const g=id=>String((document.getElementById(id)||{}).value||"").trim();const L=typeof inc!="undefined"?inc:[];
+ let i=window.__sosOT?L.find(x=>x.id==window.__sosOT):null;
+ if(!i){const pos=g("sr_p");if(!pos)return [];i={id:"sos_"+pos,pos,tipo:"PAS",equipos:["PAS"],estado:"abierta",desc:[g("sr_ob"),g("sr_t")].filter(Boolean).join(" · "),alMag:g("sr_t"),def:"",com:"",obs:""}}
+ const out=[];try{(window.g80Senales?window.g80Senales(i):[]).slice(0,2).forEach(s=>out.push(`Actuación prioritaria. Alarma ${s.al}: ${String(s.d||"").toLowerCase()}, elemento ${s.el.join(" y ")}, entrada ${s.m} ${s.ch}${s.bor.length?", bornas "+s.bor.join(" y "):""}.`))}catch(e){}
+ try{const P=window.insPasosVoz?window.insPasosVoz(i,3):[];if(P.length&&!out.length)out.push("Actuación prioritaria en campo.");out.push(...P)}catch(e){}
+ return out.map(s=>s.replace(/→/g,", luego ").replace(/·/g,","))};
+window.manosLibres=function(){if(!("speechSynthesis" in window)){msg("Este móvil no permite leer en voz alta");return}const pr=pasosPrio(),eo=pasosSOS();
+ const p=pr.concat(eo.length&&pr.length?["Actuación en estado operativo."]:[],eo);if(!p.length){msg("Primero pulsa ANALIZAR para tener la actuación");return}
  if(V)mlPara();V={p,i:0};mlEscucha();habla()};
 /* =================== botones =================== */
 const pon=()=>{try{

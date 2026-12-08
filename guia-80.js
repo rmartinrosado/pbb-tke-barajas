@@ -192,6 +192,7 @@ const ini=()=>{const a=$i("app");if(!a)return setTimeout(ini,300);new MutationOb
 setInterval(()=>{try{aplica()}catch(_){}},1200);
 if(typeof vTec=="function"){const ov=vTec;vTec=function(){const r=ov.apply(this,arguments);SIG="";try{aplica()}catch(_){}return r};try{window.vTec=vTec}catch(_){}}
 window.g80Res=id=>RES[id]||null;
+window.g80Senales=i=>{try{return contexto(i).S}catch(_){return []}};/* v1238: para Manos libres */
 
 const st=document.createElement("style");st.textContent=`
 html body #app>.g80ox,html body #app details.g80ox,html body #app .g80ox{display:none!important}
