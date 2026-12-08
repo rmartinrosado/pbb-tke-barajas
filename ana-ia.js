@@ -168,6 +168,7 @@ function marca(d,K){if(d.querySelector(":scope>summary .aipor"))return;const p=p
 /* v1220: el TÍTULO de la caja habla de lo que describe la OT (p. ej. «cámara» → «Cámaras RCS»; «no sube» → «No sube / no baja») */
 const titRel=(d,K)=>{if(!K.A||typeof anaPunt!="function")return false;const b=d.querySelector(":scope>summary>b")||d.querySelector(":scope>summary");if(!b)return false;
  const t=String(b.textContent||"").replace(/\(\d+\/\d+\)|\(\d+\)/g," ");try{return anaPunt(t,K.A)>=1.5}catch(e){return false}};
+const EMO_IA=/^[\s\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]+/u;
 function filtraGuia(){if(typeof view=="undefined"||view!="tec")return;const app=document.getElementById("app");if(!app)return;
  let K=todo?null:claveIA();if(K&&!K.base&&!K.res.length){K=null;const a0=document.getElementById("aiguia");if(a0)a0.remove()} /* v655: la IA no nombra ningún componente → no se oculta nada (antes la guía quedaba vacía) */
  /* v662: si ya está aplicado este mismo filtro a estas mismas cajas, no se repite (se llamaba en cada repintado y en cada cambio) */
@@ -183,7 +184,13 @@ function filtraGuia(){if(typeof view=="undefined"||view!="tec")return;const app=
   /* v1220: un caso se queda si es de la avería (análisis de la guía), si su título habla de lo descrito en la OT, o si la IA
      nombra un componente suyo que sale en muy pocas cajas; un código que sale en muchas cajas (switch E-V1, protecciones…)
      ya no trae por sí solo cajas ajenas (medidas analógicas, climatización…) */
-  const caso=d=>{const k=d.dataset.k||"";const f=fija(d,K);if(f!==null)return f;if(d.classList.contains("gef")||d.id=="gpcot"||d.id=="anag")return true;if(K.keys.has(k))return true;
+  const caso=d=>{const k=d.dataset.k||"";const f=fija(d,K);if(f!==null)return f;if(d.classList.contains("gef")||d.id=="gpcot"||d.id=="anag")return true;
+   /* v1230: palabras que suenan igual pero son otro sistema. «Autonivelación» es el BRAZO autonivelador (alarmas 06x «Fallo Auto»);
+      el «Suelo basculante · nivelación automática» es el suelo de la cabina: no sale salvo que la OT hable del suelo */
+   {const tt=((d.querySelector(":scope>summary>b")||d.querySelector(":scope>summary")||{}).textContent||"").replace(EMO_IA,"").trim();
+    const ot=[K.i.desc,K.i.def,K.i.com,K.i.obs,K.i.alMag,[].concat(K.i.alCod||[]).join(" ")].filter(Boolean).join(" ").toLowerCase();
+    if(/^suelo basculante/i.test(tt)&&/auto\s*nivel|autonivel|brazo|fallo auto/.test(ot)&&!/suelo|bascul/.test(ot))return false}
+   if(K.keys.has(k))return true;
    /* v1222: el «Mapa de alimentaciones» (consulta) solo sale si la OT habla de tensión, alimentación o protecciones */
    if(/Mapa de alimentaciones/i.test((d.querySelector(":scope>summary")||{}).textContent||""))return /tensi[oó]n|alimentaci|protecci|magnetot|diferencial|disyunt|fusible|\bsai\b|\b(400|230|24|48)\s?v|sin luz|apagad|sin corriente|salta|cortocirc/i.test([K.i.desc,K.i.def,K.i.com,K.i.obs,K.i.alMag,K.i.alCod].filter(Boolean).join(" "));
    const tr=titRel(d,K);if(K.base)return tr;
@@ -233,3 +240,9 @@ const st=document.createElement("style");st.textContent=`
 .aird{margin-top:6px}.aird>summary{cursor:pointer;font-size:12px;font-weight:700;color:#1565c0}html:not(.lt) .aird>summary{color:#64b5f6}
 .aiof{margin-top:8px;font-size:11.5px;opacity:.8}.aiof a{color:#ef6c00;font-weight:700}`;document.head.appendChild(st);
 })();
+/* v1230: el análisis de la OT (y con él la Actuación más eficaz) no propone el «Suelo basculante» en una OT de AUTONIVELACIÓN
+   (brazo autonivelador, alarmas 06x «Fallo Auto»), salvo que la OT hable del suelo */
+(function(){try{if(typeof anaOT!="function")return;const oA=anaOT;anaOT=function(i){const R=oA.apply(this,arguments);try{
+ const ot=[i&&i.desc,i&&i.def,i&&i.com,i&&i.obs,i&&i.alMag,[].concat((i&&i.alCod)||[]).join(" ")].filter(Boolean).join(" ").toLowerCase();
+ if(R&&Array.isArray(R.guia)&&/auto\s*nivel|autonivel|brazo|fallo auto/.test(ot)&&!/suelo|bascul/.test(ot))R.guia=R.guia.filter(g=>!/^suelo basculante/i.test(String(g.t||"")))}catch(e){}return R};window.anaOT=anaOT}catch(e){}})();
+

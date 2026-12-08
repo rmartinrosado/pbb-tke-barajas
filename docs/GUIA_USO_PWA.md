@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1229 · 08/12/2026**
+Última actualización: **v1230 · 08/12/2026**
 
 ---
 
@@ -128,6 +128,7 @@ _Captura v1217, antes de la reorganización (v1218-v1222): «Medidas analógicas
 - Casos: los del análisis de la avería y los que nombran en su título lo que describe la OT.
 - Con IA: también los de un componente que nombra la IA, si sale en pocas cajas.
 - Sin IA: se filtra igual con la descripción. Si no se relaciona con nada, se ve la guía entera.
+- Palabras parecidas de otro sistema no traen cajas ajenas: una OT de **autonivelación** (brazo autonivelador, alarmas 06x «Fallo Auto») no saca «Suelo basculante · nivelación automática», salvo que la OT hable del suelo.
 - Aviso «🎯 Guía filtrada…» con lo ocultado y **Ver todo**.
 - Todo lo que hay después de la Actuación más eficaz entra plegado.
 
