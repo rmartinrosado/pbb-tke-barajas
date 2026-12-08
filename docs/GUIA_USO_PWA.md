@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1230 · 08/12/2026**
+Última actualización: **v1231 · 08/12/2026**
 
 ---
 
@@ -124,6 +124,7 @@ _Captura v1217, antes de la reorganización (v1218-v1222): «Medidas analógicas
 
 **Qué cajas salen en cada OT**
 
+- **La alarma manda (v1231)**: si la OT tiene alarmas numeradas (las de la ficha, el aviso, el SOS y las de la **foto de la Magelis** leída con IA), la guía mira en el Manual RCS de qué sistema es cada una y solo enseña las cajas de ese sistema, más las fijas. Ejemplo: 068 «Brazo no contacta», 067 «Sobrecarga del brazo» y 052 «Fallo en el motor del brazo» → solo las cajas del brazo autonivelador. El aviso de arriba dice qué alarmas han filtrado. Los estados de operación (autorización remota, máquina ON…) no filtran.
 - Siempre: Seguridad, Actuación más eficaz, Análisis, Componentes y Cierre.
 - Casos: los del análisis de la avería y los que nombran en su título lo que describe la OT.
 - Con IA: también los de un componente que nombra la IA, si sale en pocas cajas.
