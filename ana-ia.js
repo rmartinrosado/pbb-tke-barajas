@@ -119,7 +119,12 @@ window.addEventListener("pc-ia",()=>{todo=false;repinta()});
 function claveIA(){try{if(typeof gOT=="undefined"||!gOT||typeof inc=="undefined")return null;const i=inc.find(x=>x.id==gOT);if(!i)return null;
  /* v661: también filtra si el cotejo de esta OT está elegido aunque la IA haya fallado («Load failed»): entonces con los
     «Posibles componentes afectados» de la primera actuación (los que se ven en pantalla) */
- let o=iaDe(i.id);const sel=typeof window.pcSelOT=="function"?window.pcSelOT(i.id):0;if(!o&&!sel)return null;o=o||{lector:"componentes afectados"};
+ let o=iaDe(i.id);const sel=typeof window.pcSelOT=="function"?window.pcSelOT(i.id):0;
+ /* v1220: sin IA ni cotejo, la guía se filtra igual con la DESCRIPCIÓN de la OT (títulos de caja + análisis de la guía) */
+ if(!o&&!sel){const was=todo;todo=false;let R=null;try{R=anaOT(i)}catch(e){R=null}finally{todo=was}R=R||{rel:[],guia:[],tipo:i.tipo||"PAS"};
+  let A=null;try{A=anaTerminos(i)}catch(e){}
+  return {i,R,res:[],keys:new Set((R.guia||[]).map(g=>(R.tipo||"PAS")+g.si)),o:{lector:"descripción de la OT"},base:true,A}}
+ o=o||{lector:"componentes afectados"};
  let afe=[];try{afe=[...document.querySelectorAll("#gcomp .cmpid")].map(x=>String(x.textContent||"").trim().toUpperCase().replace(/[\u2010-\u2015\u2212]/g,"-")).filter(Boolean)}catch(e){}const was=todo;todo=false;let R=null;try{R=anaOT(i)}catch(e){R=null}finally{todo=was}
  /* v657: OT sin códigos ni alarmas (p. ej. «Cámara rcs»): el análisis general no sale, pero la guía se filtra igual con los
     componentes que nombra la IA en el cotejo (antes no se filtraba nada) */
@@ -142,7 +147,7 @@ function claveIA(){try{if(typeof gOT=="undefined"||!gOT||typeof inc=="undefined"
  bornas(iaTexto(o)).forEach(b=>{const [x,n]=b.split(":");res.push(Object.assign(new RegExp("(^|[^A-Z0-9-])\\+?"+reE(x)+"\\s*(?::|BORNA|BORNE)\\s*"+reE(n)+"(?![0-9])"),{lab:b}))});
  (R.rel||[]).forEach(x=>{const led=String(x.S&&(x.S.led||x.S.b)||"").trim();if(led)res.push(Object.assign(new RegExp(reE(x.mod)+"[^\\n;]{0,45}?(?<![\\d.])"+reE(led)+"(?![\\d])"),{lab:x.mod+" "+led}))});
  if(!res.length)cod.filter(t=>dis.includes(t)||!OPER.test(t)).forEach(t=>res.push(Object.assign(re(t),{lab:t})));
- const keys=new Set((R.guia||[]).map(g=>(R.tipo||"PAS")+g.si));return {i,R,res,keys,o}}catch(e){return null}}
+ const keys=new Set((R.guia||[]).map(g=>(R.tipo||"PAS")+g.si));let A=null;try{A=anaTerminos(i)}catch(e){}return {i,R,res,keys,o,A}}catch(e){return null}}
 /* v654: con el cotejo de la IA solo quedan fijas la primera actuación (SEG), Componentes (CMP) y Cierre (CIE).
    Cotejar PLC e Inspección cable a cable solo si la avería pasa por señales del PLC; Mapa de alimentaciones solo si nombra lo de la IA. */
 const FIJAS=/^(SEG|CMP|CIE)$/;
@@ -156,14 +161,17 @@ const txt=el=>{const m=TXC.get(el);if(m!==undefined)return m;const t=(el.textCon
 const porDe=(el,K)=>{const t=txt(el);return (K.resU||K.res).filter(r=>r.test(t))};
 const toca=(el,K)=>porDe(el,K).length>0;
 function depura(K,cands){if(K.resU)return;const n=cands.length;if(!n){K.resU=K.res;return}
- const tx=cands.map(txt);const f=K.res.map(r=>tx.filter(t=>r.test(t)).length);
+ const tx=cands.map(txt);const f=K.res.map(r=>tx.filter(t=>r.test(t)).length);K.freq=new Map(K.res.map((r,k)=>[r,f[k]]));
  const lim=Math.max(3,Math.ceil(n*0.10));const U=K.res.filter((r,k)=>f[k]<=lim);K.resU=U.length?U:K.res}
 function marca(d,K){if(d.querySelector(":scope>summary .aipor"))return;const p=porDe(d,K).map(r=>r.lab).filter(Boolean);if(!p.length)return;
  const sm=d.querySelector(":scope>summary");if(sm)sm.insertAdjacentHTML("beforeend",` <span class="aipor" title="Se muestra porque la IA nombra este componente">🔎 ${[...new Set(p)].slice(0,3).map(esc).join(", ")}</span>`)}
+/* v1220: el TÍTULO de la caja habla de lo que describe la OT (p. ej. «cámara» → «Cámaras RCS»; «no sube» → «No sube / no baja») */
+const titRel=(d,K)=>{if(!K.A||typeof anaPunt!="function")return false;const b=d.querySelector(":scope>summary>b")||d.querySelector(":scope>summary");if(!b)return false;
+ const t=String(b.textContent||"").replace(/\(\d+\/\d+\)|\(\d+\)/g," ");try{return anaPunt(t,K.A)>=1.5}catch(e){return false}};
 function filtraGuia(){if(typeof view=="undefined"||view!="tec")return;const app=document.getElementById("app");if(!app)return;
- let K=todo?null:claveIA();if(K&&!K.res.length){K=null;const a0=document.getElementById("aiguia");if(a0)a0.remove()} /* v655: la IA no nombra ningún componente → no se oculta nada (antes la guía quedaba vacía) */
+ let K=todo?null:claveIA();if(K&&!K.base&&!K.res.length){K=null;const a0=document.getElementById("aiguia");if(a0)a0.remove()} /* v655: la IA no nombra ningún componente → no se oculta nada (antes la guía quedaba vacía) */
  /* v662: si ya está aplicado este mismo filtro a estas mismas cajas, no se repite (se llamaba en cada repintado y en cada cambio) */
- const sig=K?[gOT,(K.resU||K.res).map(r=>r.lab).join(","),K.res.map(r=>r.lab).join(",")].join("|"):(todo?"todo":"");
+ const sig=K?[gOT,K.base?"base:"+[K.i.desc,K.i.def].join("¦"):"",(K.resU||K.res).map(r=>r.lab).join(","),K.res.map(r=>r.lab).join(",")].join("|"):(todo?"todo":"");
  const cands=[...app.querySelectorAll(":scope > details.gd, :scope > details.ggrp, :scope > details.ggrp details.gd, details.sisd")];
  if(sig&&cands.length&&cands.every(d=>d.__ai===sig)&&document.getElementById("aiguia"))return;
  app.querySelectorAll(".aiox").forEach(e=>e.classList.remove("aiox"));
@@ -172,7 +180,15 @@ function filtraGuia(){if(typeof view=="undefined"||view!="tec")return;const app=
  if(!K&&!todo){if(av)av.remove();cands.forEach(d=>d.__ai="");return}
  if(K){let oc=0;
   depura(K,[...app.querySelectorAll(":scope > details.gd, :scope > details.ggrp details.gd, details.sisd")].filter(d=>fija(d,K)===null&&!d.classList.contains("gef")&&d.id!="gpcot"&&d.id!="anag"));
-  const caso=d=>{const k=d.dataset.k||"";const f=fija(d,K);if(f!==null)return f;if(d.classList.contains("gef")||d.id=="gpcot"||d.id=="anag")return true;if(K.keys.has(k))return true;const v=toca(d,K);if(v)marca(d,K);return v};
+  /* v1220: un caso se queda si es de la avería (análisis de la guía), si su título habla de lo descrito en la OT, o si la IA
+     nombra un componente suyo que sale en muy pocas cajas; un código que sale en muchas cajas (switch E-V1, protecciones…)
+     ya no trae por sí solo cajas ajenas (medidas analógicas, climatización…) */
+  const caso=d=>{const k=d.dataset.k||"";const f=fija(d,K);if(f!==null)return f;if(d.classList.contains("gef")||d.id=="gpcot"||d.id=="anag")return true;if(K.keys.has(k))return true;
+   const tr=titRel(d,K);if(K.base)return tr;
+   const hits=porDe(d,K);if(!hits.length)return false;const v=tr||hits.some(r=>(K.freq&&K.freq.has(r)?K.freq.get(r):0)<=2);if(v)marca(d,K);return v};
+  /* sin IA: si nada de la guía se relaciona con la descripción, no se oculta nada */
+  if(K.base&&![...app.querySelectorAll(":scope > details.gd, :scope > details.ggrp details.gd")].some(d=>{const k=d.dataset.k||"";return fija(d,K)===null&&!d.classList.contains("gef")&&(K.keys.has(k)||titRel(d,K))})){
+   cands.forEach(d=>d.__ai="");if(av)av.remove();return}
   /* cajas sueltas de avería */
   [...app.children].forEach(c=>{if(c.matches("details.gd")&&!caso(c)){c.classList.add("aiox");oc++}});
   /* grupos de casos */
@@ -180,15 +196,16 @@ function filtraGuia(){if(typeof view=="undefined"||view!="tec")return;const app=
    cs.forEach(d=>{if(caso(d))vis++;else{d.classList.add("aiox");oc++}});if(!vis&&(cs.length||!toca(g,K)))g.classList.add("aiox")});
   /* comprobaciones por sistema */
   const sis=app.querySelector('details.gd[data-k="SIS"]');if(sis){const ds=[...sis.querySelectorAll("details.sisd")];let v=0;
-   ds.forEach(d=>{if(toca(d,K)){v++;marca(d,K)}else{d.classList.add("aiox");oc++}});if(ds.length&&!v)sis.classList.add("aiox")}
+   if(K.base){const ok=ds.filter(d=>titRel(d,K));if(ok.length)ds.forEach(d=>{if(!ok.includes(d)){d.classList.add("aiox");oc++}})}
+   else{ds.forEach(d=>{if(toca(d,K)){v++;marca(d,K)}else{d.classList.add("aiox");oc++}});if(ds.length&&!v)sis.classList.add("aiox")}}
   K.oc=oc;cands.forEach(d=>d.__ai=sig)}
  const cab=[...app.querySelectorAll(":scope > .card")].find(x=>/Guía de campo/.test((x.querySelector("h3")||{}).textContent||""));if(!cab)return;
  if(!av){av=document.createElement("div");av.id="aiguia";av.className="aiof aigv"}
  /* v1094: la caja azul de la IA va SIEMPRE lo primero de la guía, justo después de la cabecera de la app (01/12/2026) */
  if(app.firstElementChild!==av)app.insertAdjacentElement("afterbegin",av);
  const h=todo?`Se ve toda la guía. <a href="#" onclick="event.preventDefault();anaIATodo(false)">Solo lo de la OT (IA)</a>`:
-  (K.o.lector=="componentes afectados"?`🔩 Guía filtrada con los posibles componentes afectados (sin resultado de la IA)`:`🤖 Guía filtrada con la IA (${esc(K.o.lector||"IA")})`)+`: solo lo de la OT${K.oc?` · ${K.oc} apartado(s) ocultos`:""}. <a href="#" onclick="event.preventDefault();anaIATodo(true)">Ver todo</a>`+
-  `<div style="font-size:11.5px;margin-top:3px;opacity:.85">Componentes que filtran: ${[...new Set((K.resU||K.res).map(r=>r.lab).filter(Boolean))].map(esc).join(", ")||"—"}</div>`;
+  (K.base?`🎯 Guía filtrada con la descripción de la OT`:K.o.lector=="componentes afectados"?`🔩 Guía filtrada con los posibles componentes afectados (sin resultado de la IA)`:`🤖 Guía filtrada con la IA (${esc(K.o.lector||"IA")})`)+`: solo lo de la OT${K.oc?` · ${K.oc} apartado(s) ocultos`:""}. <a href="#" onclick="event.preventDefault();anaIATodo(true)">Ver todo</a>`+
+  (K.base?"":`<div style="font-size:11.5px;margin-top:3px;opacity:.85">Componentes que filtran: ${[...new Set((K.resU||K.res).map(r=>r.lab).filter(Boolean))].map(esc).join(", ")||"—"}</div>`);
  if(av.innerHTML!==h)av.innerHTML=h}
 let tg=0;const app0=document.getElementById("app");
 if(app0)new MutationObserver(()=>{if(tg)return;tg=setTimeout(()=>{tg=0;try{filtraGuia()}catch(e){console.warn("ana-ia guía",e)}},120)}).observe(app0,{childList:true});
