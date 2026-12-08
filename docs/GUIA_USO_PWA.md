@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1231 · 08/12/2026**
+Última actualización: **v1232 · 08/12/2026**
 
 ---
 
@@ -63,6 +63,7 @@ _Izquierda (v1215): OT abierta con la primera actuación y la IA consultando. De
 |---|---|
 | Nº de PBB + tipo (PAS…) + título | Identifica la OT. Un toque despliega o pliega la ficha |
 | DÍA · INI · LLE · CIE | Fecha y horas de inicio, llegada y cierre |
+| 🔔 Magelis + alarmas | Alarmas de la Magelis de la OT en una columna: la primera junto a «Magelis» y las demás debajo, alineadas |
 | Tiempo total | Tiempo transcurrido desde el inicio |
 | **PRIMERA ACTUACIÓN** (caja roja) | Lo que saca la pasarela ya: puente provisional validado o soltar hilo, con croquis del PLC |
 | Obs. + papelera | Observaciones de la OT; la papelera las borra |
