@@ -12,10 +12,10 @@ const FAM=[
  ["Equipos A/A, 400 Hz y carro",/^(Bloqueada por equipos|Bloqueo carro|PAS bloqueada por carro)/i],
  ["Iluminación y señalización",/^(Iluminación ·|Señalización ·)/i], /* v334 */
  ["Climatización y alimentación auxiliar",/^(Climatización ·|Alimentación auxiliar ·)/i], /* v334 */
- ["Auxiliares, cámaras y medidas",/^(Iluminación|Cámaras|Sistemas auxiliares|Medidas analógicas)/i],
+ ["Auxiliares y cámaras",/^(Iluminación|Cámaras|Sistemas auxiliares)/i], /* v1218: «Medidas analógicas (E-A4)» va en su propia caja, fuera del grupo */
  ["PBB 507 · plano propio",/^PBB 507 ·/i],
 ];
-const FIJAS=new Set(["SEG","COT","INS","CIE","SIS"]); /* v235: CAM (Cámaras RCS) va dentro de «Auxiliares, cámaras y medidas» */
+const FIJAS=new Set(["SEG","COT","INS","CIE","SIS"]); /* v235: CAM (Cámaras RCS) va dentro de «Auxiliares y cámaras» */
 const EMO=/^[\s\u{1F300}-\u{1FAFF}☀-➿️‍]+/u;
 const abiertos=new Set();
 const titulo=d=>{const b=d.querySelector(":scope > summary > b");if(!b)return"";
