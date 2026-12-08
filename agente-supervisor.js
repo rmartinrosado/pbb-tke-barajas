@@ -72,7 +72,7 @@
     const newCaseButton=panel.querySelector("#pbb-agent-new-case");
     const welcome="Asistente técnico. Expediente nuevo: describe la OT, síntomas y mediciones. Consultaré los documentos técnicos indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.";
     newCaseButton?.addEventListener("click",()=>{
-      threadId=null;caseCtx="";caseOT=null;
+      threadId=null;caseCtx="";caseOT=null;window.__agCaseOT=null;
       log.replaceChildren();
       add(welcome,"assistant");
       input.value="";
@@ -146,7 +146,7 @@
       text=text.replace(/\[CROQUIS\]([\s\S]*?)\[\/CROQUIS\]/gi,(m,j)=>{try{cro.push(JSON.parse(j.replace(/[“”]/g,'"')))}catch(_){}return ""}).replace(/\n{3,}/g,"\n\n");
       const k=text.search(MARCA);d.replaceChildren();
       const main=(k<0?text:text.slice(0,k)).trimEnd();/* v1217: apartados numerados y plegables (agente-formato.js) */if(typeof window.agFormatea=="function"&&!d.classList.contains("pbb-agent-user")){d.classList.add("agf-on");d.append(window.agFormatea(main))}else d.append(document.createTextNode(main));
-      if(cro.length&&typeof window.agCroquis=="function"){const w=document.createElement("div");w.innerHTML=cro.map(c=>window.agCroquis(c)).join("");if(w.innerHTML)d.append(w)}
+      if(cro.length&&typeof window.agDiagCroquis=="function")cro=cro.map(c=>window.agDiagCroquis(c));if(cro.length&&typeof window.agCroquis=="function"){const w=document.createElement("div");w.innerHTML=cro.map(c=>window.agCroquis(c)).join("");if(w.innerHTML)d.append(w)}
       if(dif){const b=document.createElement("div");b.className="pbb-agent-dif";
         b.innerHTML='<b>⚠️ Diagnóstico difícil</b><span></span><button type="button">🧠 Consultar modelo superior</button>';
         b.querySelector("span").textContent=dif;b.querySelector("button").onclick=()=>window.pbbAgenteSuperior&&window.pbbAgenteSuperior(b);d.append(b)}
@@ -170,15 +170,18 @@
     /* v1175: «Consultar al Agente» desde la ficha de la OT: expediente nuevo con los datos de la OT como contexto. */
     let caseOT=null;
     window.pbbAgenteConsulta=async(ctx,titulo,pregunta,op)=>{
-      op=op||{};newCaseButton?.click();caseCtx=String(ctx||"").slice(0,6000);caseOT=op.ot||null;
+      op=op||{};newCaseButton?.click();caseCtx=String(ctx||"").slice(0,6000);caseOT=op.ot||null;window.__agCaseOT=caseOT;
       log.replaceChildren();panel.classList.add("open");syncViewport();
       input.placeholder="Escribe lo que mides u observas (p. ej. «24,1 V en E-X51:29»)…";
       if(op.hilo){
         try{const {data,error}=await sb.from("agente_mensajes").select("rol,contenido").eq("hilo_id",op.hilo).order("created_at",{ascending:true}).limit(60);
           if(!error&&data&&data.length){threadId=op.hilo;add("Expediente de "+(titulo||"OT")+" · continúa donde lo dejaste.","assistant");
-            data.forEach(m=>add(m.rol==="assistant"?String(m.contenido).replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "):m.contenido,m.rol==="assistant"?"assistant":"user"));return;}}catch(_){}
+            data.forEach(m=>add(m.rol==="assistant"?String(m.contenido).replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "):m.contenido,m.rol==="assistant"?"assistant":"user"));
+            /* v1223: estado del diagnóstico arriba y botones «A la OT» en la última respuesta */
+            try{window.agDiagCard&&window.agDiagCard(caseOT);const la=[...data].reverse().find(m=>m.rol==="assistant");const el=[...log.querySelectorAll(".pbb-agent-ai")].pop();if(la&&el&&caseOT&&window.agAcciones)window.agAcciones(el,caseOT,la.contenido)}catch(_){}
+            return;}}catch(_){}
       }
-      add("Expediente de "+(titulo||"OT")+".\n"+caseCtx.split("\nMODO COPILOTO")[0].slice(0,1200),"assistant");
+      add("Expediente de "+(titulo||"OT")+".\n"+caseCtx.split("\nESTADO DEL DIAGNÓSTICO")[0].split("\nSEGUIMIENTO EN LA PWA")[0].split("\nMODO COPILOTO")[0].slice(0,1200),"assistant");try{window.agDiagCard&&window.agDiagCard(caseOT)}catch(_){}
       input.value=pregunta||"Analiza esta OT con la fuente verificada de la PWA y los planos: causas posibles ordenadas y la primera comprobación concreta (instrumento, puntos de medida, condición y valor esperado).";
       form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event("submit",{cancelable:true}));
     };
@@ -200,12 +203,12 @@
     /* v1202: diagnóstico DIFÍCIL → consulta al modelo superior (Claude) con todo el expediente */
     window.pbbAgenteSuperior=async(btn)=>{if(!threadId){add("Primero haz la consulta al agente.","assistant");return}
       if(!confirm("🧠 CONSULTAR MODELO SUPERIOR (Claude)\n\nEl agente marca este diagnóstico como difícil. Se envía el expediente completo a Claude para que lo revise como ingeniero superior.\n\nTiene coste por consulta (tu clave propia si la tienes en «Mi clave IA», si no la central). ¿Continuar?"))return;
-      const bt=btn&&btn.querySelector("button");if(bt){bt.disabled=true;bt.textContent="Consultando…"}
+      const bt=btn&&btn.querySelector("button");if(bt){bt.disabled=true;bt.textContent="Consultando…"}refresca("",true);
       const message="Revisa a fondo este caso como ingeniero superior: comprueba el diagnóstico anterior, corrige lo que no cuadre y dame las hipótesis ordenadas con el plan de comprobaciones que las separa.";
       add("🧠 Consulta al modelo superior","user");const wait=add("El modelo superior está revisando el expediente…","assistant");send.disabled=true;
       try{const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:caseCtx||undefined,motor:"superior"}});
         if(error)throw error;if(data?.error)throw new Error(data.detail||data.error);
-        pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));wait.classList.add("pbb-agent-sup");
+        pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));wait.classList.add("pbb-agent-sup");tras(wait,data?.answer);
         if(btn)btn.remove();
       }catch(err){wait.textContent="Error del modelo superior: "+await readableError(err);if(bt){bt.disabled=false;bt.textContent="🧠 Reintentar con el modelo superior"}}
       finally{send.disabled=false;syncViewport();log.scrollTop=log.scrollHeight}};
@@ -215,13 +218,17 @@
       wait.textContent=sat?"⏳ La IA está saturada en este momento (alta demanda de Google Gemini). No es un fallo de la PWA ni de tu consulta.":"Error del agente: "+t;
       const b=document.createElement("button");b.type="button";b.className="pbb-agent-retry";b.textContent="↻ Reintentar";
       b.onclick=()=>{wait.remove();enviar(message,true)};wait.append(document.createElement("br"),b)};
-    const enviar=async(message,reintento)=>{send.disabled=true;send.textContent="…";
+    /* v1223: antes de cada pregunta se guarda la medida en el estado del diagnóstico de la OT y se refresca su contexto */
+    const refresca=(message,reintento)=>{if(!caseOT)return;const io=(typeof inc!=="undefined"?inc:[]).find(x=>x.id==caseOT);if(!io)return;
+      try{if(!reintento&&message&&window.agDiagMedida)window.agDiagMedida(io,message)}catch(_){}try{caseCtx=ctxOT(io).slice(0,6000)}catch(_){}};
+    const tras=(wait,answer)=>{if(!caseOT||!answer)return;try{window.agDiagRespuesta&&window.agDiagRespuesta(caseOT,answer)}catch(_){}try{window.agAcciones&&window.agAcciones(wait,caseOT,answer)}catch(_){}};
+    const enviar=async(message,reintento)=>{send.disabled=true;send.textContent="…";refresca(message,reintento);
       const wait=add(reintento?"Reintentando…":"Analizando…","assistant");
       try{
         const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:caseCtx||undefined,reintento:!!reintento}});
         if(error)throw error;
         if(data?.error)throw new Error(data.detail||data.error);
-        threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));
+        threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));tras(wait,data?.answer);
       }catch(err){await errAgente(wait,err,message)}
       finally{send.disabled=false;send.textContent="Enviar";syncViewport();log.scrollTop=log.scrollHeight}};
     form.addEventListener("submit",async e=>{
@@ -249,7 +256,8 @@
     if(i.alMag)L.push("Alarma Magelis: "+i.alMag);
     try{const cs=typeof window.instrComps==="function"?window.instrComps(i.id):[];if(cs&&cs.length)L.push("Componentes señalados en la PWA: "+cs.slice(0,15).join(", "));}catch(_){}
     if(i.act)L.push("Actuación anotada: "+String(i.act).slice(0,800));
-    L.push(i.resClaude&&i.resClaude.txt?"DIAGNÓSTICO OFICIAL DE LA PWA (caja IA de la OT):\n"+String(i.resClaude.txt).replace(/\n{3,}/g,"\n\n").slice(0,3500):"La OT no tiene todavía diagnóstico IA guardado.");
+    try{const dg=window.agDiagCtx?window.agDiagCtx(i):"";if(dg)L.push(dg.slice(0,1900));}catch(_){}
+    L.push(i.resClaude&&i.resClaude.txt?"DIAGNÓSTICO OFICIAL DE LA PWA (caja IA de la OT):\n"+String(i.resClaude.txt).replace(/\n{3,}/g,"\n\n").slice(0,2800):"La OT no tiene todavía diagnóstico IA guardado.");
     try{const sup=window.supTexto?window.supTexto(i):"";if(sup)L.push("OBSERVACIONES DEL SUPERVISOR AUTOMÁTICO:\n"+sup);}catch(_){}
     L.push("MODO COPILOTO: el diagnóstico oficial es el de la caja IA; no propongas otro distinto salvo que las mediciones del técnico lo contradigan, y si ocurre dilo de forma explícita. Guía paso a paso: una sola comprobación cada vez, pide el valor medido o lo observado y decide el siguiente paso según el resultado. Si el técnico anota algo incoherente o peligroso, corrígelo.");
     return L.join("\n");

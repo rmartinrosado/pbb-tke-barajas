@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1222 · 08/12/2026**
+Última actualización: **v1223 · 08/12/2026**
 
 ---
 
@@ -151,6 +151,9 @@ _Capturas v1215 y v1217. Desde la v1217 las respuestas salen en apartados numera
 | **↺ Último chat** | Recupera la última conversación |
 | **Documentos** | Documentación indexada que consulta el agente |
 | Caja de texto + **Enviar** | Medidas u observaciones de campo (p. ej. «24,1 V en E-X51:29») |
+| **📋 A Actuación guiada** (bajo cada respuesta de una OT) | Copia a la OT los apartados 1 «Actuación inmediata» y 2 «Mediciones en campo», con fecha y hora |
+| **📝 A Observaciones** (bajo cada respuesta de una OT) | Pregunta qué se encontró y qué se hizo, con lo de «Hechos de campo» ya escrito, y lo añade a Observaciones de la OT |
+| **📍 Estado del diagnóstico** (arriba del chat de la OT) | Medidas del técnico con su hora, bornas comprobadas OK (en verde), fallo localizado, siguiente paso, hipótesis vigentes y descartadas (tachadas) y prueba funcional |
 
 **Formato fijo de las respuestas**
 
@@ -163,6 +166,13 @@ _Capturas v1215 y v1217. Desde la v1217 las respuestas salen en apartados numera
 
 Los apartados de campo salen abiertos. Las hipótesis y la documentación salen plegadas. Los valores medidos van en amarillo y las bornas en negrita.
 
+**Estado del diagnóstico (v1223)**
+
+- Se guarda en la propia OT y se sincroniza: al volver a la OT horas después, o desde el móvil del turno siguiente, se ve en qué punto está sin releer el chat.
+- Cada mensaje del técnico con una medida (valor con unidad, o borna con su resultado) se anota solo.
+- De cada respuesta del agente se recogen las bornas OK y el fallo del croquis, las hipótesis (las marcadas «descartada» pasan a tachadas) y el primer paso de «Mediciones en campo».
+- El estado viaja al agente en cada pregunta, para que no vuelva a pedir lo ya medido. El croquis pinta en verde las bornas ya comprobadas.
+
 **Comportamiento**
 
 - Antes de decir que no sabe algo, consulta la guía de campo de la OT (cámaras RCS, IP, red, PLC, Magelis…).
@@ -170,6 +180,15 @@ Los apartados de campo salen abiertos. Las hipótesis y la documentación salen 
 
 ## A7. Cierre CGA
 📷 _Captura pendiente: Cierre CGA._
+
+**🛡️ Supervisor de cierre (v1223)**: al pulsar «Cerrar OT» revisa:
+
+- **Puentes**: si la OT tuvo puente provisional o soltar hilo, no deja cerrar hasta marcar «Puentes retirados».
+- **Horas coherentes**: llegada no anterior al inicio y cierre no anterior a la llegada.
+- **Prueba funcional**: «Maniobra completa en Remoto» marcada, o confirmada en el chat del agente.
+- **Observaciones**: que Actuación y Observaciones digan qué se encontró y qué se hizo.
+
+Los avisos se pueden aceptar y cerrar igualmente; los puentes, no. Lo revisado queda guardado en la OT.
 
 1. Las tres horas: inicio, llegada y cierre. La llegada nunca puede ser anterior al inicio. La hora de cierre se elige con el selector de horas del teléfono.
 2. Observaciones e **Informe de la OT** (entre Observaciones y «Cerrar OT»).
@@ -215,6 +234,7 @@ _Acciones independientes de la ruta de una OT._
 | Orden, plegado e índice | `guia-niveles.js` | Actuación más eficaz → Análisis → Inspección; pliega el resto y pinta el índice |
 | Filtro de Seguimiento | `seg-kpi.js` | Contadores como filtro y «solo abiertas» mientras se actúa sobre una OT con IA |
 | Formato del agente | `agente-formato.js` | Apartados numerados y plegables de las respuestas |
+| Agente sobre la OT | `agente-ot.js` | Botones «A la OT», estado del diagnóstico (`i.agDiag`) y supervisor de cierre (envuelve `cerrar()`) |
 | Agente (servidor) | `supabase/functions/agente-supervisor` | Seis apartados fijos y herramientas PWA (hilos, bornas, componentes, alarmas, puentes, cámaras RCS…) |
 
 **Reglas de la casa para cambios**
