@@ -35,6 +35,11 @@
   .agadj img{width:38px;height:38px;object-fit:cover;border-radius:7px}.agadj em{font-style:normal;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .agadj button{width:auto!important;min-height:0!important;margin:0!important;padding:2px 7px!important;border-radius:999px!important;font-size:12px!important}
   #pbb-agent-clip{flex:none;width:44px!important;min-width:44px;padding:0!important;margin:0!important;font-size:20px!important;border-radius:12px!important;background:transparent!important;border:1.5px solid var(--bd,#ccc)!important}
+  #pbb-agent-modo{display:flex;gap:6px;padding:7px 10px;flex:none;background:var(--card,#fff);border-bottom:1px solid var(--bd,#ddd)}
+  #pbb-agent-modo button{flex:1 1 0;width:auto!important;min-height:0!important;margin:0!important;padding:6px 8px!important;font-size:12.5px!important;font-weight:700;border-radius:999px!important;border:1.5px solid var(--bd,#ccc)!important;background:transparent!important;color:var(--tx,#222)!important}
+  #pbb-agent-modo button.on{background:#7b1fa2!important;border-color:#7b1fa2!important;color:#fff!important}
+  #pbb-agent-panel.aglibre #pbb-agent-modo button.on{background:#d97706!important;border-color:#d97706!important}
+  .aglh{display:block;margin:8px 0 2px;color:#7b1fa2}.aglpre{white-space:pre-wrap;font-size:12px;background:#0002;padding:8px;border-radius:8px;overflow:auto}
   .agmod{margin-top:8px;font-size:11px;opacity:.6;text-align:right}
   .agadjm{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.agadjm img{width:84px;height:84px;object-fit:cover;border-radius:8px}.agadjm span{font-size:12px;opacity:.85}
   #pbb-agent-form{display:flex;align-items:stretch;gap:8px;padding:10px;flex:none;border-top:1px solid var(--bd,#ddd);background:var(--card,#fff);padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
@@ -73,15 +78,24 @@
     window.addEventListener("orientationchange",()=>setTimeout(syncViewport,250));
     const launch=document.createElement("button");launch.id="pbb-agent-launch";launch.type="button";launch.textContent="✦ AGENTE";{const ic=document.createElement("span");ic.className="agchat";ic.setAttribute("aria-hidden","true");launch.appendChild(ic);}launch.title="Agente Supervisor PBB";launch.setAttribute("aria-label","Agente Supervisor PBB");
     const panel=document.createElement("section");panel.id="pbb-agent-panel";panel.setAttribute("aria-label","Agente Supervisor PBB");
-    panel.innerHTML='<div id="pbb-agent-head"><span>AGENTE SUPERVISOR · PBB</span><div id="pbb-agent-head-actions"><button id="pbb-agent-new-case" type="button" title="Abrir un chat nuevo">＋ Nuevo chat</button><button id="pbb-agent-last" type="button" title="Recuperar el último chat">↺ Último chat</button><button id="pbb-rag-open" type="button" title="Gestión documental" style="display:none">📚 Documentos</button><button id="pbb-agent-close" type="button" aria-label="Cerrar">×</button></div></div><div id="pbb-agent-log"><div class="pbb-agent-msg pbb-agent-ai">Asistente técnico. Cada OT se trata como un caso independiente. Consultaré los documentos técnicos que estén indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.</div></div><div id="pbb-agent-adj"></div><form id="pbb-agent-form"><button id="pbb-agent-clip" type="button" aria-label="Adjuntar foto o archivo" title="Adjuntar foto o PDF">📎</button><input id="pbb-agent-file" type="file" accept="image/*,application/pdf" multiple hidden><textarea id="pbb-agent-input" rows="2" placeholder="Describe la OT, síntomas y mediciones…" readonly autocomplete="off" autocapitalize="sentences" spellcheck="true"></textarea><button id="pbb-agent-send" type="submit">Enviar</button></form>';
+    panel.innerHTML='<div id="pbb-agent-head"><span>AGENTE SUPERVISOR · PBB</span><div id="pbb-agent-head-actions"><button id="pbb-agent-new-case" type="button" title="Abrir un chat nuevo">＋ Nuevo chat</button><button id="pbb-agent-last" type="button" title="Recuperar el último chat">↺ Último chat</button><button id="pbb-rag-open" type="button" title="Gestión documental" style="display:none">📚 Documentos</button><button id="pbb-agent-close" type="button" aria-label="Cerrar">×</button></div></div><div id="pbb-agent-modo" role="group" aria-label="Modo del chat"><button type="button" data-m="sup" class="on">🛡 Supervisor PBB</button><button type="button" data-m="libre">💬 Claude libre</button></div><div id="pbb-agent-log"><div class="pbb-agent-msg pbb-agent-ai">Asistente técnico. Cada OT se trata como un caso independiente. Consultaré los documentos técnicos que estén indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.</div></div><div id="pbb-agent-adj"></div><form id="pbb-agent-form"><button id="pbb-agent-clip" type="button" aria-label="Adjuntar foto o archivo" title="Adjuntar foto o PDF">📎</button><input id="pbb-agent-file" type="file" accept="image/*,application/pdf" multiple hidden><textarea id="pbb-agent-input" rows="2" placeholder="Describe la OT, síntomas y mediciones…" readonly autocomplete="off" autocapitalize="sentences" spellcheck="true"></textarea><button id="pbb-agent-send" type="submit">Enviar</button></form>';
     document.body.append(launch,panel);
     const log=panel.querySelector("#pbb-agent-log"),form=panel.querySelector("#pbb-agent-form"),input=panel.querySelector("#pbb-agent-input"),send=panel.querySelector("#pbb-agent-send");
     const newCaseButton=panel.querySelector("#pbb-agent-new-case");
+    /* v1240: MODO «💬 CLAUDE LIBRE» · conversación directa con Claude (sin formato fijo, sin OT, sin fuentes de la PWA) */
+    let libre=false;const welcomeLibre="💬 Claude libre · conversación directa con Claude (Anthropic), sobre cualquier tema y sin el formato del supervisor. Puedes adjuntar fotos o PDF con 📎. Para diagnosticar una avería con los datos verificados de la PWA, los planos y los puentes, vuelve a «🛡 Supervisor PBB».";
+    const modoBar=panel.querySelector("#pbb-agent-modo");
+    const pintaModo=()=>{modoBar.querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.m==="libre")===libre));panel.classList.toggle("aglibre",libre)};
+    const ponModo=(l,nuevo)=>{libre=!!l;pintaModo();if(nuevo)newCaseButton?.click()};
+    modoBar.addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;const l=b.dataset.m==="libre";if(l===libre)return;ponModo(l,true)});
+    const esc_=t=>String(t||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+    const libreHTML=t=>{const bloques=String(t||"").split(/```/);return bloques.map((b,k)=>k%2?`<pre class="aglpre">${esc_(b.replace(/^[a-z]*\n/,""))}</pre>`:
+      esc_(b).replace(/^#{1,4}\s*(.+)$/gm,"<b class=\"aglh\">$1</b>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/^\s*[-*•]\s+/gm,"• ").replace(/\n/g,"<br>")).join("")};
     const welcome="Asistente técnico. Expediente nuevo: describe la OT, síntomas y mediciones. Consultaré los documentos técnicos indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.";
     newCaseButton?.addEventListener("click",()=>{
       threadId=null;caseCtx="";caseOT=null;window.__agCaseOT=null;
       log.replaceChildren();
-      add(welcome,"assistant");
+      add(libre?welcomeLibre:welcome,"assistant");
       input.value="";
       input.blur();
       input.setAttribute("readonly","");
@@ -89,7 +103,7 @@
       send.textContent="Enviar";
       syncViewport();
       log.scrollTop=0;
-      input.placeholder="Describe una OT nueva, síntomas y mediciones…";
+      input.placeholder=libre?"Pregunta lo que quieras a Claude…":"Describe una OT nueva, síntomas y mediciones…";
     });
     const ragButton=panel.querySelector("#pbb-rag-open");
     const adminToggle=document.getElementById("adm");
@@ -177,7 +191,7 @@
     /* v1175: «Consultar al Agente» desde la ficha de la OT: expediente nuevo con los datos de la OT como contexto. */
     let caseOT=null;
     window.pbbAgenteConsulta=async(ctx,titulo,pregunta,op)=>{
-      op=op||{};newCaseButton?.click();caseCtx=String(ctx||"").slice(0,6000);caseOT=op.ot||null;window.__agCaseOT=caseOT;
+      op=op||{};ponModo(false,false);newCaseButton?.click();caseCtx=String(ctx||"").slice(0,6000);caseOT=op.ot||null;window.__agCaseOT=caseOT;
       log.replaceChildren();panel.classList.add("open");syncViewport();
       input.placeholder="Escribe lo que mides u observas (p. ej. «24,1 V en E-X51:29»)…";
       if(op.hilo){
@@ -196,13 +210,14 @@
     const lastButton=panel.querySelector("#pbb-agent-last");
     lastButton?.addEventListener("click",async()=>{
       lastButton.disabled=true;
-      try{const {data,error}=await sb.from("agente_hilos").select("id,titulo,updated_at").order("updated_at",{ascending:false}).limit(3);
+      try{const {data,error}=await sb.from("agente_hilos").select("id,titulo,updated_at,contexto").order("updated_at",{ascending:false}).limit(3);
         if(error)throw error;const L=(data||[]).filter(h=>h.id!==threadId);const h=L[0];
         if(!h){add("No hay ningún chat anterior guardado.","assistant");return}
         const {data:ms,error:e2}=await sb.from("agente_mensajes").select("rol,contenido").eq("hilo_id",h.id).order("created_at",{ascending:true}).limit(60);
         if(e2)throw e2;
-        newCaseButton?.click();threadId=h.id;log.replaceChildren();
+        ponModo(h.contexto&&h.contexto.modo==="libre",false);newCaseButton?.click();threadId=h.id;log.replaceChildren();
         const f=new Date(h.updated_at);add("↺ Chat recuperado · «"+(h.titulo||"sin título")+"» · "+f.toLocaleDateString("es-ES")+" "+f.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})+". Sigue escribiendo para continuar.","assistant");
+        if(libre){(ms||[]).forEach(m=>{if(m.rol==="assistant"){const d=add("","assistant");d.innerHTML=libreHTML(m.contenido)}else add(m.contenido,"user")});return}
         (ms||[]).forEach(m=>add(m.rol==="assistant"?String(m.contenido).replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "):m.contenido,m.rol==="assistant"?"assistant":"user"));
       }catch(err){add("No se pudo recuperar el último chat: "+(err.message||err),"assistant")}
       finally{lastButton.disabled=false}
@@ -246,10 +261,10 @@
     const enviar=async(message,reintento,adj)=>{send.disabled=true;send.textContent="…";refresca(message,reintento);
       const wait=add(reintento?"Reintentando…":"Analizando…","assistant");
       try{
-        const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:caseCtx||undefined,reintento:!!reintento,adjuntos:(adj||[]).map(a=>({mime:a.mime,data:a.data,nombre:a.nombre}))}});
+        const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:libre?undefined:(caseCtx||undefined),modo:libre?"libre":undefined,reintento:!!reintento,adjuntos:(adj||[]).map(a=>({mime:a.mime,data:a.data,nombre:a.nombre}))}});
         if(error)throw error;
         if(data?.error)throw new Error(data.detail||data.error);
-        threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));tras(wait,data?.answer);if(data?.modelo){const m=document.createElement("div");m.className="agmod";m.textContent="Motor: "+(/claude-opus/.test(data.modelo)?"Claude Opus":/claude-sonnet/.test(data.modelo)?"Claude Sonnet":/claude/.test(data.modelo)?"Claude":/gemini/.test(data.modelo)?"Google Gemini":"")+" · "+data.modelo;wait.appendChild(m)}
+        threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}if(data?.libre){wait.innerHTML=libreHTML(data.answer||"Sin respuesta")}else{pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));tras(wait,data?.answer);}if(data?.modelo){const m=document.createElement("div");m.className="agmod";m.textContent="Motor: "+(/claude-opus/.test(data.modelo)?"Claude Opus":/claude-sonnet/.test(data.modelo)?"Claude Sonnet":/claude/.test(data.modelo)?"Claude":/gemini/.test(data.modelo)?"Google Gemini":"")+" · "+data.modelo;wait.appendChild(m)}
       }catch(err){await errAgente(wait,err,message,adj)}
       finally{send.disabled=false;send.textContent="Enviar";syncViewport();log.scrollTop=log.scrollHeight}};
     form.addEventListener("submit",async e=>{

@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1239 · 09/12/2026**
+Última actualización: **v1240 · 09/12/2026**
 
 ---
 
@@ -165,6 +165,7 @@ _Capturas v1215 y v1217. Desde la v1217 las respuestas salen en apartados numera
 | **AGENTE** (pestaña lateral) | Abre el chat; un número avisa de avisos pendientes |
 | **Supervisor** | Avisos del supervisor de reglas de la OT. «Aplica» pregunta qué se encontró y qué se hizo, lo guarda en Observaciones y resuelve el aviso; «No aplica» lo descarta |
 | **+ Nuevo chat** | Conversación nueva |
+| **🛡 Supervisor PBB · 💬 Claude libre** (bajo la cabecera) · v1240 | Elige el modo del chat; al cambiar se abre un chat nuevo. **Supervisor PBB** (morado): el agente técnico de siempre, con la OT, la fuente verificada de la PWA, los planos, los puentes y el formato de 6 apartados. **Claude libre** (naranja): conversación directa con Claude (Sonnet) sobre cualquier tema, sin formato fijo, sin OT y sin las fuentes de la PWA; también admite 📎. «Consultar al agente» desde una OT abre siempre en Supervisor. «↺ Último chat» recupera el chat en su modo. Cada mensaje gasta de la clave de Claude |
 | **↺ Último chat** | Recupera la última conversación |
 | **Documentos** | Documentación indexada que consulta el agente |
 | Caja de texto + **Enviar** | Medidas u observaciones de campo (p. ej. «24,1 V en E-X51:29») |
@@ -258,6 +259,7 @@ _Acciones independientes de la ruta de una OT._
 | OT nueva → Actuación | `ot-sos-enlace.js` | Envuelve `guardar()`: abre la ficha y la Actuación unida a la OT (`window.__sosOT`), la rellena, pinta «📋 Datos de la OT» y pide la revisión al agente |
 | Aceptar sobre una OT unida | `sos-guarda-ot.js` · `completaOT()` | Con la Actuación unida a una OT abierta de la misma PBB, «Aceptar y analizar» completa esa OT en vez de crear otra |
 | Guía al 80 % | `guia-80.js` | Cierra la guía hasta el análisis IA, puntúa cada caja (alarma → señal del PLC → elemento, Resolución IA, descripción), oculta lo que no llega al 80 %, elige la «más eficaz» (`anaOT` envuelto; si no, Inspección cable a cable con `gIAuto` envuelto) y pide al agente que revise las ocultas |
+| Agente: modo libre y adjuntos | `agente-supervisor.js` (selector `#pbb-agent-modo`, 📎, `libreHTML`) · `supabase/functions/agente-supervisor` (`modo: "libre"` → Claude sin RAG ni herramientas; `adjuntos` → image/document de Claude e inlineData de Gemini) | El hilo libre se guarda con `contexto.modo = "libre"` |
 | Revisión de datos (servidor) | `supabase/functions/agente-datos` | Gemini: con los datos de la OT y de la Actuación devuelve hasta 3 preguntas de lo que falta; en modo «guia» revisa las cajas ocultas y devuelve hasta 5 avisos. No guarda nada ni abre chat |
 | Agente (servidor) | `supabase/functions/agente-supervisor` | Seis apartados fijos, línea [ESTADO] con el estado del diagnóstico y herramientas PWA (hilos, bornas, componentes, alarmas, puentes, cámaras RCS…) |
 

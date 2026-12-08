@@ -394,7 +394,7 @@ Deno.serve(async (req) => {
     if (otContext) await admin.from("agente_hilos").update({ contexto: { ot: otContext } }).eq("id", threadId).eq("user_id", user.id);
   } else {
     const title = message.replace(/\s+/g, " ").slice(0, 72) || "Nueva consulta";
-    const { data: thread, error } = await admin.from("agente_hilos").insert({ user_id: user.id, titulo: title, contexto: otContext ? { ot: otContext } : {} }).select("id").single();
+    const { data: thread, error } = await admin.from("agente_hilos").insert({ user_id: user.id, titulo: title, contexto: body?.modo === "libre" ? { modo: "libre" } : otContext ? { ot: otContext } : {} }).select("id").single();
     if (error || !thread) return json({ error: "No se pudo crear el expediente" }, 500);
     threadId = thread.id;
   }
@@ -410,6 +410,49 @@ Deno.serve(async (req) => {
   const { data: history, error: historyError } = await admin.from("agente_mensajes").select("rol,contenido")
     .eq("hilo_id", threadId).eq("user_id", user.id).order("created_at", { ascending: true }).limit(30);
   if (historyError) return json({ error: "No se pudo recuperar el historial" }, 500);
+
+  // v1240: MODO «💬 CLAUDE LIBRE» · conversación directa con Claude, sin el formato fijo del supervisor, sin RAG ni herramientas
+  if (body?.modo === "libre") {
+    let ka = "";
+    try { const { data: kp } = await admin.rpc("ia_clave_usuario", { u: user.id, p: "anthropic" }); if (typeof kp === "string") ka = kp; } catch { /* */ }
+    if (!ka) ka = Deno.env.get("ANTHROPIC_API_KEY") || "";
+    if (!ka) { try { const { data: kv } = await admin.rpc("clave_lector", { n: "ANTHROPIC_API_KEY" }); if (typeof kv === "string") ka = kv; } catch { /* */ } }
+    if (!ka) return json({ error: "Sin clave de Claude", detail: "Falta ANTHROPIC_API_KEY (o tu clave propia en «Mi clave IA») para el modo Claude libre" }, 503);
+    const modelo = Deno.env.get("ANTHROPIC_MODEL_LIBRE") || "claude-sonnet-5-5";
+    const msgs: any[] = [];
+    for (const m of history || []) {
+      const role = m.rol === "assistant" ? "assistant" : "user";
+      const t = String(m.contenido || "").slice(0, 12000);
+      if (!t) continue;
+      const prev = msgs[msgs.length - 1];
+      if (prev && prev.role === role) prev.content[0].text += "\n\n" + t; else msgs.push({ role, content: [{ type: "text", text: t }] });
+    }
+    while (msgs.length && msgs[0].role !== "user") msgs.shift();
+    const ultU = msgs[msgs.length - 1];
+    if (adjuntos.length && ultU?.role === "user") ultU.content.unshift(...adjuntos.map((a: any) => a.mime === "application/pdf"
+      ? { type: "document", source: { type: "base64", media_type: "application/pdf", data: a.data } }
+      : { type: "image", source: { type: "base64", media_type: a.mime, data: a.data } }));
+    const SYS_LIBRE = `Eres Claude, el asistente de Anthropic, dentro de la PWA TKE MAINTENANCE (mantenimiento de las pasarelas de embarque PBB TKE del aeropuerto de Madrid-Barajas). Estás en MODO LIBRE: conversación general con un técnico o con el administrador de mantenimiento, sobre cualquier tema.
+Responde en español de España, claro y directo, con el formato que mejor sirva (párrafos cortos y listas solo cuando ayuden). No hace falta el formato de seis apartados del supervisor.
+Si te preguntan por una avería concreta de una PBB, ayuda con criterio general, pero no inventes bornas, hilos, módulos ni códigos de componente: recuerda que el modo «🛡 Supervisor PBB» del agente tiene la fuente verificada de la PWA, los planos y los puentes validados.
+Si te adjuntan fotos o documentos, analízalos. Fecha de hoy: ${new Date().toISOString().slice(0, 10)}.`;
+    let texto = "", err = "";
+    for (let intento = 0; intento < 2 && !texto; intento++) {
+      const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
+        headers: { "x-api-key": ka, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify({ model: modelo, max_tokens: 4000, system: SYS_LIBRE, messages: msgs }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { texto = (j.content || []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("").trim(); if (!texto) err = "sin texto"; break; }
+      err = j?.error?.message || `Claude HTTP ${r.status}`;
+      if (!/overloaded|529|rate|limit|unavailable/i.test(err)) break;
+      await wait(2000);
+    }
+    if (!texto) return json({ error: "Claude no ha respondido", detail: err }, 502);
+    const { error: e2 } = await admin.from("agente_mensajes").insert({ hilo_id: threadId, user_id: user.id, rol: "assistant", contenido: texto });
+    if (e2) return json({ error: "Respuesta generada pero no se pudo guardar" }, 500);
+    await admin.from("agente_hilos").update({ updated_at: new Date().toISOString() }).eq("id", threadId).eq("user_id", user.id);
+    return json({ thread_id: threadId, answer: texto, modelo, libre: true });
+  }
   // Contexto de OT guardado en el expediente (para las preguntas siguientes del mismo caso).
   let caseContext = otContext;
   if (!caseContext) {
