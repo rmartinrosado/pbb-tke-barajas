@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1225 · 08/12/2026**
+Última actualización: **v1226 · 08/12/2026**
 
 ---
 
@@ -97,7 +97,7 @@ _Captura v1217, antes de la reorganización (v1218-v1222): «Medidas analógicas
 
 | # | Caja | Para qué |
 |---|---|---|
-| — | Cabecera + **Índice de la guía** | Tipo de incidencia y plano. El índice numera los apartados visibles; un toque salta al apartado |
+| — | Cabecera + **Índice de la guía** | Tipo de incidencia y plano. El índice numera los apartados visibles, uno por línea y con el título completo; un toque salta al apartado |
 | 1 | ⚠️ Seguridad antes de intervenir | Siempre la primera |
 | 2 | Cotejo entre planos | Si hay planos que cotejar |
 | 3 | ⭐ **Actuación más eficaz** | Lo primero que hay que hacer (naranja en el índice) |

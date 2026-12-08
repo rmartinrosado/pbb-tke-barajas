@@ -46,11 +46,11 @@ if(typeof go=="function"){const og=go;go=function(v){if(v!=="tec")plegados.clear
    En su lugar, ÍNDICE DE LA GUÍA bajo la cabecera: todos los apartados VISIBLES de la OT, numerados en el orden de pantalla,
    con un toque se abre el apartado y se salta a él (menos scroll para buscar). Se rehace solo cuando cambia lo visible. */
 const st=document.createElement("style");st.textContent=`.gniv{display:none!important}
-#gidx{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#gidx{display:flex;flex-direction:column;gap:6px;margin-top:10px} /* v1226: un apartado por línea, texto completo */
 #gidx .gidt{flex:1 1 100%;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--mu)}
-#gidx button{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 10px!important;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:600 12.5px/1.2 inherit;margin:0!important;width:auto!important;-webkit-tap-highlight-color:transparent}
+#gidx button{display:flex;align-items:flex-start;gap:8px;width:100%!important;max-width:100%;text-align:left;padding:7px 12px!important;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:600 12.5px/1.2 inherit;margin:0!important;-webkit-tap-highlight-color:transparent}
 #gidx button b{flex:none;min-width:18px;height:18px;border-radius:50%;background:#1e88e5;color:#fff;font:800 11px/18px var(--tkmo,ui-monospace,monospace);text-align:center}
-#gidx button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+#gidx button span{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding-top:1px}
 #gidx button.gidk{border-color:#ef6c00}#gidx button.gidk b{background:#ef6c00}`;document.head.appendChild(st);
 const corto=t=>String(t||"").replace(/\(\d+(\/\d+)?\)/g,"").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,"").replace(/\s+/g," ").replace(/^\s*[·:-]\s*/,"").trim();
 function titDe(el){if(el.id=="anag")return "Análisis de la OT";if(el.id=="gpcot")return "Cotejo entre planos";if(el.id=="ginsc")return "Inspección cable a cable";
