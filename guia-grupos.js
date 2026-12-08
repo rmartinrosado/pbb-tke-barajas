@@ -111,7 +111,18 @@ function sinDuplicados(){
   if(c){const g=c.closest("details.ggrp");retitula(c,"📋 Casos · ");cam.appendChild(c);c.classList.add("sisx");if(g)cuenta(g)}
   const g2=cam.closest("details.ggrp");if(g2)cuenta(g2)}}
 const cssX=document.createElement("style");cssX.textContent=`details.gd.sisx{margin:10px 0 0!important;border:1px solid var(--bd);border-radius:10px;padding:6px 10px!important;box-shadow:none!important}`;document.head.appendChild(cssX);
-if(typeof vTec=="function"){const o=vTec;vTec=function(){const r=o.apply(this,arguments);try{agrupa()}catch(e){console.warn("grupos",e)}try{camDentro()}catch(e){}try{sinDuplicados()}catch(e){console.warn("sinDuplicados",e)}return r}}
+/* v1227: los grupos de casos van SIEMPRE después de las cajas de trabajo (LEDs del PLC, Inspección cable a cable, Análisis…);
+   con la guía completa un grupo podía quedar entre Seguridad y «LEDs del PLC en reposo» */
+function gruposDetras(){if(typeof view!="undefined"&&view!="tec")return;const app=document.getElementById("app");if(!app)return;
+ const fijas=[...app.querySelectorAll(':scope > details.gd[data-k="COT"], :scope > details.gd[data-k="INS"], :scope > #ginsc, :scope > #anag, :scope > details.gd.gef, :scope > #gpcot')];
+ if(!fijas.length)return;const ult=fijas[fijas.length-1];let ref=ult;
+ const kids=[...app.children];const iu=kids.indexOf(ult);
+ kids.slice(0,iu).filter(el=>el.matches("details.ggrp")||(el.matches("details.gd")&&!el.matches('.gef,[data-k="SEG"],[data-k="COT"],[data-k="INS"]')&&el.dataset.k&&/^[A-Z]+\d+$/.test(el.dataset.k))).forEach(el=>{ref.after(el);ref=el});
+ /* «Comprobaciones de otros sistemas» detrás del último grupo o caso */
+ const sis=app.querySelector(':scope > details.gd[data-k="SIS"]');if(!sis)return;
+ const casos=[...app.children].filter(el=>el.matches("details.ggrp")||(el.matches("details.gd")&&el.dataset.k&&/^[A-Z]+\d+$/.test(el.dataset.k)&&!el.classList.contains("gef")));
+ const lc=casos[casos.length-1];if(lc&&(sis.compareDocumentPosition(lc)&Node.DOCUMENT_POSITION_FOLLOWING))lc.after(sis)}
+if(typeof vTec=="function"){const o=vTec;vTec=function(){const r=o.apply(this,arguments);try{agrupa()}catch(e){console.warn("grupos",e)}try{camDentro()}catch(e){}try{sinDuplicados()}catch(e){console.warn("sinDuplicados",e)}try{gruposDetras()}catch(e){}return r}}
 new MutationObserver(()=>{try{camDentro()}catch(e){}try{sinDuplicados()}catch(e){}}).observe(document.body,{childList:true,subtree:true});
 /* cajas que otras partes abren por código después de pintar: abrir también su grupo */
 new MutationObserver(ms=>{for(const m of ms){const d=m.target;if(d.open&&d.parentElement&&d.parentElement.matches("details.ggrp")&&!d.parentElement.open)d.parentElement.open=true}})

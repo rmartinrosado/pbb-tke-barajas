@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1226 · 08/12/2026**
+Última actualización: **v1227 · 08/12/2026**
 
 ---
 
@@ -82,7 +82,8 @@ _Izquierda (v1215): OT abierta con la primera actuación y la IA consultando. De
 **Filtros de Seguimiento**
 
 - Contadores de arriba: abiertas, cerradas o en espera.
-- Lupa: búsqueda por texto y por fecha. Las cerradas de otro turno están ocultas, pero se encuentran buscando.
+- Lupa: búsqueda por texto y por fecha.
+- **Cambio de turno (07:01, 15:01 y 23:01)**: las OT cerradas salen de Seguimiento y quedan guardadas en el histórico; solo se consultan en Gestión › «Histórico OT». Las abiertas y las de espera de condiciones siguen en Seguimiento.
 - Mientras se actúa sobre una OT abierta con resolución IA o aviso del agente, solo se ven las abiertas. La flecha atrás enseña todas.
 
 ## A4. Guía de campo de la OT
@@ -213,7 +214,7 @@ _Acciones independientes de la ruta de una OT._
 | **Componentes de campo / Repuestos** | Barra izquierda · Comp. | Catálogo de componentes: incorporar desde el móvil, recortes, borneros |
 | **Puentes** | Barra izquierda · Puentes | Lista de puentes provisionales validados, soltar hilo y revisiones de campo pendientes |
 | **Clave IA** | Barra izquierda · Clave IA | Cada técnico guarda su clave de Gemini o Claude para que el consumo vaya a su cuenta |
-| **Gestión** | Barra derecha | «Histórico OT» (búsqueda por nº de OT; edición solo en Admin), borrar listas |
+| **Gestión** | Barra derecha | «Histórico OT» (único sitio donde se ven las OT cerradas de turnos anteriores) (búsqueda por nº de OT; edición solo en Admin), borrar listas |
 | **Modos** | Barra derecha | Técnico · Operador · Admin. Cambiar de modo no pide turno; entrar en Admin pide código y contraseña |
 | **Actualizar** | Barra derecha | Carga la última versión de la PWA |
 | **QR de PBB** | Solo en modo Admin | QR por posición para abrir su información |
@@ -229,9 +230,10 @@ _Acciones independientes de la ruta de una OT._
 |---|---|---|
 | Pinta la guía | `index.html` · `vTec()` | Cabecera, Seguridad, LEDs del PLC, Inspección, casos, Mapa y Cierre |
 | Comprobaciones por sistema | `sistemas.js` | Sistemas con sus comprobaciones y folios |
-| Grupos, cámaras y sin duplicados | `guia-grupos.js` | Agrupa casos, mete Cámaras RCS en su grupo y reparte las comprobaciones de cada sistema |
+| Grupos, cámaras y sin duplicados | `guia-grupos.js` | Agrupa casos, mete Cámaras RCS en su grupo, reparte las comprobaciones de cada sistema y coloca los grupos detrás de las cajas de trabajo |
 | Filtro por OT | `ana-ia.js` | Oculta lo que no tiene que ver con la OT (por IA o por descripción) |
 | Orden, plegado e índice | `guia-niveles.js` | Actuación más eficaz → Análisis → Inspección; pliega el resto y pinta el índice |
+| Archivo en el cambio de turno | `supabase/migrations/20261208060000_archiva_cambio_turno.sql` | Tarea programada a las 07:01, 15:01 y 23:01 (hora de Madrid): borra de `incidencias` las OT cerradas; el disparador las guarda antes en `ot_historico` |
 | Filtro de Seguimiento | `seg-kpi.js` | Contadores como filtro y «solo abiertas» mientras se actúa sobre una OT con IA |
 | Formato del agente | `agente-formato.js` | Apartados numerados y plegables de las respuestas |
 | Agente sobre la OT | `agente-ot.js` | Botones «A la OT», estado del diagnóstico (`i.agDiag`) y supervisor de cierre (envuelve `cerrar()`) |
