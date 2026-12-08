@@ -1,97 +1,216 @@
-# Guía de uso de la PWA TKE MAINTENANCE · PBB Barajas
+# Guía de uso · TKE MAINTENANCE · Passenger Boarding Bridges (PWA PBB Barajas)
 
-Documento vivo, a nivel administrador. Recoge cómo funciona cada pantalla y la lógica que hay detrás.
-Se amplía con cada cambio de la PWA hasta el paso a producción. La versión final llevará pantallazos,
-los pasos de cada pantalla y un caso práctico completo.
+Documento vivo, escrito para el administrador. Explica cada pantalla, qué hace cada botón y la lógica que hay detrás.
+Se amplía con cada cambio de la PWA hasta el paso a producción.
 
-Última actualización: v1222 · 08/12/2026
+- **Parte A** sigue la ruta de una OT, de principio a fin.
+- **Parte B** recoge los complementos del proyecto PBB Maintenance. Son botones con acciones independientes de la ruta de una OT: importación de hojas, mantenimiento preventivo, SOS, planos, componentes, gestión…
+- **Parte C** recoge la lógica interna, para mantenimiento de la app.
 
----
+Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
+Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-## 1. Recorrido de una avería (visión general)
-
-1. **Registrar OT**: primero se elige la terminal, después la PBB, el nº de OT, la descripción del aviso de CGA y la alarma de la Magelis.
-   Al guardar empieza el tiempo.
-2. **Llegada**: no se actúa hasta pulsar «He llegado a la posición».
-3. **Seguimiento OT**: aquí está la ficha. Mientras se actúa sobre una OT abierta con resolución IA o con aviso del agente,
-   solo se ven las fichas abiertas (filtro «OT abiertas»). Las cerradas y las de espera se ven tocando sus contadores.
-4. **Primera actuación** (caja roja de la ficha): lo que saca la pasarela ya, con puentes provisionales validados y su croquis.
-5. **Guía de campo** de la OT: diagnóstico paso a paso (ver apartado 2).
-6. **Resolución IA / Agente**: diagnóstico oficial de la OT (Gemini gratis primero; Claude solo tras avisar del consumo).
-   El agente es un copiloto que continúa ese diagnóstico en un chat.
-7. **Cierre CGA**: las tres horas (inicio, llegada, cierre), observaciones e informe PDF de la OT.
-
-_Pendiente de completar: pantallazos y pasos detallados de cada pantalla._
+Última actualización: **v1222 · 08/12/2026**
 
 ---
 
-## 2. Guía de campo de la OT
+# PARTE A · RUTA DE UNA OT
 
-### 2.1 Para qué sirve
-Es la herramienta de diagnóstico de la avería. Solo enseña lo que tiene que ver con la OT, en el orden en que se trabaja en campo.
+## A0. Mapa rápido de la pantalla
 
-### 2.2 Orden de las cajas (de arriba abajo)
-| Orden | Caja | Para qué |
+| Zona | Qué es | Qué hace |
 |---|---|---|
-| — | Cabecera de la guía + **Índice de la guía** | Tipo de incidencia, plano a cotejar y el índice numerado de los apartados visibles |
+| Cabecera | Logo TKE con la versión (p. ej. v1222), «TKE MAINTENANCE · Passenger Boarding Bridges» | Solo informa. La franja verde avisa cuando hay versión nueva |
+| ☀ (cabecera) | Modo exterior | Alto contraste para trabajar al sol |
+| ⏻ rojo (cabecera) | Apagado | Cierra turno o sesión (después pide turno e integrantes) |
+| **+** flotante (arriba izquierda) | Nueva OT / SOS | Abre el registro de una OT nueva. Doble toque en cualquier pantalla hace lo mismo |
+| **←** flotante (arriba derecha) | Atrás | Vuelve a la pantalla anterior o quita el filtro aplicado |
+| Pestaña ☰ abajo izquierda | Barra lateral izquierda | Navegación: Inicio, Seguimiento OT y herramientas (ver Parte B) |
+| Pestaña ☰ abajo derecha | Barra lateral derecha | Modos (Técnico, Operador, Admin), Gestión y Actualizar |
+| AGENTE (borde lateral) | Agente supervisor | Chat técnico de la OT; un globo con número avisa de avisos pendientes |
+
+## A1. Registrar la OT
+📷 _Captura pendiente: pantalla «Registrar OT»._
+
+1. **+** (o doble toque en cualquier pantalla).
+2. **Terminal** → **PBB** (desplegable o «Teclear nº», que escribe al primer toque).
+3. **Nº de OT**, **Reportado por**, **Tipo** (PAS, AAA, HZ…).
+4. **Descripción**: el aviso tal como lo da CGA.
+5. **Alarma de la Magelis**: desplegable de alarmas y eventos, igual que en el SOS. La alarma no va en la descripción; sale en la ficha y se cambia al editar.
+6. **Guardar incidencia** → empieza el tiempo. Si hay una primera actuación rápida para esa avería, la ficha lo marca.
+7. Si se acerca el tiempo límite, suena una alarma con la OT prioritaria y el aviso de llamar a CGA, también con el móvil bloqueado.
+
+## A2. Panel de control y llegada
+📷 _Captura pendiente: Panel de control con una OT abierta._
+
+- **Contadores** (OT abiertas · OT cerradas · OT espera condiciones). Al tocar uno se aplica ese filtro; la flecha atrás lo quita.
+  Pilotos: gris = 0 · verde parpadeando = abiertas · rojo fijo = cerradas · amarillo parpadeando = en espera.
+- Botones del Panel:
+  - **Seguimiento**: abre Seguimiento OT con el filtro «OT abiertas».
+  - **Claude · Resolución IA**: consulta IA de la avería.
+  - **+ (SOS)**: SOS técnico (Parte B).
+- La ficha del Panel solo se ve hasta la línea «HOY»; para actuar se entra en Seguimiento. Un dedo parpadeando señala «Seguimiento» cuando hay OT abiertas.
+- **He llegado a la posición** (caja parpadeando): obligatorio antes de actuar. Si se intenta actuar sin llegada, sale un aviso para registrarla.
+
+## A3. Seguimiento OT · la ficha de la OT
+
+<img src="img/guia-uso/02-seguimiento-ot-analizando.jpg" width="300" alt="Seguimiento OT con una OT abierta en análisis"> <img src="img/guia-uso/01-seguimiento-ot-ia-cierre.jpg" width="300" alt="Seguimiento OT con el informe IA y Cierre CGA">
+
+_Izquierda (v1215): OT abierta con la primera actuación y la IA consultando. Derecha (v1213): OT con el informe IA y el botón Cierre CGA. Desde la v1214, mientras se actúa sobre una OT abierta solo se ven las fichas abiertas._
+
+| Elemento de la ficha | Qué hace |
+|---|---|
+| Nº de PBB + tipo (PAS…) + título | Identifica la OT. Un toque despliega o pliega la ficha |
+| DÍA · INI · LLE · CIE | Fecha y horas de inicio, llegada y cierre |
+| Tiempo total | Tiempo transcurrido desde el inicio |
+| **PRIMERA ACTUACIÓN** (caja roja) | Lo que saca la pasarela ya: puente provisional validado o soltar hilo, con croquis del PLC |
+| Obs. + papelera | Observaciones de la OT; la papelera las borra |
+| Barra «Consultando motor IA · Gemini/Claude» | Progreso de la Resolución IA de la OT |
+| Fila del informe (logo IA · PBB · fecha · motor) + **PDF** + **WhatsApp** | Informe IA de la OT: ver el PDF o compartirlo |
+| **CIERRE CGA** | Cierre de la OT (A7) |
+| **Puente puesto / Soltar hilo** | Aparece si la actuación lleva puente o soltar hilo; recuerda quitarlo antes de cerrar |
+| Icono IA + **Instrucciones** | Si se usó IA, «Actuación» pasa a «Instrucciones»: abre «Componentes a intervenir» (o la actuación más eficaz si no hay componentes) |
+| **EDITAR OT** (azul) · **ELIMINAR OT** (rojo) | Editar el registro (estado, alarmas, S/Condiciones…) o borrarlo |
+| **GUÍA DE CAMPO** | Abre la guía de campo de esa OT (A4) |
+| **2.ª en 30 días** | Aviso de reincidencia en esa posición |
+| **Supervisor · N avisos** | Avisos del supervisor de reglas (A6) |
+| **S/CONDICIONES** (azul, parpadea) | OT en espera de condiciones (CGA o especialista); un toque la reanuda |
+| Fichas cerradas: **CERRADA ▾ · ABRIR · ELIMINAR** | Una OT cerrada no se edita ni se comparte hasta reabrirla con **ABRIR** (solo se borra la hora de cierre) |
+| **DIAGNÓSTICO IA** (en cerradas) | Ver el diagnóstico IA guardado |
+
+**Filtros de Seguimiento**
+- Contadores de arriba: abiertas, cerradas o en espera.
+- Lupa: búsqueda por texto y por fecha. Las cerradas de otro turno están ocultas, pero se encuentran buscando.
+- Mientras se actúa sobre una OT abierta con resolución IA o aviso del agente, solo se ven las abiertas. La flecha atrás enseña todas.
+
+## A4. Guía de campo de la OT
+
+<img src="img/guia-uso/05-guia-campo-grupos.jpg" width="300" alt="Guía de campo con grupos de casos">
+
+_Captura v1217, antes de la reorganización (v1218-v1222): «Medidas analógicas» ya va en su propia caja, el grupo se llama «Auxiliares y cámaras» y las comprobaciones de sistema van dentro de cada grupo._
+
+**Para qué sirve:** es la herramienta de diagnóstico. Solo enseña lo relacionado con la OT y en el orden en que se trabaja en campo.
+
+**Orden de las cajas**
+
+| # | Caja | Para qué |
+|---|---|---|
+| — | Cabecera + **Índice de la guía** | Tipo de incidencia y plano. El índice numera los apartados visibles; un toque salta al apartado |
 | 1 | ⚠️ Seguridad antes de intervenir | Siempre la primera |
-| 2 | Cotejo entre planos | Si la OT tiene planos que cotejar |
-| 3 | ⭐ **Actuación más eficaz** | Lo primero que hay que hacer (marcada en naranja en el índice) |
+| 2 | Cotejo entre planos | Si hay planos que cotejar |
+| 3 | ⭐ **Actuación más eficaz** | Lo primero que hay que hacer (naranja en el índice) |
 | 4 | Análisis de la OT | Causas y elementos relacionados con lo descrito |
-| 5 | Inspección cable a cable | Recorrido borna a borna del circuito afectado |
-| 6 | Grupos de casos por sistema | Hidráulica, traslación, seguridades, cabina… plegados |
-| 7 | 🧰 Comprobaciones de otros sistemas | Solo los sistemas que no tienen grupo propio en esa OT |
-| 8 | Mapa de alimentaciones | Solo si la OT habla de tensión, alimentación o protecciones |
-| 9 | Componentes de campo / repuestos | Consulta |
-| 10 | Cierre de la actuación | Siempre la última |
+| 5 | 📏 Inspección cable a cable | Recorrido borna a borna del circuito afectado |
+| 6 | 🔍 LEDs del PLC en reposo · foto y cotejo | Foto del PLC, lectura de LEDs con IA y cotejo con el estado en reposo (solo si la avería pasa por el PLC) |
+| 7 | Grupos de casos por sistema | Hidráulica · Traslación · Seguridades · Cabina, capota y portón · A/A, 400 Hz y carro · Iluminación y señalización · Climatización · Auxiliares y cámaras |
+| 8 | 🧰 Comprobaciones de otros sistemas | Solo los sistemas sin grupo en esa OT |
+| 9 | Mapa de alimentaciones | Solo si la OT habla de tensión, alimentación o protecciones |
+| 10 | Componentes de campo / Repuestos | Consulta |
+| 11 | Cierre de la actuación | Siempre la última |
 
-Al entrar en la OT, todo lo que hay después de la Actuación más eficaz sale **plegado**. Lo que el técnico abre se queda abierto mientras está en esa OT.
+**Dentro de cada caso**
+- Pasos numerados con casilla ✔. Lo marcado se pasa a la OT con **Pasar a «Actuación guiada» de la OT**.
+- Botón de plano en cada paso: abre el plano en su página.
+- «Elementos y referencias» plegado: datos de consulta.
+- «📝 Observaciones · explicación del puente» con su croquis.
+- Dentro de cada grupo, al final: «🧰 Comprobaciones del sistema · …».
+- 📹 **Cámaras RCS**: IP, dirección web, ubicación, puerto del switch E-V1 y cable de cada cámara, con sus casos y comprobaciones dentro.
 
-### 2.3 Índice de la guía (v1221)
-- Bajo la cabecera sale un índice con **todos los apartados visibles**, numerados en el orden de pantalla.
-- Un toque en un número abre ese apartado y salta a él: no hace falta desplazarse buscando.
-- Solo cuenta lo que se ve, así que con el filtro de la OT los números siempre coinciden con la pantalla.
-- Ya no hay «NIVEL 1 / 2 / 3» sueltos en las cajas.
+**Qué cajas salen en cada OT**
+- Siempre: Seguridad, Actuación más eficaz, Análisis, Componentes y Cierre.
+- Casos: los del análisis de la avería y los que nombran en su título lo que describe la OT.
+- Con IA: también los de un componente que nombra la IA, si sale en pocas cajas.
+- Sin IA: se filtra igual con la descripción. Si no se relaciona con nada, se ve la guía entera.
+- Aviso «🎯 Guía filtrada…» con lo ocultado y **Ver todo**.
+- Todo lo que hay después de la Actuación más eficaz entra plegado.
 
-### 2.4 Qué cajas salen en cada OT (filtro, v1220)
-- **Siempre**: Seguridad, Actuación más eficaz, Análisis de la OT, Componentes y Cierre.
-- **LEDs del PLC en reposo** e **Inspección cable a cable**: solo si la avería pasa por señales del PLC.
-- **Casos de la guía**: se quedan si salen del análisis de la avería o si su título habla de lo que describe la OT
-  (p. ej. «cámara» → «Cámaras RCS»; «no sube» → «No sube / no baja»).
-- **Con diagnóstico IA**: también se quedan las cajas de un componente que nombra la IA, si ese componente sale en muy pocas cajas.
-  Un código que aparece en muchas cajas (p. ej. el switch E-V1) ya no trae cajas ajenas por sí solo.
-- **Sin IA**: se filtra igual con la descripción. Si la descripción no se relaciona con nada, se ve la guía entera.
-- Un grupo sin ningún caso relacionado se oculta entero.
-- Arriba sale el aviso «🎯 Guía filtrada…» con cuántos apartados se han ocultado y el enlace **Ver todo**.
+## A5. Resolución IA
+📷 _Captura pendiente: pantalla Resolución IA con «Componentes a intervenir»._
 
-### 2.5 Grupos y sin duplicados (v1218, v1219, v1222)
-- Los casos se agrupan por sistema: Hidráulica y elevación · Traslación y giro de ruedas · Seguridades y rearme ·
-  Cabina, capota y portón · Equipos A/A, 400 Hz y carro · Iluminación y señalización · Climatización y alimentación auxiliar ·
-  Auxiliares y cámaras · PBB 507.
-- **Comprobaciones del sistema**: cada sistema va al final de su grupo («🧰 Comprobaciones del sistema · …»), en vez de repetirse
-  en un bloque aparte. Los que no tienen grupo en esa OT (PLC y comunicaciones, alimentaciones, pupitre, megafonía, rotonda…)
-  quedan en «🧰 Comprobaciones de otros sistemas».
-- **Cámaras en una sola caja**: «📹 Cámaras RCS» (IP, dirección web, ubicación, puerto del switch E-V1) lleva dentro el caso
-  «Cámaras, display, comunicaciones» y las comprobaciones «Cámaras y red». Siempre va dentro de «Auxiliares y cámaras».
-- **Medidas analógicas (E-A4)** es una caja propia, fuera de los grupos.
-- «Cotejar PLC (Estado en reposo)» pasa a llamarse **«LEDs del PLC en reposo · foto y cotejo»**, para no confundirla con «Cotejo entre planos».
+- Motores: **Gemini** (gratuito) primero; **Claude** solo después de avisar del consumo y aceptarlo. Cada técnico puede usar su clave (Parte B · Clave IA).
+- **Instrucciones IA** lleva la definición y el comentario de la OT al análisis.
+- **AJUSTAR RESOLUCIÓN**: las respuestas a «Datos que faltan» se añaden a la consulta y se vuelve a analizar.
+- Lo pasado a «Actuación guiada» se analiza y al terminar sale el **PDF** para compartir.
+- **Manos libres**: lectura en voz del paso «REPARAR», empezando en el punto 1 de la actuación más eficaz.
 
-### 2.6 Lógica interna (para el administrador)
+## A6. Agente supervisor
+
+<img src="img/guia-uso/03-agente-inicio.jpg" width="260" alt="Agente supervisor al abrir"> <img src="img/guia-uso/04-agente-respuesta.jpg" width="260" alt="Respuesta del agente">
+
+_Capturas v1215 y v1217. Desde la v1217 las respuestas salen en apartados numerados y plegables._
+
+| Botón | Qué hace |
+|---|---|
+| **AGENTE** (pestaña lateral) | Abre el chat; un número avisa de avisos pendientes |
+| **Supervisor** | Avisos del supervisor de reglas de la OT. «Aplica» pregunta qué se encontró y qué se hizo, lo guarda en Observaciones y resuelve el aviso; «No aplica» lo descarta |
+| **+ Nuevo chat** | Conversación nueva |
+| **↺ Último chat** | Recupera la última conversación |
+| **Documentos** | Documentación indexada que consulta el agente |
+| Caja de texto + **Enviar** | Medidas u observaciones de campo (p. ej. «24,1 V en E-X51:29») |
+
+**Formato fijo de las respuestas**
+1. Actuación inmediata
+2. Mediciones en campo
+3. Hechos de campo
+4. Hipótesis
+5. Comprobaciones pendientes
+6. Hechos documentales
+
+Los apartados de campo salen abiertos. Las hipótesis y la documentación salen plegadas. Los valores medidos van en amarillo y las bornas en negrita.
+
+**Comportamiento**
+- Antes de decir que no sabe algo, consulta la guía de campo de la OT (cámaras RCS, IP, red, PLC, Magelis…).
+- Si el caso es difícil, avisa para consultar el modelo superior.
+
+## A7. Cierre CGA
+📷 _Captura pendiente: Cierre CGA._
+
+1. Las tres horas: inicio, llegada y cierre. La llegada nunca puede ser anterior al inicio. La hora de cierre se elige con el selector de horas del teléfono.
+2. Observaciones e **Informe de la OT** (entre Observaciones y «Cerrar OT»).
+3. Si había puentes: quitarlos antes de cerrar. Nunca se cierra una OT con puentes puestos.
+4. **Cerrar OT** → vuelve a Inicio. La OT pasa al histórico del día.
+
+## A8. Caso práctico completo
+📷 _Pendiente: un caso completo con capturas, p. ej. una OT de bumper de cabina activado, desde el registro hasta el cierre._
+
+---
+
+# PARTE B · COMPLEMENTOS DEL PROYECTO PBB MAINTENANCE
+_Acciones independientes de la ruta de una OT._
+
+| Complemento | Dónde | Qué hace |
+|---|---|---|
+| **Importar OT · hoja / foto** | Barra derecha, grupo Admin | Importa las hojas manuscritas del registro diario (del día o antiguas): foto → lectura IA → revisión con la foto → fichas en el Panel. Una OT por línea. Las hojas «400 HERTZIOS» siempre son tipo HZ. Una línea sin horas, o con llegada o cierre en blanco, pasa a S/Condiciones |
+| **Mantenimiento preventivo** | Barra derecha, grupo Admin, y Panel «Mantenimiento preventivo hoy» | Posiciones del día por terminal (tipos M, S y C). Los correctivos C parpadean. Cada caja tiene «Incidencias anteriores» y «Trabajos realizados». Importa la hoja semanal de AENA («CALENDARIO SEMANAL DE INCIDENCIAS») |
+| **SOS técnico** | **+** del Panel | Actuación directa por alarma o síntoma, con lupa, desplegable de la Magelis e histórico. Desde el Histórico se asocia a una OT nueva |
+| **Planos y esquemas** | Barra izquierda · Planos | Planos, esquemas, croquis y fotos de instalación por zona de la PBB, con los PDF de conjunto del PLC |
+| **Check de borneros** | Barra izquierda · Check | Comprobación de borneros y señales (detalle por completar con captura) |
+| **Componentes de campo / Repuestos** | Barra izquierda · Comp. | Catálogo de componentes: incorporar desde el móvil, recortes, borneros |
+| **Puentes** | Barra izquierda · Puentes | Lista de puentes provisionales validados, soltar hilo y revisiones de campo pendientes |
+| **Clave IA** | Barra izquierda · Clave IA | Cada técnico guarda su clave de Gemini o Claude para que el consumo vaya a su cuenta |
+| **Gestión** | Barra derecha | «Histórico OT» (búsqueda por nº de OT; edición solo en Admin), borrar listas |
+| **Modos** | Barra derecha | Técnico · Operador · Admin. Cambiar de modo no pide turno; entrar en Admin pide código y contraseña |
+| **Actualizar** | Barra derecha | Carga la última versión de la PWA |
+| **QR de PBB** | Solo en modo Admin | QR por posición para abrir su información |
+| **Examen de técnicos** | Admin (ubicación del botón por confirmar con captura) | Averías simuladas para valorar el nivel técnico y eléctrico |
+
+📷 _Capturas pendientes: las dos barras laterales abiertas, Importar, Preventivo, SOS, Planos, Check, Componentes, Puentes, Gestión._
+
+---
+
+# PARTE C · LÓGICA INTERNA (administrador)
+
 | Pieza | Archivo | Qué hace |
 |---|---|---|
-| Pinta la guía | `index.html` · `vTec()` | Cabecera, Seguridad, LEDs del PLC, Inspección, casos del tipo, Mapa, Cierre |
-| Comprobaciones por sistema | `sistemas.js` | Lista de sistemas con sus comprobaciones y folios |
-| Grupos, cámaras y sin duplicados | `guia-grupos.js` | Agrupa casos, mete Cámaras RCS en su grupo y reparte las comprobaciones por sistema |
-| Filtro por OT | `ana-ia.js` | Oculta lo que no tiene que ver con la OT (IA o descripción) |
-| Orden e índice | `guia-niveles.js` | Coloca Actuación más eficaz → Análisis → Inspección, pliega el resto y pinta el índice |
-| Títulos en una línea | `guia-titulos.js` | Misma tipografía en todas las cajas |
+| Pinta la guía | `index.html` · `vTec()` | Cabecera, Seguridad, LEDs del PLC, Inspección, casos, Mapa y Cierre |
+| Comprobaciones por sistema | `sistemas.js` | Sistemas con sus comprobaciones y folios |
+| Grupos, cámaras y sin duplicados | `guia-grupos.js` | Agrupa casos, mete Cámaras RCS en su grupo y reparte las comprobaciones de cada sistema |
+| Filtro por OT | `ana-ia.js` | Oculta lo que no tiene que ver con la OT (por IA o por descripción) |
+| Orden, plegado e índice | `guia-niveles.js` | Actuación más eficaz → Análisis → Inspección; pliega el resto y pinta el índice |
+| Filtro de Seguimiento | `seg-kpi.js` | Contadores como filtro y «solo abiertas» mientras se actúa sobre una OT con IA |
+| Formato del agente | `agente-formato.js` | Apartados numerados y plegables de las respuestas |
+| Agente (servidor) | `supabase/functions/agente-supervisor` | Seis apartados fijos y herramientas PWA (hilos, bornas, componentes, alarmas, puentes, cámaras RCS…) |
 
----
-
-## 3. Agente supervisor (resumen)
-- Responde siempre con **seis apartados fijos**: 1 Actuación inmediata · 2 Mediciones en campo · 3 Hechos de campo ·
-  4 Hipótesis · 5 Comprobaciones pendientes · 6 Hechos documentales.
-- En pantalla, los apartados de campo salen abiertos y numerados; las hipótesis y los hechos documentales salen plegados.
-- Antes de decir que no sabe un dato de la PBB, consulta la guía de campo de esa OT (cámaras RCS, IP, red, switch, PLC, Magelis).
-
-_Pendiente: Panel de control, Registro de OT, Importación de hojas, Mantenimiento preventivo, SOS, Componentes, Gestión y modos de usuario._
+**Reglas de la casa para cambios**
+- Cada cambio sube la versión (`__APPV` y `version.json`), y los avisos de versión nueva salen en la franja verde.
+- Cada cambio de una pantalla se anota en esta guía.
