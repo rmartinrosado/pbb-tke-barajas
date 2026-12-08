@@ -61,7 +61,26 @@ details.ggrp .ggn{font-size:12px;color:var(--mu);font-weight:600}
 details.ggrp>details.gd{margin:8px 0 0;box-shadow:none;border:1px solid var(--bd);border-left:3px solid var(--pr)}
 details.ggrp>details.gd>summary b{font-size:15px}`;
 document.head.appendChild(css);
-if(typeof vTec=="function"){const o=vTec;vTec=function(){const r=o.apply(this,arguments);try{agrupa()}catch(e){console.warn("grupos",e)}return r}}
+/* v1219: «Cámaras RCS» SIEMPRE dentro de «Auxiliares y cámaras», aunque se pinte después de agrupar (OT de cámara, otras
+   partes de la app que la añaden o la vuelven a crear): si queda suelta se mete al final del grupo; si el grupo no existe, se crea. */
+const GCAM="Auxiliares y cámaras";
+function camDentro(){
+ if(typeof view!="undefined"&&view!="tec")return;
+ const app=document.getElementById("app");if(!app)return;
+ const cam=app.querySelector(':scope > details.gd[data-k="CAM"]');if(!cam)return;
+ let g=[...app.querySelectorAll("details.ggrp")].find(x=>(x.dataset.g||"").endsWith("|"+GCAM));
+ if(!g){const tipo=typeof gTipo!="undefined"?gTipo:"";g=document.createElement("details");g.className="card ggrp";g.dataset.g=tipo+"|"+GCAM;
+  const ic=typeof zonaIcono=="function"&&typeof sistemaDe=="function"?zonaIcono(sistemaDe(titulo(cam),tipo)):"";
+  g.innerHTML=`<summary data-zic="1"><b>${ic}${GCAM}</b><span class="ggn"></span></summary>`;cam.before(g);
+  if(abiertos.has(g.dataset.g))g.open=true;
+  g.addEventListener("toggle",()=>{g.open?abiertos.add(g.dataset.g):abiertos.delete(g.dataset.g)})}
+ g.appendChild(cam);if(cam.open&&!g.open)g.open=true;
+ cam.addEventListener("toggle",()=>{if(cam.open&&!g.open)g.open=true});
+ const ds=[...g.querySelectorAll(":scope > details.gd")];
+ const h=ds.reduce((a,d)=>{const m=(d.querySelector(":scope > summary").textContent.match(/\((\d+)\/(\d+)\)/)||[0,0,0]);return[a[0]+ +m[1],a[1]+ +m[2]]},[0,0]);
+ const n=g.querySelector(":scope > summary .ggn");if(n)n.textContent=`${ds.length} caso${ds.length>1?"s":""}${h[1]?` · ${h[0]}/${h[1]}`:""}`}
+if(typeof vTec=="function"){const o=vTec;vTec=function(){const r=o.apply(this,arguments);try{agrupa()}catch(e){console.warn("grupos",e)}try{camDentro()}catch(e){}return r}}
+new MutationObserver(()=>{try{camDentro()}catch(e){}}).observe(document.body,{childList:true,subtree:true});
 /* cajas que otras partes abren por código después de pintar: abrir también su grupo */
 new MutationObserver(ms=>{for(const m of ms){const d=m.target;if(d.open&&d.parentElement&&d.parentElement.matches("details.ggrp")&&!d.parentElement.open)d.parentElement.open=true}})
  .observe(document.body,{subtree:true,attributes:true,attributeFilter:["open"]});
