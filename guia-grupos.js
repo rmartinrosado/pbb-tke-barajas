@@ -114,7 +114,7 @@ const cssX=document.createElement("style");cssX.textContent=`details.gd.sisx{mar
 /* v1227: los grupos de casos van SIEMPRE después de las cajas de trabajo (LEDs del PLC, Inspección cable a cable, Análisis…);
    con la guía completa un grupo podía quedar entre Seguridad y «LEDs del PLC en reposo» */
 function gruposDetras(){if(typeof view!="undefined"&&view!="tec")return;const app=document.getElementById("app");if(!app)return;
- const fijas=[...app.querySelectorAll(':scope > details.gd[data-k="COT"], :scope > details.gd[data-k="INS"], :scope > #ginsc, :scope > #anag, :scope > details.gd.gef, :scope > #gpcot')];
+ const fijas=[...app.querySelectorAll(':scope > details.gd[data-k="COT"], :scope > details.gd[data-k="INS"], :scope > #ginsc, :scope > #anag, :scope > #gpcot')];
  if(!fijas.length)return;const ult=fijas[fijas.length-1];let ref=ult;
  const kids=[...app.children];const iu=kids.indexOf(ult);
  kids.slice(0,iu).filter(el=>el.matches("details.ggrp")||(el.matches("details.gd")&&!el.matches('.gef,[data-k="SEG"],[data-k="COT"],[data-k="INS"]')&&el.dataset.k&&/^[A-Z]+\d+$/.test(el.dataset.k))).forEach(el=>{ref.after(el);ref=el});

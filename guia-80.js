@@ -130,11 +130,11 @@ function aplica(){if(!enGuia())return;const app=$i("app");const cab=cabG();if(!a
  /* inspección cable a cable y LEDs del PLC: solo con señal del PLC (de la alarma o de la IA) */
  const conPLC=sigPLC||/\b[EP]-A\d+\b[^\n]{0,40}\b\d\.\d\b/.test(U(iaTxt(i)));
  app.querySelectorAll(':scope>details.gd[data-k="INS"],:scope>details.gd[data-k="COT"]').forEach(d=>d.classList.add(conPLC?"g80on":"g80ox"));
- if(efIns&&insBox){insBox.classList.add("g80on","g80ef");insBox.classList.remove("g80ox");const sm=insBox.querySelector(":scope>summary")||insBox;
-  const s=X.S[0];const txt=`<span class="g80efb"><span class="gefb">⭐ Actuación más eficaz</span><span class="g80efs">Alarma ${E(s.al)} → ${E(s.m)} ${E(s.ch)}${s.c?" ("+E(s.c)+")":""} · ${E(s.el.join(", "))}${s.d?" · "+E(s.d.toLowerCase()):""}${s.bor.length?" · bornas "+E(s.bor.join(" → ")):""}</span></span>`;
-  if(!sm.querySelector(".g80efb"))sm.insertAdjacentHTML("afterbegin",txt);
-  const seg=app.querySelector(':scope>details.gd[data-k="SEG"]'),pte=$i("gsegl")||$i("gpte");const ref=pte||seg||$i("g80av");
-  if(ref&&ref.nextElementSibling!==insBox)ref.after(insBox)}
+ /* v1237: la señal de la alarma se indica en «Inspección cable a cable · señales del PLC» (sin moverla: lo prioritario va en
+    «🚩 Actuación prioritaria en campo», con la inspección completa dentro) */
+ if(sigPLC&&insBox){const sm=insBox.querySelector(":scope>summary")||insBox;const s=X.S[0];
+  const txt=`<span class="g80efb"><span class="g80efs">🎯 Alarma ${E(s.al)} → ${E(s.m)} ${E(s.ch)}${s.c?" ("+E(s.c)+")":""} · ${E(s.el.join(", "))}${s.d?" · "+E(s.d.toLowerCase()):""}${s.bor.length?" · bornas "+E(s.bor.join(" → ")):""}</span></span>`;
+  if(!sm.querySelector(".g80efb"))sm.insertAdjacentHTML("beforeend",txt)}
  EF=efIns?"INS":ef&&pEf.p>=UMBRAL?titDe(ef):null;
  const ocultas=R.filter(r=>!VIS.has(r.el)).sort((a,b)=>b.p-a.p);
  RES[i.id]={vis:vis.map(r=>({t:r.tit,p:Math.round(r.p*100)})),ocu:ocultas.map(r=>({t:r.tit,p:Math.round(r.p*100)})),ef:EF,sen:X.S.map(s=>`${s.al} → ${s.m} ${s.ch} · ${s.el.join(", ")}`)};
@@ -183,7 +183,7 @@ if(!envuelveIns()){let k=0;const t=setInterval(()=>{if(envuelveIns()||++k>40)cle
 /* contexto del chat del agente: lo que enseña la guía y lo que oculta */
 (function(){let k=0;const t=setInterval(()=>{const f=window.agDiagCtx;if(typeof f!="function"){if(++k>60)clearInterval(t);return}clearInterval(t);if(f.__g80)return;
  const w=function(i){let s="";try{s=f.apply(this,arguments)||""}catch(_){}try{const R=i&&RES[i.id];if(R){const a=(AG[i.id]||{}).avisos||[];
-  s+=`\nGUÍA DE CAMPO DE LA OT (cajas ≥80 %): ${R.ef=="INS"?"⭐ Inspección cable a cable de la señal de la alarma · ":R.ef?"⭐ "+R.ef+" · ":""}${R.vis.map(v=>v.t+" "+v.p+"%").join(" · ")||"ninguna caja de avería"}`+
+  s+=`\nGUÍA DE CAMPO DE LA OT (cajas ≥80 %): ${R.ef=="INS"?"prioritaria: inspección cable a cable de la señal de la alarma · ":R.ef?"estado operativo (descripción): "+R.ef+" · ":""}${R.vis.map(v=>v.t+" "+v.p+"%").join(" · ")||"ninguna caja de avería"}`+
    `\nCAJAS OCULTAS (<80 %): ${R.ocu.slice(0,15).map(v=>v.t+" "+v.p+"%").join(" · ")}${a.length?"\nOCULTAS QUE PODRÍAN INFLUIR: "+a.map(x=>x.titulo).join(" · "):""}\nSi ninguna caja visible resuelve, revisa las ocultas y dilo.`}}catch(_){}return s};
  w.__g80=1;window.agDiagCtx=w},500)})();
 
@@ -204,6 +204,7 @@ html body #app #aiguia{display:none!important}
 #g80av .g80b{width:auto!important;margin:0 0 0 6px!important;padding:3px 10px!important;min-height:0!important;font-size:12px!important;border-radius:999px!important;border:1.5px solid #f97316!important;background:transparent!important;color:#f97316!important}
 #g80av .g80ok{color:#16a34a;font-weight:700}#g80av .g80w{opacity:.75}
 .g80p{display:inline-block;font-size:11px;font-weight:800;color:#16a34a;background:#16a34a18;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle;white-space:nowrap}
-#app .g80ef{border:2px solid #ef6c00!important}.g80efb{display:block;margin-bottom:4px}.g80efs{display:block;font-size:12px;font-weight:600;opacity:.9;margin-top:3px}`;
+#app .g80ef{border:2px solid #ef6c00!important}
+#app details.gd[data-k="INS"]>summary:has(.g80efb){flex-wrap:wrap!important}.g80efb{display:block;flex:1 1 100%!important;order:5;margin-top:2px}.g80efs{display:block;font-size:12px;font-weight:600;opacity:.9;margin-top:3px}`;
 document.head.appendChild(st);
 })();

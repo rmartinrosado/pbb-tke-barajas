@@ -220,14 +220,13 @@ function tramosIA(o){const T=(o&&o.tramos)||[];if(!T.length)return "";
   ${t.origen||t.destino?`<div class="icl"><span class="ick">Origen → destino</span><span>${esc(t.origen||"?")} <b>→</b> ${esc(t.destino||"?")}</span></div>`:""}
   ${t.roja||t.esperado?`<div class="icl icm"><span class="ick">Medir</span><span>Roja en <b>${esc(t.roja||"-")}</b> · negra en <b>${esc(t.negra||"-")}</b> · debe marcar <b>${esc(t.esperado||"-")}</b>${t.si_no?"<br>Si no: "+esc(t.si_no):""}</span></div>`:""}
   ${t.plano?`<div class="mu" style="font-size:11px">${esc(t.plano)}</div>`:""}</div>`).join("")}`}
-function cajaHTML(i){const cons=window.insCons(i.id);
- if(!cons)return "";
+function cajaHTML(i){const cons=window.insCons(i.id);/* v1237: se ve siempre en la guía, dentro de «🚩 Actuación prioritaria en campo» */
  const S=senales(i),blq=esBloqueo(i),o=iaDe(i.id),est=typeof window.pcEstado=="function"?window.pcEstado():"";
- let h=`<summary><b>🔌 Inspección cable a cable completa · origen → destino</b> <span class="mu" style="font-weight:400">(${S.length} señal${S.length==1?"":"es"})</span></summary>
- <div class="icav">La actuación más eficaz está dada por consultada: se ha recalculado todo. ${blq?"Es un <b>bloqueo</b>: se despliega el interbloqueo completo desde el <b>CBTH</b> hasta los equipos de la <b>PBB</b> y las máquinas de servicios auxiliares <b>AAA</b> y <b>HZ</b>. ":""}Revisa en campo cada punto, del origen al destino; lo que nombra la OT va primero (🎯).</div>
+ let h=`<summary><b>🔌 Inspección completa cable a cable · origen → destino</b> <span class="mu" style="font-weight:400">(${S.length} señal${S.length==1?"":"es"})</span></summary>
+ <div class="icav">${cons?"Recalculada con la IA (inspección completa). ":"Cada señal implicada, del origen (24 V, equipo o contacto de campo) al destino (entrada del PLC). "}${blq?"Es un <b>bloqueo</b>: se despliega el interbloqueo completo desde el <b>CBTH</b> hasta los equipos de la <b>PBB</b> y las máquinas de servicios auxiliares <b>AAA</b> y <b>HZ</b>. ":""}Revisa en campo cada punto, del origen al destino; lo que nombra la OT va primero (🎯).</div>
  ${est?`<div class="icav icst">${esc(est)}</div>`:""}`;
  /* v691: botones (Solo la actuación más eficaz · Pasar a la OT · Recalcular IA) arriba, tras la caja verde */
- const acc=`<div class="row" style="gap:8px;margin-top:4px;flex-wrap:nowrap"><button class="sec" style="flex:1" onclick="event.stopPropagation();insConsMarca(false)">↩ Solo la actuación más eficaz</button>
+ const acc=`<div class="row" style="gap:8px;margin-top:4px;flex-wrap:nowrap">${cons?`<button class="sec" style="flex:1" onclick="event.stopPropagation();insConsMarca(false)">↩ Quitar el recálculo IA</button>`:`<button class="sec" style="flex:1" onclick="event.stopPropagation();insConsMarca(true)">🔄 Recalcular con IA</button>`}
   <button class="sec" style="flex:1" onclick="event.stopPropagation();insCopia()">Pasar a la OT</button></div>
   <div class="mu" style="font-size:12px;margin:10px 0 4px;text-align:center">🔄 La IA se recalcula en <a href="#" onclick="event.preventDefault();event.stopPropagation();const x=document.getElementById('gpcot');if(x){x.open=true;x.scrollIntoView({block:'start',behavior:'smooth'})}">«📐 Cotejo entre planos»</a> (Gemini o Claude)</div>`;/* v1095: una sola presentación de los motores IA */
 
@@ -239,7 +238,7 @@ function cajaHTML(i){const cons=window.insCons(i.id);
  h+=tramosIA(o);
  if(!(o&&o.tramos&&o.tramos.length))h+=`<div class="mu" style="font-size:12px;margin:8px 0">${o&&o.modo=="completa"?"La IA no ha devuelto tramos del lado de los equipos.":"Los tramos del lado de los equipos (dentro del CBTH, AAA y HZ) los da la IA con los planos elegidos en «📐 Cotejo entre planos»."}</div>`;
  return h}
-function botonHTML(i){return window.insCons(i.id)?"":`<button class="sec icbtn" onclick="event.preventDefault();event.stopPropagation();insConsMarca(true)">✅ Actuación más eficaz consultada · sacar la inspección completa cable a cable (origen → destino)</button>`}
+function botonHTML(i){return "";return window.insCons(i.id)?"":`<button class="sec icbtn" onclick="event.preventDefault();event.stopPropagation();insConsMarca(true)">✅ Actuación más eficaz consultada · sacar la inspección completa cable a cable (origen → destino)</button>`}
 
 window.insCopia=function(){const i=otAct();if(!i)return;const S=senales(i);
  const t=`[Inspección cable a cable completa · origen → destino]\n`+S.filter(d=>d.rel).concat(S.filter(d=>!d.rel)).slice(0,8).map(d=>{const {pasos}=cadena(d);
@@ -251,11 +250,13 @@ function pintaGuia(){if(typeof view=="undefined"||view!="tec")return;const app=d
  let c=document.getElementById("ginsc");const ef=app.querySelector("details.gd.gef");
  /* botón en la caja ⭐ */
  if(ef&&i){let b=ef.querySelector(".icbtn");const bh=botonHTML(i);if(bh&&!b)ef.insertAdjacentHTML("beforeend",`<div class="icbw">${bh}</div>`);else if(!bh&&b)b.parentNode.remove()}
- if(!i||!window.insCons(i.id)){if(c)c.remove();return}
- if(!c){c=document.createElement("details");c.id="ginsc";c.className="card pucard icbox";c.open=true}
+ if(!i){if(c)c.remove();return}
+ if(!c){c=document.createElement("details");c.id="ginsc";c.className="card pucard icbox";c.open=false}
  /* v964: NIVEL 3 · después del Análisis de la OT (nivel 2); guia-niveles.js mantiene el orden */
  const ref=document.getElementById("anag")||ef||document.getElementById("gpcot");
- if(!c.isConnected){if(ref)ref.insertAdjacentElement("afterend",c);else app.appendChild(c)}
+ /* v1237: dentro de la caja «🚩 Actuación prioritaria en campo» (Análisis de la OT), al final */
+ const anp=document.querySelector("#anag details.anap");
+ if(anp){if(c.parentElement!==anp||anp.lastElementChild!==c)anp.appendChild(c)}else if(!c.isConnected){if(ref)ref.insertAdjacentElement("afterend",c);else app.appendChild(c)}
  /* v966: el progreso de la IA («49 % · 16 s») ya no rehace la caja entera en cada tic (temblor): solo cambia el texto del aviso */
  const est=typeof window.pcEstado=="function"?window.pcEstado():"";
  const k=i.id+"|"+JSON.stringify(iaDe(i.id)||{}).length+"|"+(est?est.replace(/[\d.,]+\s*(%|s\b)/g,"").replace(/\d+/g,"#"):"");

@@ -27,11 +27,15 @@ function ordena(){if(ocupado||typeof view=="undefined"||view!="tec"||Date.now()<
   const segPrim=!!(seg&&seg.isConnected&&!(red&&red.isConnected));
   if(pc&&pc.isConnected){if(mueve(pon(segPrim?seg:ref,pc)))return;ref=pc}if(top&&top.isConnected&&!segPrim)ref=top;
   let ult=(red&&red.isConnected?red:null)||(segPrim?(pc&&pc.isConnected?pc:seg):null)||(seg&&seg.isConnected?seg:null)||ref;
-  for(const x of [ef,an,ic]){if(x&&x.isConnected){if(mueve(pon(ult,x)))return;ult=x}}
+  /* v1237: Análisis de la OT = ACTUACIÓN PRIORITARIA EN CAMPO (lleva dentro la inspección completa cable a cable) y la caja
+     «ACTUACIÓN EN ESTADO OPERATIVO (Descripción)» (antes «más eficaz») va al final, plegada, antes de Componentes y Cierre */
+  for(const x of [an,ic]){if(x&&x.isConnected&&x.parentElement===app){if(mueve(pon(ult,x)))return;ult=x}}
+  if(ef&&ef.isConnected){const fin=$('#app>details.gd[data-k="CMP"]')||$('#app>details.gd[data-k="CIE"]');
+   if(fin&&fin.previousElementSibling!==ef){if(mueve(true))return;fin.before(ef)}}
   document.querySelectorAll('#app .gniv').forEach(x=>x.remove()); /* v966: etiquetas por CSS (sin tocar el DOM) */
   /* el resto, plegado al entrar en la OT (una vez por OT y apartado) */
   const ot=typeof gOT!="undefined"?gOT:"";if(!ot)return;
-  const resto=[pc,...document.querySelectorAll("#app details.gd[data-k]")].filter(d=>d&&d!==ef&&d.dataset.k!=="SEG");
+  const resto=[pc,...document.querySelectorAll("#app details.gd[data-k]")].filter(d=>d&&d.dataset.k!=="SEG");
   resto.forEach(d=>{const k=ot+"|"+(d.id||d.dataset.k||"");if(plegados.has(k))return;plegados.add(k);
    if(d.open){d.open=false;try{if(d.dataset.k&&typeof gAbierto!="undefined")gAbierto.delete(d.dataset.k)}catch(_){}}})}
  catch(e){console.warn("guia-niveles",e)}finally{ocupado=false}}
@@ -51,12 +55,17 @@ const st=document.createElement("style");st.textContent=`.gniv{display:none!impo
 #gidx button{display:flex;align-items:flex-start;gap:8px;width:100%!important;max-width:100%;text-align:left;padding:7px 12px!important;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:600 12.5px/1.2 inherit;margin:0!important;-webkit-tap-highlight-color:transparent}
 #gidx button b{flex:none;min-width:18px;height:18px;border-radius:50%;background:#1e88e5;color:#fff;font:800 11px/18px var(--tkmo,ui-monospace,monospace);text-align:center}
 #gidx button span{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding-top:1px}
-#gidx button.gidk{border-color:#ef6c00}#gidx button.gidk b{background:#ef6c00}`;document.head.appendChild(st);
+#gidx button.gidk{border-color:#ef6c00}#gidx button.gidk b{background:#ef6c00}
+#gidx button.gidop{border-style:dashed}#gidx button.gidop b{background:#607d8b}
+/* v1237: guía más compacta (menos scroll) */
+html body #app>details.card.gd,html body #app>details.ggrp,html body #app>#anag{padding-top:8px!important;padding-bottom:8px!important;margin-bottom:8px!important}
+html body #app details.gd.gef:not([open]){border-style:dashed!important;border-color:#607d8b!important;opacity:.92}
+.gefb.gefop{background:#607d8b!important}`;document.head.appendChild(st);
 const corto=t=>String(t||"").replace(/\(\d+(\/\d+)?\)/g,"").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,"").replace(/\s+/g," ").replace(/^\s*[·:-]\s*/,"").trim();
-function titDe(el){if(el.id=="anag")return "Análisis de la OT";if(el.id=="gpcot")return "Cotejo entre planos";if(el.id=="ginsc")return "Inspección cable a cable";
+function titDe(el){if(el.id=="anag")return "🚩 Actuación prioritaria en campo · Análisis de la OT e inspección completa";if(el.id=="gpcot")return "Cotejo entre planos";if(el.id=="ginsc")return "Inspección completa cable a cable · origen → destino";
  const d=el.matches("details")?el:el.querySelector(":scope>details");if(!d)return "";const sm=d.querySelector(":scope>summary");if(!sm)return "";
  const b=sm.querySelector(":scope>b")||sm;const c=b.cloneNode(true);c.querySelectorAll(".gefb,.aipor,.mu,.ggn,.g80p,.g80efb").forEach(x=>x.remove());/* v1236: sin títulos pegados («trasladarRescate», «400HzManguera») */c.querySelectorAll("div,p,br,small,span[class],img").forEach(x=>x.after(" "));
- let t=corto(c.textContent);if(el.classList&&el.classList.contains("gef"))t="⭐ "+t;return t}
+ let t=corto(c.textContent);if(el.classList&&el.classList.contains("gef"))t="📘 Estado operativo · "+t;return t}
 const visible=el=>!el.classList.contains("aiox")&&getComputedStyle(el).display!="none"&&el.offsetHeight>0;
 let IDX="";
 function indice(){const cab=cabG();const app=document.getElementById("app");if(!cab||!app)return;
@@ -65,7 +74,7 @@ function indice(){const cab=cabG();const app=document.getElementById("app");if(!
  if(w&&w.parentElement===cab&&sig===IDX)return;IDX=sig;
  if(!w){w=document.createElement("div");w.id="gidx"}if(w.parentElement!==cab)cab.appendChild(w);
  if(L.length<4){w.innerHTML="";return}
- w.innerHTML=`<div class="gidt">Índice de la guía · ${L.length} apartados</div>`+L.map((x,n)=>`<button type="button" data-n="${n}" class="${x.el.classList.contains("gef")?"gidk":""}" title="${x.t.replace(/"/g,"&quot;")}"><b>${n+1}</b><span>${x.t.replace(/</g,"&lt;")}</span></button>`).join("");
+ w.innerHTML=`<div class="gidt">Índice de la guía · ${L.length} apartados</div>`+L.map((x,n)=>`<button type="button" data-n="${n}" class="${x.el.id=="anag"?"gidk":x.el.classList.contains("gef")?"gidop":""}" title="${x.t.replace(/"/g,"&quot;")}"><b>${n+1}</b><span>${x.t.replace(/</g,"&lt;")}</span></button>`).join("");
  w.onclick=e=>{const b=e.target.closest("button[data-n]");if(!b)return;e.preventDefault();e.stopPropagation();const x=L[+b.dataset.n];if(!x||!x.el.isConnected)return;
   const d=x.el.matches("details")?x.el:x.el.querySelector(":scope>details");if(d&&!d.open)d.open=true;
   const hd=document.querySelector("header");const off=(hd?hd.getBoundingClientRect().bottom:0)+8;

@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1236 · 08/12/2026**
+Última actualización: **v1237 · 09/12/2026**
 
 ---
 
@@ -108,15 +108,15 @@ _Captura v1217, antes de la reorganización (v1218-v1222): «Medidas analógicas
 | # | Caja | Para qué |
 |---|---|---|
 | — | Cabecera + **Índice de la guía** | Tipo de incidencia y plano. El índice numera los apartados visibles, uno por línea y con el título completo; un toque salta al apartado |
-| 1 | ⚠️ Seguridad antes de intervenir | Siempre la primera |
+| 1 | ⚠️ Seguridad antes de intervenir | Siempre la primera (detrás, el puente provisional si lo hay) |
 | 2 | Cotejo entre planos | Si hay planos que cotejar |
-| 3 | ⭐ **Actuación más eficaz** | Lo primero que hay que hacer (naranja en el índice) |
-| 4 | Análisis de la OT | Causas y elementos relacionados con lo descrito |
-| 5 | 📏 Inspección cable a cable | Recorrido borna a borna del circuito afectado |
-| 6 | 🔍 LEDs del PLC en reposo · foto y cotejo | Foto del PLC, lectura de LEDs con IA y cotejo con el estado en reposo (solo si la avería pasa por el PLC) |
-| 7 | Grupos de casos por sistema | Hidráulica · Traslación · Seguridades · Cabina, capota y portón · A/A, 400 Hz y carro · Iluminación y señalización · Climatización · Auxiliares y cámaras |
-| 8 | 🧰 Comprobaciones de otros sistemas | Solo los sistemas sin grupo en esa OT |
-| 9 | Mapa de alimentaciones | Solo si la OT habla de tensión, alimentación o protecciones |
+| 3 | 🚩 **ACTUACIÓN PRIORITARIA EN CAMPO** · Análisis de la OT | Lo primero que hay que hacer (naranja en el índice). Dentro, al final y plegada, la **🔌 Inspección completa cable a cable · origen → destino** de cada señal implicada (v1237: se ve siempre; «🔄 Recalcular con IA» pide los tramos del lado de los equipos) |
+| 4 | 🔍 LEDs del PLC en reposo · foto y cotejo | Foto del PLC, lectura de LEDs con IA y cotejo con el estado en reposo (solo si la avería pasa por el PLC) |
+| 5 | 📏 Inspección cable a cable · señales del PLC | Recorrido borna a borna por módulo y señal del PLC; con alarma, debajo del título «🎯 Alarma 085 → E-A3 6.1 · T-S6 · bornas…» y la señal ya elegida |
+| 6 | Grupos de casos por sistema | Hidráulica · Traslación · Seguridades · Cabina, capota y portón · A/A, 400 Hz y carro · Iluminación y señalización · Climatización · Auxiliares y cámaras |
+| 7 | 🧰 Comprobaciones de otros sistemas | Solo los sistemas sin grupo en esa OT |
+| 8 | Mapa de alimentaciones | Solo si la OT habla de tensión, alimentación o protecciones |
+| 9 | 📘 **ACTUACIÓN EN ESTADO OPERATIVO (Descripción)** | Antes «Actuación más eficaz». Cómo funciona bien el circuito de la OT, con croquis y simulador. Al final, plegada y con borde gris discontinuo, para consulta |
 | 10 | Componentes de campo / Repuestos | Consulta |
 | 11 | Cierre de la actuación | Siempre la última |
 
@@ -138,12 +138,12 @@ _Captura v1217, antes de la reorganización (v1218-v1222): «Medidas analógicas
   - la **Resolución IA** nombra un componente suyo (más peso si ese componente sale en pocas cajas);
   - su título habla de lo descrito en la OT.
 - **Solo se ven las cajas con 80 % o más**, con el % en verde en su título. Fijas: cabecera, puente provisional, Seguridad, Cotejo entre planos, Análisis de la OT, Componentes y Cierre. **Inspección cable a cable** y **LEDs del PLC** solo si la avería pasa por una señal del PLC. El nombre del grupo ya no cuenta. Si nada llega al 80 % y no hay señal del PLC, se ve la mejor si pasa del 50 %.
-- **⭐ Actuación más eficaz** = la caja de más puntuación. Si la alarma da una señal del PLC y ninguna caja la nombra, la más eficaz es la **Inspección cable a cable** de esa señal, con el módulo y la señal ya elegidos y, en su título, «Alarma 085 → E-A3 6.1 · T-S6 · bornas E-X55:8 → H-X51:8».
+- **📘 Actuación en estado operativo (Descripción)** = la caja de avería de más puntuación, si llega al 80 %. Va al final, plegada. Si la alarma da una señal del PLC, la **Inspección cable a cable · señales del PLC** abre con el módulo y la señal ya elegidos y lo indica bajo su título («🎯 Alarma 085 → E-A3 6.1 · T-S6 · bornas E-X55:8 → H-X51:8»).
 - **⚠️ El agente avisa**: revisa las cajas ocultas y señala hasta 5 que podrían interferir (bloqueos como la manguera 400 Hz o la puerta de servicio, alimentaciones comunes, el mismo módulo o bornero, el lado contrario…). Cada una tiene **Ver** para abrirla. El chat del agente recibe también qué cajas se ven y cuáles no.
 - El aviso azul de arriba dice las alarmas, la señal del PLC, cuántas cajas se ven y cuántas se ocultan, con **Ver toda la guía** / **Ver solo lo de la OT (≥80 %)**.
 - Palabras parecidas de otro sistema no traen cajas ajenas: una OT de **autonivelación** (brazo autonivelador, alarmas 06x «Fallo Auto») no saca «Suelo basculante · nivelación automática», salvo que la OT hable del suelo.
 - Aviso «🎯 Guía filtrada…» con lo ocultado y **Ver todo**.
-- Todo lo que hay después de la Actuación más eficaz entra plegado.
+- Todo, salvo Seguridad, entra plegado al abrir la OT (v1237: también la Actuación prioritaria y la de estado operativo). Las cajas son más bajas para hacer menos scroll; el índice salta a cada una.
 
 ## A5. Resolución IA
 📷 _Captura pendiente: pantalla Resolución IA con «Componentes a intervenir»._
@@ -248,7 +248,7 @@ _Acciones independientes de la ruta de una OT._
 | Comprobaciones por sistema | `sistemas.js` | Sistemas con sus comprobaciones y folios |
 | Grupos, cámaras y sin duplicados | `guia-grupos.js` | Agrupa casos, mete Cámaras RCS en su grupo, reparte las comprobaciones de cada sistema y coloca los grupos detrás de las cajas de trabajo |
 | Filtro por OT | `ana-ia.js` | Oculta lo que no tiene que ver con la OT (por IA o por descripción) |
-| Orden, plegado e índice | `guia-niveles.js` | Actuación más eficaz → Análisis → Inspección; pliega el resto y pinta el índice |
+| Orden, plegado e índice | `guia-niveles.js` | Seguridad → Actuación prioritaria (Análisis con la inspección completa dentro, `ins-completa.js`) → … → Estado operativo antes de Componentes y Cierre; pliega y pinta el índice |
 | Archivo en el cambio de turno | `supabase/migrations/20261208060000_archiva_cambio_turno.sql` | Tarea programada a las 07:01, 15:01 y 23:01 (hora de Madrid): borra de `incidencias` las OT cerradas; el disparador las guarda antes en `ot_historico` |
 | Filtro de Seguimiento | `seg-kpi.js` | Contadores como filtro y «solo abiertas» mientras se actúa sobre una OT con IA |
 | Formato del agente | `agente-formato.js` | Apartados numerados y plegables de las respuestas |
