@@ -77,6 +77,15 @@ document.addEventListener("input",busca,true);document.addEventListener("change"
 /* «OT abiertas» desde el contador: solo las activas (sin espera de condiciones), igual que el número del contador */
 try{const o=vTrack;vTrack=function(){auto();if(KF!=="abierta"||fil()!=="abierta")return o.apply(this,arguments);
  const g=inc;try{inc=g.filter(i=>!i.espera);return o.apply(this,arguments)}finally{inc=g}}}catch(e){}
+/* v1228: las OT EN ESPERA DE CONDICIONES no salen en Seguimiento hasta que se pulsa su filtro (contador «OT ESPERA
+   CONDICIONES» o estado S/Condiciones en Filtros). Con la lupa o la fecha escritas sí se encuentran. El contador las sigue contando. */
+const stE=document.createElement("style");stE.textContent="html body #app .card.ot.segEspOc{display:none!important}";document.head.appendChild(stE);
+function ocultaEspera(){if(vista()!="track")return;const ver=fil()==="espera"||buscando();
+ document.querySelectorAll("#app .card.ot[data-oid]").forEach(c=>{let i=null;try{i=inc.find(x=>x.id==c.dataset.oid)}catch(e){}
+  const oc=!ver&&!!(i&&i.espera&&i.estado!="cerrada");if(c.classList.contains("segEspOc")!==oc)c.classList.toggle("segEspOc",oc)})}
+{let pend=false;const mo=new MutationObserver(()=>{if(pend)return;pend=true;queueMicrotask(()=>{pend=false;try{ocultaEspera()}catch(e){}})});
+ const enganchar=()=>{const a=document.getElementById("app");if(!a)return setTimeout(enganchar,300);mo.observe(a,{childList:true,subtree:true});ocultaEspera()};enganchar();
+ document.addEventListener("input",()=>setTimeout(()=>{try{ocultaEspera()}catch(e){}},0),true);document.addEventListener("change",()=>setTimeout(()=>{try{ocultaEspera()}catch(e){}},0),true)}
 /* flecha atrás: con un filtro de contador puesto, primero lo quita y vuelve a la lista completa */
 window.segKpiAtras=function(){if(vista()!="track"||!KF||fil()!==KF){KF=null;DESDE=null;return false}
  if(DESDE=="dash"){KF=null;DESDE=null;pon("todas");return false} /* vuelve al Panel por el historial normal de la flecha */

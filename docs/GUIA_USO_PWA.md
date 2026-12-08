@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1227 · 08/12/2026**
+Última actualización: **v1228 · 08/12/2026**
 
 ---
 
@@ -83,6 +83,7 @@ _Izquierda (v1215): OT abierta con la primera actuación y la IA consultando. De
 
 - Contadores de arriba: abiertas, cerradas o en espera.
 - Lupa: búsqueda por texto y por fecha.
+- **OT en espera de condiciones**: no salen en la lista hasta pulsar su contador «OT ESPERA CONDICIONES» (o el estado S/Condiciones en Filtros). Con la lupa o la fecha sí se encuentran.
 - **Cambio de turno (07:01, 15:01 y 23:01)**: las OT cerradas salen de Seguimiento y quedan guardadas en el histórico; solo se consultan en Gestión › «Histórico OT». Las abiertas y las de espera de condiciones siguen en Seguimiento.
 - Mientras se actúa sobre una OT abierta con resolución IA o aviso del agente, solo se ven las abiertas. La flecha atrás enseña todas.
 
