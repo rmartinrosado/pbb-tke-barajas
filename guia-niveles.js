@@ -42,7 +42,33 @@ const ini=()=>{const a=document.getElementById("app");if(!a)return setTimeout(in
 setInterval(()=>{if(typeof view!="undefined"&&view=="tec")ordena()},1500);
 /* al salir de la guía y volver a entrar en la OT, el resto vuelve a salir plegado */
 if(typeof go=="function"){const og=go;go=function(v){if(v!=="tec")plegados.clear();return og.apply(this,arguments)};try{window.go=go}catch(_){}}
-const st=document.createElement("style");st.textContent=`#app details.gd.gef>summary>.gefb::before{content:"NIVEL 1 · "}#anag details.anap>summary>.gefb::before{content:"NIVEL 2 · "}
-#app #ginsc>summary>b:first-of-type::before{content:"NIVEL 3";display:inline-block;margin:0 6px 2px 0;padding:2px 8px;border-radius:999px;background:#1e88e5;color:#fff;font:800 11px/1.4 var(--tkmo,ui-monospace,monospace);letter-spacing:.8px;vertical-align:middle}
-.gniv{display:inline-block;margin:0 6px 4px 0;padding:2px 8px;border-radius:999px;background:#1e88e5;color:#fff;font:800 11px/1.4 var(--tkmo,ui-monospace,monospace);letter-spacing:.8px;vertical-align:middle}`;document.head.appendChild(st);
+/* v1221: sin «NIVEL 1/2/3» sueltos en las cajas (no se entendía por qué unas llevaban número y otras no).
+   En su lugar, ÍNDICE DE LA GUÍA bajo la cabecera: todos los apartados VISIBLES de la OT, numerados en el orden de pantalla,
+   con un toque se abre el apartado y se salta a él (menos scroll para buscar). Se rehace solo cuando cambia lo visible. */
+const st=document.createElement("style");st.textContent=`.gniv{display:none!important}
+#gidx{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#gidx .gidt{flex:1 1 100%;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--mu)}
+#gidx button{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 10px!important;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:600 12.5px/1.2 inherit;margin:0!important;width:auto!important;-webkit-tap-highlight-color:transparent}
+#gidx button b{flex:none;min-width:18px;height:18px;border-radius:50%;background:#1e88e5;color:#fff;font:800 11px/18px var(--tkmo,ui-monospace,monospace);text-align:center}
+#gidx button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+#gidx button.gidk{border-color:#ef6c00}#gidx button.gidk b{background:#ef6c00}`;document.head.appendChild(st);
+const corto=t=>String(t||"").replace(/\(\d+(\/\d+)?\)/g,"").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,"").replace(/\s+/g," ").replace(/^\s*[·:-]\s*/,"").trim();
+function titDe(el){if(el.id=="anag")return "Análisis de la OT";if(el.id=="gpcot")return "Cotejo entre planos";if(el.id=="ginsc")return "Inspección cable a cable";
+ const d=el.matches("details")?el:el.querySelector(":scope>details");if(!d)return "";const sm=d.querySelector(":scope>summary");if(!sm)return "";
+ const b=sm.querySelector(":scope>b")||sm;const c=b.cloneNode(true);c.querySelectorAll(".gefb,.aipor,.mu,.ggn,small").forEach(x=>x.remove());
+ let t=corto(c.textContent);if(el.classList&&el.classList.contains("gef"))t="⭐ "+t;return t}
+const visible=el=>!el.classList.contains("aiox")&&getComputedStyle(el).display!="none"&&el.offsetHeight>0;
+let IDX="";
+function indice(){const cab=cabG();const app=document.getElementById("app");if(!cab||!app)return;
+ const L=[...app.children].filter(el=>el!==cab&&el.id!="aiguia"&&el.id!="gidx"&&visible(el)).map(el=>({el,t:titDe(el)})).filter(x=>x.t);
+ const sig=L.map(x=>x.t).join("|");let w=document.getElementById("gidx");
+ if(w&&w.parentElement===cab&&sig===IDX)return;IDX=sig;
+ if(!w){w=document.createElement("div");w.id="gidx"}if(w.parentElement!==cab)cab.appendChild(w);
+ if(L.length<4){w.innerHTML="";return}
+ w.innerHTML=`<div class="gidt">Índice de la guía · ${L.length} apartados</div>`+L.map((x,n)=>`<button type="button" data-n="${n}" class="${x.el.classList.contains("gef")?"gidk":""}" title="${x.t.replace(/"/g,"&quot;")}"><b>${n+1}</b><span>${x.t.replace(/</g,"&lt;")}</span></button>`).join("");
+ w.onclick=e=>{const b=e.target.closest("button[data-n]");if(!b)return;e.preventDefault();e.stopPropagation();const x=L[+b.dataset.n];if(!x||!x.el.isConnected)return;
+  const d=x.el.matches("details")?x.el:x.el.querySelector(":scope>details");if(d&&!d.open)d.open=true;
+  const hd=document.querySelector("header");const off=(hd?hd.getBoundingClientRect().bottom:0)+8;
+  scrollTo({top:scrollY+x.el.getBoundingClientRect().top-off,behavior:"smooth"})}}
+setInterval(()=>{try{if(typeof view!="undefined"&&view=="tec")indice()}catch(e){}},700);
 })();
