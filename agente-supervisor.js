@@ -178,7 +178,7 @@
           if(!error&&data&&data.length){threadId=op.hilo;add("Expediente de "+(titulo||"OT")+" · continúa donde lo dejaste.","assistant");
             data.forEach(m=>add(m.rol==="assistant"?String(m.contenido).replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "):m.contenido,m.rol==="assistant"?"assistant":"user"));
             /* v1223: estado del diagnóstico arriba y botones «A la OT» en la última respuesta */
-            try{window.agDiagCard&&window.agDiagCard(caseOT);const la=[...data].reverse().find(m=>m.rol==="assistant");const el=[...log.querySelectorAll(".pbb-agent-ai")].pop();if(la&&el&&caseOT&&window.agAcciones)window.agAcciones(el,caseOT,la.contenido)}catch(_){}
+            try{const la=[...data].reverse().find(m=>m.rol==="assistant");if(la&&caseOT&&window.agDiagRespuesta)window.agDiagRespuesta(caseOT,la.contenido);window.agDiagCard&&window.agDiagCard(caseOT);const el=[...log.querySelectorAll(".pbb-agent-ai")].pop();if(la&&el&&caseOT&&window.agAcciones)window.agAcciones(el,caseOT,la.contenido)}catch(_){}
             return;}}catch(_){}
       }
       add("Expediente de "+(titulo||"OT")+".\n"+caseCtx.split("\nESTADO DEL DIAGNÓSTICO")[0].split("\nSEGUIMIENTO EN LA PWA")[0].split("\nMODO COPILOTO")[0].slice(0,1200),"assistant");try{window.agDiagCard&&window.agDiagCard(caseOT)}catch(_){}
