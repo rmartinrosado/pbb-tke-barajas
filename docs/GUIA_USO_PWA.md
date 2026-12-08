@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1228 · 08/12/2026**
+Última actualización: **v1229 · 08/12/2026**
 
 ---
 
@@ -72,7 +72,8 @@ _Izquierda (v1215): OT abierta con la primera actuación y la IA consultando. De
 | **Puente puesto / Soltar hilo** | Aparece si la actuación lleva puente o soltar hilo; recuerda quitarlo antes de cerrar |
 | Icono IA + **Instrucciones** | Si se usó IA, «Actuación» pasa a «Instrucciones»: abre «Componentes a intervenir» (o la actuación más eficaz si no hay componentes) |
 | **EDITAR OT** (azul) · **ELIMINAR OT** (rojo) | Editar el registro (estado, alarmas, S/Condiciones…) o borrarlo |
-| **GUÍA DE CAMPO** | Abre la guía de campo de esa OT (A4) |
+| **ACTUACIÓN** (naranja) | Abre el SOS con la posición de la OT para analizar la alarma o el síntoma. Con IA en la OT pasa a **ANALIZAR** |
+| **GUÍA DE CAMPO** | Abre la guía de campo de esa OT (A4). Solo aparece después de actuar en ACTUACIÓN (SOS analizado o ANALIZAR pulsado), para que la guía salga ya personalizada a la OT |
 | **2.ª en 30 días** | Aviso de reincidencia en esa posición |
 | **Supervisor · N avisos** | Avisos del supervisor de reglas (A6) |
 | **S/CONDICIONES** (azul, parpadea) | OT en espera de condiciones (CGA o especialista); un toque la reanuda |

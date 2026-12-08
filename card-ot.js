@@ -119,6 +119,9 @@ function fix(c){const id=(c.querySelector('[onclick*="gFotoOT("]')||c.querySelec
   if(c.classList.contains("otsosok")!==so)c.classList.toggle("otsosok",so);
   if(c.classList.contains("otllam")!==am)c.classList.toggle("otllam",am);
   if(c.classList.contains("otsinal")!==si)c.classList.toggle("otsinal",si);
+  /* v1229: «GUÍA DE CAMPO» solo aparece cuando se ha actuado en «ACTUACIÓN» (SOS analizado de la OT, o «ANALIZAR» con IA pulsado):
+     así la guía ya sale personalizada a la OT abierta */
+  const gu=ab&&!!(o&&(o.sosAct||o.actGuia));if(c.classList.contains("otguia")!==gu)c.classList.toggle("otguia",gu);
   const lv=c.querySelector(".otres .orl .grepc");if(lv){const k=si?"q":"l";if(lv.dataset.ico!==k){lv.dataset.ico=k;lv.innerHTML=si?INTERR:LLAVE;
     lv.title=si?"Alarma sin reconocer: pon la alarma de la Magelis en la ficha":"Guía de campo de la OT";lv.setAttribute("aria-label",lv.title)}}}
 
@@ -169,3 +172,7 @@ const ini=()=>{const a=document.getElementById("app");if(!a)return setTimeout(in
 document.addEventListener("click",e=>{const p=e.target.closest&&e.target.closest("#app .card .pactt,#app .card .pactt2");if(!p)return;e.stopPropagation();e.preventDefault();
  const id=p.dataset.oid||(p.closest(".card")||{}).dataset&&p.closest(".card").dataset.oid;if(!id)return;
  try{if(typeof otRapVa=="function")otRapVa(id);else sosVa(id)}catch(x){try{sosVa(id)}catch(y){}}},true);
+/* v1229: pulsar «ANALIZAR» (ACTUACIÓN con IA) deja la OT con su guía de campo personalizada → aparece la pastilla */
+(function(){document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#app .card.ot .galar.ginst");if(!b)return;
+ const c=b.closest(".card.ot");let o=null;try{o=inc.find(x=>x.id==c.dataset.oid)}catch(_){}if(!o||o.actGuia)return;o.actGuia=true;try{sv("pbb_inc",inc)}catch(_){}c.classList.add("otguia")},true);
+ const st=document.createElement("style");st.textContent="html body #app#app .card.ot.ot:not(.otguia) .otres .grepc.grepc.grepc{display:none!important}";document.head.appendChild(st)})();
