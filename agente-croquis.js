@@ -1,4 +1,4 @@
-/* v1188 · CROQUIS EN EL CHAT DEL AGENTE
+/* v1188 · CROQUIS EN EL CHAT DEL AGENTE (v1255: sigue al circuito verificado que continúa la entrada)
    El agente termina cada paso con un bloque [CROQUIS]{json}[/CROQUIS]. Aquí se dibuja con el CABLEADO VERIFICADO de la PWA
    (no con lo que diga la IA): la IA solo elige el circuito (hilo o borna) y qué marcar (puntas de medida, valor esperado,
    tramos comprobados, fallo, puente provisional, componente). Si un punto no está en el recorrido verificado, no se dibuja.
@@ -33,8 +33,19 @@ const CERO={P:["P-X92","2","0 V del pupitre"],C:["C-X51","2","0 V de la cabina (
 function ceroDe(zref){const z=String(zref||"").split("-")[0];const c=CERO[z]||CERO.E;return {r:c[0],b:c[1],d:c[2]+" · hilo 205"}}
 const igual=(n,p)=>p&&!p.cero&&n.r===p.r&&(!p.b||String(n.b)===p.b||String(n.b).split("-").includes(p.b));
 const COL={safe:["#fff4c2","#c99a00"],plc:["#e2f5e6","#2e8b47"],bor:["#eef0f4","#6b7280"],eq:["#ffe8d6","#e0640a"],com:["#e3edff","#2f6fe0"],nota:["#f5f5f5","#999"],cero:["#e3edff","#2f6fe0"]};
+/* v1255: si una punta (o un tramo ok/fallo) no está en el recorrido de la entrada, se busca el circuito VERIFICADO que lo continúa
+   (p. ej. E-A8 2.1 ← E-U5 13-14 y el bucle de bordes E-U5 Z1/Z2 → E-X55:21/22 → H-X51:21/22 → T-B5/T-B6, folio 41).
+   Solo se enlaza si ese circuito nombra un componente del recorrido (E-U5…), para no mezclar circuitos ajenos. */
+function continua(e,L,pts){const falta=pts.filter(p=>p&&!p.cero&&!L.some(n=>igual(n,p)));if(!falta.length)return null;
+ const C=window.CABLEADO||{};const refs=L.slice(1).filter(n=>n.tipo=="eq").map(n=>n.r.split(":")[0]).filter(r=>r&&r!==ref(e.m));
+ if(!refs.length)return null;let mejor=null,pm=0;
+ Object.keys(C).forEach(k=>{const c=C[k];if(!c||c===e)return;const txt=JSON.stringify(c).toUpperCase();if(!refs.some(r=>txt.includes(r)))return;
+  const Lc=nodos(c).slice(1);const n=falta.filter(p=>Lc.some(x=>igual(x,p))).length;if(n>pm||(n===pm&&n&&/^AUX\|/.test(k))){pm=n;mejor={c,Lc}}});
+ return mejor}
 function svg(o,e){const L=nodos(e);const roja=punto(o.roja),negra=punto(o.negra);
  const ok=(Array.isArray(o.ok)?o.ok:o.ok?[o.ok]:[]).map(punto).filter(Boolean),fallo=punto(o.fallo);
+ const sig=continua(e,L,[roja,negra,fallo].concat(ok));
+ if(sig){L.push({r:"Continúa"+(sig.c.f?" · folio "+sig.c.f:""),b:"",tipo:"nota",d:sig.c.d||"",via:""});sig.Lc.forEach(n=>L.push(n))}
  if(negra&&negra.cero&&!L.some(n=>n.tipo=="com"&&/205/.test(n.d))){const c=ceroDe(roja&&roja.r||L[0].r);L.push({r:c.r,b:c.b,tipo:"cero",d:c.d,via:""})}
  const W=360,BH=46,GAP=34,X=46,BW=190,LX=X+BW+8;let y=10,out="",avisos=[];
  /* etiqueta a la DERECHA de la caja: dónde pinchar cada punta */

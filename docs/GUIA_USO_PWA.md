@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1254 · 09/12/2026**
+Última actualización: **v1255 · 09/12/2026**
 
 ---
 
@@ -198,6 +198,7 @@ Los apartados de campo salen abiertos. Las hipótesis y la documentación salen 
 - Cada mensaje del técnico con una medida (valor con unidad, o borna con su resultado) se anota solo. La respuesta que el agente prepara en segundo plano también alimenta el estado al abrir el chat.
 - El servidor del agente marca él mismo el estado en cada respuesta (v1225): hipótesis vigentes y descartadas, bornas OK, fallo, siguiente paso y prueba funcional (solo cuando el técnico confirma que la PBB funciona). Nunca descarta una hipótesis sin una medida u observación del técnico. Si una respuesta no lo trae, la PWA lo saca del texto de los apartados.
 - El estado viaja al agente en cada pregunta, para que no vuelva a pedir lo ya medido. El croquis pinta en verde las bornas ya comprobadas.
+- **Croquis de medida (v1255)**: si las puntas están fuera del recorrido de la entrada del PLC, el croquis sigue por el circuito verificado que la continúa (p. ej. E-A8 2.1 → relé E-U5 → bucle de bordes E-X55:21/22 → H-X51:21/22 → CAJA BORDE → T-B5/T-B6, folio 41), con una caja «Continúa · folio N». Solo enlaza circuitos que nombran un componente del recorrido; si no, sigue el aviso «fuera del recorrido verificado».
 
 **Comportamiento**
 
@@ -260,6 +261,7 @@ _Acciones independientes de la ruta de una OT._
 | Orden, plegado e índice | `guia-niveles.js` | Seguridad → Actuación prioritaria (Análisis con la inspección completa dentro, `ins-completa.js`) → … → Estado operativo antes de Componentes y Cierre; pliega y pinta el índice |
 | Archivo en el cambio de turno | `supabase/migrations/20261208060000_archiva_cambio_turno.sql` | Tarea programada a las 07:01, 15:01 y 23:01 (hora de Madrid): borra de `incidencias` las OT cerradas; el disparador las guarda antes en `ot_historico` |
 | Filtro de Seguimiento | `seg-kpi.js` | Contadores como filtro y «solo abiertas» mientras se actúa sobre una OT con IA |
+| Croquis del agente | `agente-croquis.js` (`continua()`) | Dibuja el [CROQUIS] con `window.CABLEADO`; si una punta no está en la entrada, añade el circuito verificado que la continúa (AUX, folio 41…) |
 | Formato del agente | `agente-formato.js` | Apartados numerados y plegables de las respuestas |
 | Agente sobre la OT | `agente-ot.js` | Botones «A la OT», estado del diagnóstico (`i.agDiag`) y supervisor de cierre (envuelve `cerrar()`) |
 | OT nueva → Actuación | `ot-sos-enlace.js` | Envuelve `guardar()`: abre la ficha y la Actuación unida a la OT (`window.__sosOT`), la rellena, pinta «📋 Datos de la OT» y pide la revisión al agente |
