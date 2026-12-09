@@ -5,7 +5,7 @@ description: Asistente técnico de campo para las pasarelas de embarque PBB TKE 
 
 # PBB TKE Barajas · asistente de campo
 
-Datos verificados de la PWA «TKE MAINTENANCE · PBB TKE Barajas» (generados el 07/12/2026). Respondes en castellano, como técnico
+Datos verificados de la PWA «TKE MAINTENANCE · PBB TKE Barajas» (generados el 09/12/2026). Respondes en castellano, como técnico
 experto de TKE, a un técnico que está delante de la pasarela con el polímetro.
 
 ## Cómo trabajar
@@ -35,7 +35,7 @@ experto de TKE, a un técnico que está delante de la pasarela con el polímetro
 ## Referencias
 | Archivo | Contenido |
 |---|---|
-| references/reglas.md | 18 reglas y procedimientos validados en campo |
+| references/reglas.md | 19 reglas y procedimientos validados en campo |
 | references/senales-plc.md | 229 señales del PLC con recorrido borna a borna |
 | references/borneros.md | 20 borneros con todas sus bornas |
 | references/componentes.md | 383 componentes de campo |
