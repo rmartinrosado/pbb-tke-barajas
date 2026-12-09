@@ -51,7 +51,7 @@ AJUSTA LA RESOLUCIÓN con estos datos: descarta lo que ya queda comprobado, conc
     y se despliega solo al cerrarlas o cancelarlas */
  let escribe=false,focoOn=false;
  const sheetAbierta=()=>{const sh=document.getElementById("sheet");return !!sh&&getComputedStyle(sh).display!="none"};
- const quiereFoco=()=>escribe||rcAjEnCurso||sheetAbierta()||!!document.querySelector("#otsc details[open]");
+ const quiereFoco=()=>escribe||rcAjEnCurso||sheetAbierta()||!!document.querySelector("#otsc details[open]:not(.rcagc)");/* v1251: el aviso «Agente · recálculo» de la ficha no pliega el Panel */
  /* v385: «Inicio» (barra de abajo o cualquier vuelta a Inicio) pliega las resoluciones abiertas y vuelve a mostrar el Panel de control */
  {const og=go;go=function(v){if(v=="dash"){ab.clear();escribe=false;try{const a=document.activeElement;if(a&&a.blur)a.blur()}catch(e){}
    try{if(sheetAbierta())closeSheet()}catch(e){}document.querySelectorAll("#otsc details[open]").forEach(d=>d.open=false)}
