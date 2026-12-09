@@ -54,10 +54,12 @@ function vista(x,edita){const d=x.datos||{};
  const f=CAMPOS.map(([k,t,area])=>{const v=d[k]==null?"":String(d[k]);
   if(edita)return `<div class="hf"><small>${t}</small>${area?`<textarea data-k="${k}" rows="${Math.min(8,Math.max(2,Math.ceil(v.length/40)))}">${E(v)}</textarea>`:`<input data-k="${k}" value="${E(v)}">`}</div>`;
   return v.trim()?`<div class="hf"><small>${k==="fecha"?"Fecha":t}</small><div>${E(k==="fecha"?fdia(v):v)}</div></div>`:""}).join("");
+ /* v1243: foto de la Magelis guardada con la OT (almacén privado «historico», carpeta fotos-actuaciones) */
+ const fm=!edita&&d.fotoMag&&window.fotoMagHTML?`<div class="hf"><small>📷 Foto Magelis</small>${window.fotoMagHTML(d.fotoMag,"hfmag")}</div>`:"";
  const ia=d.resClaude&&d.resClaude.txt?`<details class="hf"><summary><b>Diagnóstico IA guardado</b></summary><div>${E(d.resClaude.txt)}</div></details>`:"";
  return `<div class="row" style="display:flex;align-items:center"><h3 style="margin:0">OT ${E(d.orden||"s/n")} · PBB ${E(d.pos||"")}</h3><button class="sec" onclick="histCierra()" style="width:auto;margin-left:auto;padding:4px 12px">✕</button></div>
   ${d.recuperada?`<div class="htag">${E(d.recuperada)}</div>`:""}${x.editado_admin?`<div class="htag">✎ Corregida por el administrador</div>`:""}
-  ${f}${edita?"":ia}
+  ${f}${fm}${edita?"":ia}
   <div class="hb">${edita?`<button class="hok" onclick="histGuarda()">Guardar cambios</button><button class="sec" onclick="histVer(${ULT.indexOf(x)})">Cancelar</button>`
    :`${esAdmin()?`<button class="hed" onclick="histEdita()">✎ Editar (admin)</button>`:""}<button class="sec" onclick="histPanel(document.getElementById('histQ')?document.getElementById('histQ').value:'')">‹ Volver a la lista</button>`}</div>`}
 let ACT=null;
