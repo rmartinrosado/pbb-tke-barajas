@@ -65,7 +65,7 @@ new MutationObserver(()=>{if($i("t_sel")&&$i("t_def"))rellena();else HOJA=null})
 /* ---------- 2 · la consulta lleva los datos y la orden de recálculo ---------- */
 function envuelveG(){const g=window.guardaTec;if(typeof g!="function"||g.__rrc)return false;
  const w=function(){try{const s=$i("t_sel"),t=$i("t_dat");const i=s&&L().find(x=>x.id==s.value);
-  if(i){i.datRecalc=t?t.value.trim():compila(i);i.recalc=(i.recalc||0)+(i.resClaude?1:0);PEND={id:i.id,ts:i.resClaude&&i.resClaude.ts||0,t0:Date.now()}}}catch(e){}
+  if(i){if(i.agRc&&i.agRc.fin){i.agRc.fin=false;i.agRc.auto=0;i.agRc.preg=[]}/* v1256: un recálculo a mano reabre la consulta con el agente */i.datRecalc=t?t.value.trim():compila(i);i.recalc=(i.recalc||0)+(i.resClaude?1:0);PEND={id:i.id,ts:i.resClaude&&i.resClaude.ts||0,t0:Date.now()}}}catch(e){}
   return g.apply(this,arguments)};w.__rrc=1;window.guardaTec=w;try{guardaTec=w}catch(_){}return true}
 {let k=0;const t=setInterval(()=>{if(envuelveG()||++k>60)clearInterval(t)},500)}
 const of=window.fetch;if(of&&!of.__rrc){const f=function(u,init){try{const url=String(u&&u.url||u||"");
@@ -84,17 +84,19 @@ let AC=null;const pita=()=>{try{const C=window.AudioContext||window.webkitAudioC
  try{navigator.vibrate&&navigator.vibrate([100,60,100])}catch(_){}};
 function pintaHoja(i){const b=$i("rcag");if(!b)return;const a=AGT[i.id+"|antes"];
  b.innerHTML=!a?"":a.on?`<div class="rcagb">💬 El agente está revisando los datos para el recálculo…</div>`:a.err?`<div class="rcagb">💬 El agente no ha podido revisar ahora (${E(a.err)}).</div>`:
-  `<div class="rcagb">${a.decision?`<div><b>💬 Agente:</b> ${E(a.decision)}</div>`:""}${(a.faltan||[]).length?`<div class="rcagf"><b>Le falta para recalcular con seguridad:</b>${a.faltan.map(x=>`<div>• ${E(x.pregunta)}</div>`).join("")}</div>`:`<div class="rcagok">✔ Con estos datos se puede recalcular.</div>`}</div>`}
-async function revisa(i,fase,forzar){if(typeof sb=="undefined"||!sb.functions)return;if(!((typeof admin!="undefined"&&admin)||(typeof tecnico!="undefined"&&tecnico)))return;
+  `<div class="rcagb">${a.decision?`<div><b>💬 Agente:</b> ${E(a.decision)}</div>`:""}${(a.faltan||[]).length?`<div class="rcagf"><b>Le falta para recalcular con seguridad:</b>${a.faltan.map(x=>`<div>• ${E(x.pregunta)}</div>`).join("")}</div><button type="button" class="rcagch" onclick="agRcChat('${E(i.id)}')">💬 Responder en el chat del agente</button>`:`<div class="rcagok">✔ Con estos datos se puede recalcular.</div>`}</div>`;
+ b.insertAdjacentHTML("beforeend",'<div class="agprog" data-agprog><i></i><span></span></div>')}
+async function revisa(i,fase,forzar,motor){if(typeof sb=="undefined"||!sb.functions)return;if(!((typeof admin!="undefined"&&admin)||(typeof tecnico!="undefined"&&tecnico)))return;
  const k=i.id+"|"+fase;if(AGT[k]&&AGT[k].on)return;if(AGT[k]&&!forzar&&fase=="antes"&&Date.now()-AGT[k].t<60000){pintaHoja(i);return}
  AGT[k]={on:true,t:Date.now()};if(fase=="antes")pintaHoja(i);
  const datos={pos:i.pos,desc:i.desc||"",def:(($i("t_def")||{}).value)||i.def||"",com:(($i("t_com")||{}).value)||i.com||"",ficha:(($i("t_dat")||{}).value)||compila(i),
   anterior:cadena(i.resClaude&&i.resClaude.txt),resolucion:fase=="despues"?String(i.resClaude&&i.resClaude.txt||"").slice(0,5000):""};
- try{const {data,error}=await sb.functions.invoke("agente-datos",{body:{modo:"recalculo",fase,datos}});if(error)throw error;if(data&&data.error)throw new Error(data.detail||data.error);
-  AGT[k]={t:Date.now(),decision:String(data.decision||""),faltan:Array.isArray(data.faltan)?data.faltan:[]};
+ try{const {data,error}=await sb.functions.invoke("agente-datos",{body:Object.assign({modo:"recalculo",fase,datos},motor?{motor}:{})});if(error)throw error;if(data&&data.error)throw new Error(data.detail||data.error);
+  AGT[k]={t:Date.now(),decision:String(data.decision||""),faltan:Array.isArray(data.faltan)?data.faltan:[],certeza:data.certeza,prioritaria:String(data.prioritaria||"")};
+  try{rcTras(i,fase,AGT[k],data.modelo)}catch(e){console.warn("agRc",e)}
   if(fase=="despues"){const o=L().find(x=>x.id==i.id);if(o){o.agRecalc={ts:Date.now(),decision:AGT[k].decision,faltan:AGT[k].faltan};try{sv("pbb_inc",inc)}catch(_){}try{render()}catch(_){}}}
-  if(AGT[k].faltan.length)pita()}
- catch(e){AGT[k]={t:Date.now(),err:String(e&&e.message||e).slice(0,80)}}
+  }
+ catch(e){AGT[k]={t:Date.now(),err:String(e&&e.message||e).slice(0,80)};try{rcErrAgente(i,fase,AGT[k].err,motor)}catch(_){}}
  if(fase=="antes")pintaHoja(i)}
 let tm=0;document.addEventListener("input",e=>{const t=e.target;if(!t||!["t_def","t_com","t_dat"].includes(t.id))return;clearTimeout(tm);tm=setTimeout(()=>{const s=$i("t_sel");const i=s&&L().find(x=>x.id==s.value);if(i)revisa(i,"antes",true)},5000)},true);
 setInterval(()=>{if(!PEND)return;const i=L().find(x=>x.id==PEND.id);if(!i){PEND=null;return}
@@ -102,11 +104,120 @@ setInterval(()=>{if(!PEND)return;const i=L().find(x=>x.id==PEND.id);if(!i){PEND=
 
 /* ficha: decisión del agente tras el recálculo */
 function engancha(){if(typeof card!="function"||card.__rrc)return false;const oc=card;
- card=function(i){let h=oc.apply(this,arguments);try{const a=i&&i.agRecalc;if(a&&i.estado!="cerrada"&&(a.decision||(a.faltan||[]).length)){
+ card=function(i){let h=oc.apply(this,arguments);try{const r=i&&i.agRc;if(r&&r.fin&&i.estado!="cerrada"){
+  const b=`<details class="rcagc rcfin" open><summary>✅ Resolución finalizada · certeza ${E(r.certeza!=null?r.certeza+" %":"—")}</summary><div class="rcpri"><b>ACTUACIÓN PRIORITARIA EN CAMPO</b><div>${E(prioritariaDe(i))}</div></div></details>`;
+  const k=h.lastIndexOf('<div class="cacts">');return k>=0?h.slice(0,k)+b+h.slice(k):h+b}}catch(e){}
+ try{const a=i&&i.agRecalc;if(a&&i.estado!="cerrada"&&(a.decision||(a.faltan||[]).length)){
   const b=`<details class="rcagc"${(a.faltan||[]).length?" open":""}><summary>💬 Agente · recálculo ${E(hm(a.ts))}${(a.faltan||[]).length?` · <b>faltan ${a.faltan.length} dato(s)</b>`:""}</summary>${a.decision?`<div>${E(a.decision)}</div>`:""}${(a.faltan||[]).map(x=>`<div>• ${E(x.pregunta)}</div>`).join("")}</details>`;
   const k=h.lastIndexOf('<div class="cacts">');h=k>=0?h.slice(0,k)+b+h.slice(k):h+b}}catch(e){}return h};
  card.__rrc=1;try{window.card=card}catch(_){}return true}
 if(!engancha()){let j=0;const t=setInterval(()=>{if(engancha()||++j>40)clearInterval(t)},300)}
+
+/* ===== v1256 (09/12/2026): EL RECÁLCULO SE CONVERSA EN EL CHAT DEL AGENTE =====
+   · Lo que el agente pide (antes o después de recalcular) aparece en el chat de la OT, con pitido; la lengüeta abre esa OT.
+   · La respuesta del técnico en el chat se anota en Observaciones de la OT y la Resolución IA se recalcula sola con Gemini
+     (máximo 3 recálculos automáticos por OT; después pide confirmación).
+   · Si el motor falla, avisa del siguiente: Claude (con coste), solo si se acepta.
+   · Tras cada recálculo el agente da su certeza. Sin preguntas, con certeza ≥ 99 % y con el fallo localizado o una sola
+     hipótesis vigente, la resolución queda FINALIZADA y se muestra la ACTUACIÓN PRIORITARIA EN CAMPO (chat y ficha).
+   · Sin preguntas pendientes sale «✅ Finalizar consulta con el agente» (resumen a Observaciones y fin del ciclo).
+   · Barra fina de progreso bajo la caja del agente (hoja) y sobre la caja de texto del chat mientras el agente o la IA consultan.
+   Estado en la OT: i.agRc = {preg, fase, ronda, auto, decision, certeza, prioritaria, fin, finTs, finPor, err, motor}. */
+const MAXAUTO=3;
+const guarda=()=>{try{sv("pbb_inc",inc)}catch(_){}try{render()}catch(_){}};
+const OT=id=>L().find(x=>x.id==id);
+const rcDe=i=>i.agRc||(i.agRc={preg:[],auto:0});
+const ahora=()=>hm(Date.now());
+const anotaObs=(i,t)=>{i.obs=(String(i.obs||"").trim()?String(i.obs).trim()+"\n":"")+t};
+function prioritariaDe(i){const r=i.agRc||{};if(r.prioritaria)return r.prioritaria;
+ const T=String(i.resClaude&&i.resClaude.txt||"");const m=/(?:actuaci[oó]n prioritaria en campo|primera actuaci[oó]n en campo)[^\n]*\n([\s\S]{0,900})/i.exec(T);
+ return m?m[1].split("\n").map(l=>l.replace(/[#*|`]/g,"").trim()).filter(Boolean).slice(0,6).join(" · "):"Ver la Resolución IA de la OT."}
+const certOK=(i,c)=>{const D=i.agDiag||{};return c>=99&&(!!D.fallo||(D.hip||[]).length===1)};
+
+/* --- tras la revisión del agente --- */
+function rcTras(i,fase,a,modelo){const o=OT(i.id)||i;if(o.agRc&&o.agRc.fin)return;
+ if(fase=="antes"&&!o.agRc&&!(a.faltan||[]).length)return;const r=rcDe(o);
+ r.err=null;r.decision=a.decision||r.decision||"";r.fase=fase;r.modelo=modelo||"";
+ const nuevas=(a.faltan||[]).map(x=>String(x.pregunta||"").trim()).filter(Boolean);
+ if(fase=="despues"){r.ronda=o.recalc||0;r.certeza=a.certeza!=null?a.certeza:null;if(a.prioritaria)r.prioritaria=a.prioritaria}
+ if(nuevas.length){const igual=nuevas.join("|")===(r.preg||[]).join("|");r.preg=nuevas;guarda();if(!igual)avisa(o);return}
+ const habia=(r.preg||[]).length;r.preg=[];
+ if(fase=="antes"){if(habia)guarda();return}
+ if(certOK(o,+r.certeza||0)){r.fin=true;r.finTs=Date.now();r.finPor="agente";
+  anotaObs(o,`[${ahora()}] Agente: resolución FINALIZADA (certeza ${r.certeza} %). Actuación prioritaria en campo: ${prioritariaDe(o)}`);guarda();avisa(o);return}
+ guarda();avisa(o)}
+function rcErrAgente(i,fase,err,motor){const o=OT(i.id)||i,r=rcDe(o);if(r.fin)return;
+ r.err={que:"agente",fase,mot:motor||"gemini",msg:err};guarda();avisa(o)}
+
+/* --- aviso: pitido, la lengüeta abre esta OT y, si el chat ya está en ella, se pinta al momento --- */
+function avisa(i){pita();window.__agListoOT=i.id;
+ try{if(window.__agAbierto&&window.__agAbierto()&&window.__agOT&&window.__agOT()==i.id)agRcPinta(i.id)}catch(_){}}
+
+/* --- abrir el chat de la OT sin lanzar pregunta nueva --- */
+window.agRcChat=id=>{const i=OT(id);if(!i||typeof window.pbbAgenteConsulta!="function")return;
+ try{if(typeof closeSheet=="function"&&$i("t_sel"))closeSheet()}catch(_){}
+ if(window.__agOT&&window.__agOT()==id&&window.__agAbre){window.__agAbre();agRcPinta(id);return}
+ let hilo=i.agHilo||null;if(!hilo){try{hilo=localStorage.getItem("pbb_aghilo_"+i.id)}catch(_){}}
+ window.pbbAgenteConsulta(window.pbbCtxOT?window.pbbCtxOT(i):"",`PBB ${i.pos||""} · ${i.tipo||""}${i.orden?" · OT "+i.orden:""}`,"",{ot:i.id,hilo,sinPregunta:true})};
+
+/* --- bloque del recálculo al final del chat --- */
+function agRcPinta(id){const log=window.__agLog&&window.__agLog();const i=OT(id);if(!log||!i||!i.agRc)return;
+ log.querySelectorAll(".agrc").forEach(x=>x.remove());const r=i.agRc;const J=window.rcJob&&window.rcJob();
+ const enCurso=J&&J.id==id&&!J.fin&&!J.err;let h="";
+ if(r.fin)h=`<div class="agrcT ok">✅ Resolución finalizada · certeza ${E(r.certeza!=null?r.certeza+" %":"—")}${r.finPor=="tecnico"?" · cerrada por el técnico":""}</div>
+  <div class="agrcP"><b>ACTUACIÓN PRIORITARIA EN CAMPO</b><div>${E(prioritariaDe(i))}</div></div>`;
+ else if(r.err){const mot=r.err.mot=="claude"?"Claude":"Gemini";
+  h=`<div class="agrcT er">⚠️ ${E(r.err.que=="agente"?"El agente (revisión con "+mot+")":mot+" (Resolución IA)")} ha dado error</div><div class="agrcD">${E(r.err.msg||"")}</div>
+  ${r.err.mot=="claude"?`<div class="agrcD">Claude tampoco ha respondido. Reintenta en unos minutos.</div><div class="agrcB"><button type="button" onclick="agRcReintenta('${E(id)}','gemini')">↻ Reintentar con Gemini</button></div>`
+  :`<div class="agrcD">Siguiente motor: <b>Claude (con coste)</b>.</div><div class="agrcB"><button type="button" class="cl" onclick="agRcReintenta('${E(id)}','claude')">🧠 Seguir con Claude</button><button type="button" onclick="agRcReintenta('${E(id)}','gemini')">↻ Esperar y reintentar con Gemini</button></div>`}`}
+ else if(enCurso)h=`<div class="agrcT">⏳ Recalculando la Resolución IA…</div><div class="agrcD">Cuando termine, el agente la revisa y te dice si falta algo.</div>`;
+ else if((r.preg||[]).length){const n=(r.auto||0);
+  h=`<div class="agrcT">💬 Agente · ${r.fase=="despues"?"revisión del recálculo nº "+(r.ronda||1):"datos para el recálculo"}</div>${r.decision?`<div class="agrcD">${E(r.decision)}</div>`:""}
+  <div class="agrcQ"><b>Necesito saber:</b>${r.preg.map((p,k)=>`<div>${k+1}. ${E(p)}</div>`).join("")}</div>
+  <div class="agrcN">Contesta aquí abajo. Tu respuesta se anota en Observaciones y ${n<MAXAUTO?`la Resolución IA se recalcula sola con Gemini (automático ${n+1} de ${MAXAUTO}).`:`te pediré confirmación para recalcular (ya van ${MAXAUTO} automáticos).`}</div>`}
+ else if(r.decision||r.certeza!=null)h=`<div class="agrcT">💬 Agente · recálculo nº ${E(r.ronda||1)}${r.certeza!=null?" · certeza "+E(r.certeza)+" %":""}</div>${r.decision?`<div class="agrcD">${E(r.decision)}</div>`:""}
+  <div class="agrcP"><b>ACTUACIÓN PRIORITARIA EN CAMPO</b><div>${E(prioritariaDe(i))}</div></div>
+  <div class="agrcN">El agente no tiene más preguntas.${r.certeza!=null&&r.certeza<99?" Aún no llega al 99 % de certeza: mide lo que indica y escríbelo en el chat, o finaliza.":""}</div>
+  <div class="agrcB"><button type="button" class="fin" onclick="agRcFinaliza('${E(id)}')">✅ Finalizar consulta con el agente</button><button type="button" onclick="agRcReintenta('${E(id)}','gemini')">↻ Recalcular otra vez</button></div>`;
+ if(!h)return;const d=document.createElement("div");d.className="pbb-agent-msg pbb-agent-ai agrc";d.innerHTML=h;log.appendChild(d);log.scrollTop=log.scrollHeight}
+window.agRcPinta=agRcPinta;
+
+/* --- la respuesta del técnico en el chat --- */
+window.agRcResponde=(id,msg,conAdj)=>{const i=OT(id);const r=i&&i.agRc;if(!r||r.fin||conAdj||!(r.preg||[]).length)return false;
+ anotaObs(i,`[${ahora()}] Agente: ${r.preg.join(" / ")} → ${String(msg).trim()}`);r.preg=[];
+ const add=window.__pbbAgenteAdd;
+ if((r.auto||0)>=MAXAUTO){guarda();add&&add(`✔ Anotado en Observaciones. Ya van ${MAXAUTO} recálculos automáticos: pulsa «Recalcular otra vez» si quieres otro.`,"assistant");
+  r.decision=r.decision||"Respuestas anotadas.";agRcPinta(id);return true}
+ r.auto=(r.auto||0)+1;guarda();add&&add(`✔ Anotado en Observaciones. Recalculando la Resolución IA con Gemini (automático ${r.auto} de ${MAXAUTO})…`,"assistant");
+ lanza(i,"gemini");return true};
+
+/* --- relanzar el recálculo con un motor --- */
+function lanza(i,motor){if(typeof window.rcConsulta!="function"||typeof window.rcPrDe!="function"){window.__pbbAgenteAdd&&window.__pbbAgenteAdd("No se puede recalcular desde aquí: abre la Resolución IA de la OT.","assistant");return}
+ const J=window.rcJob&&window.rcJob();if(J&&!J.fin&&!J.err){msg&&msg("Ya hay una consulta a la IA en marcha");return}
+ const r=rcDe(i);r.err=null;r.motor=motor;
+ i.datRecalc=compila(i);i.recalc=(i.recalc||0)+(i.resClaude?1:0);PEND={id:i.id,ts:i.resClaude&&i.resClaude.ts||0,t0:Date.now(),motor};guarda();
+ window.rcMotorSet&&window.rcMotorSet(motor);window.rcConsulta(i.id,window.rcPrDe(i));
+ const t=setInterval(()=>{const j=window.rcJob&&window.rcJob();if(!j||j.id!=i.id){clearInterval(t);return}
+  if(j.err){clearInterval(t);PEND=null;const o=OT(i.id);if(!o)return;const rr=rcDe(o);if(/cancelada/i.test(j.err))return;
+   rr.err={que:"ia",mot:motor,msg:j.err};guarda();avisa(o)}else if(j.fin)clearInterval(t)},700);
+ setTimeout(()=>agRcPinta(i.id),300)}
+window.agRcReintenta=(id,motor)=>{const i=OT(id);if(!i)return;const r=rcDe(i);const ag=r.err&&r.err.que=="agente";
+ if(motor=="claude"&&!confirm(`⚠️ CONSUMO DE CLAUDE\n\nGemini ha fallado. ${ag?"La revisión del agente":"La Resolución IA"} se hace con Claude (API de Anthropic) y tiene coste por uso.\n\n¿Aceptas seguir con Claude?`))return;
+ if(ag){const f=r.err.fase||"despues";r.err=null;guarda();agRcPinta(id);revisa(i,f,true,motor=="claude"?"claude":undefined);return}
+ lanza(i,motor)};
+
+/* --- finalizar a mano --- */
+window.agRcFinaliza=id=>{const i=OT(id);if(!i)return;const r=rcDe(i);r.fin=true;r.finTs=Date.now();r.finPor="tecnico";r.preg=[];
+ anotaObs(i,`[${ahora()}] Consulta con el agente finalizada por el técnico${r.certeza!=null?" (certeza del agente "+r.certeza+" %)":""}.${r.decision?" Agente: "+r.decision:""} Actuación prioritaria en campo: ${prioritariaDe(i)}`);
+ guarda();agRcPinta(id)};
+
+/* --- barra fina de progreso: hoja (bajo la caja del agente) y chat (sobre la caja de texto) --- */
+setInterval(()=>{let t="";const k=Object.keys(AGT).find(x=>AGT[x]&&AGT[x].on);
+ if(k)t=/\|despues$/.test(k)?"El agente revisa la nueva resolución…":"El agente revisa los datos…";
+ else{const j=window.rcJob&&window.rcJob();if(j&&!j.fin&&!j.err)t=(j.mot=="claude"?"Claude":"Gemini")+" · "+(j.fase||"consultando…")}
+ if(!t){const sd=document.getElementById("pbb-agent-send");if(sd&&sd.disabled)t="El agente está consultando…"}
+ const ps=[...document.querySelectorAll("[data-agprog]")];const c=document.getElementById("pbb-agent-prog");if(c)ps.push(c);
+ ps.forEach(p=>{p.classList.toggle("on",!!t);const s=p.querySelector("span");if(s&&s.textContent!==t)s.textContent=t})},400);
 
 const st=document.createElement("style");st.textContent=`
 #rcdat label small{font-weight:600;opacity:.75}#rcdat textarea{font-size:13px;line-height:1.35}
@@ -114,6 +225,20 @@ const st=document.createElement("style");st.textContent=`
 #rcag .rcagb{margin-top:8px;padding:8px 10px;border:1.5px solid #7c3aed;border-radius:12px;font-size:13px;line-height:1.4;background:color-mix(in srgb,#7c3aed 8%,transparent)}
 #rcag .rcagf{margin-top:4px;color:#f97316}#rcag .rcagok{margin-top:4px;color:#16a34a;font-weight:700}
 html body #app .card.ot details.rcagc{margin:8px 0;padding:8px 10px;border:1.5px solid #7c3aed;border-radius:12px;font-size:13.5px;line-height:1.4}
-html body #app .card.ot details.rcagc>summary{cursor:pointer;font-weight:800;color:#a78bfa}html body #app .card.ot details.rcagc>summary b{color:#f97316}`;
+html body #app .card.ot details.rcagc>summary{cursor:pointer;font-weight:800;color:#a78bfa}html body #app .card.ot details.rcagc>summary b{color:#f97316}
+#rcag .rcagch{width:100%;margin:8px 0 0;min-height:40px;border-radius:10px;border:0;background:#7c3aed;color:#fff;font-weight:800}
+.agprog{height:3px;margin-top:6px;border-radius:2px;overflow:hidden;position:relative;opacity:0;transition:opacity .2s;background:color-mix(in srgb,#7c3aed 18%,transparent)}
+.agprog.on,#pbb-agent-prog.on{opacity:1}.agprog i,#pbb-agent-prog i{position:absolute;top:0;bottom:0;width:35%;background:linear-gradient(90deg,#7c3aed,#f97316);border-radius:2px;animation:agpr 1.2s ease-in-out infinite}
+.agprog span{display:none}.agprog.on{height:auto;background:none;opacity:1}.agprog.on i{height:3px;bottom:auto}.agprog.on span{display:block;padding-top:6px;font-size:11px;opacity:.75}
+#pbb-agent-prog{height:3px;position:relative;overflow:hidden;opacity:0;transition:opacity .2s;background:color-mix(in srgb,#7c3aed 18%,transparent);margin:0 10px}
+#pbb-agent-prog span{display:none}
+@keyframes agpr{0%{left:-35%}100%{left:100%}}
+.agrc .agrcT{font-weight:800;margin-bottom:4px}.agrc .agrcT.ok{color:#16a34a}.agrc .agrcT.er{color:#d97706}
+.agrc .agrcD{margin:3px 0}.agrc .agrcQ{margin:6px 0;padding:6px 8px;border-left:3px solid #f97316;background:color-mix(in srgb,#f97316 8%,transparent);border-radius:6px}
+.agrc .agrcN{margin-top:6px;font-size:12.5px;opacity:.8}.agrc .agrcP{margin:6px 0;padding:8px;border:2px solid #d32f2f;border-radius:10px}.agrc .agrcP b{color:#d32f2f;font-size:12.5px;letter-spacing:.5px}
+.agrc .agrcB{display:flex;flex-direction:column;gap:6px;margin-top:8px}.agrc .agrcB button{min-height:42px;border-radius:10px;border:1.5px solid #7c3aed;background:transparent;color:inherit;font-weight:800}
+.agrc .agrcB button.fin{background:#16a34a;border-color:#16a34a;color:#fff}.agrc .agrcB button.cl{background:#d97706;border-color:#d97706;color:#fff}
+html body #app .card.ot details.rcfin{border-color:#16a34a}html body #app .card.ot details.rcfin>summary{color:#16a34a}
+html body #app .card.ot details.rcfin .rcpri{margin-top:6px;padding:8px;border:2px solid #d32f2f;border-radius:10px}html body #app .card.ot details.rcfin .rcpri b{color:#d32f2f}`;
 document.head.appendChild(st);
 })();

@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1255 · 09/12/2026**
+Última actualización: **v1256 · 09/12/2026**
 
 ---
 
@@ -91,6 +91,7 @@ _Izquierda (v1215): OT abierta con la primera actuación y la IA consultando. De
 | **DIAGNÓSTICO IA ↻** (en abiertas) · v1247 | Abre la hoja de Resolución IA de esa OT: «Selecciona el motor de búsqueda (IA)» → **GEMINI** (gratis) o **CLAUDE** (con coste) para lanzar o repetir el análisis con todas las alarmas y datos actuales de la OT. Lleva los iconos del motor ya usado |
 | Hoja **Resolución IA** (recálculo) · v1248 | Se autorrellena con la ficha: «Definición de la avería» (si está vacía, la descripción), «Comentario» y la caja nueva **📋 Datos de la ficha para el recálculo** (editable): alarmas de campo y descartadas, síntomas y observaciones, actuación hecha, medidas, estado del diagnóstico del agente (bornas OK, fallo, hipótesis, siguiente paso), fotos y la **cadena causal de la resolución anterior** (alarma origen y consecuencias) con su primera actuación. **↻ Volver a cargar de la ficha** la rehace. Al elegir GEMINI o CLAUDE, la consulta lleva todo eso y la orden de recalcular a partir de la cadena anterior, con un apartado «Cambios respecto a la resolución anterior» y sin repetir comprobaciones ya correctas |
 | **💬 Agente** en la hoja y **💬 Agente · recálculo** en la ficha · v1248 | El agente trabaja en segundo plano: al abrir la hoja (y 5 s después de cada cambio) revisa los datos, dice qué alarma ve como origen y avisa de lo que falta para recalcular con seguridad; cuando llega la nueva resolución la revisa contra la ficha y deja en la ficha su decisión técnica y los datos que falten. Si falta algo, pita y vibra. Desde la v1251, este aviso desplegado en la ficha ya no pliega el Panel de control al inicio |
+| **💬 Responder en el chat del agente** (hoja) · v1256 | Si al agente le faltan datos para el recálculo, abre su chat en esa OT con las preguntas. Debajo de la caja del agente, **barra fina de progreso** mientras el agente o la IA consultan, con la fase |
 
 **Filtros de Seguimiento**
 
@@ -200,6 +201,15 @@ Los apartados de campo salen abiertos. Las hipótesis y la documentación salen 
 - El estado viaja al agente en cada pregunta, para que no vuelva a pedir lo ya medido. El croquis pinta en verde las bornas ya comprobadas.
 - **Croquis de medida (v1255)**: si las puntas están fuera del recorrido de la entrada del PLC, el croquis sigue por el circuito verificado que la continúa (p. ej. E-A8 2.1 → relé E-U5 → bucle de bordes E-X55:21/22 → H-X51:21/22 → CAJA BORDE → T-B5/T-B6, folio 41), con una caja «Continúa · folio N». Solo enlaza circuitos que nombran un componente del recorrido; si no, sigue el aviso «fuera del recorrido verificado».
 
+**Recálculo en conversación (v1256)**
+
+- Lo que el agente pide antes o después de un recálculo sale en su chat de la OT, con pitido. La lengüeta del agente abre esa OT sin lanzar una pregunta nueva.
+- La respuesta del técnico en el chat se anota en **Observaciones** de la OT («[hora] Agente: pregunta → respuesta») y la Resolución IA **se recalcula sola con Gemini**. Máximo 3 recálculos automáticos por OT; después, «↻ Recalcular otra vez» a mano.
+- Si Gemini da error, avisa: «Siguiente motor: **Claude (con coste)**», con «🧠 Seguir con Claude» (pide aceptar el coste) o «↻ Esperar y reintentar con Gemini». Vale para la Resolución IA y para la revisión del agente.
+- Tras cada recálculo el agente da su **certeza**. Sin preguntas, con certeza ≥ 99 % y con el **fallo localizado o una sola hipótesis vigente**, la resolución queda **✅ FINALIZADA**: chat y ficha muestran la **ACTUACIÓN PRIORITARIA EN CAMPO** y se anota en Observaciones.
+- Sin preguntas pendientes sale **✅ Finalizar consulta con el agente**: resumen a Observaciones y fin del ciclo. Un recálculo a mano desde la hoja reabre la consulta.
+- **Barra fina de progreso** sobre la caja de texto del chat mientras el agente o la IA consultan.
+
 **Comportamiento**
 
 - Antes de decir que no sabe algo, consulta la guía de campo de la OT (cámaras RCS, IP, red, PLC, Magelis…).
@@ -273,6 +283,7 @@ _Acciones independientes de la ruta de una OT._
 | Alarmas de la Magelis separadas | `magelis-foto.js` · `alarmas-segrega.js` | La lectura de las fotos toma TODAS las alarmas de la tabla ALARMAS (activas y desactivadas): las de componente de campo van a «Alarma registrada» y al análisis; las de operación se apartan. Se guardan en la OT (`magFilas`, `alMagOpe`) y las de campo se suman a las alarmas de la OT (`alMag`) aunque la foto se lea después de guardarla (v1246; los números leídos sin ceros, «72», se pasan a «072»). Cada consulta a consulta-sos (Gemini y Claude) recibe la lista separada y la orden de empezar con «## Alarmas de la Magelis» (todas en columna con su papel: ORIGEN, CONSECUENCIA de…, independiente o DESCARTADA) y de resolver según la cadena causal y la prioridad (seguridad y FC → motor/accionamiento y alimentación → consecuencias automáticas) |
 | Recálculo de la Resolución IA | `res-recalculo.js` · `agente-datos` (modo «recalculo», fases «antes» y «despues») | Autorrelleno de la hoja `resTec` (caja `#t_dat`), `guardaTec` envuelto (guarda `datRecalc` y `recalc` en la OT), la consulta a consulta-sos recibe «[DATOS DE LA FICHA · RECÁLCULO]» con la cadena causal anterior; el agente revisa antes y después y guarda `agRecalc` en la OT. El «modo foco» de `res-claude.js` (pliega el Panel mientras hay una resolución abierta) no cuenta el aviso `details.rcagc` de la ficha (v1251) |
 | Revisión de datos (servidor) | `supabase/functions/agente-datos` | Gemini: con los datos de la OT y de la Actuación devuelve hasta 3 preguntas de lo que falta; en modo «guia» revisa las cajas ocultas y devuelve hasta 5 avisos. No guarda nada ni abre chat |
+| Recálculo en el chat del agente | `res-recalculo.js` (`agRcPinta`, `agRcResponde`, `agRcReintenta`, `agRcFinaliza`, `agRcChat`; estado `i.agRc`) · `agente-supervisor.js` (desvío del mensaje a `agRcResponde`, `sinPregunta`, `#pbb-agent-prog`) · `res-claude.js` (`rcMotorSet`, `rcJob`) · `agente-datos` (fase «despues»: `certeza` y `prioritaria`; `motor: "claude"` de respaldo) | Preguntas del agente al chat, respuestas a Observaciones, recálculo automático (máx. 3), aviso de motor siguiente, finalización con certeza ≥ 99 % y fallo localizado o una sola hipótesis, barra de progreso |
 | Agente (servidor) | `supabase/functions/agente-supervisor` | Seis apartados fijos, línea [ESTADO] con el estado del diagnóstico y herramientas PWA (hilos, bornas, componentes, alarmas, puentes, cámaras RCS…). **Puentes (v1252):** en el análisis automático de una OT nueva (`agente-prepara.js`, `preparar:true`) el bloque de puentes solo se añade si la OT trae alarmas, componentes o palabras de elemento activado (FC, freno, activado, bloqueada…); una OT de cámara, iluminación o red no lleva puentes y el agente no habla de ellos. En `puentesProvisionales` (`herramientas.ts`) las palabras de lugar o lado (interior, exterior, túnel, derecha…) puntúan 0,5 y no bastan para elegir un puente: «cámara interior» ya no trae el antiatrapamiento del túnel interior |
 
 **Reglas de la casa para cambios**

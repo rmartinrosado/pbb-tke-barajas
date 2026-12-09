@@ -183,6 +183,9 @@
       const pre=document.createElement("div");pre.className="pbb-agent-srcb";pre.textContent=tail;det.append(sm,pre);d.append(det);};
     const add=(text,who)=>{const d=document.createElement("div");d.className="pbb-agent-msg "+(who==="user"?"pbb-agent-user":"pbb-agent-ai");if(who==="user")d.textContent=text;else pinta(d,text);log.appendChild(d);log.scrollTop=log.scrollHeight;return d;};
     window.__pbbAgenteAdd=add;
+    /* v1256: acceso para el recálculo (res-recalculo.js): registro del chat, OT del chat y barra fina de progreso sobre la caja de texto */
+    window.__agLog=()=>log;window.__agOT=()=>caseOT;window.__agAbierto=()=>panel.classList.contains("open");window.__agAbre=()=>{panel.classList.add("open");syncViewport()};
+    {const pg=document.createElement("div");pg.id="pbb-agent-prog";pg.innerHTML="<i></i><span></span>";form.parentNode.insertBefore(pg,form);}
     async function readableError(err){
       const ctx=err?.context;
       if(ctx&&typeof ctx.clone==="function"){
@@ -201,10 +204,12 @@
           if(!error&&data&&data.length){threadId=op.hilo;add("Expediente de "+(titulo||"OT")+" · continúa donde lo dejaste.","assistant");
             data.forEach(m=>add(m.rol==="assistant"?String(m.contenido).replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "):m.contenido,m.rol==="assistant"?"assistant":"user"));
             /* v1223: estado del diagnóstico arriba y botones «A la OT» en la última respuesta */
+            try{window.agRcPinta&&window.agRcPinta(caseOT)}catch(_){}
             try{const la=[...data].reverse().find(m=>m.rol==="assistant");if(la&&caseOT&&window.agDiagRespuesta)window.agDiagRespuesta(caseOT,la.contenido);window.agDiagCard&&window.agDiagCard(caseOT);const el=[...log.querySelectorAll(".pbb-agent-ai")].pop();if(la&&el&&caseOT&&window.agAcciones)window.agAcciones(el,caseOT,la.contenido)}catch(_){}
             return;}}catch(_){}
       }
       add("Expediente de "+(titulo||"OT")+".\n"+caseCtx.split("\nESTADO DEL DIAGNÓSTICO")[0].split("\nMODO COPILOTO")[0].slice(0,1200),"assistant");try{window.agDiagCard&&window.agDiagCard(caseOT)}catch(_){}
+      if(op.sinPregunta){try{window.agRcPinta&&window.agRcPinta(caseOT)}catch(_){}return}
       input.value=pregunta||"Analiza esta OT con la fuente verificada de la PWA y los planos: causas posibles ordenadas y la primera comprobación concreta (instrumento, puntos de medida, condición y valor esperado).";
       form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event("submit",{cancelable:true}));
     };
@@ -274,6 +279,8 @@
       const adj=ADJ;ADJ=[];pintaAdj();if(!message)message="Analiza lo adjunto en el contexto de la OT.";
       input.blur();input.value="";const ub=add(message,"user");
       if(adj.length){const w=document.createElement("div");w.className="agadjm";w.innerHTML=adj.map(a=>a.ver?`<img src="${a.ver}" alt="">`:`<span>📄 ${a.nombre.replace(/[<&]/g,"")}</span>`).join("");ub.appendChild(w);log.scrollTop=log.scrollHeight}
+      /* v1256: si el agente del recálculo espera respuestas de esta OT, el mensaje es la respuesta: va a Observaciones y se recalcula */
+      if(!libre&&caseOT&&typeof window.agRcResponde==="function"){let k=false;try{k=window.agRcResponde(caseOT,message,!!adj.length)}catch(_){}if(k){syncViewport();log.scrollTop=log.scrollHeight;return}}
       if(true){await enviar(message,false,adj);return}
       send.disabled=true;send.textContent="…";
       const wait=add("Analizando…","assistant");
@@ -310,7 +317,9 @@
     if(pr){try{if(typeof aviso=="function")aviso("💬 El agente está terminando de preparar la OT…")}catch(_){}try{await pr}catch(_){}}
     let hilo=i.agHilo||null;if(!hilo){try{hilo=localStorage.getItem("pbb_aghilo_"+i.id)}catch(_){}}
     window.pbbAgenteConsulta(ctxOT(i),`PBB ${i.pos||""} · ${i.tipo||""}${i.orden?" · OT "+i.orden:""}`,
-      "Partiendo del diagnóstico oficial de la PWA, dime la primera comprobación concreta (instrumento, puntos de medida, condición de máquina y valor esperado) y espera a que te dé el resultado.",{ot:i.id,hilo});};
+      "Partiendo del diagnóstico oficial de la PWA, dime la primera comprobación concreta (instrumento, puntos de medida, condición de máquina y valor esperado) y espera a que te dé el resultado.",{ot:i.id,hilo,
+      /* v1256: con el recálculo en conversación (preguntas, error o resultado del agente) se abre el chat sin lanzar pregunta nueva */
+      sinPregunta:!!(i.agRc&&(hilo||(i.agRc.preg||[]).length||i.agRc.err||i.agRc.decision||i.agRc.fin))});};
   /* v1177: el agente CONTINÚA el diagnóstico oficial (caja IA): botón dentro de la caja, no una consulta aparte. */
   try{if(typeof card==="function"){const ow=card;card=function(i){const h=ow.apply(this,arguments);
     if(!i||!(typeof admin!=="undefined"&&admin||typeof tecnico!=="undefined"&&tecnico))return h;

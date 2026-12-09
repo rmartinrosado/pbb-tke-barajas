@@ -228,6 +228,8 @@ AJUSTA LA RESOLUCIÓN con estos datos: descarta lo que ya queda comprobado, conc
   catch(e){J.esperando=false;J.fin=Date.now();J.err=e&&e.name=="AbortError"?"Consulta cancelada.":String((e&&e.message)||e);pbar()}
   finally{clearInterval(tic);try{wl&&wl.release()}catch(e){}}}
  window.rcConsulta=rcConsulta;
+ /* v1256: el recálculo automático desde el chat del agente fija el motor y sigue la consulta en curso */
+ window.rcMotorSet=m=>{MOT=m;MOTt=Date.now()};window.rcJob=()=>JOB;
  /* ===== v384: si se edita la descripción de la OT, la resolución se rehace sola con la descripción nueva =====
     · Al guardar «Editar registro» con otra descripción: la definición de la avería pasa a la nueva (si era la antigua),
       se borra la actuación guiada de la descripción anterior y se lanza la consulta a la IA en segundo plano.
