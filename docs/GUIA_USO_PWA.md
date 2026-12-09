@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1248 · 09/12/2026**
+Última actualización: **v1249 · 09/12/2026**
 
 ---
 
@@ -113,6 +113,7 @@ _Captura v1217, antes de la reorganización (v1218-v1222): «Medidas analógicas
 | # | Caja | Para qué |
 |---|---|---|
 | — | Cabecera + **Índice de la guía** | Tipo de incidencia y plano. El índice numera los apartados visibles, uno por línea y con el título completo; un toque salta al apartado |
+| — | **🔋 CT de SAI** (caja verde de la cabecera) | CT (cuarto de baja tensión) y automático de la UPS de la PBB. Botón **Traslación con SAI**: abre la guía «Traslación con alimentación de SAI (retorno autónomo)» y salta a ella. Se ve siempre, aunque la guía esté cerrada hasta el análisis o no llegue al 80 % (v1249) |
 | 1 | ⚠️ Seguridad antes de intervenir | Siempre la primera (detrás, el puente provisional si lo hay) |
 | 2 | Cotejo entre planos | Si hay planos que cotejar |
 | 3 | 🚩 **ACTUACIÓN PRIORITARIA EN CAMPO** · Análisis de la OT | Lo primero que hay que hacer (naranja en el índice). Dentro, al final y plegada, la **🔌 Inspección completa cable a cable · origen → destino** de cada señal implicada (v1237: se ve siempre; «🔄 Recalcular con IA» pide los tramos del lado de los equipos) |

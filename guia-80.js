@@ -96,8 +96,8 @@ function aplica(){if(!enGuia())return;const app=$i("app");const cab=cabG();if(!a
  /* 1 · cerrada hasta el análisis */
  if(!analizada(i)){app.classList.add("g80lk");hijos.forEach(el=>{if(el.id!="aiguia"&&!el.classList.contains("g80ox"))el.classList.add("g80ox")});
   aviso(app,cab,i.iaPend?`<div class="g80t">🤖 Consultando el motor IA… la guía de la OT se monta en cuanto llegue el análisis.</div>`:
-   `<div class="g80t">🔒 La guía de esta OT se monta cuando el motor IA haya analizado la avería.<br>Pulsa <b>ANALIZAR</b> en la ficha (o <b>✅ ACEPTAR Y ANALIZAR</b> en la Actuación).</div><a href="#" data-g80="todo" class="g80lnk">Ver la guía completa igualmente</a>`);
-  SIG="";return}
+   `<div class="g80t">🔒 La guía de esta OT se monta cuando el motor IA haya analizado la avería. Los procedimientos de la cabecera (p. ej. «Traslación con SAI») se pueden abrir igualmente.<br>Pulsa <b>ANALIZAR</b> en la ficha (o <b>✅ ACEPTAR Y ANALIZAR</b> en la Actuación).</div><a href="#" data-g80="todo" class="g80lnk">Ver la guía completa igualmente</a>`);
+  forzadas(app,i);SIG="";return}
  if(app.classList.contains("g80lk")){app.classList.remove("g80lk");limpia(app);SIG=""}
  const X=contexto(i);
  /* candidatos: cajas de avería (sueltas, dentro de grupos y comprobaciones por sistema) y cajas añadidas por otros módulos */
@@ -143,7 +143,12 @@ function aplica(){if(!enGuia())return;const app=$i("app");const cab=cabG();if(!a
   <div class="g80ag">${ag&&ag.on?`<span class="g80w">💬 El agente está revisando las cajas ocultas…</span>`:ag&&ag.err?`<span class="g80w">💬 El agente no ha podido revisar las cajas ocultas (${E(ag.err)}).</span>`:ag&&ag.avisos?(ag.avisos.length?`<details class="g80d"><summary>⚠️ El agente avisa: ${ag.avisos.length} caja(s) no mostradas podrían influir</summary>${ag.avisos.map((a,k)=>`<div class="g80q"><b>${E(a.titulo)}</b> · ${E(a.motivo)} <button type="button" class="g80b" data-g80ver="${k}">Ver</button></div>`).join("")}</details>`:`<span class="g80ok">💬 Agente: ninguna caja oculta parece influir en esta avería.</span>`):""}</div>`);
  if(!ag&&ocultas.length)revisaOcultas(i);
  /* las abiertas a mano desde el aviso del agente */
- (FORZ[i.id]||[]).forEach(t=>{const r=R.find(x=>N(x.tit)==N(t));if(r){r.el.classList.remove("g80ox","g80cand");r.el.classList.add("g80on");const g=r.el.closest("details.ggrp,details.gd[data-k=SIS]");if(g){g.classList.remove("g80ox");g.classList.add("g80on")}}})}
+ forzadas(app,i)}
+/* v1249: cajas abiertas a mano (aviso del agente, botón «Traslación con SAI»…): se ven aunque no lleguen al 80 % y aunque la guía esté cerrada */
+function forzadas(app,i){const F=(FORZ[i.id]||[]).map(N);if(!F.length)return;
+ app.querySelectorAll("details").forEach(d=>{if(!F.includes(N(titDe(d))))return;d.classList.remove("g80ox","g80cand");d.classList.add("g80on");
+  let p=d.parentElement;while(p&&p!==app){if(p.matches&&p.matches("details")){p.classList.remove("g80ox");p.classList.add("g80on")}p=p.parentElement}})}
+window.g80Muestra=function(el){const i=otG();if(!i||!el)return;const t=titDe(el);if(!t)return;const L=FORZ[i.id]=FORZ[i.id]||[];if(!L.some(x=>N(x)==N(t)))L.push(t);SIG="";aplica()};
 function chip(el,p){const sm=el.querySelector(":scope>summary");if(!sm||sm.querySelector(":scope .g80p"))return;const b=sm.querySelector(":scope>b")||sm;b.insertAdjacentHTML("beforeend",` <span class="g80p">🎯 ${Math.round(p*100)} %</span>`)}
 
 /* ---------- el agente revisa las cajas ocultas ---------- */

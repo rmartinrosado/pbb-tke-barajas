@@ -120,6 +120,9 @@ const box=(h,ex)=>`<div class="gsai ${ex||""}" style="font-size:12px;margin-top:
   const al=[...document.querySelectorAll("#app details.gd")].find(x=>/Mapa de alimentaciones/.test((x.querySelector("summary")||{}).textContent||""));
   if(al&&!al.dataset.k){al.dataset.k="ALIM";if(gAbierto.has("ALIM"))al.open=true;al.addEventListener("toggle",()=>{al.open?gAbierto.add("ALIM"):gAbierto.delete("ALIM")})}
  }catch(e){console.warn("sai",e)}return r}})();
-window.saiAbre=function(){const i=otActual();const k="PAS"+ixPara(i?i.pos:"");gAbierto.add(k);vTec();setTimeout(()=>{const d=document.querySelector(`#app details.gd[data-k="${k}"]`);if(d){d.open=true;d.scrollIntoView({block:"start",behavior:"smooth"})}},60)};
+window.saiAbre=function(){const i=otActual();const k="PAS"+ixPara(i?i.pos:"");gAbierto.add(k);vTec();setTimeout(()=>{const d=document.querySelector(`#app details.gd[data-k="${k}"]`);
+ /* v1249: la guía al 80 % la ocultaba (y la guía cerrada hasta el análisis): el botón la muestra siempre */
+ if(d){try{window.g80Muestra&&window.g80Muestra(d)}catch(e){}d.open=true;let p=d.parentElement;while(p&&p.id!=="app"){if(p.tagName=="DETAILS")p.open=true;p=p.parentElement}
+  setTimeout(()=>d.scrollIntoView({block:"start",behavior:"smooth"}),80)}else{try{msg("No se encuentra la guía «Traslación con SAI» para esta PBB")}catch(e){}}},60)};
 const st=document.createElement("style");st.textContent=`#app details.gsaic{border:2px solid #2e9e44}`;document.head.appendChild(st);
 })();
