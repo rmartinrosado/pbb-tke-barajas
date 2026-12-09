@@ -69,12 +69,14 @@ function motoresIA(i){let g=false,c=false,hay=false;const mot=t=>{t=String(t||""
  return hay?{g,c}:null}
 (function(){const st=document.createElement("style");st.textContent=`.orc.oria{display:inline-flex;align-items:center;gap:4px}
 .orc.oria .oriG,.orc.oria .oriC{width:1.15em;height:1.15em;border-radius:4px;background:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(0,0,0,.1);object-fit:contain}
-.orc.oria .oriG svg{width:.95em;height:.95em;display:block}`;document.head.appendChild(st)})();
+.orc.oria .oriG svg{width:.95em;height:.95em;display:block}
+.orc.oria.oriab{cursor:pointer;border-color:#7c3aed!important}.orc.oria .oriR{font-weight:900;color:#a78bfa}`;document.head.appendChild(st)})();
 function chips(i){const out=[];
  {const k=i.estado=="abierta"?puente(i):"";if(k=="pte")out.push(`<span class="orc pte">🔌 Puente puesto</span>`);else if(k=="cor")out.push(`<span class="orc pte">✂️ Soltar hilo</span>`)}
  try{if(typeof reincidencias=="function"){const n=reincidencias(i.pos,i.desc,i.id,30).length;if(n)out.push(`<span class="orc rnc">🔁 ${n+1}ª en 30 días</span>`)}}catch(e){}
  const M=Array.isArray(i.medidas)?i.medidas:[];if(M.length){const x=M.filter(m=>m&&m.ok===false).length;out.push(`<span class="orc ${x?"medx":"med"}">📏 ${M.length} medida${M.length>1?"s":""}${x?` · ${x} ✗`:""}</span>`)}
- {const M=motoresIA(i);if(M)out.push(`<span class="orc oria" title="Motor IA usado en la OT">DIAGNÓSTICO IA${M.g?` <span class="oriG">${GEMI}</span>`:""}${M.c?` <img class="oriC" src="claude-logo.png" alt="Claude">`:""}${M.g||M.c?"":" 📄"}</span>`)}
+ /* v1247: la pastilla DIAGNÓSTICO IA abre la Resolución IA de esta OT (elegir Gemini o Claude y relanzar el análisis) */
+ {const M=motoresIA(i);const ab=i.estado!="cerrada";if(M||ab)out.push(`<span class="orc oria${ab?" oriab":""}" role="${ab?"button":"note"}" title="${ab?"Toca para lanzar o repetir el análisis IA (Gemini o Claude)":"Motor IA usado en la OT"}"${ab?` onclick="event.stopPropagation();if(window.otClaude)otClaude('${String(i.id).replace(/'/g,"")}')"`:""}>DIAGNÓSTICO IA${M&&M.g?` <span class="oriG">${GEMI}</span>`:""}${M&&M.c?` <img class="oriC" src="claude-logo.png" alt="Claude">`:""}${M&&!M.g&&!M.c?" 📄":""}${ab?` <span class="oriR">↻</span>`:""}</span>`)}
  return out}
 function html(i){const T=tiempo(i);const ord=String(i.orden||"").trim();
  let ter="";try{ter=typeof termDe=="function"?termDe(i.pos):""}catch(e){}

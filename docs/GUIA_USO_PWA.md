@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1246 · 09/12/2026**
+Última actualización: **v1247 · 09/12/2026**
 
 ---
 
@@ -88,6 +88,7 @@ _Izquierda (v1215): OT abierta con la primera actuación y la IA consultando. De
 | **S/CONDICIONES** (azul, parpadea) | OT en espera de condiciones (CGA o especialista); un toque la reanuda |
 | Fichas cerradas: **CERRADA ▾ · ABRIR · ELIMINAR** | Una OT cerrada no se edita ni se comparte hasta reabrirla con **ABRIR** (solo se borra la hora de cierre) |
 | **DIAGNÓSTICO IA** (en cerradas) | Ver el diagnóstico IA guardado |
+| **DIAGNÓSTICO IA ↻** (en abiertas) · v1247 | Abre la hoja de Resolución IA de esa OT: «Selecciona el motor de búsqueda (IA)» → **GEMINI** (gratis) o **CLAUDE** (con coste) para lanzar o repetir el análisis con todas las alarmas y datos actuales de la OT. Lleva los iconos del motor ya usado |
 
 **Filtros de Seguimiento**
 
