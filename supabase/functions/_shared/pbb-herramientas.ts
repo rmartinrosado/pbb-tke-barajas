@@ -99,11 +99,15 @@ export async function puentesProvisionales(db: Db, texto: string) {
     "validado", "validados", "valida", "pwa", "analiza", "abierta", "recien", "informacion", "introducida", "sos", "posicion", "alarma", "alarmas", "componente", "componentes",
     "sintoma", "sintomas", "campo", "causas", "posibles", "ordenadas", "primera", "comprobacion", "concreta", "instrumento", "puntos", "medida", "condicion", "maquina", "valor",
     "esperado", "elemento", "hay", "primero", "fallo", "aviso", "seleccionada", "actuacion", "observaciones", "descripcion", "estado", "tipo", "pas", "rcs", "magelis", "grupo"]);
+  // v1252: palabras de lugar o lado (interior, túnel, derecha…) no identifican el elemento por sí solas: «cámara interior» no es el antiatrapamiento del túnel interior
+  const GEN = new Set(["interior", "exterior", "tunel", "medio", "izquierda", "izquierdo", "derecha", "derecho", "superior", "inferior", "lateral", "delantera", "trasera", "frontal"]);
+  for (const w of ["camara", "camaras", "imagen", "video", "videowall", "bien", "ver", "mal", "funciona", "ronda", "luz", "luces"]) STOPW.add(w);
   const pal = [...new Set([...(q.match(/[a-z0-9ñ.]{3,}/g) || []).filter((w) => !STOPW.has(w)), ...SIN.filter(([rx]) => rx.test(q)).map(([, w]) => w)])];
   // v1209: solo cuenta el NOMBRE DEL ELEMENTO (3.ª parte del título), nunca el texto común de condiciones ni «Puente validado»
   const elem = (r: Reg) => nrm(String(r.titulo || "").split(" · ").slice(2).join(" · "));
   const sc = (r: Reg) => { const ti = elem(r);
-    return (r.identificadores || []).filter((i) => ids.includes(i) && !/^[A-Z]-A\d+$/.test(i)).length * 3 + pal.filter((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.]/g, "\\.")}`).test(ti)).length * 2; };
+    return (r.identificadores || []).filter((i) => ids.includes(i) && !/^[A-Z]-A\d+$/.test(i)).length * 3 + pal.filter((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.]/g, "\\.")}`).test(ti))
+      .reduce((t, w) => t + (GEN.has(w) ? 0.5 : 2), 0); };
   const L0 = all.filter((r) => r.clave !== "puente:NUNCA").map((r) => ({ r, s: sc(r) })).filter((x) => x.s >= 2).sort((a, b) => b.s - a.s);
   const top = L0[0]?.s || 0;
   const L = L0.filter((x) => x.s >= top - 1).slice(0, 4);

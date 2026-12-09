@@ -3,7 +3,7 @@
    «💬 Seguir con el agente» muestra ese hilo (i.agHilo), sin volver a preguntar. ===== */
 (function(){
  window.__agPrep=window.__agPrep||{};
- const PREG="Analiza esta OT recién abierta con la información introducida en el SOS (posición, alarmas, componente y síntomas en campo): causas posibles ordenadas y la primera comprobación concreta (instrumento, puntos de medida, condición de máquina y valor esperado). Si hay un elemento activado y hay que sacar la PBB, da primero el puente provisional validado de la PWA.";
+ const PREG="Analiza esta OT recién abierta con la información introducida en el SOS (posición, alarmas, componente y síntomas en campo): causas posibles ordenadas y la primera comprobación concreta (instrumento, puntos de medida, condición de máquina y valor esperado). Solo si la OT tiene un elemento activado que bloquea la PBB (final de carrera, sensor de seguridad, freno…) y hay que sacarla, da primero el puente provisional validado de la PWA; si no (cámaras, iluminación, red…), no hables de puentes.";/* v1252 */
  const listaInc=()=>typeof inc!="undefined"&&Array.isArray(inc)?inc:[];
  const puede=()=>(typeof admin!="undefined"&&admin)||(typeof tecnico!="undefined"&&tecnico);
  /* v1210: aviso de chat preparado · el globo del agente parpadea y suenan pitidos (el audio se desbloquea con el toque de «Aceptar y analizar») */

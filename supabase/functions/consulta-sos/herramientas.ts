@@ -1,4 +1,4 @@
-// Herramientas PWA PBB TKE (v1184) · copia idéntica en agente-supervisor/herramientas.ts y consulta-sos/herramientas.ts
+// Herramientas PWA PBB TKE (v1184 · v1218 camaras_rcs) · copia idéntica en agente-supervisor/herramientas.ts y consulta-sos/herramientas.ts
 // (fuente: supabase/functions/_shared/pbb-herramientas.ts · tools/agente/copia-herramientas.sh).
 // La IA consulta los DATOS VERIFICADOS de la PWA (tabla pbb_conocimiento: cableado borna a borna, borneros, componentes,
 // alarmas, reglas y revisiones de campo; tabla ot_historico: OT cerradas) en vez de deducirlos del texto de los planos.
@@ -99,11 +99,15 @@ export async function puentesProvisionales(db: Db, texto: string) {
     "validado", "validados", "valida", "pwa", "analiza", "abierta", "recien", "informacion", "introducida", "sos", "posicion", "alarma", "alarmas", "componente", "componentes",
     "sintoma", "sintomas", "campo", "causas", "posibles", "ordenadas", "primera", "comprobacion", "concreta", "instrumento", "puntos", "medida", "condicion", "maquina", "valor",
     "esperado", "elemento", "hay", "primero", "fallo", "aviso", "seleccionada", "actuacion", "observaciones", "descripcion", "estado", "tipo", "pas", "rcs", "magelis", "grupo"]);
+  // v1252: palabras de lugar o lado (interior, túnel, derecha…) no identifican el elemento por sí solas: «cámara interior» no es el antiatrapamiento del túnel interior
+  const GEN = new Set(["interior", "exterior", "tunel", "medio", "izquierda", "izquierdo", "derecha", "derecho", "superior", "inferior", "lateral", "delantera", "trasera", "frontal"]);
+  for (const w of ["camara", "camaras", "imagen", "video", "videowall", "bien", "ver", "mal", "funciona", "ronda", "luz", "luces"]) STOPW.add(w);
   const pal = [...new Set([...(q.match(/[a-z0-9ñ.]{3,}/g) || []).filter((w) => !STOPW.has(w)), ...SIN.filter(([rx]) => rx.test(q)).map(([, w]) => w)])];
   // v1209: solo cuenta el NOMBRE DEL ELEMENTO (3.ª parte del título), nunca el texto común de condiciones ni «Puente validado»
   const elem = (r: Reg) => nrm(String(r.titulo || "").split(" · ").slice(2).join(" · "));
   const sc = (r: Reg) => { const ti = elem(r);
-    return (r.identificadores || []).filter((i) => ids.includes(i) && !/^[A-Z]-A\d+$/.test(i)).length * 3 + pal.filter((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.]/g, "\\.")}`).test(ti)).length * 2; };
+    return (r.identificadores || []).filter((i) => ids.includes(i) && !/^[A-Z]-A\d+$/.test(i)).length * 3 + pal.filter((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.]/g, "\\.")}`).test(ti))
+      .reduce((t, w) => t + (GEN.has(w) ? 0.5 : 2), 0); };
   const L0 = all.filter((r) => r.clave !== "puente:NUNCA").map((r) => ({ r, s: sc(r) })).filter((x) => x.s >= 2).sort((a, b) => b.s - a.s);
   const top = L0[0]?.s || 0;
   const L = L0.filter((x) => x.s >= top - 1).slice(0, 4);
@@ -115,6 +119,37 @@ export async function puentesProvisionales(db: Db, texto: string) {
     nota: L.length ? "Da EXACTAMENTE estos puentes de la PWA (uno por elemento activado) con sus condiciones y una línea [CROQUIS] por cada uno (campo croquis); los «REVISAR EN CAMPO» no están validados." : "No hay puente validado en la PWA para eso: no inventes uno; indica la actuación de reparación." };
 }
 
+// v1218: GUÍA DE CAMPO · Cámaras RCS y red de la PBB (lo mismo que la caja «📹 Cámaras RCS» de la guía de campo de la OT).
+// IP por posición en la tabla camaras_ip; ubicación, switch y cable del ESQUEMA GENERAL rev. J (folios 25, 93-95).
+const CAMARAS: [string, string, string, string, string][] = [
+  ["ET-P2", "Túnel exterior · ruedas (Cámara Ruedas Delantera PBB)", "Exterior, bajo el túnel exterior: carro de ruedas y traslación", "X4", "EET-W12"],
+  ["ET-P3", "Interior ronda / rotonda (Cámara Interior Ronda, 360°)", "Interior, techo de la rotonda / inicio del túnel exterior", "X7", "EET-W20"],
+  ["IT-P2", "Interior túnel A (Cámara Interior Túnel Int.)", "Interior, techo del túnel A", "X6", "EIT-W20"],
+  ["BR", "Bajo ronda (Cámara Bajo Ronda)", "Exterior, bajo la rotonda (solo en la tabla de direcciones TKE)", "—", "—"],
+  ["C-P4", "Frontal bajo luneta · operador (Cámara Frontal Cabina)", "Cabina interior, bajo la luneta, sobre el pupitre", "X5", "EC-W22"],
+  ["C-P3", "Cabina frontal superior · suelo basculante (Cámara Cabina Superior)", "Cabina exterior, frontal superior: suelo basculante y puerta del avión", "X3", "EC-W23"],
+  ["C-P1", "Cabina superior derecha · brazo autonivelador (Cámara Cabina Derecha)", "Cabina exterior, esquina superior derecha", "X1", "EC-W24"],
+  ["C-P5", "Cabina inferior izquierda · zapata (Cámara Cabina Inf. Izq.)", "Cabina exterior, esquina inferior izquierda", "X2", "EC-W21"],
+  ["SS-P1", "Escalera de servicio · motores avión (Cámara Escalera)", "Exterior, escalera de servicio (solo algunas posiciones)", "X8", "ESS-W21"],
+];
+const EQUIPOS_RED: Record<string, string> = { PLC: "PLC E-A0 (armario E)", HMI: "HMI · Magelis CP-A1 del pupitre", ENC: "Encoder de la rotonda", SW: "Switch PoE E-V1 (MikroTik CRS112)", ANT: "PLC anticolisión" };
+export async function camarasRcs(db: Db, posicion: string, camara = "") {
+  const p = String(posicion || "").replace(/\D/g, "");
+  if (!p) return { error: "posición no válida (p. ej. 520)" };
+  const filas: any[] = await rest(db, `camaras_ip?select=cam,ip&pos=eq.${p}`).catch(() => []);
+  const ip: Record<string, string> = {}; for (const f of filas || []) if (f?.cam && f?.ip) ip[String(f.cam)] = String(f.ip).trim();
+  const q = nrm(camara);
+  const cams = CAMARAS.filter(([id]) => ip[id] || !["SS-P1", "BR"].includes(id)).map(([id, nombre, ubic, puerto, cable]) => ({
+    camara: id, nombre, ubicacion: ubic, switch: puerto === "—" ? "—" : `E-V1 puerto ${puerto} PoE`, cable,
+    ip: ip[id] || "no cargada", web: ip[id] ? `http://${ip[id]}` : "", ping: ip[id] ? `ping -n 4 ${ip[id]}` : "" }))
+    .filter((c) => !q || nrm(c.camara + " " + c.nombre + " " + c.ubicacion).includes(q) || q.split(/\s+/).some((w) => w.length > 3 && nrm(c.nombre + " " + c.ubicacion).includes(w)));
+  const red = Object.entries(EQUIPOS_RED).filter(([k]) => ip[k]).map(([k, n]) => ({ equipo: n, ip: ip[k], web: `http://${ip[k]}` }));
+  return { posicion: p, fuente: "Guía de campo de la PWA · 📹 Cámaras RCS (tabla de direcciones TKE + ESQUEMA GENERAL rev. J folios 25, 93-95)",
+    camaras: cams, otros_equipos: red,
+    nota: Object.keys(ip).length ? "La dirección web de cada cámara es http://<IP>; se abre solo desde la red del aeropuerto (red de las PBB). Si no responde: ping; «tiempo de espera agotado» → PoE del puerto en E-V1, cable de la cámara y alimentación E-Q18 / E-Q14 + E-K14 (sistema de vídeo)."
+      : `La PBB ${p} no tiene direcciones IP cargadas en la PWA (la tabla de direcciones TKE importada es la de T4S): dilo así y que el administrador las cargue en la guía de campo.` };
+}
+
 // ---------- declaraciones para Gemini (function calling) ----------
 export const DECLARACIONES = [
   { name: "trazar_hilo", description: "Recorrido verificado borna a borna de un hilo/cable/conductor del proyecto (cableado de la PWA): módulo PLC, bornas, borneros, mangueras y elemento de campo.", parameters: { type: "OBJECT", properties: { hilo: { type: "STRING", description: "Número de hilo, p. ej. 274" } }, required: ["hilo"] } },
@@ -123,6 +158,7 @@ export const DECLARACIONES = [
   { name: "consultar_alarma", description: "Texto, grupo y actuación de una alarma, advertencia o evento de la Magelis/RCS por su número de 3 cifras.", parameters: { type: "OBJECT", properties: { codigo: { type: "STRING", description: "p. ej. 009" } }, required: ["codigo"] } },
   { name: "historial_pbb", description: "OT abiertas y últimas OT cerradas de una posición PBB (para detectar reincidencias).", parameters: { type: "OBJECT", properties: { posicion: { type: "STRING", description: "p. ej. 524" }, limite: { type: "NUMBER" } }, required: ["posicion"] } },
   { name: "puentes_provisionales", description: "Puentes provisionales VALIDADOS en la PWA para sacar la PBB a zona segura con un elemento activado (frenos = finales de carrera, FC de seguridad, límites, bumpers, antiatrapamientos, portón, láser de ala…): módulo, borna IN, borna de puente o soltar hilo, condiciones; y la lista de lo que NUNCA se puentea.", parameters: { type: "OBJECT", properties: { texto: { type: "STRING", description: "Elemento, alarma o síntoma, p. ej. «FC extensión», «freno cabina 009», «límite giro derecha»" } }, required: ["texto"] } },
+  { name: "camaras_rcs", description: "GUÍA DE CAMPO de la OT · Cámaras RCS y red de una PBB: por cada cámara (ET-P2, ET-P3, IT-P2, C-P1, C-P3, C-P4, C-P5, SS-P1, BR) su ubicación, dirección IP, dirección web http://IP, puerto del switch E-V1 y cable; y la IP del PLC, Magelis, encoder, switch y anticolisión. Úsala siempre que pregunten por cámaras, vídeo, IP, dirección web, red, ping o switch.", parameters: { type: "OBJECT", properties: { posicion: { type: "STRING", description: "PBB, p. ej. 520" }, camara: { type: "STRING", description: "Opcional: cámara o zona, p. ej. «cabina», «ruedas», «C-P4»" } }, required: ["posicion"] } },
   { name: "buscar_conocimiento", description: "Búsqueda libre en la fuente verificada de la PWA (reglas, procedimientos validados en campo, señales, componentes).", parameters: { type: "OBJECT", properties: { texto: { type: "STRING" } }, required: ["texto"] } },
 ];
 export async function ejecuta(db: Db, nombre: string, a: any): Promise<any> {
@@ -135,6 +171,7 @@ export async function ejecuta(db: Db, nombre: string, a: any): Promise<any> {
       case "historial_pbb": return await historialPbb(db, a?.posicion, a?.limite);
       case "buscar_conocimiento": return await buscarConocimiento(db, a?.texto);
       case "puentes_provisionales": return await puentesProvisionales(db, a?.texto);
+      case "camaras_rcs": return await camarasRcs(db, a?.posicion, a?.camara);
     }
     return { error: "herramienta desconocida" };
   } catch (e) { return { error: String((e as Error)?.message || e) }; }

@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1251 · 09/12/2026**
+Última actualización: **v1252 · 09/12/2026**
 
 ---
 
@@ -270,7 +270,7 @@ _Acciones independientes de la ruta de una OT._
 | Alarmas de la Magelis separadas | `magelis-foto.js` · `alarmas-segrega.js` | La lectura de las fotos toma TODAS las alarmas de la tabla ALARMAS (activas y desactivadas): las de componente de campo van a «Alarma registrada» y al análisis; las de operación se apartan. Se guardan en la OT (`magFilas`, `alMagOpe`) y las de campo se suman a las alarmas de la OT (`alMag`) aunque la foto se lea después de guardarla (v1246; los números leídos sin ceros, «72», se pasan a «072»). Cada consulta a consulta-sos (Gemini y Claude) recibe la lista separada y la orden de empezar con «## Alarmas de la Magelis» (todas en columna con su papel: ORIGEN, CONSECUENCIA de…, independiente o DESCARTADA) y de resolver según la cadena causal y la prioridad (seguridad y FC → motor/accionamiento y alimentación → consecuencias automáticas) |
 | Recálculo de la Resolución IA | `res-recalculo.js` · `agente-datos` (modo «recalculo», fases «antes» y «despues») | Autorrelleno de la hoja `resTec` (caja `#t_dat`), `guardaTec` envuelto (guarda `datRecalc` y `recalc` en la OT), la consulta a consulta-sos recibe «[DATOS DE LA FICHA · RECÁLCULO]» con la cadena causal anterior; el agente revisa antes y después y guarda `agRecalc` en la OT. El «modo foco» de `res-claude.js` (pliega el Panel mientras hay una resolución abierta) no cuenta el aviso `details.rcagc` de la ficha (v1251) |
 | Revisión de datos (servidor) | `supabase/functions/agente-datos` | Gemini: con los datos de la OT y de la Actuación devuelve hasta 3 preguntas de lo que falta; en modo «guia» revisa las cajas ocultas y devuelve hasta 5 avisos. No guarda nada ni abre chat |
-| Agente (servidor) | `supabase/functions/agente-supervisor` | Seis apartados fijos, línea [ESTADO] con el estado del diagnóstico y herramientas PWA (hilos, bornas, componentes, alarmas, puentes, cámaras RCS…) |
+| Agente (servidor) | `supabase/functions/agente-supervisor` | Seis apartados fijos, línea [ESTADO] con el estado del diagnóstico y herramientas PWA (hilos, bornas, componentes, alarmas, puentes, cámaras RCS…). **Puentes (v1252):** en el análisis automático de una OT nueva (`agente-prepara.js`, `preparar:true`) el bloque de puentes solo se añade si la OT trae alarmas, componentes o palabras de elemento activado (FC, freno, activado, bloqueada…); una OT de cámara, iluminación o red no lleva puentes y el agente no habla de ellos. En `puentesProvisionales` (`herramientas.ts`) las palabras de lugar o lado (interior, exterior, túnel, derecha…) puntúan 0,5 y no bastan para elegir un puente: «cámara interior» ya no trae el antiatrapamiento del túnel interior |
 
 **Reglas de la casa para cambios**
 
