@@ -1,4 +1,4 @@
-/* ===== v1236 (08/12/2026): GUÍA DE CAMPO AL 80 % =====
+/* ===== v1236 (08/12/2026): GUÍA DE CAMPO AL 80 % · v1250: umbral subido al 90 % =====
    1. CERRADA hasta el análisis: al entrar en la guía de una OT no sale ninguna caja hasta que el motor IA ha analizado la avería
       (Resolución IA de la OT, cotejo IA o actuación IA aceptada). Mientras tanto, solo la cabecera y el aviso 🔒.
    2. PUNTUACIÓN de cada caja (0-100 %), juntando pruebas independientes:  p = 1 − Π(1 − pᵢ)
@@ -27,7 +27,7 @@ const reE=s=>String(s).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 const L=()=>typeof inc!="undefined"&&Array.isArray(inc)?inc:[];
 const otG=()=>{try{return typeof gOT!="undefined"&&gOT?L().find(x=>x.id==gOT)||null:null}catch(_){return null}};
 const enGuia=()=>{try{return typeof view!="undefined"&&view=="tec"}catch(_){return false}};
-const UMBRAL=0.8;
+const UMBRAL=0.9;/* v1250: 90 % (antes 80 %) para acotar mejor la avería */
 const OV=new Set();/* OT con «Ver toda la guía» */
 try{JSON.parse(sessionStorage.getItem("g80ov")||"[]").forEach(x=>OV.add(x))}catch(_){}
 const guardaOV=()=>{try{sessionStorage.setItem("g80ov",JSON.stringify([...OV]))}catch(_){}};
@@ -91,7 +91,7 @@ function aviso(app,cab,h){let av=$i("g80av");if(!h){if(av)av.remove();return}
  if(!av){av=document.createElement("div");av.id="g80av"}if(cab&&av.previousElementSibling!==cab)cab.after(av);if(av.innerHTML!==h)av.innerHTML=h}
 function aplica(){if(!enGuia())return;const app=$i("app");const cab=cabG();if(!app||!cab)return;const i=otG();
  if(!i){limpia(app);aviso(app,cab,"");app.classList.remove("g80lk");return}
- if(OV.has(i.id)){limpia(app);app.classList.remove("g80lk");aviso(app,cab,`<div class="g80t">📖 Se ve toda la guía de la OT. <a href="#" data-g80="solo">Ver solo lo de la OT (≥80 %)</a></div>`);return}
+ if(OV.has(i.id)){limpia(app);app.classList.remove("g80lk");aviso(app,cab,`<div class="g80t">📖 Se ve toda la guía de la OT. <a href="#" data-g80="solo">Ver solo lo de la OT (≥90 %)</a></div>`);return}
  const hijos=[...app.children].filter(el=>el!==cab&&el.id!="g80av"&&/^(DETAILS|DIV|SECTION)$/.test(el.tagName));
  /* 1 · cerrada hasta el análisis */
  if(!analizada(i)){app.classList.add("g80lk");hijos.forEach(el=>{if(el.id!="aiguia"&&!el.classList.contains("g80ox"))el.classList.add("g80ox")});
@@ -118,14 +118,14 @@ function aplica(){if(!enGuia())return;const app=$i("app");const cab=cabG();if(!a
  const sigPLC=X.S.length>0;
  const insBox=app.querySelector(':scope>details.gd[data-k="INS"]')||$i("ginsc");
  const efIns=sigPLC&&pEf.p<UMBRAL&&!vis.some(r=>r.por.some(x=>X.S.some(s=>s.el.includes(x)||x==s.m+" "+s.ch)));
- /* sin nada ≥80 % ni señal del PLC: la mejor, si llega al 50 % */
+ /* sin nada ≥90 % ni señal del PLC: la mejor, si llega al 50 % */
  if(!vis.length&&!sigPLC&&pEf.p<UMBRAL){const best=R.slice().sort((a,b)=>b.p-a.p)[0];if(best&&best.p>=.5)vis=[best]}
  const VIS=new Set(vis.map(r=>r.el));
  R.forEach(r=>{if(VIS.has(r.el)){r.el.classList.add("g80on");chip(r.el,r.p)}else r.el.classList.add("g80ox","g80cand")});
  /* grupos y comprobaciones por sistema: se ven si tienen algo visible */
  app.querySelectorAll(":scope>details.ggrp").forEach(g=>{const v=[...g.querySelectorAll("details.gd")].some(d=>VIS.has(d));g.classList.add(v?"g80on":"g80ox")});
  const S0=app.querySelector(':scope>details.gd[data-k="SIS"]');if(S0)S0.classList.add(sis.some(d=>VIS.has(d))?"g80on":"g80ox");
- /* caja «más eficaz» de la guía: se queda si llega al 80 %; si no, se oculta */
+ /* caja «más eficaz» de la guía: se queda si llega al 90 %; si no, se oculta */
  if(ef){if(pEf.p>=UMBRAL&&!efIns){ef.classList.add("g80on");chip(ef,pEf.p)}else ef.classList.add("g80ox")}
  /* inspección cable a cable y LEDs del PLC: solo con señal del PLC (de la alarma o de la IA) */
  const conPLC=sigPLC||/\b[EP]-A\d+\b[^\n]{0,40}\b\d\.\d\b/.test(U(iaTxt(i)));
@@ -139,7 +139,7 @@ function aplica(){if(!enGuia())return;const app=$i("app");const cab=cabG();if(!a
  const ocultas=R.filter(r=>!VIS.has(r.el)).sort((a,b)=>b.p-a.p);
  RES[i.id]={vis:vis.map(r=>({t:r.tit,p:Math.round(r.p*100)})),ocu:ocultas.map(r=>({t:r.tit,p:Math.round(r.p*100)})),ef:EF,sen:X.S.map(s=>`${s.al} → ${s.m} ${s.ch} · ${s.el.join(", ")}`)};
  const ag=AG[i.id];
- aviso(app,cab,`<div class="g80t">🎯 <b>Guía de la OT al 80 %</b>${X.A.length?` · alarma${X.A.length>1?"s":""} ${X.A.map(a=>E(a.c)).join(", ")}`:""}${X.S.length?` → ${E(X.S.map(s=>s.m+" "+s.ch+" ("+s.el.join(", ")+")").join(" · "))}`:""}: ${vis.length+(efIns?1:0)} caja(s) de avería · ${ocultas.length} oculta(s). <a href="#" data-g80="todo">Ver toda la guía</a></div>
+ aviso(app,cab,`<div class="g80t">🎯 <b>Guía de la OT al 90 %</b>${X.A.length?` · alarma${X.A.length>1?"s":""} ${X.A.map(a=>E(a.c)).join(", ")}`:""}${X.S.length?` → ${E(X.S.map(s=>s.m+" "+s.ch+" ("+s.el.join(", ")+")").join(" · "))}`:""}: ${vis.length+(efIns?1:0)} caja(s) de avería · ${ocultas.length} oculta(s). <a href="#" data-g80="todo">Ver toda la guía</a></div>
   <div class="g80ag">${ag&&ag.on?`<span class="g80w">💬 El agente está revisando las cajas ocultas…</span>`:ag&&ag.err?`<span class="g80w">💬 El agente no ha podido revisar las cajas ocultas (${E(ag.err)}).</span>`:ag&&ag.avisos?(ag.avisos.length?`<details class="g80d"><summary>⚠️ El agente avisa: ${ag.avisos.length} caja(s) no mostradas podrían influir</summary>${ag.avisos.map((a,k)=>`<div class="g80q"><b>${E(a.titulo)}</b> · ${E(a.motivo)} <button type="button" class="g80b" data-g80ver="${k}">Ver</button></div>`).join("")}</details>`:`<span class="g80ok">💬 Agente: ninguna caja oculta parece influir en esta avería.</span>`):""}</div>`);
  if(!ag&&ocultas.length)revisaOcultas(i);
  /* las abiertas a mano desde el aviso del agente */
@@ -172,7 +172,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
   const el=[...document.querySelectorAll("#app details")].find(d=>N(titDe(d))==N(x.titulo));if(el){el.open=true;el.scrollIntoView({block:"start",behavior:"smooth"})}}return}
  SIG="";aplica()},true);
 
-/* ---------- análisis de la OT: la «actuación más eficaz» de la guía solo si llega al 80 % ---------- */
+/* ---------- análisis de la OT: la «actuación más eficaz» de la guía solo si llega al 90 % ---------- */
 function envuelveAna(){if(typeof anaOT!="function"||anaOT.__g80)return false;const oA=anaOT;
  const w=function(i){const R=oA.apply(this,arguments);try{if(!R||!Array.isArray(R.guia)||!i||OV.has(i.id)||!analizada(i))return R;const X=contexto(i);
   const G=R.guia.map(g=>({g,p:probGuia(g,X)}));const ok=G.filter(x=>x.p>=UMBRAL).sort((a,b)=>b.p-a.p).map(x=>x.g);R.guia=ok}catch(e){}return R};
@@ -188,8 +188,8 @@ if(!envuelveIns()){let k=0;const t=setInterval(()=>{if(envuelveIns()||++k>40)cle
 /* contexto del chat del agente: lo que enseña la guía y lo que oculta */
 (function(){let k=0;const t=setInterval(()=>{const f=window.agDiagCtx;if(typeof f!="function"){if(++k>60)clearInterval(t);return}clearInterval(t);if(f.__g80)return;
  const w=function(i){let s="";try{s=f.apply(this,arguments)||""}catch(_){}try{const R=i&&RES[i.id];if(R){const a=(AG[i.id]||{}).avisos||[];
-  s+=`\nGUÍA DE CAMPO DE LA OT (cajas ≥80 %): ${R.ef=="INS"?"prioritaria: inspección cable a cable de la señal de la alarma · ":R.ef?"estado operativo (descripción): "+R.ef+" · ":""}${R.vis.map(v=>v.t+" "+v.p+"%").join(" · ")||"ninguna caja de avería"}`+
-   `\nCAJAS OCULTAS (<80 %): ${R.ocu.slice(0,15).map(v=>v.t+" "+v.p+"%").join(" · ")}${a.length?"\nOCULTAS QUE PODRÍAN INFLUIR: "+a.map(x=>x.titulo).join(" · "):""}\nSi ninguna caja visible resuelve, revisa las ocultas y dilo.`}}catch(_){}return s};
+  s+=`\nGUÍA DE CAMPO DE LA OT (cajas ≥90 %): ${R.ef=="INS"?"prioritaria: inspección cable a cable de la señal de la alarma · ":R.ef?"estado operativo (descripción): "+R.ef+" · ":""}${R.vis.map(v=>v.t+" "+v.p+"%").join(" · ")||"ninguna caja de avería"}`+
+   `\nCAJAS OCULTAS (<90 %): ${R.ocu.slice(0,15).map(v=>v.t+" "+v.p+"%").join(" · ")}${a.length?"\nOCULTAS QUE PODRÍAN INFLUIR: "+a.map(x=>x.titulo).join(" · "):""}\nSi ninguna caja visible resuelve, revisa las ocultas y dilo.`}}catch(_){}return s};
  w.__g80=1;window.agDiagCtx=w},500)})();
 
 let tm=0;const pide=()=>{if(tm)return;tm=setTimeout(()=>{tm=0;try{aplica()}catch(e){console.warn("guia-80",e)}},90)};

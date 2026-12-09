@@ -2,7 +2,7 @@
 // La PWA envía lo que hay en la OT y en la Actuación (SOS) y el agente responde qué falta, en 1-3 preguntas cortas de campo.
 // No guarda nada ni abre hilo: es solo un aviso. Solo admin y técnico.
 // v1248: modo «recalculo» → revisa los datos de la ficha antes de recalcular la Resolución IA y la nueva resolución después.
-// v1236: modo «guia» → revisa las cajas OCULTAS de la guía de campo (≥80 %) y avisa de las que podrían interferir.
+// v1236: modo «guia» → revisa las cajas OCULTAS de la guía de campo (≥90 % desde v1250) y avisa de las que podrían interferir.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 const cors = {
@@ -58,14 +58,14 @@ Deno.serve(async (req) => {
     }
     return { err: ultimo };
   };
-  // v1236 · modo «guia»: la guía de campo enseña solo las cajas ≥80 %; el agente revisa las OCULTAS y avisa de las que podrían interferir
+  // v1236 · modo «guia»: la guía de campo enseña solo las cajas ≥90 % (v1250); el agente revisa las OCULTAS y avisa de las que podrían interferir
   if (body?.modo === "guia") {
     const lista = (v: unknown, n: number, m = 160) => (Array.isArray(v) ? v : []).slice(0, n).map((x) => s(x, m)).filter(Boolean);
     const vis = lista(d.visibles, 30), ocu = lista(d.ocultas, 60);
     const txt = [`Posición: ${s(d.pos, 20)}`, `Descripción: ${s(d.desc)}`, `Alarmas de la Magelis: ${lista(d.alarmas, 12).join(" | ") || "ninguna"}`,
       `Señales del PLC de las alarmas: ${lista(d.senales, 8).join(" | ") || "—"}`, `Resolución IA (resumen): ${s(d.ia, 2500) || "—"}`,
       `CAJAS VISIBLES: ${vis.join(" · ") || "ninguna"}`, `CAJAS OCULTAS (con su probabilidad): ${ocu.join(" · ")}`].join("\n");
-    const SYS = `Eres el Agente Supervisor de TKE MAINTENANCE (pasarelas PBB TKE, Barajas, sistema RCS). La guía de campo de la OT solo enseña las cajas con al menos un 80 % de relación con la avería.
+    const SYS = `Eres el Agente Supervisor de TKE MAINTENANCE (pasarelas PBB TKE, Barajas, sistema RCS). La guía de campo de la OT solo enseña las cajas con al menos un 90 % de relación con la avería.
 Revisa las CAJAS OCULTAS y señala solo las que, sin ser la causa más probable, podrían INTERFERIR en la resolución o explicar la avería si las visibles no la resuelven (bloqueos e interlocks como manguera 400 Hz, puerta de servicio o selector local/remoto; alimentaciones y protecciones comunes; el mismo módulo del PLC o el mismo bornero; el lado contrario; elementos mecánicos del mismo movimiento).
 Máximo 5. Copia el título EXACTO de la caja (sin el %). Motivo de menos de 20 palabras, en castellano, para un técnico en campo. Si ninguna influye, lista vacía.
 Responde SOLO JSON: {"avisos":[{"titulo":"...","motivo":"..."}]}`;

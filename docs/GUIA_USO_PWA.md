@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1249 · 09/12/2026**
+Última actualización: **v1250 · 09/12/2026**
 
 ---
 
@@ -113,7 +113,7 @@ _Captura v1217, antes de la reorganización (v1218-v1222): «Medidas analógicas
 | # | Caja | Para qué |
 |---|---|---|
 | — | Cabecera + **Índice de la guía** | Tipo de incidencia y plano. El índice numera los apartados visibles, uno por línea y con el título completo; un toque salta al apartado |
-| — | **🔋 CT de SAI** (caja verde de la cabecera) | CT (cuarto de baja tensión) y automático de la UPS de la PBB. Botón **Traslación con SAI**: abre la guía «Traslación con alimentación de SAI (retorno autónomo)» y salta a ella. Se ve siempre, aunque la guía esté cerrada hasta el análisis o no llegue al 80 % (v1249) |
+| — | **🔋 CT de SAI** (caja verde de la cabecera) | CT (cuarto de baja tensión) y automático de la UPS de la PBB. Botón **Traslación con SAI**: abre la guía «Traslación con alimentación de SAI (retorno autónomo)» y salta a ella. Se ve siempre, aunque la guía esté cerrada hasta el análisis o no llegue al 90 % (v1249) |
 | 1 | ⚠️ Seguridad antes de intervenir | Siempre la primera (detrás, el puente provisional si lo hay) |
 | 2 | Cotejo entre planos | Si hay planos que cotejar |
 | 3 | 🚩 **ACTUACIÓN PRIORITARIA EN CAMPO** · Análisis de la OT | Lo primero que hay que hacer (naranja en el índice). Dentro, al final y plegada, la **🔌 Inspección completa cable a cable · origen → destino** de cada señal implicada (v1237: se ve siempre; «🔄 Recalcular con IA» pide los tramos del lado de los equipos) |
@@ -135,7 +135,7 @@ _Captura v1217, antes de la reorganización (v1218-v1222): «Medidas analógicas
 - Dentro de cada grupo, al final: «🧰 Comprobaciones del sistema · …».
 - 📹 **Cámaras RCS**: IP, dirección web, ubicación, puerto del switch E-V1 y cable de cada cámara, con sus casos y comprobaciones dentro.
 
-**Qué cajas salen en cada OT (v1236 · guía al 80 %)**
+**Qué cajas salen en cada OT (v1236 · guía al 90 % desde v1250; antes 80 %)**
 
 - **Cerrada hasta el análisis**: al entrar no sale ninguna caja. El aviso 🔒 pide pulsar **ANALIZAR** (o **✅ ACEPTAR Y ANALIZAR** en la Actuación); mientras el motor IA trabaja pone «🤖 Consultando el motor IA…». «Ver la guía completa igualmente» la abre entera.
 - **Puntuación de cada caja (0-100 %)**, con varias pruebas juntas:
@@ -143,10 +143,10 @@ _Captura v1217, antes de la reorganización (v1218-v1222): «Medidas analógicas
   - su título dice la alarma («freno manual»), es del sistema de la alarma (Manual RCS) o tiene una palabra de la alarma;
   - la **Resolución IA** nombra un componente suyo (más peso si ese componente sale en pocas cajas);
   - su título habla de lo descrito en la OT.
-- **Solo se ven las cajas con 80 % o más**, con el % en verde en su título. Fijas: cabecera, puente provisional, Seguridad, Cotejo entre planos, Análisis de la OT, Componentes y Cierre. **Inspección cable a cable** y **LEDs del PLC** solo si la avería pasa por una señal del PLC. El nombre del grupo ya no cuenta. Si nada llega al 80 % y no hay señal del PLC, se ve la mejor si pasa del 50 %.
-- **📘 Actuación en estado operativo (Descripción)** = la caja de avería de más puntuación, si llega al 80 %. Va al final, plegada. Si la alarma da una señal del PLC, la **Inspección cable a cable · señales del PLC** abre con el módulo y la señal ya elegidos y lo indica bajo su título («🎯 Alarma 085 → E-A3 6.1 · T-S6 · bornas E-X55:8 → H-X51:8»).
+- **Solo se ven las cajas con 90 % o más** (v1250; antes 80 %), con el % en verde en su título. Fijas: cabecera, puente provisional, Seguridad, Cotejo entre planos, Análisis de la OT, Componentes y Cierre. **Inspección cable a cable** y **LEDs del PLC** solo si la avería pasa por una señal del PLC. El nombre del grupo ya no cuenta. Si nada llega al 80 % y no hay señal del PLC, se ve la mejor si pasa del 50 %.
+- **📘 Actuación en estado operativo (Descripción)** = la caja de avería de más puntuación, si llega al 90 %. Va al final, plegada. Si la alarma da una señal del PLC, la **Inspección cable a cable · señales del PLC** abre con el módulo y la señal ya elegidos y lo indica bajo su título («🎯 Alarma 085 → E-A3 6.1 · T-S6 · bornas E-X55:8 → H-X51:8»).
 - **⚠️ El agente avisa**: revisa las cajas ocultas y señala hasta 5 que podrían interferir (bloqueos como la manguera 400 Hz o la puerta de servicio, alimentaciones comunes, el mismo módulo o bornero, el lado contrario…). Cada una tiene **Ver** para abrirla. El chat del agente recibe también qué cajas se ven y cuáles no.
-- El aviso azul de arriba dice las alarmas, la señal del PLC, cuántas cajas se ven y cuántas se ocultan, con **Ver toda la guía** / **Ver solo lo de la OT (≥80 %)**.
+- El aviso azul de arriba dice las alarmas, la señal del PLC, cuántas cajas se ven y cuántas se ocultan, con **Ver toda la guía** / **Ver solo lo de la OT (≥90 %)**.
 - Palabras parecidas de otro sistema no traen cajas ajenas: una OT de **autonivelación** (brazo autonivelador, alarmas 06x «Fallo Auto») no saca «Suelo basculante · nivelación automática», salvo que la OT hable del suelo.
 - Aviso «🎯 Guía filtrada…» con lo ocultado y **Ver todo**.
 - Todo, salvo Seguridad, entra plegado al abrir la OT (v1237: también la Actuación prioritaria y la de estado operativo). Las cajas son más bajas para hacer menos scroll; el índice salta a cada una.
@@ -264,7 +264,7 @@ _Acciones independientes de la ruta de una OT._
 | Agente sobre la OT | `agente-ot.js` | Botones «A la OT», estado del diagnóstico (`i.agDiag`) y supervisor de cierre (envuelve `cerrar()`) |
 | OT nueva → Actuación | `ot-sos-enlace.js` | Envuelve `guardar()`: abre la ficha y la Actuación unida a la OT (`window.__sosOT`), la rellena, pinta «📋 Datos de la OT» y pide la revisión al agente |
 | Aceptar sobre una OT unida | `sos-guarda-ot.js` · `completaOT()` | Con la Actuación unida a una OT abierta de la misma PBB, «Aceptar y analizar» completa esa OT en vez de crear otra |
-| Guía al 80 % | `guia-80.js` | Cierra la guía hasta el análisis IA, puntúa cada caja (alarma → señal del PLC → elemento, Resolución IA, descripción), oculta lo que no llega al 80 %, elige la «más eficaz» (`anaOT` envuelto; si no, Inspección cable a cable con `gIAuto` envuelto) y pide al agente que revise las ocultas |
+| Guía al 90 % | `guia-80.js` | Cierra la guía hasta el análisis IA, puntúa cada caja (alarma → señal del PLC → elemento, Resolución IA, descripción), oculta lo que no llega al 90 %, elige la «más eficaz» (`anaOT` envuelto; si no, Inspección cable a cable con `gIAuto` envuelto) y pide al agente que revise las ocultas |
 | Agente: modo libre y adjuntos | `agente-supervisor.js` (selector `#pbb-agent-modo`, 📎, `libreHTML`) · `supabase/functions/agente-supervisor` (`modo: "libre"` → Claude sin RAG ni herramientas; `adjuntos` → image/document de Claude e inlineData de Gemini) | El hilo libre se guarda con `contexto.modo = "libre"` |
 | Foto de la Magelis en la OT | `ot-foto-magelis.js` · `sos.js` (`sosFotoBlob`, `sosFotoVer(src)`) · `historico-ot.js` | Al guardar o analizar desde la Actuación sube las fotos (hasta 4, `sosFotosBlobs`) al almacén PRIVADO «historico», carpeta `fotos-actuaciones/` (migración `20261209020000_almacen_historico.sql`: solo usuarios con sesión suben y ven), y guarda `historico:<ruta>` de cada una en `fotosMag` de la OT (la primera también en `fotoMag`); sin cobertura, la guarda reducida dentro de la OT. Se enseña con enlace firmado de 24 h en la ficha (`card()`, debajo de las alarmas) y en Histórico OT |
 | Alarmas de la Magelis separadas | `magelis-foto.js` · `alarmas-segrega.js` | La lectura de las fotos toma TODAS las alarmas de la tabla ALARMAS (activas y desactivadas): las de componente de campo van a «Alarma registrada» y al análisis; las de operación se apartan. Se guardan en la OT (`magFilas`, `alMagOpe`) y las de campo se suman a las alarmas de la OT (`alMag`) aunque la foto se lea después de guardarla (v1246; los números leídos sin ceros, «72», se pasan a «072»). Cada consulta a consulta-sos (Gemini y Claude) recibe la lista separada y la orden de empezar con «## Alarmas de la Magelis» (todas en columna con su papel: ORIGEN, CONSECUENCIA de…, independiente o DESCARTADA) y de resolver según la cadena causal y la prioridad (seguridad y FC → motor/accionamiento y alimentación → consecuencias automáticas) |
