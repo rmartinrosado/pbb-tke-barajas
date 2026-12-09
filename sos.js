@@ -176,7 +176,7 @@ window.sosAnaliza=async function(){const pos=($("#sr_p").value||"").trim().toUpp
  /* v442: la foto se lee con IA (magelis-foto.js); solo las alarmas ACTIVAS van al análisis */
  window.__sosFotoHTML="";window.__sosFotoAl=reab;let fa=reab;
  if(foto){const set=t=>{res.innerHTML=`<div class="mu" style="margin-top:10px">${t}</div>`};set("Leyendo la foto…");
-  try{if(typeof sosLeeFoto=="function"){/* v1244: se leen todas las fotos y se juntan sus alarmas */const parts=[];let err=null;
+  try{if(typeof sosLeeFoto=="function"){/* v1244: se leen todas las fotos y se juntan sus alarmas */const parts=[];let err=null;window.__sosMagFilas=[];
     for(let k=0;k<fotos.length;k++){try{const F=await sosLeeFoto(fotos[k].f,t=>set(fotos.length>1?`Foto ${k+1} de ${fotos.length} · ${t}`:t),!!ob||!!al);if(F&&F.al)parts.push(F.al)}catch(e){err=e}}
     if(!parts.length&&err)throw err;fa=[...new Set(parts.join(" · ").split(/\s*·\s*/).filter(Boolean))].join(" · ")}
    else{await tess();const w=await Tesseract.createWorker("spa",1);const r=await w.recognize(foto);await w.terminate();fa=r.data.text||""}}

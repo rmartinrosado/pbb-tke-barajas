@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1244 · 09/12/2026**
+Última actualización: **v1245 · 09/12/2026**
 
 ---
 
@@ -70,6 +70,7 @@ _Izquierda (v1215): OT abierta con la primera actuación y la IA consultando. De
 | Nº de PBB + tipo (PAS…) + título | Identifica la OT. Un toque despliega o pliega la ficha |
 | DÍA · INI · LLE · CIE | Fecha y horas de inicio, llegada y cierre |
 | 🔔 Magelis + alarmas | Alarmas de la Magelis de la OT en una columna: la primera junto a «Magelis» y las demás debajo, alineadas; justo debajo de la última sigue la hora de inicio, sin hueco (v1234) |
+| 🔔 Alarmas descartadas · v1245 | Las alarmas de OPERACIÓN leídas en las fotos (p. ej. «141 Esperando autorización remota», máquina ON/OFF) salen en la misma columna, en gris y tachadas, con «⊘ operación · no interviene»: no entran en el análisis |
 | 📷 Fotos Magelis · v1242-v1244 | Hasta 4 fotos por OT. Si en la Actuación se cargaron fotos de la Magelis y se guardó la OT («Guardar OT», «✅ Aceptar y analizar» o «Analizar» con la Actuación unida a la OT), salen aquí en miniatura, debajo de las alarmas. Un toque abre cada una a pantalla completa con zoom de dos dedos y ✕ para volver. Se guarda en el almacén privado del histórico (carpeta «fotos-actuaciones») y también se ve al abrir la OT en Gestión › Histórico OT |
 | Tiempo total | Tiempo transcurrido desde el inicio |
 | **PRIMERA ACTUACIÓN** (caja roja) | Lo que saca la pasarela ya: puente provisional validado o soltar hilo, con croquis del PLC |
@@ -262,6 +263,7 @@ _Acciones independientes de la ruta de una OT._
 | Guía al 80 % | `guia-80.js` | Cierra la guía hasta el análisis IA, puntúa cada caja (alarma → señal del PLC → elemento, Resolución IA, descripción), oculta lo que no llega al 80 %, elige la «más eficaz» (`anaOT` envuelto; si no, Inspección cable a cable con `gIAuto` envuelto) y pide al agente que revise las ocultas |
 | Agente: modo libre y adjuntos | `agente-supervisor.js` (selector `#pbb-agent-modo`, 📎, `libreHTML`) · `supabase/functions/agente-supervisor` (`modo: "libre"` → Claude sin RAG ni herramientas; `adjuntos` → image/document de Claude e inlineData de Gemini) | El hilo libre se guarda con `contexto.modo = "libre"` |
 | Foto de la Magelis en la OT | `ot-foto-magelis.js` · `sos.js` (`sosFotoBlob`, `sosFotoVer(src)`) · `historico-ot.js` | Al guardar o analizar desde la Actuación sube las fotos (hasta 4, `sosFotosBlobs`) al almacén PRIVADO «historico», carpeta `fotos-actuaciones/` (migración `20261209020000_almacen_historico.sql`: solo usuarios con sesión suben y ven), y guarda `historico:<ruta>` de cada una en `fotosMag` de la OT (la primera también en `fotoMag`); sin cobertura, la guarda reducida dentro de la OT. Se enseña con enlace firmado de 24 h en la ficha (`card()`, debajo de las alarmas) y en Histórico OT |
+| Alarmas de la Magelis separadas | `magelis-foto.js` · `alarmas-segrega.js` | La lectura de las fotos toma TODAS las alarmas de la tabla ALARMAS (activas y desactivadas): las de componente de campo van a «Alarma registrada» y al análisis; las de operación se apartan. Se guardan en la OT (`magFilas`, `alMagOpe`). Cada consulta a consulta-sos (Gemini y Claude) recibe la lista separada y la orden de empezar con «## Alarmas de la Magelis» (todas en columna con su papel: ORIGEN, CONSECUENCIA de…, independiente o DESCARTADA) y de resolver según la cadena causal y la prioridad (seguridad y FC → motor/accionamiento y alimentación → consecuencias automáticas) |
 | Revisión de datos (servidor) | `supabase/functions/agente-datos` | Gemini: con los datos de la OT y de la Actuación devuelve hasta 3 preguntas de lo que falta; en modo «guia» revisa las cajas ocultas y devuelve hasta 5 avisos. No guarda nada ni abre chat |
 | Agente (servidor) | `supabase/functions/agente-supervisor` | Seis apartados fijos, línea [ESTADO] con el estado del diagnóstico y herramientas PWA (hilos, bornas, componentes, alarmas, puentes, cámaras RCS…) |
 

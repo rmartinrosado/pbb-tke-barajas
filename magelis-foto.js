@@ -51,12 +51,19 @@ window.sosLeeFoto=async function(file,set,hayDesc){const c=await img2canvas(file
   if(usa.length)nota="En la foto no hay alarmas ACTIVAS (todas desactivadas): se analizan las más recientes."}
  /* v443: la alarma de FALLO es la que indica la avería presente en el equipo: va la primera en el análisis (activa o la más reciente) */
  const FA=[...R.act,...R.des].filter(f=>!OPE(f)&&/\bfallo\b/i.test(f.texto||""));
- if(FA.length){usa=[...FA,...usa.filter(f=>!FA.includes(f))].slice(0,3);nota=(nota?nota+" ":"")+"Prioridad: la alarma de FALLO ("+lin(FA[0])+"), que indica la avería presente en el equipo."}
+ if(FA.length){usa=[...FA,...usa.filter(f=>!FA.includes(f))];nota=(nota?nota+" ":"")+"Prioridad: la alarma de FALLO ("+lin(FA[0])+"), que indica la avería presente en el equipo."}
+ /* v1245: TODAS las alarmas de la foto (tabla ALARMAS, activas y desactivadas) entran: las de componente de campo van al análisis
+    (activas primero) y las de OPERACIÓN (esperando autorización remota, máquina ON/OFF…) se apartan y se muestran como descartadas */
+ const ALR=[...R.act,...R.des].filter(f=>f.tabla!="evento"&&f.cod);
+ const campo=ALR.filter(f=>!OPE(f)),operac=ALR.filter(OPE);
+ usa=[...usa,...campo.filter(f=>!usa.includes(f))].slice(0,10);
+ window.__sosMagFilas=(window.__sosMagFilas||[]).concat(ALR.map(f=>({cod:String(f.cod),texto:String(f.texto||""),estado:String(f.estado||""),hora:String(f.hora||""),fecha:String(f.fecha||""),cat:OPE(f)?"operacion":"campo"})));
  const al=[...usa.map(f=>pbb(lin(f))),pbb(d.otros||"")].filter(Boolean).join(" · ");
  const fila=f=>`<tr class="${/^activ/i.test(f.estado||"")?"mgact":""}"><td>${e_(f.cod||"")}</td><td>${e_(f.texto)}</td><td>${e_(f.hora||"")}</td><td>${e_(f.estado||"")}</td></tr>`;
  const tb=(n,L)=>L.length?`<div class="mgt">${n}</div><table class="mgtab">${L.map(fila).join("")}</table>`:"";
  const html=`<div class="mgbox"><div class="mgh">📷 Lectura de la foto de la Magelis <small>(${e_(d.lector||"")}${err&&!/^Gemini|^Claude/.test(d.lector||"")?" · IA no disponible":""})</small></div>
   ${usa.length&&usa===usa?"":""}${R.act.filter(f=>!OPE(f)).length?`<div class="mgok">🔴 Activas ahora: <b>${e_(R.act.filter(f=>!OPE(f)).map(lin).join(" · "))}</b></div>`:`<div class="mgno">Sin alarmas de avería activas en la foto (último estado: desactivado).</div>`}
+  ${operac.length?`<div class="mgno">⛔ Descartadas del análisis (operación, no son componente de campo): <b>${e_(operac.map(lin).join(" · "))}</b></div>`:""}
   ${ope.length?`<div class="mgno">ℹ️ Estado de operación de la PBB / eventos HMI normales (no son avería; «máquina» = la pasarela): <b>${e_(ope.map(lin).join(" · "))}</b></div>`:""}
   ${nota?`<div class="mgno">${e_(nota)}</div>`:""}
   <details class="mgdet"><summary>Ver todo lo leído (${d.filas.length} filas)</summary>${tb("ALARMAS",d.filas.filter(f=>f.tabla!="evento"))}${tb("EVENTOS",d.filas.filter(f=>f.tabla=="evento"))}${d.otros?`<div class="mgt">OTROS</div><div>${e_(d.otros)}</div>`:""}</details></div>`;
