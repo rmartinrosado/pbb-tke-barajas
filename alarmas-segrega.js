@@ -46,7 +46,7 @@ if(!engancha()){let j=0;const t=setInterval(()=>{if(engancha()||++j>40)clearInte
 
 /* ---------- 3 · bloque para la IA ---------- */
 function otDe(b){try{const P=String(b.pregunta||"")+" "+String(b.contexto||"").slice(0,3000);
- const m=/N[ºo]\s*de\s*orden\s*CGA\s*:?\s*([0-9]{4,})/i.exec(P)||/\bOT\s*([0-9]{5,})\b/.exec(P);
+ const m=/N[ºo]\s*de\s*orden(?:\s*CGA)?\s*:?\s*([0-9]{4,})/i.exec(P)||/\bOT\s*([0-9]{5,})\b/.exec(P);
  let o=m?L().find(x=>String(x.orden)==m[1]):null;if(o)return o;
  const id=window.__sosOT;return id?L().find(x=>x.id==id)||null:null}catch(_){return null}}
 const linCat=t=>{const m=/^\s*(\d{1,3})\s+(.+)$/.exec(String(t||"").replace(/^Magelis:\s*/i,""));return m?{cod:m[1].padStart(3,"0"),texto:m[2].trim(),estado:"",cat:esOpe(m[2])?"operacion":"campo"}:null};
