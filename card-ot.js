@@ -4,7 +4,7 @@
      🔧 REPARACIÓN que abre la inspección cable a cable ORIGEN → DESTINO de la OT. */
 (function(){"use strict";
 /* v927: SOS desde la tarjeta de la OT, con la posición de la OT ya puesta */
-window.abreSosOT=function(id){if(typeof sosRap!="function")return;let o=null;try{o=inc.find(x=>x.id==id)}catch(_){}sosRap();
+window.abreSosOT=function(id){if(typeof sosRap!="function")return;let o=null;try{o=inc.find(x=>x.id==id)}catch(_){}window.__sosAbreOT=id;try{sosRap()}finally{window.__sosAbreOT=null}/* v1253 */
  const p=o&&o.pos!=null?String(o.pos):"";if(!p)return;let n=0;const pon=()=>{const i=document.getElementById("sr_p");if(i){if(!i.value){i.value=p;i.dispatchEvent(new Event("input",{bubbles:true}));i.dispatchEvent(new Event("change",{bubbles:true}))}
   /* v963: la descripción de la OT pasa a «Síntoma en campo» (si está vacío); el técnico puede añadir más síntomas debajo */
   const s=document.getElementById("sr_ob"),d=String(o.desc||"").trim();if(s&&d&&!s.value.trim()){s.value=d;s.dispatchEvent(new Event("input",{bubbles:true}))}

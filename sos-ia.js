@@ -158,6 +158,9 @@ window.sosIaGemini=m=>{const s=deM(m);if(s&&s.pregunta&&window.iaGeminiStudio)ia
 /* el SOS conserva la consulta: al volver a abrir la hoja se ve el progreso o el PDF */
 const oR=window.sosRap;if(typeof oR=="function")window.sosRap=function(){const r=oR.apply(this,arguments);
  const b=document.querySelector("#sheetc .srobrow")||document.querySelector("#sheetc .srobok");if(b&&!document.getElementById("sr_ia")){b.insertAdjacentHTML("afterend",`<div id="sr_ia"></div>`);
+  /* v1253: si la Actuación se abre para una OT concreta (OT nueva, botón de la ficha) y la última consulta es de OTRA OT o de
+     ninguna, no se restaura: la hoja sale limpia con los datos de esa OT (antes salían la posición y el síntoma de la consulta anterior) */
+  const paraOT=window.__sosAbreOT;if(ST&&paraOT!=null&&String(ST.otId||"")!==String(paraOT)){ST=null}
   if(ST){const p=$("#sr_p");if(p&&!p.value)p.value=ST.pos;const o=$("#sr_ob");if(o&&!o.value)o.value=ST.obs||"";pinta()}}
  return r};
 
