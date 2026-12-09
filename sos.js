@@ -68,6 +68,9 @@ const oD=vDash;vDash=function(){const r=oD.apply(this,arguments);try{
  const k=document.querySelector("#app .card.kpi");const g=k&&k.parentElement;if(!g||g.querySelector(".sosk"))return r;
  g.classList.add("sosgrid");g.insertAdjacentHTML("beforeend",`<div class="card kpi sosk sos2" role="group" onclick="if(event.target===this)sosRap()"><button class="sos2b sos2s" onclick="event.stopPropagation();sosRap()" aria-label="SOS: primera actuación en campo"><img src="sos.png" alt="SOS"></button><button class="sos2b sos2l" onclick="event.stopPropagation();lupaAbre()" aria-label="Lupa: buscar la actuación más eficaz de cualquier sistema" title="Buscar actuación más eficaz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>`)}catch(e){}return r};
 let foto=null,fotoURL="";window.sosFotoBlob=()=>foto||null;/* v1242: la foto de la Magelis se guarda con la OT */
+/* v1244: VARIAS fotos de la Magelis (hasta 4): se leen todas y se guardan todas con la OT; «foto» es la primera */
+let fotos=[];const MAXF=4;window.sosFotosBlobs=()=>fotos.map(x=>x.f);
+const sincF=()=>{foto=fotos.length?fotos[0].f:null;fotoURL=fotos.length?fotos[0].u:""};
 /* v73: alarmas de la Magelis con puente provisional o indicación de seguridades (comprobadas con el análisis de OT) */
 const SOS_AL=[
  ["Seguridades / cabina",[["Zapata activada","ZAPATA ACTIVADA"],["Fallo autonivelación subir","FALLO AUTONIVELACION SUBIR"],["Fallo autonivelación bajar","FALLO AUTONIVELACION BAJAR"],["Sensores neutrales brazo","FALLO AUTONIVELACION SENSORES NEUTRALES"],["Bumper brazo autonivelador","BUMPER BRAZO AUTONIVELADOR"],["Bumper lateral cabina","BUMPER LATERAL CABINA"],["Línea de seguridades activada","LINEA DE SEGURIDAD ACTIVADA"],["Protección seguridades 1","PROTECCION DE SEGURIDADES 1 ACTIVADO"],["Protección seguridades 2","PROTECCION DE SEGURIDADES 2 ACTIVADO"]]],
@@ -96,12 +99,12 @@ const SOS_AL=[
  ["Bloqueos por equipos de servicio",[["Bloqueo PBB carro A/A","BLOQUEO PBB CARRO A/A"],["Bloqueo PBB máquina A/A","BLOQUEO PBB MAQUINA A/A"],["Bloqueo convertidor 400 Hz en servicio","BLOQUEO PBB CONVERTIDOR EN SERVICIO"],["Bloqueo 90 % conector 400 Hz","BLOQUEO PBB 90% CONECTOR"],["Bloqueo manguera 400 Hz extendida (no traslada)","BLOQUEO PBB MANGUERA 400HZ EXTENDIDA"]]]];
 const tess=()=>window.Tesseract?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
 const lista=()=>{const P=(typeof POS!="undefined"&&Array.isArray(POS))?POS:[];return P.map(p=>`<option value="${esc(String(p))}">`).join("")};
-window.sosRap=function(){foto=null;fotoURL="";
+window.sosRap=function(){fotos.forEach(x=>{try{URL.revokeObjectURL(x.u)}catch(e){}});fotos=[];foto=null;fotoURL="";
  $("#sheetc").innerHTML=`<div class="sosrh"><img src="sos.png" alt=""><div><h3 style="margin:0">SOS - ACTUACIÓN DIRECTA</h3><div class="mu" style="font-size:12px">Posición y alarma activada (o foto de la Magelis). Se muestra solo el puente provisional.</div></div></div>
  <label>Posición PBB</label><input id="sr_p" list="sr_pl" inputmode="numeric" placeholder="Ej. 544" autocomplete="off"><datalist id="sr_pl">${lista()}</datalist>
  <label>Alarma activada</label><select id="sr_a"><option value="">— Elige la alarma de la Magelis —</option>${SOS_AL.map(([g,l])=>`<optgroup label="${g}">${l.map(([n,v])=>`<option value="${esc(v)}">${esc(n)}</option>`).join("")}</optgroup>`).join("")}</select>
  <details class="srtx"><summary class="mu">Escribir la alarma a mano (opcional)</summary><textarea id="sr_t" rows="2" placeholder="Ej. ZAPATA ACTIVADA · LÍMITE EXTENSIÓN"></textarea></details>
- <label>Foto de la Magelis / alarmas (apoyo)</label><label class="sec srfoto" for="sr_f">📷 Hacer o elegir foto</label><input id="sr_f" type="file" accept="image/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" onchange="sosFoto(this)" oninput="sosFoto(this)">
+ <label>Foto de la Magelis / alarmas (apoyo)</label><label class="sec srfoto" for="sr_f">📷 Hacer o elegir fotos</label><input id="sr_f" type="file" accept="image/*" multiple style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" onchange="sosFoto(this)" oninput="sosFoto(this)">
  <div id="sr_pv"></div>
  <button class="pri" style="margin-top:12px;width:100%" onclick="sosAnaliza()">Ver primera actuación</button>
  <div id="sr_res"></div>
@@ -119,13 +122,20 @@ const aJPG=f=>new Promise(ok=>{let hecho=false;const fin=v=>{if(!hecho){hecho=tr
  if(typeof createImageBitmap=="function")createImageBitmap(f).then(bm=>pinta(bm,bm.width,bm.height),porImg);else porImg()});
 const fotoBtn=t=>{const b=document.querySelector("#sheetc label.srfoto");if(!b)return;if(!b.dataset.ori)b.dataset.ori=b.innerHTML;b.innerHTML=t||b.dataset.ori;b.classList.toggle("srfok",!!t&&/✓/.test(t))};
 let fotoTk=0;
-window.sosFoto=async function(inp){const f=inp.files&&inp.files[0]||null;if(!f)return;const tk=++fotoTk;
- const pv=$("#sr_pv");fotoBtn("<span>⏳ Cargando foto…</span>");if(pv)pv.innerHTML="";
- let j=await aJPG(f);if(tk!=fotoTk)return;try{inp.value=""}catch(e){}
- if(!j&&!/heic|heif/i.test(f.type+f.name))j=f;
- if(!j){foto=null;fotoBtn("");if(pv)pv.innerHTML=`<div class="gav" style="margin-top:6px">No se pudo abrir la foto (${esc(f.name||"sin nombre")}). Si está en iCloud, ábrela antes en Fotos para que se descargue, o haz una captura de pantalla de la foto y elige la captura.</div>`;return}
- foto=j;if(fotoURL)URL.revokeObjectURL(fotoURL);fotoURL=URL.createObjectURL(foto);fotoBtn("<span>✓ Foto cargada</span><small>(toca para cambiarla)</small>");
- if(pv)pv.innerHTML=`<img src="${fotoURL}" alt="Foto Magelis" onclick="sosFotoVer()" title="Toca para verla en pantalla completa" style="width:100%;max-height:180px;object-fit:contain;border-radius:8px;margin-top:8px;background:#000;cursor:zoom-in">`};
+window.sosFoto=async function(inp){const L=[...(inp.files||[])];if(!L.length)return;const tk=++fotoTk;
+ const pv=$("#sr_pv");fotoBtn("<span>⏳ Cargando foto"+(L.length>1?"s":"")+"…</span>");try{inp.value=""}catch(e){}
+ const malas=[];for(const f of L){if(fotos.length>=MAXF){msg("Máximo "+MAXF+" fotos de la Magelis");break}
+  let j=await aJPG(f);if(tk!=fotoTk)return;if(!j&&!/heic|heif/i.test(f.type+f.name))j=f;
+  if(!j){malas.push(f.name||"sin nombre");continue}fotos.push({f:j,u:URL.createObjectURL(j)})}
+ sincF();pintaF();
+ if(malas.length&&pv)pv.insertAdjacentHTML("beforeend",`<div class="gav" style="margin-top:6px">No se pudo abrir ${malas.length>1?"las fotos":"la foto"} (${esc(malas.join(", "))}). Si está en iCloud, ábrela antes en Fotos para que se descargue, o haz una captura de pantalla de la foto y elige la captura.</div>`)};
+function pintaF(){const pv=$("#sr_pv");const n=fotos.length;
+ fotoBtn(n?`<span>✓ ${n} foto${n>1?"s":""} cargada${n>1?"s":""}</span><small>${n<MAXF?"(toca para añadir otra)":"(máximo "+MAXF+")"}</small>`:"");
+ if(pv)pv.innerHTML=n?`<div class="srfgr">${fotos.map((x,k)=>`<div class="srfit"><img src="${x.u}" alt="Foto Magelis ${k+1}" onclick="sosFotoVer('${x.u}')" title="Toca para verla en pantalla completa"><button type="button" aria-label="Quitar foto" onclick="sosFotoQuita(${k})">✕</button></div>`).join("")}</div>`:""}
+window.sosFotoQuita=function(k){const x=fotos.splice(k,1)[0];if(x)try{URL.revokeObjectURL(x.u)}catch(e){}sincF();pintaF()};
+(function(){const st=document.createElement("style");st.textContent=`#sr_pv .srfgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:8px}
+#sr_pv .srfit{position:relative}#sr_pv .srfit img{display:block;width:100%;height:90px!important;max-height:90px!important;object-fit:cover;border-radius:8px;background:#000;cursor:zoom-in;margin:0!important}
+#sr_pv .srfit button{position:absolute;top:3px;right:3px;width:24px!important;height:24px;min-height:0!important;margin:0!important;padding:0!important;border-radius:50%!important;border:1.5px solid #fff!important;background:rgba(0,0,0,.65)!important;color:#fff!important;font-size:12px!important;line-height:1}`;document.head.appendChild(st)})();
 /* v457: tocar la foto la abre a pantalla completa (con zoom de dos dedos); la ✕ vuelve al SOS */
 window.sosFotoVer=function(src){const FU=typeof src=="string"&&src?src:fotoURL;if(!FU)return;/* v1242: también otra foto (la de la Magelis guardada en la OT) */let o=document.getElementById("sosfv");if(o)o.remove();o=document.createElement("div");o.id="sosfv";
  /* v458: zoom propio con pellizco de dos dedos (la PWA bloquea el zoom del navegador), arrastrar con un dedo y doble toque para ampliar / volver */
@@ -166,7 +176,9 @@ window.sosAnaliza=async function(){const pos=($("#sr_p").value||"").trim().toUpp
  /* v442: la foto se lee con IA (magelis-foto.js); solo las alarmas ACTIVAS van al análisis */
  window.__sosFotoHTML="";window.__sosFotoAl=reab;let fa=reab;
  if(foto){const set=t=>{res.innerHTML=`<div class="mu" style="margin-top:10px">${t}</div>`};set("Leyendo la foto…");
-  try{if(typeof sosLeeFoto=="function"){const F=await sosLeeFoto(foto,set,!!ob||!!al);fa=F.al||""}
+  try{if(typeof sosLeeFoto=="function"){/* v1244: se leen todas las fotos y se juntan sus alarmas */const parts=[];let err=null;
+    for(let k=0;k<fotos.length;k++){try{const F=await sosLeeFoto(fotos[k].f,t=>set(fotos.length>1?`Foto ${k+1} de ${fotos.length} · ${t}`:t),!!ob||!!al);if(F&&F.al)parts.push(F.al)}catch(e){err=e}}
+    if(!parts.length&&err)throw err;fa=[...new Set(parts.join(" · ").split(/\s*·\s*/).filter(Boolean))].join(" · ")}
    else{await tess();const w=await Tesseract.createWorker("spa",1);const r=await w.recognize(foto);await w.terminate();fa=r.data.text||""}}
   catch(e){if(!ob&&!al){res.innerHTML=`<div class="gav" style="margin-top:10px">No se pudo leer la foto. Escribe la avería en campo o la alarma a mano y vuelve a pulsar.</div>`;const d=document.querySelector(".srtx");if(d)d.open=true;return}}}
  al=al.replace(/\s+/g," ").trim();fa=String(fa||"").replace(/\s+/g," ").trim();window.__sosFotoAl=fa;
