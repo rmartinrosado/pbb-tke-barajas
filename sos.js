@@ -67,7 +67,7 @@ const st=document.createElement("style");st.textContent=`.sosw{display:flex;just
 const oD=vDash;vDash=function(){const r=oD.apply(this,arguments);try{
  const k=document.querySelector("#app .card.kpi");const g=k&&k.parentElement;if(!g||g.querySelector(".sosk"))return r;
  g.classList.add("sosgrid");g.insertAdjacentHTML("beforeend",`<div class="card kpi sosk sos2" role="group" onclick="if(event.target===this)sosRap()"><button class="sos2b sos2s" onclick="event.stopPropagation();sosRap()" aria-label="SOS: primera actuación en campo"><img src="sos.png" alt="SOS"></button><button class="sos2b sos2l" onclick="event.stopPropagation();lupaAbre()" aria-label="Lupa: buscar la actuación más eficaz de cualquier sistema" title="Buscar actuación más eficaz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>`)}catch(e){}return r};
-let foto=null,fotoURL="";
+let foto=null,fotoURL="";window.sosFotoBlob=()=>foto||null;/* v1242: la foto de la Magelis se guarda con la OT */
 /* v73: alarmas de la Magelis con puente provisional o indicación de seguridades (comprobadas con el análisis de OT) */
 const SOS_AL=[
  ["Seguridades / cabina",[["Zapata activada","ZAPATA ACTIVADA"],["Fallo autonivelación subir","FALLO AUTONIVELACION SUBIR"],["Fallo autonivelación bajar","FALLO AUTONIVELACION BAJAR"],["Sensores neutrales brazo","FALLO AUTONIVELACION SENSORES NEUTRALES"],["Bumper brazo autonivelador","BUMPER BRAZO AUTONIVELADOR"],["Bumper lateral cabina","BUMPER LATERAL CABINA"],["Línea de seguridades activada","LINEA DE SEGURIDAD ACTIVADA"],["Protección seguridades 1","PROTECCION DE SEGURIDADES 1 ACTIVADO"],["Protección seguridades 2","PROTECCION DE SEGURIDADES 2 ACTIVADO"]]],
@@ -127,10 +127,10 @@ window.sosFoto=async function(inp){const f=inp.files&&inp.files[0]||null;if(!f)r
  foto=j;if(fotoURL)URL.revokeObjectURL(fotoURL);fotoURL=URL.createObjectURL(foto);fotoBtn("<span>✓ Foto cargada</span><small>(toca para cambiarla)</small>");
  if(pv)pv.innerHTML=`<img src="${fotoURL}" alt="Foto Magelis" onclick="sosFotoVer()" title="Toca para verla en pantalla completa" style="width:100%;max-height:180px;object-fit:contain;border-radius:8px;margin-top:8px;background:#000;cursor:zoom-in">`};
 /* v457: tocar la foto la abre a pantalla completa (con zoom de dos dedos); la ✕ vuelve al SOS */
-window.sosFotoVer=function(){if(!fotoURL)return;let o=document.getElementById("sosfv");if(o)o.remove();o=document.createElement("div");o.id="sosfv";
+window.sosFotoVer=function(src){const FU=typeof src=="string"&&src?src:fotoURL;if(!FU)return;/* v1242: también otra foto (la de la Magelis guardada en la OT) */let o=document.getElementById("sosfv");if(o)o.remove();o=document.createElement("div");o.id="sosfv";
  /* v458: zoom propio con pellizco de dos dedos (la PWA bloquea el zoom del navegador), arrastrar con un dedo y doble toque para ampliar / volver */
  o.style.cssText="position:fixed;inset:0;z-index:100000;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none";
- o.innerHTML=`<img src="${fotoURL}" alt="Foto Magelis" draggable="false" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;transform-origin:0 0;will-change:transform">
+ o.innerHTML=`<img src="${FU}" alt="Foto Magelis" draggable="false" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;transform-origin:0 0;will-change:transform">
   <button type="button" aria-label="Cerrar" style="position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.6);color:#fff;font-size:24px;font-weight:800;line-height:1;z-index:100001">✕</button>`;
  const im=o.querySelector("img"),bt=o.querySelector("button");let k=1,x=0,y=0,P=null,ult=0;
  const lim=()=>{const W=o.clientWidth,H=o.clientHeight;k=Math.min(8,Math.max(1,k));x=Math.min(0,Math.max(W-W*k,x));y=Math.min(0,Math.max(H-H*k,y))};
