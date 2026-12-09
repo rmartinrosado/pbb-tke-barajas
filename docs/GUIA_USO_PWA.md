@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1253 · 09/12/2026**
+Última actualización: **v1254 · 09/12/2026**
 
 ---
 
@@ -233,7 +233,7 @@ _Acciones independientes de la ruta de una OT._
 |---|---|---|
 | **Importar OT · hoja / foto** | Barra derecha, grupo Admin | Importa las hojas manuscritas del registro diario (del día o antiguas): foto → lectura IA → revisión con la foto → fichas en el Panel. Una OT por línea. Las hojas «400 HERTZIOS» siempre son tipo HZ. Una línea sin horas, o con llegada o cierre en blanco, pasa a S/Condiciones |
 | **Mantenimiento preventivo** | Barra derecha, grupo Admin, y Panel «Mantenimiento preventivo hoy» | Posiciones del día por terminal (tipos M, S y C). Los correctivos C parpadean. Cada caja tiene «Incidencias anteriores» y «Trabajos realizados». Importa la hoja semanal de AENA («CALENDARIO SEMANAL DE INCIDENCIAS») |
-| **SOS técnico** | **+** del Panel | Actuación directa por alarma o síntoma, con lupa, desplegable de la Magelis, **📷 Hacer o elegir fotos** (hasta 4 fotos de la Magelis: se eligen varias a la vez o se añaden de una en una; cada una con ✕ para quitarla y zoom al tocarla; se leen todas con IA y se juntan sus alarmas · v1244) e histórico. Desde el Histórico se asocia a una OT nueva |
+| **SOS técnico** | **+** del Panel | Actuación directa por alarma o síntoma, con lupa, desplegable de la Magelis, **📷 Hacer o elegir fotos** (hasta 4 fotos de la Magelis: se eligen varias a la vez o se añaden de una en una; cada una con ✕ para quitarla y zoom al tocarla; se leen todas con IA y se juntan sus alarmas · v1244) e histórico. Desde el Histórico se asocia a una OT nueva. **Siempre nueva (v1254):** cada vez que se abre, la Actuación sale vacía (o con los datos de su OT si viene de una OT): no recupera la consulta IA, la foto ni las alarmas de la anterior. La anterior se ve en **🕘 Histórico** › «👁 Ver», que marca en azul «🤖 Consulta IA en marcha» o «terminada»; también desde el aviso «Consultando…» |
 | **Planos y esquemas** | Barra izquierda · Planos | Planos, esquemas, croquis y fotos de instalación por zona de la PBB, con los PDF de conjunto del PLC |
 | **Check de borneros** | Barra izquierda · Check | Comprobación de borneros y señales (detalle por completar con captura) |
 | **Componentes de campo / Repuestos** | Barra izquierda · Comp. | Catálogo de componentes: incorporar desde el móvil, recortes, borneros |
@@ -262,7 +262,8 @@ _Acciones independientes de la ruta de una OT._
 | Filtro de Seguimiento | `seg-kpi.js` | Contadores como filtro y «solo abiertas» mientras se actúa sobre una OT con IA |
 | Formato del agente | `agente-formato.js` | Apartados numerados y plegables de las respuestas |
 | Agente sobre la OT | `agente-ot.js` | Botones «A la OT», estado del diagnóstico (`i.agDiag`) y supervisor de cierre (envuelve `cerrar()`) |
-| OT nueva → Actuación | `ot-sos-enlace.js` | Envuelve `guardar()`: abre la ficha y la Actuación unida a la OT (`window.__sosOT`), la rellena, pinta «📋 Datos de la OT» y pide la revisión al agente. **v1253:** al abrir la Actuación para una OT (`abreSosOT` en `card-ot.js` marca `window.__sosAbreOT`), `sos-ia.js` ya no restaura la última consulta IA si es de otra OT: la hoja sale limpia con la posición y la descripción de la OT nueva |
+| OT nueva → Actuación | `ot-sos-enlace.js` | Envuelve `guardar()`: abre la ficha y la Actuación unida a la OT (`window.__sosOT`), la rellena, pinta «📋 Datos de la OT» y pide la revisión al agente |
+| Actuación siempre nueva | `sos-ia.js` · `sos-historial.js` · `consultando.js` · `sos-ia-rellena.js` | Al abrir `sosRap()` las consultas IA de la hoja anterior se desenganchan (`S.fuera`, lista `ANT`): siguen trabajando y guardan su resolución en su OT, pero no se pintan ni rellenan la hoja nueva; se borran `__sosFotoAl`, `__sosFotoHTML` y `__sosMagFilas`. «👁 Ver» del histórico pone `__sosVerIA` (posición + avería) y la consulta que coincide se vuelve a enganchar; `sosIaEstado(pos,ob)` da «marcha» o «lista» para el aviso azul; `sosIaReabre()` la abre desde «Consultando…» (v1254) |
 | Aceptar sobre una OT unida | `sos-guarda-ot.js` · `completaOT()` | Con la Actuación unida a una OT abierta de la misma PBB, «Aceptar y analizar» completa esa OT en vez de crear otra |
 | Guía al 90 % | `guia-80.js` | Cierra la guía hasta el análisis IA, puntúa cada caja (alarma → señal del PLC → elemento, Resolución IA, descripción), oculta lo que no llega al 90 %, elige la «más eficaz» (`anaOT` envuelto; si no, Inspección cable a cable con `gIAuto` envuelto) y pide al agente que revise las ocultas |
 | Agente: modo libre y adjuntos | `agente-supervisor.js` (selector `#pbb-agent-modo`, 📎, `libreHTML`) · `supabase/functions/agente-supervisor` (`modo: "libre"` → Claude sin RAG ni herramientas; `adjuntos` → image/document de Claude e inlineData de Gemini) | El hilo libre se guarda con `contexto.modo = "libre"` |

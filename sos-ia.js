@@ -119,7 +119,7 @@ const css=document.createElement("style");css.textContent=`#sr_ia{margin-top:10p
 .siabt{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.siabt>*{flex:1 1 30%;margin:0!important;padding:9px 6px!important;font-size:13px!important;text-align:center;text-decoration:none;box-sizing:border-box}
 .siav{margin-top:8px;background:#6b6b6b;border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto;-webkit-overflow-scrolling:touch}
 .siav img{width:100%;display:block;background:#fff;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.35)}`;document.head.appendChild(css);
-function pinta(S){if(!S){Object.values(STM).forEach(x=>pinta(x));return}const box=document.getElementById("sr_ia");if(!box)return;
+function pinta(S){if(!S){Object.values(STM).forEach(x=>pinta(x));return}if(S.fuera)return;/* v1254 */const box=document.getElementById("sr_ia");if(!box)return;
  let c=document.getElementById("sr_ia_"+S.mt);if(!c){c=document.createElement("div");c.id="sr_ia_"+S.mt;c.className="siaw";if(S.mt==="gemini")box.prepend(c);else box.appendChild(c)}
  const s=S,mt=S.mt,mn=MNOM[mt]||"IA",pc=Math.round(s.pct||0),seg=Math.round(((s.fin||Date.now())-s.ini)/1000);
  if(s.res){c.innerHTML=`<div class="sia"><div class="siah"><img src="claude-logo.png" alt=""><span>PDF de la actuación · ${mn} · PBB ${E(s.pos)}</span><span class="mu" style="flex:none;font-weight:400;font-size:12px">${seg} s</span></div>
@@ -155,14 +155,30 @@ window.sosIaComparte=async m=>{const s=deM(m);if(!s||!s.res)return;try{const f=n
 window.sosIaClaudeAi=()=>{if(ST&&ST.pregunta&&typeof abreClaude=="function")abreClaude(ST.pregunta)};
 window.sosIaGemini=m=>{const s=deM(m);if(s&&s.pregunta&&window.iaGeminiStudio)iaGeminiStudio(s.pregunta)};
 
-/* el SOS conserva la consulta: al volver a abrir la hoja se ve el progreso o el PDF */
-const oR=window.sosRap;if(typeof oR=="function")window.sosRap=function(){const r=oR.apply(this,arguments);
- const b=document.querySelector("#sheetc .srobrow")||document.querySelector("#sheetc .srobok");if(b&&!document.getElementById("sr_ia")){b.insertAdjacentHTML("afterend",`<div id="sr_ia"></div>`);
-  /* v1253: si la Actuación se abre para una OT concreta (OT nueva, botón de la ficha) y la última consulta es de OTRA OT o de
-     ninguna, no se restaura: la hoja sale limpia con los datos de esa OT (antes salían la posición y el síntoma de la consulta anterior) */
-  const paraOT=window.__sosAbreOT;if(ST&&paraOT!=null&&String(ST.otId||"")!==String(paraOT)){ST=null}
+/* v1254: ACTUACIÓN SIEMPRE NUEVA. Al abrir la Actuación (SOS) la hoja sale vacía: la consulta IA anterior (terminada o en marcha)
+   NO se restaura ni se pinta en la hoja nueva; sigue trabajando por detrás y guarda su resolución en su OT. Para verla se abre
+   desde el 🕘 Histórico de actuaciones («👁 Ver») o desde el aviso «Consultando…» (window.sosIaReabre). */
+const ANT=[];/* consultas desenganchadas de la hoja (para verlas desde el histórico) */
+const clave=(pos,ob)=>cmp(pos)+"|"+nrm(ob).replace(/\s+/g," ").trim();
+const todas=()=>[...new Set([...Object.values(STM),...ANT])];
+const deEntrada=v=>todas().filter(S=>v&&clave(S.pos,S.obs)===clave(v.pos,v.ob)).sort((a,b)=>(a.ini||0)-(b.ini||0));
+window.sosIaEstado=(pos,ob)=>{const L=deEntrada({pos,ob});if(!L.length)return null;return L.some(S=>S.ac&&!S.res&&!S.err)?"marcha":L.some(S=>S.res)?"lista":null};
+const oR=window.sosRap;if(typeof oR=="function")window.sosRap=function(){
+ const ver=window.__sosVerIA||null;window.__sosVerIA=null;
+ for(const S of Object.values(STM)){S.fuera=1;if(!ANT.includes(S))ANT.push(S)}if(ANT.length>12)ANT.splice(0,ANT.length-12);
+ ST=null;
+ /* restos de la foto de la Magelis de la actuación anterior (alarmas leídas): fuera, para que no pasen a la OT nueva */
+ window.__sosFotoAl="";window.__sosFotoHTML="";window.__sosMagFilas=[];
+ const r=oR.apply(this,arguments);
+ const b=document.querySelector("#sheetc .srobrow")||document.querySelector("#sheetc .srobok");if(b&&!document.getElementById("sr_ia"))b.insertAdjacentHTML("afterend",`<div id="sr_ia"></div>`);
+ if(ver){const L=deEntrada(ver);for(const S of L){S.fuera=0;STM[S.mt]=S;ST=S}
   if(ST){const p=$("#sr_p");if(p&&!p.value)p.value=ST.pos;const o=$("#sr_ob");if(o&&!o.value)o.value=ST.obs||"";pinta()}}
  return r};
+/* reabrir la consulta en marcha o la última (aviso «Consultando…») */
+window.sosIaReabre=function(){const L=todas().sort((a,b)=>(b.ini||0)-(a.ini||0));const S=L.find(x=>x.ac&&!x.res&&!x.err)||L[0];
+ if(!S){if(typeof sosRap=="function")sosRap();return}
+ window.__sosVerIA={pos:S.pos,ob:S.obs};sosRap();
+ if(S.otId){window.__sosOT=S.otId}};
 
 /* ---------- v372: reinicio, orden de trabajo pedida en el mensaje y memoria de las actuaciones SOS ---------- */
 const OTRE=/\b(crea|crear|cr[eé]ame|crealo|genera|generar|gen[eé]rame|registra|registrar|reg[ií]stra(?:me|la)|abre|abrir|[aá]breme|da de alta|dar de alta|alta de|nueva)\b[^.\n]{0,60}\b(orden(?:es)? de trabajo|orden|OT|aviso)\b/i;
@@ -194,7 +210,7 @@ async function memoriza(S){if(typeof sb=="undefined"||!sb||!S.res||!S.md)return;
 window.sosObClaude=async function(motor){const t=document.getElementById("sr_ob"),ob=(t&&t.value.trim())||"";
  const mt=/^(gemini|claude)$/.test(motor||"")?motor:(/^(gemini|claude)$/.test(window.__motorSOS||"")?window.__motorSOS:"def");
  if(!ob){msg("Escribe en Observaciones lo que has detectado");if(t)t.focus();return}
- {const P=STM[mt];if(P&&P.ac&&!P.res&&!P.err){msg(`${MNOM[mt]||"La IA"} ya está consultando: espera a que termine`);return}}
+ {const P=STM[mt];if(P&&!P.fuera&&P.ac&&!P.res&&!P.err){msg(`${MNOM[mt]||"La IA"} ya está consultando: espera a que termine`);return}}
  let pos=(($("#sr_p")||{}).value||"").trim().toUpperCase();const sa=$("#sr_a");const al=sa&&sa.value?sa.options[sa.selectedIndex].text:"",am=(($("#sr_t")||{}).value||"").trim();
  /* v372: si no se ha puesto la posición, se toma la que se nombra en las observaciones (p. ej. «en la 546») */
  if(!pos){const PS=new Set((typeof POS!="undefined"?POS:[]).map(x=>String(x).toUpperCase()));const m=(ob.toUpperCase().match(/\bT?\d{3}\b/g)||[]).find(x=>PS.has(x));if(m){pos=m;const pe=$("#sr_p");if(pe)pe.value=m}}

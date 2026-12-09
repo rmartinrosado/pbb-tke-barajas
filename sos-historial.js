@@ -62,6 +62,7 @@ function pinta0(sinBajar){const c=document.getElementById("sheetc");if(!c)return
   ${h.foto?`<div class="shl"><span>📷 Foto:</span> ${e_(h.foto)}</div>`:""}
   ${h.b1?`<div class="shl"><span>1 ·</span> ${e_(h.b1)}</div>`:""}
   ${h.b2?`<div class="shl"><span>⭐</span> ${e_(h.b2)}</div>`:""}
+  ${(()=>{const e=typeof window.sosIaEstado=="function"?window.sosIaEstado(h.pos,h.ob):null;return e=="marcha"?`<div class="shl shia">🤖 Consulta IA en marcha · pulsa «👁 Ver» para seguirla</div>`:e=="lista"?`<div class="shl shia">🤖 Consulta IA terminada · «👁 Ver» para abrirla</div>`:""})()}
   <div class="shb"><button type="button" class="sec" data-sh="ver">👁 Ver</button><button type="button" class="sec" data-sh="ot">🔗 ${h.ot?"Cambiar OT":"Asociar a OT"}</button><button type="button" class="sec shdel" data-sh="del" aria-label="Borrar del historial">🗑</button></div>
   <div class="shsel"></div></div>`).join("")}`;
  c.scrollTop=0;const s=document.getElementById("sheet");if(s)s.style.display="flex";
@@ -71,7 +72,7 @@ function pinta0(sinBajar){const c=document.getElementById("sheetc");if(!c)return
 window.sosHistorial=pinta;
 
 /* ---------- 3 · acciones ---------- */
-function reabre(h){sosRap();setTimeout(()=>{const set=(id,v)=>{const x=document.getElementById(id);if(x)x.value=v||""};
+function reabre(h){window.__sosVerIA={pos:h.pos,ob:h.ob};/* v1254: «👁 Ver» recupera su consulta IA (en marcha o terminada) */sosRap();setTimeout(()=>{const set=(id,v)=>{const x=document.getElementById(id);if(x)x.value=v||""};
  set("sr_p",h.pos);set("sr_ob",h.ob);const sa=document.getElementById("sr_a");if(sa&&h.alL){const o=[...sa.options].find(x=>x.text==h.alL);if(o)sa.value=o.value}
  /* v447: la foto sigue siendo complementaria al reabrir (no pasa a «alarma a mano») */
  window.__sosFotoReabre=h.foto||"";const man=h.alM||"";if(man){set("sr_t",man);const d=document.querySelector("#sheetc details.srtx");if(d)d.open=true}
@@ -131,7 +132,7 @@ const st=document.createElement("style");st.textContent=`
 #sheetc .shs{font-size:12px;opacity:.8;margin-bottom:6px}#sheetc .shnew{width:100%;margin:0 0 8px!important;padding:10px!important}
 #sheetc .shi{padding:8px 10px!important;margin:0 0 8px!important;font-size:13px;border-left:4px solid #d7191c!important}
 #sheetc .shl1{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:3px}#sheetc .shpos{font-weight:800;color:#d7191c}
-#sheetc .shot{font-weight:800;color:#1fa64a;font-size:12px}#sheetc .shl{margin:1px 0;line-height:1.3}#sheetc .shl>span{font-weight:800;opacity:.8}
+#sheetc .shot{font-weight:800;color:#1fa64a;font-size:12px}#sheetc .shl{margin:1px 0;line-height:1.3}#sheetc .shl>span{font-weight:800;opacity:.8}#sheetc .shia{color:#1e88e5;font-weight:800}
 #sheetc .shb{display:flex;gap:6px;margin-top:6px}#sheetc .shb button{flex:1;margin:0!important;padding:7px 4px!important;font-size:12.5px}#sheetc .shb .shdel{flex:0 0 44px}
 #sheetc .shsel{display:flex;flex-direction:column;gap:6px}#sheetc .shsel:not(:empty){margin-top:6px}#sheetc .shsel select{width:100%;font-size:14px;padding:7px}#sheetc .shsel button{margin:0!important}`;
 document.head.appendChild(st);

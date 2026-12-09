@@ -136,7 +136,7 @@ function guardaOT(S,o){if(!o)return "";const prev=o.iaAct||{};
  const n=o.orden||o.pos;return pAct?`Actuación aceptada y asociada a la OT ${n} · guía de campo actualizada`:`Asociada a la OT ${n} · guía de campo actualizada (la OT ya tenía actuación escrita: no se pisa)`}
 
 /* ---------- al terminar la consulta IA ---------- */
-function aplica(S){if(!S||!S.res||!S.md||S.err||S.__rel)return;S.__rel=1;if(!sinAlarma(S))return;
+function aplica(S){if(!S||!S.res||!S.md||S.err||S.__rel||S.fuera)return;/* v1254: la consulta de una actuación anterior no rellena la actuación nueva */S.__rel=1;if(!sinAlarma(S))return;
  const sec=secciones(S.md);if(!Object.keys(sec).length)return;
  const pos=String(S.pos||"").toUpperCase(),ob=otBoton(pos);
  R={S,pos,sec,comp:componentes(S.md,sec,S.croquis),motor:S.mt==="gemini"||(S.mt!=="claude"&&/Gemini/i.test(S.motor||""))?"Gemini IA":"Claude IA",ot:"",otId:ob&&ob.id,dec:""};

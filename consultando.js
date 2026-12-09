@@ -25,7 +25,7 @@ function marca(e){e.scrollIntoView({block:"center",behavior:"smooth"});try{e.ani
 function baja(){for(const s of BARRAS){const e=[...document.querySelectorAll(s)].find(vis);if(e){marca(e);return true}}
  const b=CTX&&CTX.btn;if(b&&b.isConnected&&vis(b)){marca(b);return true}return false}
 function irA(){const c=CTX||{};let espera=60;
- try{if(c.sos){if(!(hoja()&&document.getElementById("sr_p"))){if(c.sosOT&&typeof abreSosOT=="function")abreSosOT(c.sosOT);else if(typeof sosRap=="function")sosRap();espera=700}}
+ try{if(c.sos){if(!(hoja()&&document.getElementById("sr_p"))){if(typeof window.sosIaReabre=="function")window.sosIaReabre();/* v1254: la Actuación nueva sale vacía; aquí se reabre la consulta en marcha */else if(c.sosOT&&typeof abreSosOT=="function")abreSosOT(c.sosOT);else if(typeof sosRap=="function")sosRap();espera=700}}
   else if(c.res){if(!vis(document.getElementById("rc_prog"))){if(typeof resTec=="function")resTec(c.resId||undefined);espera=700}}
   else if(c.view){let v="";try{v=view}catch(e){}if(v!=c.view&&typeof go=="function"){go(c.view);espera=600}}}catch(e){console.warn("consultando",e)}
  setTimeout(()=>{if(!baja())setTimeout(()=>{if(!baja()){try{msg("🤖 La consulta sigue en marcha; el resultado saldrá en su pantalla")}catch(x){}}},700)},espera)}
