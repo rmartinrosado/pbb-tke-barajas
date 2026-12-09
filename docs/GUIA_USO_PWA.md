@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1240 · 09/12/2026**
+Última actualización: **v1241 · 09/12/2026**
 
 ---
 
@@ -169,7 +169,7 @@ _Capturas v1215 y v1217. Desde la v1217 las respuestas salen en apartados numera
 | **↺ Último chat** | Recupera la última conversación |
 | **Documentos** | Documentación indexada que consulta el agente |
 | Caja de texto + **Enviar** | Medidas u observaciones de campo (p. ej. «24,1 V en E-X51:29») |
-| **📎** (a la izquierda de la caja de texto) · v1239 | Adjunta hasta 3 fotos o PDF (≤ 4 MB) al mensaje: foto de la Magelis, de los LEDs del PLC, de unas bornas, de un daño, o un documento. Las fotos se reducen a 1600 px antes de enviarse. Salen en miniatura con ✕ para quitarlas, y en el mensaje enviado. Se puede enviar solo la foto: el agente la analiza con la OT y pone lo que ve en «3. Hechos de campo». Las fotos no se guardan: en el historial queda «📎 Adjuntos: nombre» y lo que el agente dijo de ellas |
+| **📎** (clip blanco a la izquierda de la caja de texto; gris oscuro en el tema claro) · v1239-v1241 | Adjunta hasta 3 fotos o PDF (≤ 4 MB) al mensaje: foto de la Magelis, de los LEDs del PLC, de unas bornas, de un daño, o un documento. Las fotos se reducen a 1600 px antes de enviarse. Salen en miniatura con ✕ para quitarlas, y en el mensaje enviado. Se puede enviar solo la foto: el agente la analiza con la OT y pone lo que ve en «3. Hechos de campo». Las fotos no se guardan: en el historial queda «📎 Adjuntos: nombre» y lo que el agente dijo de ellas |
 | **Motor:** (al pie de cada respuesta) · v1239 | Qué IA ha contestado: Claude Sonnet (motor principal), Claude Opus (modelo superior de «diagnóstico difícil») o Google Gemini (respaldo si Claude no responde) |
 | **📋 A Actuación guiada** (bajo cada respuesta de una OT) | Copia a la OT los apartados 1 «Actuación inmediata» y 2 «Mediciones en campo», con fecha y hora |
 | **📝 A Observaciones** (bajo cada respuesta de una OT) | Pregunta qué se encontró y qué se hizo, con lo de «Hechos de campo» ya escrito, y lo añade a Observaciones de la OT |
