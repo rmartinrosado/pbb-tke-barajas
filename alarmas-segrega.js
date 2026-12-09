@@ -12,16 +12,25 @@ const L=()=>typeof inc!="undefined"&&Array.isArray(inc)?inc:[];
 const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const OPE_RX=/m[aá]quina\s+(on|off|auto)|m[aá]quina\s+autorizad|esperando\s+autorizaci|conectada\s+esperando|autorizaci[oó]n\s+(remota|concedida|solicitada)|en\s+espera\s+de/i;
 const esOpe=f=>{try{if(typeof window.magEvNormal=="function"&&window.magEvNormal(f))return true}catch(_){}return OPE_RX.test(String(f&&f.texto||f||""))};
-const dedup=A=>{const M=new Map();(A||[]).forEach(f=>{if(!f||!f.cod)return;const k=String(f.cod);const o=M.get(k);if(!o||(/^activ/i.test(f.estado)&&!/^activ/i.test(o.estado)))M.set(k,f)});return [...M.values()]};
+const c3=c=>/^\d{1,3}$/.test(String(c||"").trim())?String(c).trim().padStart(3,"0"):String(c||"").trim();
+const dedup=A=>{const M=new Map();(A||[]).forEach(f=>{if(!f||!f.cod)return;f.cod=c3(f.cod);const k=f.cod;const o=M.get(k);if(!o||(/^activ/i.test(f.estado)&&!/^activ/i.test(o.estado)))M.set(k,f)});return [...M.values()]};
 
 /* ---------- 1 · lo leído en las fotos se guarda en la OT de la Actuación ---------- */
+/* v1246: las alarmas de CAMPO leídas pasan también a las alarmas de la OT (alMag), aunque la foto se lea después de guardarla */
+const txtCat=(c,t)=>{try{const a=(window.RCS_AL||[]).find(x=>x.c==c);return a?a.t:t}catch(_){return t}};
+function alCampo(o){const T=Array.isArray(o.magFilas)?o.magFilas:[];if(!T.length)return false;
+ const V=String(o.alMag||"").split(/\n+/).map(l=>l.trim()).filter(Boolean);const ya=new Set(V.map(l=>c3(l.split(" ")[0])));let cambia=false;
+ T.filter(f=>!(f.cat=="operacion"||esOpe(f))).forEach(f=>{const c=c3(f.cod);if(!/^\d{3}$/.test(c)||ya.has(c))return;ya.add(c);V.push(`${c} ${txtCat(c,f.texto)}`);cambia=true});
+ if(cambia){o.alMag=V.join("\n");if(!o.alCod)o.alCod=V[0].split(" ")[0]}return cambia}
+let REP=false;function repara(){if(REP)return;let n=0;L().forEach(o=>{if(o&&o.estado!="cerrada"&&Array.isArray(o.magFilas)){o.magFilas.forEach(f=>f.cod=c3(f.cod));if(alCampo(o))n++}});
+ if(L().length)REP=true;if(n){try{sv("pbb_inc",inc)}catch(e){}try{render()}catch(e){}}}
 let ULT=null,ULTOT=null;
 function guarda(){const F=window.__sosMagFilas,id=window.__sosOT;if(!F||!F.length||!id)return;if(F===ULT&&id===ULTOT)return;
  const o=L().find(x=>x.id==id);if(!o)return;ULT=F;ULTOT=id;
  const T=dedup([...(Array.isArray(o.magFilas)?o.magFilas:[]),...F]).slice(0,30);
  const ope=T.filter(f=>f.cat=="operacion"||esOpe(f)).map(f=>`${f.cod} ${f.texto}`.trim());
- o.magFilas=T;o.alMagOpe=ope.join("\n");try{sv("pbb_inc",inc)}catch(e){}try{render()}catch(e){}}
-setInterval(()=>{try{guarda()}catch(e){console.warn("alarmas-segrega",e)}},1200);
+ o.magFilas=T;o.alMagOpe=ope.join("\n");alCampo(o);try{sv("pbb_inc",inc)}catch(e){}try{render()}catch(e){}}
+setInterval(()=>{try{guarda();repara()}catch(e){console.warn("alarmas-segrega",e)}},1200);
 
 /* ---------- 2 · ficha de la OT: las descartadas en la misma columna, en gris ---------- */
 function engancha(){if(typeof card!="function"||card.__aseg)return false;const oc=card;
@@ -40,7 +49,7 @@ function otDe(b){try{const P=String(b.pregunta||"")+" "+String(b.contexto||"").s
  const m=/N[ºo]\s*de\s*orden\s*CGA\s*:?\s*([0-9]{4,})/i.exec(P)||/\bOT\s*([0-9]{5,})\b/.exec(P);
  let o=m?L().find(x=>String(x.orden)==m[1]):null;if(o)return o;
  const id=window.__sosOT;return id?L().find(x=>x.id==id)||null:null}catch(_){return null}}
-const linCat=t=>{const m=/^\s*(\d{1,3})\s+(.+)$/.exec(t);return m?{cod:m[1].padStart(3,"0"),texto:m[2].trim(),estado:"",cat:esOpe(m[2])?"operacion":"campo"}:null};
+const linCat=t=>{const m=/^\s*(\d{1,3})\s+(.+)$/.exec(String(t||"").replace(/^Magelis:\s*/i,""));return m?{cod:m[1].padStart(3,"0"),texto:m[2].trim(),estado:"",cat:esOpe(m[2])?"operacion":"campo"}:null};
 window.alarmasSegregadas=function(o){const A=[];
  (Array.isArray(o&&o.magFilas)?o.magFilas:[]).forEach(f=>A.push(f));
  (window.__sosMagFilas||[]).forEach(f=>A.push(f));

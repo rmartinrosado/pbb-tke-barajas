@@ -43,6 +43,8 @@ async function conOCR(c,set){if(!window.Tesseract)await new Promise((ok,ko)=>{co
 window.sosLeeFoto=async function(file,set,hayDesc){const c=await img2canvas(file);let d=null,err="";
  try{d=await conIA(c,set)}catch(e){err=String(e.message||e)}
  if(!d||!d.filas.length){try{const o=await conOCR(c,set);if(o.filas.length||!d)d=o}catch(e){if(!d)throw e}}
+ /* v1246: la lectura devuelve a veces el número sin ceros («72») y el catálogo y la OT usan 3 cifras («072») */
+ (d.filas||[]).forEach(f=>{if(f&&/^\d{1,3}$/.test(String(f.cod||"").trim()))f.cod=String(f.cod).trim().padStart(3,"0")});
  const R=resume(d.filas);
  /* v443: estados de OPERACIÓN de la PBB (no son avería): «Máquina» = la PBB, off / ON remoto, autorizada, esperando autorización */
  const OPE=f=>(typeof window.magEvNormal=="function"&&window.magEvNormal(f))||/m[aá]quina\s+(on|off|auto)|m[aá]quina\s+autorizad|esperando\s+autorizaci|conectada\s+esperando/i.test(f.texto||"");
