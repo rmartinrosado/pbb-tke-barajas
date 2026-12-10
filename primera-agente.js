@@ -1,4 +1,4 @@
-/* ===== v1266 (10/12/2026): PRIMERA ACTUACIÓN EN CAMPO SEGÚN EL ANÁLISIS Y EL AGENTE (ficha de la OT, Seguimiento) =====
+/* ===== v1266-v1267 (10/12/2026): PRIMERA ACTUACIÓN EN CAMPO SEGÚN EL ANÁLISIS Y EL AGENTE (ficha de la OT, Seguimiento) =====
    1 · Mientras el motor IA analiza la OT (GUARDAR Y ANALIZAR o recálculo) y mientras el agente revisa la resolución (hasta 90 s),
        la franja roja NO se abre con lo anterior: se oculta (y su croquis) y sale «⏳ Primera actuación en campo · esperando…».
    2 · Al llegar la resolución, el agente la revisa (res-recalculo.js · fase «despues») y dice si la primera actuación que propone la
@@ -22,7 +22,26 @@ function estado(i){if(!i||i.estado!="abierta")return "";
  if(r.tsRes===ts&&r.primeraOk===false&&(r.prioritaria||(r.prioridades||[]).length))return "no";
  if(r.tsRes===ts&&r.primeraOk===true)return "ok";
  return ""}
+/* v1267: mientras consulta, la ficha queda PLEGADA y no se despliega al tocarla; al terminar, el agente pita dos veces
+   y la ficha se despliega sola en la primera actuación (la del agente o la de la PWA grabada) */
+const ESP=new Set();let AC=null;
+const pita2=()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!AC&&C)AC=new C();if(!AC)return;if(AC.state==="suspended")AC.resume();
+ [0,.32].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=1250;o.connect(g);g.connect(AC.destination);
+  const t0=AC.currentTime+t;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.35,t0+.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+.2);o.start(t0);o.stop(t0+.22)})}catch(_){}
+ try{navigator.vibrate&&navigator.vibrate([120,120,120])}catch(_){}};
+const desbloquea=()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!AC&&C)AC=new C();if(AC&&AC.state==="suspended")AC.resume()}catch(_){}};
+document.addEventListener("pointerdown",desbloquea,{capture:true,passive:true});
+const ocupada=c=>c&&c.classList.contains("paesp");
+document.addEventListener("click",ev=>{const c=ev.target.closest&&ev.target.closest("#app .card.ot[data-oid]");if(!ocupada(c))return;
+ if(c.classList.contains("oab")&&!ev.target.closest(".ohd"))return;
+ ev.stopPropagation();ev.preventDefault();try{msg&&msg("⏳ Consultando… la ficha se abrirá sola al terminar")}catch(_){}},true);
+function abre(c,id){c.classList.add("oab");try{segAb.add(id);segPl&&segPl.delete(id)}catch(_){}
+ setTimeout(()=>{try{const b=c.querySelector(".paw .pact")||c.querySelector(".pactrow")||c.querySelector(".pact");(b||c).scrollIntoView({behavior:"smooth",block:"center"})}catch(_){}},250)}
 function aplica(){document.querySelectorAll("#app .card[data-oid]").forEach(c=>{const i=OT(c.dataset.oid);const e=estado(i);
+ const id=c.dataset.oid,esp=e=="ia"||e=="ag";
+ if(esp){ESP.add(id);if(c.classList.contains("oab")){c.classList.remove("oab");try{segAb.delete(id)}catch(_){}}}
+ else if(ESP.has(id)&&i){ESP.delete(id);pita2();abre(c,id)}
+ const hd=c.querySelector(".ohd");if(hd){let t=hd.querySelector(".pahd");if(esp&&!t){hd.insertAdjacentHTML("beforeend",'<span class="pahd">⏳ Consultando…</span>')}else if(!esp&&t)t.remove()}
  c.classList.toggle("paesp",e=="ia"||e=="ag");c.classList.toggle("pano",e=="no");
  let w=c.querySelector(":scope .paw");
  if(e=="ia"||e=="ag"||e=="no"){
@@ -45,8 +64,10 @@ window.paAgente=id=>{const i=OT(id);if(!i)return;const r=i.agRc||{};const P=(r.p
   <button type="button" class="sec" onclick="closeSheet();try{gOT='${E(id)}';if(typeof gSyncOT!='undefined')gSyncOT='${E(id)}';go('tec')}catch(e){}">📘 Guía de campo de la OT</button>`);sh.style.display="flex";sc.scrollTop=0};
 setInterval(()=>{try{aplica()}catch(_){}},700);try{new MutationObserver(()=>{try{aplica()}catch(_){}}).observe(document.getElementById("app")||document.body,{childList:true,subtree:true})}catch(_){}
 const st=document.createElement("style");st.textContent=`
-#app .card.paesp .pact:not(.paag),#app .card.paesp .pactrow,#app .card.paesp .pactt,#app .card.paesp .pactt2,#app .card.paesp .segpro,
-#app .card.pano .pact:not(.paag),#app .card.pano .pactrow,#app .card.pano .segpro{display:none!important}
+html body #app#app#app .card.paesp .pact:not(.paag),html body #app#app#app .card.paesp .pactrow,html body #app#app#app .card.paesp .pactt,html body #app#app#app .card.paesp .pactt2,html body #app#app#app .card.paesp .segpro,
+html body #app#app#app .card.pano .pact:not(.paag),html body #app#app#app .card.pano .pactrow,html body #app#app#app .card.pano .segpro{display:none!important}
+#app .card.ot .ohd .pahd{flex:none;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#1d4ed8;color:#fff;white-space:nowrap;animation:pahdp 1.2s ease-in-out infinite}
+@keyframes pahdp{50%{opacity:.45}}
 #app .card .paw .pawt{margin:8px 0 2px;padding:9px 11px;border:2px dashed rgba(127,127,127,.55);border-radius:10px;font-weight:700;font-size:13.5px;opacity:.85}
 #app .card .pact .paok{display:block;font-style:normal;font-size:11.5px;color:#16a34a;font-weight:800;margin-top:2px}
 .paws{margin:8px 0;font-size:14px;line-height:1.4}.pawl{margin:6px 0 12px 20px;padding:0;font-size:15px;line-height:1.45}.pawl li{margin:4px 0}`;
