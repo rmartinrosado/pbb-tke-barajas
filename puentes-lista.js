@@ -31,8 +31,8 @@ const V24=[
  ["P-A6","1.2","2.1","2.2","Límite cabina derecha",87,"pwa"],
  ["P-A6","2.2","4.1","4.2","FC límite suelo derecha C-S1",87,"pwa"],
  ["P-A6","2.3","3.4","3.5","FC límite suelo izquierda C-S2",87,"pwa"],
- ["P-A6","1.4","2.4","2.5","FC freno cabina izquierda IT-S3 (CABIZ) · alarma 009 (antes girar la cabina al lado contrario)",87,"pwa"],
- ["P-A6","2.1","3.1","3.2","FC freno cabina derecha IT-S3 (CABDE) · alarma 009 (antes girar la cabina al lado contrario)",87,"pwa"],
+ ["P-A6","1.4","2.4","2.5","FC freno cabina IT-S3 (único para los dos sentidos) · contacto izquierdo (CABIZ) · alarma 009 (antes girar la cabina al lado contrario)",87,"pwa"],
+ ["P-A6","2.1","3.1","3.2","FC freno cabina IT-S3 (único para los dos sentidos) · contacto derecho (CABDE) · alarma 009 (antes girar la cabina al lado contrario)",87,"pwa"],
  ["P-A6","1.3","1.4","1.5","FC freno de seguridad túnel B IT-S3 (TÚNEL) · alarma 016",87,"pwa"],
  ["P-A5","3.2","6.1","6.2","Brazo autonivelador arriba 2",86,"rev"],
  ["P-A5","3.3","5.4","5.5","Brazo autonivelador arriba 1",86,"rev"]];

@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1260 · 10/12/2026**
+Última actualización: **v1261 · 10/12/2026**
 
 ---
 
@@ -75,6 +75,7 @@ _Izquierda (v1215): OT abierta con la primera actuación y la IA consultando. De
 | Tiempo total | Tiempo transcurrido desde el inicio |
 | **PRIMERA ACTUACIÓN** (caja roja) | Lo que saca la pasarela ya: puente provisional validado o soltar hilo, con croquis del PLC |
 | Rótulo del croquis · v1260 | Dice qué elemento es: **FC ACTIVADO (final de carrera)** si es un freno o un F.C. (p. ej. 009 freno de cabina: IT-S3 CABIZ / CABDE → P-A6 2.4 / 3.1, folio 87, aunque su entrada esté en un módulo verde) o **Límite de trabajo** si es un límite (p. ej. límite cabina P-A6 1.1 / 2.1) |
+| Freno de cabina (009) · v1261 | Confirmado en campo: **un solo FC de freno para los dos sentidos** de giro de cabina (IT-S3), con un contacto por sentido: CABIZ → P-A6 2.4 (izquierda) y CABDE → P-A6 3.1 (derecha). El túnel B lleva otro FC (IT-S3 TÚNEL → P-A6 1.4). Se puentea solo la entrada del lado apagado |
 | Obs. + papelera | Observaciones de la OT; la papelera las borra |
 | Barra «Consultando motor IA · Gemini/Claude» | Progreso de la Resolución IA de la OT |
 | Fila del informe (logo IA · PBB · fecha · motor) + **PDF** + **WhatsApp** | Informe IA de la OT: ver el PDF o compartirlo |
