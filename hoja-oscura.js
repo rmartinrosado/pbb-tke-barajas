@@ -95,11 +95,13 @@ function reloj(){const p=()=>{const f=document.querySelector("#sheetc .hsub .hf"
 function mira(){const sh=document.getElementById("sheet"),c=document.getElementById("sheetc");if(!sh||!c)return;
  const h=c.querySelector("h3");const on=!!(h&&ES.test(h.textContent||""));if(sh.classList.contains("tkosc")!==on)sh.classList.toggle("tkosc",on);
  const hs=c.querySelector(":scope>.shh .sht");const hi=!!(c.querySelector(":scope>.shh.hok")||(hs&&/hist[oó]rico de actuaciones/i.test(hs.textContent||"")));/* v956: tras rehacer la cabecera ya no hay .sht: se reconoce por .hok */
- const im=!!(h&&EI.test(h.textContent||""));
+ /* v1264: «Importar hoja de registro de OT» vuelve al formato inicial de la PWA (tipografía y botones por defecto, como «Campo»): sin el tema tkseg */
+ const im=false&&!!(h&&EI.test(h.textContent||""));
  if(sh.classList.contains("tkhis")!==hi)sh.classList.toggle("tkhis",hi);
  if(hi){const sx=c.querySelector(":scope>.shh");if(sx&&!sx.classList.contains("hok")){const x=sx.querySelector(".shx");sx.classList.add("hok");
    sx.innerHTML=`<div class="hct"><div class="hct1"><span>HISTÓRICO</span></div></div><div class="hsub"><span class="hdot"></span><span>ACTIVO</span><span>·</span><b class="hf"></b><b class="hh"></b></div><div class="hscan"></div>`;
    if(x)sx.querySelector(".hct").appendChild(x);reloj()}}if(sh.classList.contains("tkseg")!==im)sh.classList.toggle("tkseg",im);
+ {const o=c.querySelector(":scope>.oiscan");if(o&&!im)o.remove()}
  if(im){const r=c.querySelector(":scope>.shh")||c.querySelector(":scope>.row:first-child");if(r&&!c.querySelector(":scope>.oiscan"))r.insertAdjacentHTML("afterend",'<div class="oiscan"></div>')}
  const fj=!!(c.querySelector(":scope>.sosrh")||hi||(im&&c.querySelector(":scope>.row:first-child h3")));
  if(sh.classList.contains("cabfija")!==fj)sh.classList.toggle("cabfija",fj);

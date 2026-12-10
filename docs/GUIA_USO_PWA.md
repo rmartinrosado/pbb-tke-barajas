@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1263 · 10/12/2026**
+Última actualización: **v1264 · 10/12/2026**
 
 ---
 
@@ -246,7 +246,7 @@ _Acciones independientes de la ruta de una OT._
 
 | Complemento | Dónde | Qué hace |
 |---|---|---|
-| **Importar OT · hoja / foto** | Barra derecha, grupo Admin | Importa las hojas manuscritas del registro diario (del día o antiguas): foto → lectura IA → revisión con la foto → fichas en el Panel. Una OT por línea. Las hojas «400 HERTZIOS» siempre son tipo HZ. Una línea sin horas, o con llegada o cierre en blanco, pasa a S/Condiciones |
+| **Importar OT · hoja / foto** | Barra derecha, grupo Admin | Importa las hojas manuscritas del registro diario (del día o antiguas): foto → lectura IA → revisión con la foto → fichas en el Panel. Una OT por línea. Las hojas «400 HERTZIOS» siempre son tipo HZ. Una línea sin horas, o con llegada o cierre en blanco, pasa a S/Condiciones. Desde la v1264 con el formato inicial de la PWA (letra del sistema, sin mayúsculas, botones azules como «Campo») |
 | **Mantenimiento preventivo** | Barra derecha, grupo Admin, y Panel «Mantenimiento preventivo hoy» | Posiciones del día por terminal (tipos M, S y C). Los correctivos C parpadean. Cada caja tiene «Incidencias anteriores» y «Trabajos realizados». Importa la hoja semanal de AENA («CALENDARIO SEMANAL DE INCIDENCIAS») |
 | **SOS técnico** | **+** del Panel | Actuación directa por alarma o síntoma, con lupa, desplegable de la Magelis, **📷 Hacer o elegir fotos** (hasta 4 fotos de la Magelis: se eligen varias a la vez o se añaden de una en una; cada una con ✕ para quitarla y zoom al tocarla; se leen todas con IA y se juntan sus alarmas · v1244) e histórico. Desde el Histórico se asocia a una OT nueva. **Siempre nueva (v1254):** cada vez que se abre, la Actuación sale vacía (o con los datos de su OT si viene de una OT): no recupera la consulta IA, la foto ni las alarmas de la anterior. La anterior se ve en **🕘 Histórico** › «👁 Ver», que marca en azul «🤖 Consulta IA en marcha» o «terminada»; también desde el aviso «Consultando…». Al abrirse, el cursor queda en **Posición**, que se teclea (sin desplegable de posiciones, v1259) |
 | **Planos y esquemas** | Barra izquierda · Planos | Planos, esquemas, croquis y fotos de instalación por zona de la PBB, con los PDF de conjunto del PLC |

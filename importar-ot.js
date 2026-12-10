@@ -130,6 +130,7 @@ function pintaFoto(){const e=$("#oi_foto");if(!e)return;if(!R.foto){e.style.disp
  const im=$("#oi_img");im.src=R.foto;im.style.width=(R.zoom*100)+"%";im.style.transform=R.giro?`rotate(${R.giro}deg)`:"";$("#oi_zv").textContent=Math.round(R.zoom*100)+"%"}
 window.otImp=async()=>{if(!(typeof admin!="undefined"&&admin)&&!(typeof tecnico!="undefined"&&tecnico)){msg("Solo técnicos y administrador importan OT");return}
  if(!TEC.length)await cargaTec();if(!R.fecha)R.fecha=hoy();if(!R.rows)R.rows=[];if(!R.zoom)R.zoom=1;
+ try{const sh=document.getElementById("sheet");if(sh){sh.classList.add("oiplain");if(!sh._oiobs){sh._oiobs=new MutationObserver(()=>{const h=document.querySelector("#sheetc h3");sh.classList.toggle("oiplain",!!(h&&/importar hoja de registro de ot/i.test(h.textContent||"")))});sh._oiobs.observe(document.getElementById("sheetc"),{childList:true})}}}catch(_){}
  $("#sheetc").innerHTML=`<div class="row" style="flex-wrap:nowrap"><h3 style="margin:0">Importar hoja de registro de OT</h3><button class="sec" aria-label="Cerrar" onclick="closeSheet()" style="padding:4px 12px;width:auto">✕</button></div>
  <div class="mu" style="font-size:12px">Foto, PDF, Excel o CSV de la hoja (del día o antigua). Corrige cada OT mirando la foto y guarda.</div>
  <label class="pri oifile">📷 Foto / archivo de la hoja<input type="file" hidden accept="image/*,.pdf,.csv,.txt,.xlsx,.xls" onchange="otImpFile(this.files[0])"></label>
@@ -248,6 +249,14 @@ window.otImpGuarda=async()=>{const ok=R.rows.filter(vale);if(!ok.length){msg("No
 .oipgb i{display:block;height:100%;width:0;background:var(--ac,#ff7a1a);border-radius:999px;transition:width .3s}.oipg.ok .oipgb i{background:#2e7d32}.oipg.ko .oipgb i{background:#d32f2f}
 .oipg span{min-width:64px;text-align:right;font:700 12px/1 system-ui,sans-serif;color:var(--mu,#8a93a3)}.oipg.ok span{color:#43a047}.oipg.ko span{color:#e53935}.oifd>div{min-width:0}.oidesc{width:100%!important;margin:0!important;padding:12px 6px!important;font-weight:700;white-space:nowrap;font-size:14px}
 .oicl{margin-top:10px;border:1px solid var(--bd);border-radius:10px;padding:8px 10px}.oicl>summary{cursor:pointer;font-weight:700;font-size:13px}
+/* v1264: formato inicial de la PWA (misma tipografía y botones que «Campo»): letra del sistema, sin mayúsculas ni espaciado */
+#sheet.oiplain #sheetc,#sheet.oiplain #sheetc *{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif!important;letter-spacing:normal!important;text-transform:none!important}
+#sheet.oiplain #sheetc h3{font-size:19px!important;font-weight:800!important}
+#sheet.oiplain #sheetc label:not(.pri){font-size:12px!important;font-weight:700!important;opacity:.75}
+#sheet.oiplain #sheetc .pri:not(.oiok){background:#2563eb!important;border:0!important;color:#fff!important;border-radius:10px!important;font-weight:800!important;font-size:15px!important;box-shadow:none!important}
+#sheet.oiplain #sheetc .sec{border-radius:10px!important;font-weight:700!important}
+#sheet.oiplain #sheetc input,#sheet.oiplain #sheetc textarea,#sheet.oiplain #sheetc select{border-radius:10px!important}
+#sheet.oiplain #sheetc details summary{font-weight:700!important}
 .oifile{display:flex!important;justify-content:center;align-items:center;margin-top:12px;padding:12px;border-radius:10px;cursor:pointer;font-weight:700}`;document.head.appendChild(st)})();
 window._otTest={deLineas,deTabla,deRevision,R:()=>R};
 })();
