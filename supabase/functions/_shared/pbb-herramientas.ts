@@ -105,7 +105,13 @@ export async function puentesProvisionales(db: Db, texto: string) {
   const pal = [...new Set([...(q.match(/[a-z0-9ñ.]{3,}/g) || []).filter((w) => !STOPW.has(w)), ...SIN.filter(([rx]) => rx.test(q)).map(([, w]) => w)])];
   // v1209: solo cuenta el NOMBRE DEL ELEMENTO (3.ª parte del título), nunca el texto común de condiciones ni «Puente validado»
   const elem = (r: Reg) => nrm(String(r.titulo || "").split(" · ").slice(2).join(" · "));
-  const sc = (r: Reg) => { const ti = elem(r);
+  // v1257: el TIPO de elemento del puente (bumper, zapata, inductivo, antiatrapamiento, bandas, láser) tiene que salir en la OT o en la pregunta,
+  // o su componente / hilo: «brazo autonivelador» en una OT de autonivelación NO es el bumper del brazo (C-B27 / C-B28) si no hay alarma de bumper
+  const TIPO: [RegExp, RegExp][] = [[/^bumper/, /bumper|borde|banda|choque|parachoque/], [/^zapata/, /zapata/], [/^inductivo/, /inductivo|puerta de servicio/],
+    [/^antiatrapa/, /atrapa/], [/^bandas/, /banda|borde|bumper/], [/^laser/, /laser|radar|\bala\b/]];
+  const tipoOK = (r: Reg) => { const ti = elem(r); const t = TIPO.find(([a]) => a.test(ti)); if (!t) return true;
+    return t[1].test(q) || (r.identificadores || []).some((i) => ids.includes(i) && !/^[A-Z]{1,2}-A\d+$/.test(i)); };
+  const sc = (r: Reg) => { const ti = elem(r); if (!tipoOK(r)) return 0;
     return (r.identificadores || []).filter((i) => ids.includes(i) && !/^[A-Z]-A\d+$/.test(i)).length * 3 + pal.filter((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.]/g, "\\.")}`).test(ti))
       .reduce((t, w) => t + (GEN.has(w) ? 0.5 : 2), 0); };
   const L0 = all.filter((r) => r.clave !== "puente:NUNCA").map((r) => ({ r, s: sc(r) })).filter((x) => x.s >= 2).sort((a, b) => b.s - a.s);

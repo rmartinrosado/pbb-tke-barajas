@@ -95,7 +95,17 @@ window.agCroquisFoto=function(el){const src=el.dataset.src;if(!src)return;const 
  const im=o.querySelector("img");let z=1;im.addEventListener("dblclick",()=>{z=z>1?1:2.5;im.style.transform=`scale(${z})`});
  document.body.appendChild(o)};
 /* objeto [CROQUIS] → HTML */
-window.agCroquis=function(o){if(!o||typeof o!=="object")return"";const e=busca(o);let h="";
+/* v1257: el puente de un bumper, zapata, inductivo, antiatrapamiento, bandas o láser solo se dibuja si la OT habla de ese elemento
+   (descripción, alarmas, definición, comentario u observaciones): un fallo de AUTONIVELACIÓN no es el bumper del brazo E-A10 1.1 */
+function puenteAplica(o){try{const p=o.puente;if(!p)return true;const m=ref(p.modulo||"");const C=window.CABLEADO||{};
+ const k=Object.keys(C).find(k=>{const [mm,bb]=k.split("|");return ref(mm)===m&&bb===String(p.de)});
+ const d=String((k&&C[k].d)||"")+" "+String(o.comp||"");const nr=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const TIPO=[[/bumper/,/bumper|borde|banda|choque|parachoque/],[/zapata/,/zapata/],[/inductivo|puerta de servicio/,/inductivo|puerta de servicio/],[/atrapa/,/atrapa/],[/banda|borde/,/banda|borde|bumper/],[/laser|radar/,/laser|radar|\bala\b/]];
+ const t=TIPO.find(([a])=>a.test(nr(d)));if(!t)return true;
+ const id=window.__agOT&&window.__agOT();const L=typeof inc!="undefined"&&Array.isArray(inc)?inc:[];const i=id&&L.find(x=>x.id==id);if(!i)return true;
+ const txt=nr([i.desc,i.def,i.com,i.obs,i.alMag,i.alCod,i.act].map(x=>typeof x=="string"?x:JSON.stringify(x||"")).join(" "));
+ return t[1].test(txt)}catch(_){return true}}
+window.agCroquis=function(o){if(!o||typeof o!=="object")return"";if(!puenteAplica(o))return"";const e=busca(o);let h="";
  /* v1204: con elemento activado (puente) primero el puente para sacar la PBB, como en «Puentes» de la PWA; luego recorrido y componente */
  if(o.puente)h+=puenteHTML(o.puente,e);
  if(e){const s=svg(o,e);h+=`<div class="agcrT">📐 ${E(s.tit)}</div><div class="agcrS" onclick="agCroquisZoom(this)">${s.svg}</div>${s.avisos.map(a=>`<div class="agcrA">⚠️ ${E(a)}</div>`).join("")}`}
