@@ -102,6 +102,9 @@ export async function puentesProvisionales(db: Db, texto: string) {
   // v1252: palabras de lugar o lado (interior, túnel, derecha…) no identifican el elemento por sí solas: «cámara interior» no es el antiatrapamiento del túnel interior
   const GEN = new Set(["interior", "exterior", "tunel", "medio", "izquierda", "izquierdo", "derecha", "derecho", "superior", "inferior", "lateral", "delantera", "trasera", "frontal"]);
   for (const w of ["camara", "camaras", "imagen", "video", "videowall", "bien", "ver", "mal", "funciona", "ronda", "luz", "luces"]) STOPW.add(w);
+  // v1269: «seguridad / seguridades / línea / contactor» son genéricas: la 011 «Línea de seguridades activada (Seguridad activada)» o
+  // «Contactor de seguridades 2 activado» NO es el «Freno de seguridad túnel B» (IT-S3, 016) ni ningún otro FC de seguridad concreto
+  for (const w of ["seguridad", "seguridades", "linea", "lineas", "contactor", "contactores", "rearme", "rearmar", "setas", "seta", "emergencia"]) STOPW.add(w);
   const pal = [...new Set([...(q.match(/[a-z0-9ñ.]{3,}/g) || []).filter((w) => !STOPW.has(w)), ...SIN.filter(([rx]) => rx.test(q)).map(([, w]) => w)])];
   // v1209: solo cuenta el NOMBRE DEL ELEMENTO (3.ª parte del título), nunca el texto común de condiciones ni «Puente validado»
   const elem = (r: Reg) => nrm(String(r.titulo || "").split(" · ").slice(2).join(" · "));
