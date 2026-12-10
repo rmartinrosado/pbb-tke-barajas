@@ -100,7 +100,9 @@ window.agCroquisFoto=function(el){const src=el.dataset.src;if(!src)return;const 
 function puenteAplica(o){try{const p=o.puente;if(!p)return true;const m=ref(p.modulo||"");const C=window.CABLEADO||{};
  const k=Object.keys(C).find(k=>{const [mm,bb]=k.split("|");return ref(mm)===m&&bb===String(p.de)});
  const d=String((k&&C[k].d)||"")+" "+String(o.comp||"");const nr=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
- const TIPO=[[/bumper/,/bumper|borde|banda|choque|parachoque/],[/zapata/,/zapata/],[/inductivo|puerta de servicio/,/inductivo|puerta de servicio/],[/atrapa/,/atrapa/],[/banda|borde/,/banda|borde|bumper/],[/laser|radar/,/laser|radar|\bala\b/]];
+ const TIPO=[[/bumper/,/bumper|borde|banda|choque|parachoque/],[/zapata/,/zapata/],[/inductivo|puerta de servicio/,/inductivo|puerta de servicio/],[/atrapa/,/atrapa/],[/banda|borde/,/banda|borde|bumper/],[/laser|radar/,/laser|radar|\bala\b/],
+  /* v1270: el portón (C-S9, E-A8 1.1) y el freno del túnel B (IT-S3 TÚNEL, P-A6 1.4) solo si la OT los nombra: la 011 no es ninguno de los dos */
+  [/porton|portal|c-s9/,/porton|portal|c-s9/],[/freno.{0,40}tunel|tunel b/,/freno|tunel|\b016\b/]];
  const t=TIPO.find(([a])=>a.test(nr(d)));if(!t)return true;
  const id=window.__agOT&&window.__agOT();const L=typeof inc!="undefined"&&Array.isArray(inc)?inc:[];const i=id&&L.find(x=>x.id==id);if(!i)return true;
  const txt=nr([i.desc,i.def,i.com,i.obs,i.alMag,i.alCod,i.act].map(x=>typeof x=="string"?x:JSON.stringify(x||"")).join(" "));

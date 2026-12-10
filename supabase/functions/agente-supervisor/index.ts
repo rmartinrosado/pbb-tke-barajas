@@ -606,8 +606,12 @@ Si te adjuntan fotos o documentos, analízalos. Fecha de hoy: ${new Date().toISO
   // v1252: en el análisis automático de la OT (preparar) la pregunta fija siempre nombra «puente»; manda lo que trae la OT
   // (una OT de cámara no tiene elemento activado → sin bloque de puentes)
   if (body?.preparar === true ? (RX_SACAR.test(datosOT) || /Alarma(s RCS| Magelis)|Componentes/i.test(datosOT)) : RX_SACAR.test(message)) {
-    try { puentesPre = await puentesProvisionales(db, (body?.preparar === true ? "" : message) + " " + datosOT); if (!puentesPre?.puentes?.length) {
-      const prev = (history || []).filter((m: any) => m.rol === "user").slice(-4, -1).map((m: any) => String(m.contenido).slice(0, 400)).join(" ");
+    // v1270: el segundo intento (con la pregunta y los mensajes anteriores) NO se hace en el análisis automático (preparar), y nunca usa
+    // la pregunta fija «Analiza esta OT recién abierta…»: su texto («final de carrera, sensor de seguridad, freno…») traía puentes ajenos
+    // a la OT (p. ej. el sensor del portón C-S9 · E-A8 1.1 en una OT de la 011)
+    const FIJA = /^Analiza esta OT reci[eé]n abierta/i;
+    try { puentesPre = await puentesProvisionales(db, (body?.preparar === true || FIJA.test(message) ? "" : message) + " " + datosOT); if (!puentesPre?.puentes?.length && body?.preparar !== true && !FIJA.test(message)) {
+      const prev = (history || []).filter((m: any) => m.rol === "user" && !FIJA.test(String(m.contenido))).slice(-4, -1).map((m: any) => String(m.contenido).slice(0, 400)).join(" ");
       puentesPre = await puentesProvisionales(db, message + " " + prev + " " + datosOT); } } catch { puentesPre = null; }
     if (!puentesPre?.puentes?.length) puentesPre = null;
   }
