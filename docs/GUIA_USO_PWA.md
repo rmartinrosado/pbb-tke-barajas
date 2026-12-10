@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1264 · 10/12/2026**
+Última actualización: **v1265 · 10/12/2026**
 
 ---
 
@@ -276,6 +276,7 @@ _Acciones independientes de la ruta de una OT._
 | Orden, plegado e índice | `guia-niveles.js` | Seguridad → Actuación prioritaria (Análisis con la inspección completa dentro, `ins-completa.js`) → … → Estado operativo antes de Componentes y Cierre; pliega y pinta el índice |
 | Archivo en el cambio de turno | `supabase/migrations/20261208060000_archiva_cambio_turno.sql` | Tarea programada a las 07:01, 15:01 y 23:01 (hora de Madrid): borra de `incidencias` las OT cerradas; el disparador las guarda antes en `ot_historico` |
 | Filtro de Seguimiento | `seg-kpi.js` | Contadores como filtro y «solo abiertas» mientras se actúa sobre una OT con IA |
+| Formato inicial (v1265) | `estilo-plano.js` | Registrar OT, Actuación (SOS), Histórico de actuaciones y Alarma Sigma con el aspecto de «Campo» e «Importar»: letra del sistema, sin mayúsculas forzadas ni letras espaciadas, sin cuadrícula de fondo, títulos sin degradado y botones principales azules. Mismas cajas, datos y lógica |
 | Dudas y revisiones en campo | `revisiones-campo.js` (vista `rvc`, tabla `revision_campo`) · `agente-conocimiento.js` (`revsJSON` mezcla el JSON con la tabla; `confirmadas()` → regla CONFIRMADO EN CAMPO) · `puentes-lista.js` (pendientes según el estado de campo) · `agente-supervisor.js` («duda:» → `agDudaCampo`) | Revisiones RC del repo + dudas DC de campo con pasos, resultado y confirmación |
 | Croquis del agente | `agente-croquis.js` (`continua()`) | Dibuja el [CROQUIS] con `window.CABLEADO`; si una punta no está en la entrada, añade el circuito verificado que la continúa (AUX, folio 41…); `puenteAplica()` no dibuja el puente si la OT no nombra el tipo de elemento (bumper, zapata, inductivo, antiatrapamiento, bandas, láser) · v1257 |
 | Formato del agente | `agente-formato.js` | Apartados numerados y plegables de las respuestas |
