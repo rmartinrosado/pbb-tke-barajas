@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1261 · 10/12/2026**
+Última actualización: **v1262 · 10/12/2026**
 
 ---
 
@@ -258,7 +258,7 @@ _Acciones independientes de la ruta de una OT._
 | **Modos** | Barra derecha | Técnico · Operador · Admin. Cambiar de modo no pide turno; entrar en Admin pide código y contraseña |
 | **Actualizar** | Barra derecha | Carga la última versión de la PWA |
 | **QR de PBB** | Solo en modo Admin | QR por posición para abrir su información |
-| **Examen de técnicos** | Admin (ubicación del botón por confirmar con captura) | Averías simuladas para valorar el nivel técnico y eléctrico |
+| **Examen de técnicos** | Admin (ubicación del botón por confirmar con captura) | Averías simuladas para valorar el nivel técnico y eléctrico, en 5 niveles (1 Básico · 2 Intermedio · 3 Avanzado · 4 Profesional · 5 Experto). Nivel 5 (v1262): N5-01 parada de emergencia con las setas rearmadas (conductor 9 suelto en CBTH-X61:9), N5-02 setas + bloqueo carro A/A (conductor 8 flojo en E-X61:8), N5-03 no traslada con los variadores bien (frenos sin 220 V de SAI, H-X52:1) |
 
 📷 _Capturas pendientes: las dos barras laterales abiertas, Importar, Preventivo, SOS, Planos, Check, Componentes, Puentes, Gestión._
 
