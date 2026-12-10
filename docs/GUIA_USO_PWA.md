@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1257 · 10/12/2026**
+Última actualización: **v1258 · 10/12/2026**
 
 ---
 
@@ -209,6 +209,7 @@ Los apartados de campo salen abiertos. Las hipótesis y la documentación salen 
 - Si Gemini da error, avisa: «Siguiente motor: **Claude (con coste)**», con «🧠 Seguir con Claude» (pide aceptar el coste) o «↻ Esperar y reintentar con Gemini». Vale para la Resolución IA y para la revisión del agente.
 - Tras cada recálculo el agente da su **certeza**. Sin preguntas, con certeza ≥ 99 % y con el **fallo localizado o una sola hipótesis vigente**, la resolución queda **✅ FINALIZADA**: chat y ficha muestran la **ACTUACIÓN PRIORITARIA EN CAMPO** y se anota en Observaciones.
 - Sin preguntas pendientes sale **✅ Finalizar consulta con el agente**: resumen a Observaciones y fin del ciclo. Un recálculo a mano desde la hoja reabre la consulta.
+- **Resolución a la Actuación (v1258)**: al finalizar la consulta (por el agente o con «Finalizar consulta»), al final de la caja **Actuación** de la OT (la del SOS y del Cierre OT) se escribe «RESOLUCIÓN:» con la decisión del agente y la actuación prioritaria en campo (y la certeza). Si ya había una, se sustituye.
 - **Barra fina de progreso** sobre la caja de texto del chat mientras el agente o la IA consultan.
 
 **Comportamiento**

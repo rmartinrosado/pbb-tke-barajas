@@ -132,6 +132,12 @@ const anotaObs=(i,t)=>{i.obs=(String(i.obs||"").trim()?String(i.obs).trim()+"\n"
 function prioritariaDe(i){const r=i.agRc||{};if(r.prioritaria)return r.prioritaria;
  const T=String(i.resClaude&&i.resClaude.txt||"");const m=/(?:actuaci[oó]n prioritaria en campo|primera actuaci[oó]n en campo)[^\n]*\n([\s\S]{0,900})/i.exec(T);
  return m?m[1].split("\n").map(l=>l.replace(/[#*|`]/g,"").trim()).filter(Boolean).slice(0,6).join(" · "):"Ver la Resolución IA de la OT."}
+/* v1258: al finalizar la consulta con el agente (por certeza ≥ 99 % o a mano), la resolución se escribe al final de la caja
+   «Actuación» de la OT (i.act, la misma del SOS y del Cierre OT) tras la línea «RESOLUCIÓN:». Si ya había una, se sustituye. */
+function ponResolucion(i){const r=i.agRc||{};
+ const t=["RESOLUCIÓN:",(r.decision||"").trim(),"Actuación prioritaria en campo: "+prioritariaDe(i)+(r.certeza!=null?` (certeza del agente ${r.certeza} %)`:"")].filter(Boolean).join("\n");
+ const base=String(i.act||"").replace(/\n*RESOLUCI[ÓO]N:[\s\S]*$/,"").trimEnd();i.act=(base?base+"\n\n":"")+t;
+ try{const ta=$i("r_a");const sc=$i("sheetc");if(ta&&sc&&i.orden&&sc.textContent.includes(String(i.orden))){const b2=String(ta.value||"").replace(/\n*RESOLUCI[ÓO]N:[\s\S]*$/,"").trimEnd();ta.value=(b2?b2+"\n\n":"")+t}}catch(_){}}
 const certOK=(i,c)=>{const D=i.agDiag||{};return c>=99&&(!!D.fallo||(D.hip||[]).length===1)};
 
 /* --- tras la revisión del agente --- */
@@ -144,7 +150,7 @@ function rcTras(i,fase,a,modelo){const o=OT(i.id)||i;if(o.agRc&&o.agRc.fin)retur
  const habia=(r.preg||[]).length;r.preg=[];
  if(fase=="antes"){if(habia)guarda();return}
  if(certOK(o,+r.certeza||0)){r.fin=true;r.finTs=Date.now();r.finPor="agente";
-  anotaObs(o,`[${ahora()}] Agente: resolución FINALIZADA (certeza ${r.certeza} %). Actuación prioritaria en campo: ${prioritariaDe(o)}`);guarda();avisa(o);return}
+  anotaObs(o,`[${ahora()}] Agente: resolución FINALIZADA (certeza ${r.certeza} %). Actuación prioritaria en campo: ${prioritariaDe(o)}`);ponResolucion(o);guarda();avisa(o);return}
  guarda();avisa(o)}
 function rcErrAgente(i,fase,err,motor){const o=OT(i.id)||i,r=rcDe(o);if(r.fin)return;
  r.err={que:"agente",fase,mot:motor||"gemini",msg:err};guarda();avisa(o)}
@@ -209,7 +215,7 @@ window.agRcReintenta=(id,motor)=>{const i=OT(id);if(!i)return;const r=rcDe(i);co
 /* --- finalizar a mano --- */
 window.agRcFinaliza=id=>{const i=OT(id);if(!i)return;const r=rcDe(i);r.fin=true;r.finTs=Date.now();r.finPor="tecnico";r.preg=[];
  anotaObs(i,`[${ahora()}] Consulta con el agente finalizada por el técnico${r.certeza!=null?" (certeza del agente "+r.certeza+" %)":""}.${r.decision?" Agente: "+r.decision:""} Actuación prioritaria en campo: ${prioritariaDe(i)}`);
- guarda();agRcPinta(id)};
+ ponResolucion(i);guarda();agRcPinta(id)};
 
 /* --- barra fina de progreso: hoja (bajo la caja del agente) y chat (sobre la caja de texto) --- */
 setInterval(()=>{let t="";const k=Object.keys(AGT).find(x=>AGT[x]&&AGT[x].on);
