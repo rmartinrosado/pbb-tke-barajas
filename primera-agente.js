@@ -1,0 +1,54 @@
+/* ===== v1266 (10/12/2026): PRIMERA ACTUACIÓN EN CAMPO SEGÚN EL ANÁLISIS Y EL AGENTE (ficha de la OT, Seguimiento) =====
+   1 · Mientras el motor IA analiza la OT (GUARDAR Y ANALIZAR o recálculo) y mientras el agente revisa la resolución (hasta 90 s),
+       la franja roja NO se abre con lo anterior: se oculta (y su croquis) y sale «⏳ Primera actuación en campo · esperando…».
+   2 · Al llegar la resolución, el agente la revisa (res-recalculo.js · fase «despues») y dice si la primera actuación que propone la
+       PWA por sus reglas corresponde (primera_ok) y las PRIORIDADES de campo.
+   3 · Si corresponde → la franja roja de siempre, con «✔ confirmada por el agente».
+       Si NO corresponde (o la PWA no propone ninguna) → la franja roja pasa a ser la del agente: su actuación prioritaria; al tocarla
+       se abren las prioridades y «Seguir con el agente» (chat de la OT) y «Guía de campo» (cajas recalculadas con la resolución nueva).
+   Sin agente (sin sesión o con error) a los 90 s se muestra la franja de las reglas, como antes. ===== */
+(function(){"use strict";
+const E=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ESPERA_AG=90000,IAMAX=240000;
+const OT=id=>{try{return (inc||[]).find(x=>String(x.id)===String(id))}catch(_){return null}};
+function estado(i){if(!i||i.estado!="abierta")return "";
+ const res=i.resClaude&&String(i.resClaude.txt||"").trim();
+ if(i.iaPend&&!res&&Date.now()-i.iaPend<IAMAX)return "ia";
+ const J=window.rcJob&&window.rcJob();if(J&&String(J.id)===String(i.id)&&!J.fin&&!J.err)return "ia";
+ if(!res)return "";
+ const ts=i.resClaude.ts||0,r=i.agRc||{};
+ if(window.agRevisando&&window.agRevisando(i.id))return "ag";
+ if(r.tsRes!==ts&&!r.fin&&ts&&Date.now()-ts<ESPERA_AG)return "ag";
+ if(r.tsRes===ts&&r.primeraOk===false&&(r.prioritaria||(r.prioridades||[]).length))return "no";
+ if(r.tsRes===ts&&r.primeraOk===true)return "ok";
+ return ""}
+function aplica(){document.querySelectorAll("#app .card[data-oid]").forEach(c=>{const i=OT(c.dataset.oid);const e=estado(i);
+ c.classList.toggle("paesp",e=="ia"||e=="ag");c.classList.toggle("pano",e=="no");
+ let w=c.querySelector(":scope .paw");
+ if(e=="ia"||e=="ag"||e=="no"){
+  const html=e=="no"?`<div class="pact paag" role="button" tabindex="0" onclick="event.stopPropagation();paAgente('${E(i.id)}')"><span class="pacti">🤖</span><span>PRIMERA ACTUACIÓN EN CAMPO<small>${E(i.agRc.prioritaria||i.agRc.prioridades[0])}</small></span><span class="pactv">›</span></div>`
+   :`<div class="pawt">⏳ Primera actuación en campo · ${e=="ia"?"esperando a que termine el análisis del motor IA":"el agente está revisando el análisis"}…</div>`;
+  if(!w){w=document.createElement("div");w.className="paw";
+   const ref=c.querySelector(".pactrow")||c.querySelector(".pact:not(.paag)");
+   if(ref)ref.before(w);else{const mu=[...c.querySelectorAll(".mu")].find(x=>/Inicio/.test(x.textContent));if(mu)mu.after(w);else{const b=c.querySelector(".obd")||c;b.prepend(w)}}}
+  if(w.dataset.h!==html){w.innerHTML=html;w.dataset.h=html}
+ }else if(w)w.remove();
+ const pa=c.querySelector(".pact:not(.paag)");if(pa){let t=pa.querySelector(".paok");if(e=="ok"&&!t){const sp=pa.querySelector("span:not(.pacti):not(.pactv)");if(sp)sp.insertAdjacentHTML("beforeend",'<em class="paok">✔ confirmada por el agente</em>')}else if(e!="ok"&&t)t.remove()}
+})}
+window.paAgente=id=>{const i=OT(id);if(!i)return;const r=i.agRc||{};const P=(r.prioridades||[]).length?r.prioridades:[r.prioritaria].filter(Boolean);
+ const sh=document.getElementById("sheet"),sc=document.getElementById("sheetc");if(!sh||!sc){if(window.agRcChat)window.agRcChat(id);return}
+ sc.className="";sc.innerHTML=(`<div class="row" style="flex-wrap:nowrap;align-items:center;gap:8px"><h3 style="margin:0;flex:1">Primera actuación · PBB ${E(i.pos)}</h3><button type="button" class="sec" style="width:auto;margin:0" onclick="closeSheet()">✕</button></div>
+  <div class="paws">Según el agente, la primera actuación que proponía la PWA ${r.primeraOk===false?"<b>no corresponde</b> a esta avería o hay algo más prioritario":"no estaba"}. Prioridades en campo:</div>
+  <ol class="pawl">${P.map(x=>`<li>${E(x)}</li>`).join("")}</ol>
+  ${r.decision?`<div class="paws"><b>Agente:</b> ${E(r.decision)}</div>`:""}${r.certeza!=null?`<div class="paws">Certeza del agente: ${E(r.certeza)} %</div>`:""}
+  <button type="button" class="pri" onclick="closeSheet();agRcChat('${E(id)}')">💬 Seguir con el agente</button>
+  <button type="button" class="sec" onclick="closeSheet();try{gOT='${E(id)}';if(typeof gSyncOT!='undefined')gSyncOT='${E(id)}';go('tec')}catch(e){}">📘 Guía de campo de la OT</button>`);sh.style.display="flex";sc.scrollTop=0};
+setInterval(()=>{try{aplica()}catch(_){}},700);try{new MutationObserver(()=>{try{aplica()}catch(_){}}).observe(document.getElementById("app")||document.body,{childList:true,subtree:true})}catch(_){}
+const st=document.createElement("style");st.textContent=`
+#app .card.paesp .pact:not(.paag),#app .card.paesp .pactrow,#app .card.paesp .pactt,#app .card.paesp .pactt2,#app .card.paesp .segpro,
+#app .card.pano .pact:not(.paag),#app .card.pano .pactrow,#app .card.pano .segpro{display:none!important}
+#app .card .paw .pawt{margin:8px 0 2px;padding:9px 11px;border:2px dashed rgba(127,127,127,.55);border-radius:10px;font-weight:700;font-size:13.5px;opacity:.85}
+#app .card .pact .paok{display:block;font-style:normal;font-size:11.5px;color:#16a34a;font-weight:800;margin-top:2px}
+.paws{margin:8px 0;font-size:14px;line-height:1.4}.pawl{margin:6px 0 12px 20px;padding:0;font-size:15px;line-height:1.45}.pawl li{margin:4px 0}`;
+document.head.appendChild(st);
+})();

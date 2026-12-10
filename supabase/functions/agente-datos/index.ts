@@ -2,6 +2,7 @@
 // La PWA envía lo que hay en la OT y en la Actuación (SOS) y el agente responde qué falta, en 1-3 preguntas cortas de campo.
 // No guarda nada ni abre hilo: es solo un aviso. Solo admin y técnico.
 // v1248: modo «recalculo» → revisa los datos de la ficha antes de recalcular la Resolución IA y la nueva resolución después.
+// v1266: fase «despues» con «primera» (franja roja de la PWA) → «primera_ok» y «prioridades».
 // v1256: modo «recalculo» con «motor: claude» (respaldo aceptado en la PWA) y, en la fase «despues», «certeza» (0-100) y «prioritaria».
 // v1236: modo «guia» → revisa las cajas OCULTAS de la guía de campo (≥90 % desde v1250) y avisa de las que podrían interferir.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
@@ -102,18 +103,19 @@ Responde SOLO JSON: {"avisos":[{"titulo":"...","motivo":"..."}]}`;
     const fase = body?.fase === "despues" ? "despues" : "antes";
     const txt = [`Posición: ${s(d.pos, 20)}`, `Descripción del aviso: ${s(d.desc)}`, `Definición de la avería: ${s(d.def)}`, `Comentario: ${s(d.com)}`,
       `DATOS DE LA FICHA:\n${String(d.ficha || "").slice(0, 6000)}`, `RESOLUCIÓN ANTERIOR (cadena causal):\n${String(d.anterior || "—").slice(0, 2500)}`,
-      fase === "despues" ? `NUEVA RESOLUCIÓN IA:\n${String(d.resolucion || "").slice(0, 5000)}` : ""].filter(Boolean).join("\n\n");
+      fase === "despues" ? `NUEVA RESOLUCIÓN IA:\n${String(d.resolucion || "").slice(0, 5000)}` : "",
+      fase === "despues" ? `PRIMERA ACTUACIÓN QUE PROPONE LA PWA POR SUS REGLAS (franja roja de la ficha): ${s(d.primera, 400) || "ninguna"}` : ""].filter(Boolean).join("\n\n");
     const SYS = `Eres el Agente Supervisor de TKE MAINTENANCE (pasarelas PBB TKE, Barajas, sistema RCS). Se está RECALCULANDO la Resolución IA de una OT con los datos actuales de su ficha.
 ${fase === "antes"
   ? "Revisa los datos ANTES del recálculo: di en «decision» (máx. 35 palabras) qué alarma es probablemente el ORIGEN según la cadena causal y los datos nuevos, o si los datos nuevos la cambian. En «faltan» pide SOLO lo que de verdad falte para un recálculo seguro (medidas clave, estado de una alarma, síntoma concreto, resultado de una comprobación ya indicada)."
-  : "Revisa la NUEVA resolución contra los datos de la ficha y la cadena causal anterior: di en «decision» (máx. 40 palabras) si es coherente, qué alarma es el ORIGEN y la siguiente comprobación de campo; avisa si contradice medidas del técnico o si repite comprobaciones ya hechas. En «faltan» pide SOLO los datos que falten para cerrar el diagnóstico. En «certeza» (0-100) di cuánta certeza tienes de que la causa y la actuación prioritaria son las correctas: 99 o más SOLO si las medidas del técnico localizan el fallo o dejan una única causa posible; si quedan varias causas o faltan medidas, menos de 90. En «prioritaria» resume la ACTUACIÓN PRIORITARIA EN CAMPO (máx. 45 palabras: dónde, qué medir o hacer y valor esperado)."}
+  : "Revisa la NUEVA resolución contra los datos de la ficha y la cadena causal anterior: di en «decision» (máx. 40 palabras) si es coherente, qué alarma es el ORIGEN y la siguiente comprobación de campo; avisa si contradice medidas del técnico o si repite comprobaciones ya hechas. En «faltan» pide SOLO los datos que falten para cerrar el diagnóstico. En «certeza» (0-100) di cuánta certeza tienes de que la causa y la actuación prioritaria son las correctas: 99 o más SOLO si las medidas del técnico localizan el fallo o dejan una única causa posible; si quedan varias causas o faltan medidas, menos de 90. En «prioritaria» resume la ACTUACIÓN PRIORITARIA EN CAMPO (máx. 45 palabras: dónde, qué medir o hacer y valor esperado). En «primera_ok» di true si la PRIMERA ACTUACIÓN QUE PROPONE LA PWA corresponde a esta avería y es lo primero que hay que hacer en campo, o false si no corresponde o hay algo más prioritario (si la PWA no propone ninguna, false). En «prioridades» da de 2 a 4 actuaciones de campo ordenadas por prioridad (máx. 20 palabras cada una)."}
 Máximo 3 en «faltan», cada pregunta de menos de 18 palabras, en castellano, para un técnico en campo. No inventes bornas ni códigos.
-Responde SOLO JSON: ${fase === "antes" ? '{"decision":"...","faltan":[{"campo":"otro","pregunta":"..."}]}' : '{"decision":"...","faltan":[{"campo":"otro","pregunta":"..."}],"certeza":0,"prioritaria":"..."}'}`;
+Responde SOLO JSON: ${fase === "antes" ? '{"decision":"...","faltan":[{"campo":"otro","pregunta":"..."}]}' : '{"decision":"...","faltan":[{"campo":"otro","pregunta":"..."}],"certeza":0,"prioritaria":"...","primera_ok":true,"prioridades":["..."]}'}`;
     const r: any = body?.motor === "claude" ? await pideClaude(SYS, txt) : await pide(SYS, txt);
     if (r.err) return json({ error: "El agente no ha podido revisar el recálculo", detail: r.err }, 502);
     const faltan = (Array.isArray(r.o?.faltan) ? r.o.faltan : []).slice(0, 3).map((x: any) => ({ campo: "otro", pregunta: s(x?.pregunta, 160) })).filter((x: any) => x.pregunta);
     const cz = Math.max(0, Math.min(100, Math.round(Number(r.o?.certeza) || 0)));
-    return json({ decision: s(r.o?.decision, 400), faltan, modelo: r.m, ...(fase === "despues" ? { certeza: cz, prioritaria: s(r.o?.prioritaria, 400) } : {}) });
+    return json({ decision: s(r.o?.decision, 400), faltan, modelo: r.m, ...(fase === "despues" ? { certeza: cz, prioritaria: s(r.o?.prioritaria, 400), primera_ok: r.o?.primera_ok === true, prioridades: (Array.isArray(r.o?.prioridades) ? r.o.prioridades : []).slice(0, 4).map((x: unknown) => s(x, 200)).filter(Boolean) } : {}) });
   }
   const al = Array.isArray(d.alarmas) ? d.alarmas.slice(0, 12).map((x: unknown) => s(x, 120)).filter(Boolean) : [];
   const texto = [

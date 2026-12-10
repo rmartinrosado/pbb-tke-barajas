@@ -90,9 +90,9 @@ async function revisa(i,fase,forzar,motor){if(typeof sb=="undefined"||!sb.functi
  const k=i.id+"|"+fase;if(AGT[k]&&AGT[k].on)return;if(AGT[k]&&!forzar&&fase=="antes"&&Date.now()-AGT[k].t<60000){pintaHoja(i);return}
  AGT[k]={on:true,t:Date.now()};if(fase=="antes")pintaHoja(i);
  const datos={pos:i.pos,desc:i.desc||"",def:(($i("t_def")||{}).value)||i.def||"",com:(($i("t_com")||{}).value)||i.com||"",ficha:(($i("t_dat")||{}).value)||compila(i),
-  anterior:cadena(i.resClaude&&i.resClaude.txt),resolucion:fase=="despues"?String(i.resClaude&&i.resClaude.txt||"").slice(0,5000):""};
+  anterior:cadena(i.resClaude&&i.resClaude.txt),resolucion:fase=="despues"?String(i.resClaude&&i.resClaude.txt||"").slice(0,5000):"",primera:fase=="despues"?(function(){try{return (window.otPrimAct&&window.otPrimAct(i))||""}catch(_){return""}})():""};
  try{const {data,error}=await sb.functions.invoke("agente-datos",{body:Object.assign({modo:"recalculo",fase,datos},motor?{motor}:{})});if(error)throw error;if(data&&data.error)throw new Error(data.detail||data.error);
-  AGT[k]={t:Date.now(),decision:String(data.decision||""),faltan:Array.isArray(data.faltan)?data.faltan:[],certeza:data.certeza,prioritaria:String(data.prioritaria||"")};
+  AGT[k]={t:Date.now(),decision:String(data.decision||""),faltan:Array.isArray(data.faltan)?data.faltan:[],certeza:data.certeza,prioritaria:String(data.prioritaria||""),primera_ok:data.primera_ok,prioridades:Array.isArray(data.prioridades)?data.prioridades:[]};
   try{rcTras(i,fase,AGT[k],data.modelo)}catch(e){console.warn("agRc",e)}
   if(fase=="despues"){const o=L().find(x=>x.id==i.id);if(o){o.agRecalc={ts:Date.now(),decision:AGT[k].decision,faltan:AGT[k].faltan};try{sv("pbb_inc",inc)}catch(_){}try{render()}catch(_){}}}
   }
@@ -145,7 +145,9 @@ function rcTras(i,fase,a,modelo){const o=OT(i.id)||i;if(o.agRc&&o.agRc.fin)retur
  if(fase=="antes"&&!o.agRc&&!(a.faltan||[]).length)return;const r=rcDe(o);
  r.err=null;r.decision=a.decision||r.decision||"";r.fase=fase;r.modelo=modelo||"";
  const nuevas=(a.faltan||[]).map(x=>String(x.pregunta||"").trim()).filter(Boolean);
- if(fase=="despues"){r.ronda=o.recalc||0;r.certeza=a.certeza!=null?a.certeza:null;if(a.prioritaria)r.prioritaria=a.prioritaria}
+ if(fase=="despues"){r.ronda=o.recalc||0;r.certeza=a.certeza!=null?a.certeza:null;if(a.prioritaria)r.prioritaria=a.prioritaria;
+  /* v1266: el agente dice si la primera actuación de la PWA (franja roja) corresponde y da las prioridades de campo */
+  r.primeraOk=typeof a.primera_ok=="boolean"?a.primera_ok:null;r.prioridades=a.prioridades||[];r.tsRes=o.resClaude&&o.resClaude.ts||0;r.tsRev=Date.now()}
  if(nuevas.length){const igual=nuevas.join("|")===(r.preg||[]).join("|");r.preg=nuevas;guarda();if(!igual)avisa(o);return}
  const habia=(r.preg||[]).length;r.preg=[];
  if(fase=="antes"){if(habia)guarda();return}
@@ -217,6 +219,14 @@ window.agRcFinaliza=id=>{const i=OT(id);if(!i)return;const r=rcDe(i);r.fin=true;
  anotaObs(i,`[${ahora()}] Consulta con el agente finalizada por el técnico${r.certeza!=null?" (certeza del agente "+r.certeza+" %)":""}.${r.decision?" Agente: "+r.decision:""} Actuación prioritaria en campo: ${prioritariaDe(i)}`);
  ponResolucion(i);guarda();agRcPinta(id)};
 
+/* v1266: el agente OBSERVA cada análisis nuevo (no solo los recálculos): al llegar la resolución IA de una OT abierta,
+   la revisa (fase «despues»), dice si la primera actuación de la franja roja corresponde y da las prioridades de campo */
+const VISTO=new Set();
+setInterval(()=>{try{const J=window.rcJob&&window.rcJob();L().forEach(i=>{if(!i||i.estado!="abierta"||!i.resClaude||!String(i.resClaude.txt||"").trim())return;
+ const ts=i.resClaude.ts||0,k=i.id+"|"+ts;if(!ts||Date.now()-ts>30*60000||VISTO.has(k))return;
+ if(i.agRc&&(i.agRc.tsRes===ts||i.agRc.fin))return;if(J&&J.id==i.id&&!J.fin&&!J.err)return;if(PEND&&PEND.id==i.id)return;if(AGT[i.id+"|despues"]&&AGT[i.id+"|despues"].on)return;
+ VISTO.add(k);revisa(i,"despues",true)})}catch(_){}},2500);
+window.agRevisando=id=>{const a=AGT[id+"|despues"];return !!(a&&a.on)};
 /* --- barra fina de progreso: hoja (bajo la caja del agente) y chat (sobre la caja de texto) --- */
 setInterval(()=>{let t="";const k=Object.keys(AGT).find(x=>AGT[x]&&AGT[x].on);
  if(k)t=/\|despues$/.test(k)?"El agente revisa la nueva resolución…":"El agente revisa los datos…";
