@@ -79,7 +79,7 @@ function filas(L,tipo){return L.filter(r=>F=="todas"||(F=="rev"?r[6]=="rev":r[6]
  <span class="pzb">${tipo=="sol"?"✂️ IN "+E(r[2]):"🔌 "+E(r[2])+" ↔ "+E(r[3])}</span>
  <span class="pzs">${E(r[4])}<small>folio ${r[5]}${r[6]=="rev"?' · <b class="pzrv">⚠️ REVISAR EN CAMPO'+(x=>x?" · "+E(x.id):"")(rcDe(r[0],r[2]))+'</b>':" · en la PWA"+(x=>x?' · <b class="pzrv">🔎 '+E(x.id)+'</b>':"")(rcDe(r[0],r[2]))}</small></span></summary><div class="pzc"></div></details>`).join("")||`<div class="mu" style="padding:8px">Nada con este filtro.</div>`}
 /* v1041: «Revisiones pendientes en campo» (docs/revisiones-campo.json, el mismo listado del PDF de Planos). Se va actualizando con cada cambio de croquis. */
-let RC=null;const rcPend=()=>(RC||[]).filter(r=>r.estado=="pendiente");
+let RC=null;const rcPend=()=>{if(typeof window.revCampoTodas=="function"){const T=window.revCampoTodas();if(T.length)return T.filter(r=>r.estado=="pendiente")}return (RC||[]).filter(r=>r.estado=="pendiente")};/* v1263: con el estado del botón «Campo» */
 const rcDe=(m,b)=>rcPend().find(r=>r.modulo==m&&r.borna==b);
 function revCard(){const P=rcPend();if(!P.length)return "";
  return `<details class="card pzcard pzrc"${F=="rev"?" open":""}><summary><h3 class="pzh" style="display:inline">🔎 Revisiones pendientes en campo · <span class="pzrv">${P.length}</span></h3></summary>

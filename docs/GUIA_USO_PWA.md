@@ -10,7 +10,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1262 · 10/12/2026**
+Última actualización: **v1263 · 10/12/2026**
 
 ---
 
@@ -258,6 +258,7 @@ _Acciones independientes de la ruta de una OT._
 | **Modos** | Barra derecha | Técnico · Operador · Admin. Cambiar de modo no pide turno; entrar en Admin pide código y contraseña |
 | **Actualizar** | Barra derecha | Carga la última versión de la PWA |
 | **QR de PBB** | Solo en modo Admin | QR por posición para abrir su información |
+| **Campo** (barra izquierda, junto a Puentes) · v1263 | Admin y técnico | **Dudas y revisiones en campo**: une las revisiones del listado (RC-xxx) con las dudas nuevas (DC-xxx, tabla `revision_campo`). Cada una con *Qué pasa*, *Pasos en campo* con check, *Qué has encontrado*, **✔ Hecha** → **✅ Confirmar** (administrador) o **↺ Reabrir**; filtros Pendientes / Hechas / Confirmadas y buscador; **💬 Preguntar al agente** y **🤖 Revisar las pendientes con el agente**; **＋ Nueva duda de campo**. En el chat del agente, un mensaje que empieza por **«duda:»** se anota como duda nueva. Lo confirmado pasa al agente como *CONFIRMADO EN CAMPO* al sincronizar la fuente verificada (modo Admin) |
 | **Examen de técnicos** | Admin (ubicación del botón por confirmar con captura) | Averías simuladas para valorar el nivel técnico y eléctrico, en 5 niveles (1 Básico · 2 Intermedio · 3 Avanzado · 4 Profesional · 5 Experto). Nivel 5 (v1262): N5-01 parada de emergencia con las setas rearmadas (conductor 9 suelto en CBTH-X61:9), N5-02 setas + bloqueo carro A/A (conductor 8 flojo en E-X61:8), N5-03 no traslada con los variadores bien (frenos sin 220 V de SAI, H-X52:1) |
 
 📷 _Capturas pendientes: las dos barras laterales abiertas, Importar, Preventivo, SOS, Planos, Check, Componentes, Puentes, Gestión._
@@ -275,6 +276,7 @@ _Acciones independientes de la ruta de una OT._
 | Orden, plegado e índice | `guia-niveles.js` | Seguridad → Actuación prioritaria (Análisis con la inspección completa dentro, `ins-completa.js`) → … → Estado operativo antes de Componentes y Cierre; pliega y pinta el índice |
 | Archivo en el cambio de turno | `supabase/migrations/20261208060000_archiva_cambio_turno.sql` | Tarea programada a las 07:01, 15:01 y 23:01 (hora de Madrid): borra de `incidencias` las OT cerradas; el disparador las guarda antes en `ot_historico` |
 | Filtro de Seguimiento | `seg-kpi.js` | Contadores como filtro y «solo abiertas» mientras se actúa sobre una OT con IA |
+| Dudas y revisiones en campo | `revisiones-campo.js` (vista `rvc`, tabla `revision_campo`) · `agente-conocimiento.js` (`revsJSON` mezcla el JSON con la tabla; `confirmadas()` → regla CONFIRMADO EN CAMPO) · `puentes-lista.js` (pendientes según el estado de campo) · `agente-supervisor.js` («duda:» → `agDudaCampo`) | Revisiones RC del repo + dudas DC de campo con pasos, resultado y confirmación |
 | Croquis del agente | `agente-croquis.js` (`continua()`) | Dibuja el [CROQUIS] con `window.CABLEADO`; si una punta no está en la entrada, añade el circuito verificado que la continúa (AUX, folio 41…); `puenteAplica()` no dibuja el puente si la OT no nombra el tipo de elemento (bumper, zapata, inductivo, antiatrapamiento, bandas, láser) · v1257 |
 | Formato del agente | `agente-formato.js` | Apartados numerados y plegables de las respuestas |
 | Agente sobre la OT | `agente-ot.js` | Botones «A la OT», estado del diagnóstico (`i.agDiag`) y supervisor de cierre (envuelve `cerrar()`) |

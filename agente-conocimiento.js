@@ -85,8 +85,11 @@ function alarmas(){const A=G.RCS_AL||[],GR=G.RCS_G||{};return A.map(a=>{const g=
  return {clave:"alarma:"+a.c,tipo:"alarma",titulo:`${a.c} ${a.t} (${fam})`,prioridad:4,
   contenido:`${fam} ${a.c} «${a.t}» de la Magelis / manual RCS.${g.n?` Grupo: ${g.n}. Qué es: ${g.q||""} Qué hacer: ${g.a||""}`:""}`,identificadores:["AL:"+a.c]}})}
 function reglas(){return REGLAS.map(([k,t,c,i])=>({clave:"regla:"+k,tipo:"regla",titulo:t,prioridad:10,contenido:c,identificadores:ids(c,i)}))}
-function revisiones(R){return (R||[]).filter(r=>r&&r.estado!="confirmada").map(r=>({clave:"revision:"+r.id,tipo:"revision",titulo:`${r.id} · revisión en campo PENDIENTE · ${r.modulo||""} ${r.borna||""}`,prioridad:2,
- contenido:`PENDIENTE DE CONFIRMAR EN CAMPO (${r.fecha||""}). ${r.nota||""} Comprobar: ${r.comprobar||""} Origen: ${r.origen||""}.`,identificadores:ids([r.modulo,r.nota,r.comprobar].join(" "),[r.modulo])}))}
+function revisiones(R){return confirmadas(R).concat((R||[]).filter(r=>r&&r.estado!="confirmada"&&r.estado!="descartada").map(r=>({clave:"revision:"+r.id,tipo:"revision",titulo:`${r.id} · revisión en campo PENDIENTE · ${r.modulo||""} ${r.borna||""}`,prioridad:2,
+ contenido:`PENDIENTE DE CONFIRMAR EN CAMPO (${r.fecha||""}). ${r.nota||""} Comprobar: ${r.comprobar||""} Origen: ${r.origen||""}.${r.resultado?" Lo visto en campo (sin confirmar aún): "+r.resultado:""}`,identificadores:ids([r.modulo,r.nota,r.comprobar].join(" "),[r.modulo])})))}
+/* v1263: revisiones CONFIRMADAS en campo (botón «Campo», ✅ del administrador) → dato confirmado, prioridad alta */
+function confirmadas(R){return (R||[]).filter(r=>r&&r.estado=="confirmada"&&r.resultado).map(r=>({clave:"revision:"+r.id,tipo:"regla",titulo:`${r.id} · CONFIRMADO EN CAMPO · ${r.modulo||""} ${r.borna||""}`.trim(),prioridad:9,
+ contenido:`CONFIRMADO EN CAMPO por TKE Barajas (${String(r.confirmada_en||"").slice(0,10)}). Duda: ${r.nota||""} Resultado: ${r.resultado}`,identificadores:ids([r.modulo,r.nota,r.comprobar,r.resultado].join(" "),[r.modulo])}))}
 /* v1201: averías del Examen técnico COMPROBADAS EN CAMPO (✔ del administrador) → resolución contrastada (tipo regla, prioridad máxima) */
 function validadas(V){const L=(G.EXAMEN_TECNICO||[]);return Object.values(V||{}).map(v=>{const a=L.find(x=>x.id==v.id);if(!a)return null;
  const f=String(v.validado_en||"").slice(0,10);
@@ -122,7 +125,12 @@ G.pbbConocimientoRegistros=function(revs,val,vals){return [].concat(reglas(),val
 G.PBB_REGLAS_VERIFICADAS=REGLAS;
 /* ---- sincronización (solo navegador, solo admin) ---- */
 if(typeof document=="undefined")return;
-async function revsJSON(){try{const r=await fetch("docs/revisiones-campo.json?t="+Date.now(),{cache:"no-store"});return r.ok?await r.json():[]}catch(e){return[]}}
+async function revsJSON(){let L=[];try{const r=await fetch("docs/revisiones-campo.json?t="+Date.now(),{cache:"no-store"});L=r.ok?await r.json():[]}catch(e){L=[]}
+ /* v1263: estado y resultado de campo (tabla revision_campo, botón «Campo») + dudas nuevas DC-xxx */
+ try{if(typeof sb!="undefined"&&sb){const q=await sb.from("revision_campo").select("*");if(!q.error&&Array.isArray(q.data)){const D={};q.data.forEach(x=>D[x.id]=x);
+  L=L.map(r=>D[r.id]?Object.assign({},r,{estado:D[r.id].estado,resultado:D[r.id].resultado,confirmada_en:D[r.id].confirmada_en}):r);
+  q.data.filter(x=>!L.some(r=>r.id==x.id)).forEach(x=>L.push({id:x.id,fecha:String(x.creado_en||"").slice(0,10),modulo:x.modulo||"",borna:x.borna||"",nota:x.nota||x.titulo||"",comprobar:x.comprobar||"",origen:x.origen=="agente"?"duda anotada en el chat del agente":"duda de campo",estado:x.estado,resultado:x.resultado,confirmada_en:x.confirmada_en}))}}}catch(e){}
+ return L}
 function huella(R){let h=0;const s=JSON.stringify(R);for(let i=0;i<s.length;i+=7)h=(h*31+s.charCodeAt(i))|0;return String(h>>>0)+":"+R.length}
 let corriendo=false;
 G.pbbConocimientoSync=async function(forzar,aviso){if(corriendo)return {ok:false,msg:"ya en curso"};corriendo=true;try{

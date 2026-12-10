@@ -279,6 +279,8 @@
       const adj=ADJ;ADJ=[];pintaAdj();if(!message)message="Analiza lo adjunto en el contexto de la OT.";
       input.blur();input.value="";const ub=add(message,"user");
       if(adj.length){const w=document.createElement("div");w.className="agadjm";w.innerHTML=adj.map(a=>a.ver?`<img src="${a.ver}" alt="">`:`<span>📄 ${a.nombre.replace(/[<&]/g,"")}</span>`).join("");ub.appendChild(w);log.scrollTop=log.scrollHeight}
+      /* v1263: «duda: …» se anota como duda de campo (botón «Campo») y además se le pregunta al agente */
+      if(!libre){try{window.agDudaCampo&&window.agDudaCampo(message)}catch(_){}}
       /* v1256: si el agente del recálculo espera respuestas de esta OT, el mensaje es la respuesta: va a Observaciones y se recalcula */
       if(!libre&&caseOT&&typeof window.agRcResponde==="function"){let k=false;try{k=window.agRcResponde(caseOT,message,!!adj.length)}catch(_){}if(k){syncViewport();log.scrollTop=log.scrollHeight;return}}
       if(true){await enviar(message,false,adj);return}
