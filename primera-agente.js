@@ -37,10 +37,19 @@ document.addEventListener("click",ev=>{const c=ev.target.closest&&ev.target.clos
  ev.stopPropagation();ev.preventDefault();try{msg&&msg("⏳ Consultando… la ficha se abrirá sola al terminar")}catch(_){}},true);
 function abre(c,id){c.classList.add("oab");try{segAb.add(id);segPl&&segPl.delete(id)}catch(_){}
  setTimeout(()=>{try{const b=c.querySelector(".paw .pact")||c.querySelector(".pactrow")||c.querySelector(".pact");(b||c).scrollIntoView({behavior:"smooth",block:"center"})}catch(_){}},250)}
-function aplica(){document.querySelectorAll("#app .card[data-oid]").forEach(c=>{const i=OT(c.dataset.oid);const e=estado(i);
- const id=c.dataset.oid,esp=e=="ia"||e=="ag";
- if(esp){ESP.add(id);if(c.classList.contains("oab")){c.classList.remove("oab");try{segAb.delete(id)}catch(_){}}}
- else if(ESP.has(id)&&i){ESP.delete(id);pita2();abre(c,id)}
+/* v1268: cualquier consulta de IA o del agente en marcha («🤖 Consultando…» en pantalla) cuenta para la OT que se está
+   tratando (conversación del agente sin finalizar, análisis reciente o SOS de esa OT). Para salir de la espera hacen falta
+   3 s seguidos sin consulta: así la ficha no se pliega y despliega a saltos entre una consulta y la siguiente */
+const consultaGlobal=()=>{const b=document.getElementById("iaCons");if(b&&b.classList.contains("on"))return true;
+ const g=document.getElementById("pbb-agent-prog");return !!(g&&g.offsetParent&&getComputedStyle(g).display!="none"&&!g.hidden)};
+const deEstaOT=i=>{if(!i||i.estado!="abierta")return false;const r=i.agRc;if(r&&!r.fin&&(r.preg||r.fase||r.ronda))return true;
+ if(window.__sosOT&&String(window.__sosOT)===String(i.id))return true;const t=Math.max(i.iaPend||0,i.resClaude&&i.resClaude.ts||0);return Date.now()-t<15*60000};
+const LIB={};
+function aplica(){const glob=consultaGlobal();document.querySelectorAll("#app .card[data-oid]").forEach(c=>{const i=OT(c.dataset.oid);let e=estado(i);
+ const id=c.dataset.oid;if(!e||e=="ok"||e=="no"){if(glob&&deEstaOT(i))e="ia"}
+ let esp=e=="ia"||e=="ag";
+ if(esp){ESP.add(id);delete LIB[id];if(c.classList.contains("oab")){c.classList.remove("oab");try{segAb.delete(id)}catch(_){}}}
+ else if(ESP.has(id)&&i){if(!LIB[id])LIB[id]=Date.now();if(Date.now()-LIB[id]<3000){esp=true;e="ag"}else{ESP.delete(id);delete LIB[id];pita2();abre(c,id)}}
  const hd=c.querySelector(".ohd");if(hd){let t=hd.querySelector(".pahd");if(esp&&!t){hd.insertAdjacentHTML("beforeend",'<span class="pahd">⏳ Consultando…</span>')}else if(!esp&&t)t.remove()}
  c.classList.toggle("paesp",e=="ia"||e=="ag");c.classList.toggle("pano",e=="no");
  let w=c.querySelector(":scope .paw");
@@ -66,6 +75,7 @@ setInterval(()=>{try{aplica()}catch(_){}},700);try{new MutationObserver(()=>{try
 const st=document.createElement("style");st.textContent=`
 html body #app#app#app .card.paesp .pact:not(.paag),html body #app#app#app .card.paesp .pactrow,html body #app#app#app .card.paesp .pactt,html body #app#app#app .card.paesp .pactt2,html body #app#app#app .card.paesp .segpro,
 html body #app#app#app .card.pano .pact:not(.paag),html body #app#app#app .card.pano .pactrow,html body #app#app#app .card.pano .segpro{display:none!important}
+html body #app#app#app .card.ot.paesp>.obd{display:none!important}
 #app .card.ot .ohd .pahd{flex:none;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#1d4ed8;color:#fff;white-space:nowrap;animation:pahdp 1.2s ease-in-out infinite}
 @keyframes pahdp{50%{opacity:.45}}
 #app .card .paw .pawt{margin:8px 0 2px;padding:9px 11px;border:2px dashed rgba(127,127,127,.55);border-radius:10px;font-weight:700;font-size:13.5px;opacity:.85}
