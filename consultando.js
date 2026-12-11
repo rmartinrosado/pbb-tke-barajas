@@ -1,4 +1,5 @@
-/* v665: caja «Consultando…» parpadeando en el centro de la pantalla mientras trabaja cualquier motor de IA
+/* v1275: la caja ya NO se muestra; solo queda la señal .on de consulta en marcha.
+   v665: caja «Consultando…» parpadeando en el centro de la pantalla mientras trabaja cualquier motor de IA
    (cotejo de planos, análisis de OT, SOS, lectura de fotos/Magelis/hojas…). No bloquea: se puede seguir moviendo la pantalla. */
 (function(){"use strict";
 const IA=/\/functions\/v1\/(leer-ia|consulta-sos|leer-hoja|leer-magelis|leer-mantenimiento|leer-[a-z0-9-]+)/;
@@ -6,7 +7,7 @@ const FN=/^(leer-|consulta-)/;
 let n=0;
 const st=document.createElement("style");st.textContent=`#iaCons{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483000;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;display:none;
  background:#1565c0;color:#fff;font:800 19px -apple-system,system-ui,sans-serif;letter-spacing:.5px;padding:16px 26px;border-radius:14px;box-shadow:0 8px 30px #0008;border:2px solid #fff3;align-items:center;gap:10px}
-#iaCons.on{display:flex;animation:iaParp 1.1s ease-in-out infinite}#iaCons i{font-style:normal;font-size:22px}
+#iaCons.on{display:none!important}/* v1275: sin ventana «Consultando…» en pantalla (molestaba); la clase .on sigue marcando que hay una consulta de IA (la usan primera-agente.js y la barra fina del agente) */#iaCons i{font-style:normal;font-size:22px}
 @keyframes iaParp{0%,100%{opacity:1}50%{opacity:.6}}`;document.head.appendChild(st);
 const box=document.createElement("div");box.id="iaCons";box.innerHTML="<i>🤖</i><span>Consultando…</span>";
 const pon=()=>{if(!box.isConnected&&document.body)document.body.appendChild(box)};
