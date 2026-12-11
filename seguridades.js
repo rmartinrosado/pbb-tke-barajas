@@ -1,4 +1,4 @@
-/* ===== v1274 (11/12/2026): «Safety» · DOCUMENTO VIVO DE LOS CANALES DE SEGURIDAD =====
+/* ===== v1274-v1276 (11/12/2026): «Safety» · DOCUMENTO VIVO DE LOS CANALES DE SEGURIDAD =====
    Botón «Safety» en la barra lateral izquierda, al lado de «Check». Abre a pantalla completa el documento de revisión de los
    canales de seguridad (E-A8 · E-A9 · E-A10 → E-A6 → E-K0 / E-K0.1), el mismo del PDF provisional del 11/12/2026, pero
    GENERADO EN EL MOMENTO con los datos actuales de la PWA: cableado verificado (window.CABLEADO, con sus correcciones de campo),
@@ -28,9 +28,16 @@ const DONDE_K0=[
  ["E-K0 / E-K0.1","Alarmas","011 Línea de seguridades activada · 013 Alarma de seguridad principal · 024 Contactor de seguridades 2 (E-K0.1) · 065 Fallo Auto: línea de seguridades","—","Catálogo PWA"]];
 let C={},REV=[];
 const via=n=>(n.v||[]).map(w=>w.h?`hilo ${w.h} ${w.c||""}`.trim():w.m?`${w.m} · ${w.d||""}`.replace(/ · $/,""):"").filter(Boolean).join(" / ");
+/* v1276: descripción del componente de campo (catálogo de planos COMP_PLANOS y Componentes de campo COMP_CAMPO) */
+const MANUAL={"CBTH:SETA-AO":"Seta de emergencia del AO · CBTH","IT-S3(TUNEL)":"FC freno túnel B","IT-S3(CABIZ)":"FC freno cabina","IT-S3(CABDE)":"FC freno cabina"};
+function descComp(t,e){const c=String(t||"").replace(/^[+-]/,"");if(MANUAL[c])return MANUAL[c];
+ const base=c.replace(/'+\(.*\)$|'+$|\(.*\)$/,"");const pos=/\(INF\)/.test(c)?" inferior":/\(SUP\)/.test(c)?" superior":"";
+ const P=(window.COMP_PLANOS||[]).find(x=>x[0]===base),K=(window.COMP_CAMPO||[]).find(x=>x.id===base);let d=(P&&P[1])||(K&&K.t)||"";
+ if(e&&/ANTIATRAPAMIENTO/i.test(e.d||"")&&/'/.test(c))d="Antiatrapamiento "+String(e.d).toLowerCase().replace(/^antiatrapamiento\s*/,"");
+ return d?d+pos:""}
 function nodo(n,e){const k=n.k,t=String(n.t||"").replace(/^[+-]/,"");
  if(k=="B")return{r:t,b:String(n.p??""),d:n.d||"bornero de paso",tipo:"bor",f:n.f};
- if(k=="E")return{r:t,b:(n.ps||[]).join("-"),d:n.d||"elemento de campo",tipo:"eq",f:n.f};
+ if(k=="E"){const dc=descComp(t,e);const dd=String(n.d||"").trim();return{r:t,b:(n.ps||[]).join("-"),d:dc||(dd&&!/^[\d\s-]+$/.test(dd)?dd:"elemento de campo"),dc,tipo:"eq",f:n.f}}
  if(k=="M"){if(t)return{r:t,b:String(n.p??""),d:n.l||"módulo",tipo:"safe",f:n.f};
   return{r:e.m,b:n.l||"",d:/^UT/.test(n.l||"")?"salida de test "+n.l:(n.l||""),tipo:SAFE.includes(e.m)?"safe":"plc",f:n.f}}
  if(k=="F")return{r:t,b:String(n.p??""),d:n.d||"fin del circuito",tipo:"fin",f:n.f};
@@ -54,9 +61,9 @@ function svgCadena(L,porcol){porcol=porcol||9;const BW=196,BH=46,GAP=30,CW=238,X
   if(ci<cols.length-1){const yb=y-GAP;o+=`<line x1="${x+BW/2}" y1="${yb}" x2="${x+BW/2}" y2="${yb+8}" stroke="#555" stroke-width="2"/><circle cx="${x+BW/2}" cy="${yb+15}" r="7" fill="#555"/><text x="${x+BW/2}" y="${yb+18.5}" font-size="9" font-weight="800" fill="#fff" text-anchor="middle">${let_[ci]}</text>`}});
  return `<svg viewBox="0 0 ${W} ${H}" width="${Math.round(W*0.92)}" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">${o}</svg>`}
 const pto=n=>`${n.r}${n.b?(n.tipo=="eq"||n.tipo=="com"?" ":":")+n.b:""}`;
-function tabla(L){return '<table class="t"><tr><th>#</th><th>Conductor de llegada</th><th>Punto</th><th>Tipo</th><th>Descripción</th><th>Folio</th></tr>'+L.map((n,i)=>`<tr><td>${i+1}</td><td>${E(n.via||"—")}</td><td><b>${E(n.r)}</b>${n.b?E((n.tipo=="eq"||n.tipo=="com"?" ":":")+n.b):""}</td><td>${TIPOS[n.tipo]||""}</td><td>${E(n.d||"")}</td><td>${E(n.f||"")}</td></tr>`).join("")+"</table>"}
-const bloque=L=>L.length<=9?`<div class="lado"><div class="sv">${svgCadena(L)}</div><div>${tabla(L)}</div></div>`:`<div class="sv">${svgCadena(L)}</div>${tabla(L)}`;
-function campo(L){const eqs=[],bors=[],cab=[],hil=[];L.forEach(n=>{if(n.tipo=="eq")eqs.push(`${n.r} ${n.b}`.trim());if(n.tipo=="bor"){const s=`${n.r}:${n.b}`;if(!bors.includes(s))bors.push(s)}
+function tabla(L){return '<table class="t"><colgroup><col style="width:5%"><col style="width:19%"><col style="width:21%"><col style="width:14%"><col style="width:33%"><col style="width:8%"></colgroup><tr><th>#</th><th>Conductor de llegada</th><th>Punto</th><th>Tipo</th><th>Descripción</th><th>Folio</th></tr>'+L.map((n,i)=>`<tr><td>${i+1}</td><td>${E(n.via||"—")}</td><td><b>${E(n.r)}</b>${n.b?E((n.tipo=="eq"||n.tipo=="com"?" ":":")+n.b):""}</td><td>${TIPOS[n.tipo]||""}</td><td>${E(n.d||"")}</td><td>${E(n.f||"")}</td></tr>`).join("")+"</table>"}
+const bloque=L=>`<div class="sv${L.length<=9?" uno":""}">${svgCadena(L)}</div>${tabla(L)}`; /* v1276: la tabla siempre debajo del croquis, a todo el ancho */
+function campo(L){const eqs=[],bors=[],cab=[],hil=[];L.forEach(n=>{if(n.tipo=="eq")eqs.push(`${n.r} ${n.b}`.trim()+(n.dc?` (${n.dc})`:""));if(n.tipo=="bor"){const s=`${n.r}:${n.b}`;if(!bors.includes(s))bors.push(s)}
  (n.via||"").split(" / ").forEach(p=>{const m=p.match(/^([A-Z]+[A-Z0-9-]*-W\d+)/);if(m&&!cab.includes(m[1]))cab.push(m[1])});(n.via||"").replace(/hilo (\d+)/g,(_,h)=>{if(!hil.includes(h))hil.push(h)})});return{eqs,bors,cab,hil}}
 function origenDe(e,L){const o=L[0];if(!o)return"—";if(o.tipo=="com")return o.d;if(o.tipo=="safe"&&/^UT/.test(o.b))return`${o.r} ${o.b} (salida de test del propio módulo)`;return pto(o)}
 const par=(k,d)=>{const [m,b,f]=k.split("|");const k2=`${m}|${b[0]}.${d}|${f}`;return C[k2]?k2:null};
@@ -73,7 +80,7 @@ function secEntrada(k){const {e,L,notas}=cadena(k,true);const c=campo(L);const u
 ${notas.map(x=>`<p class="nota">📐 ${E(x)}</p>`).join("")}${extra.join("")}${rv}${bloque(L)}</section>`}
 function secSalida(k){if(!C[k])return"";const {e,L,notas}=cadena(k,false);if(e.m=="E-A6"&&L[0])L[0].tipo="out";
  return `<section class="cir" id="${id(k)}"><h3>${E(`${e.m} ${e.b} · ${e.k||""} · ${e.d||""}`)} <span class="fol">folio ${E(e.f||"")}</span></h3>${notas.map(x=>`<p class="nota">📐 ${E(x)}</p>`).join("")}${bloque(L)}</section>`}
-function resumen(K){return '<table class="t"><tr><th>Entrada</th><th>Canal</th><th>Función</th><th>Folio</th><th>Origen 24 V</th><th>Elementos de campo</th><th>Borneros de paso</th></tr>'+K.map(k=>{const {e,L,notas}=cadena(k,true);const c=campo(L);
+function resumen(K){return '<table class="t"><colgroup><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:6%"><col style="width:18%"><col style="width:25%"><col style="width:18%"></colgroup><tr><th>Entrada</th><th>Canal</th><th>Función</th><th>Folio</th><th>Origen 24 V</th><th>Elementos de campo</th><th>Borneros de paso</th></tr>'+K.map(k=>{const {e,L,notas}=cadena(k,true);const c=campo(L);
  return `<tr><td><b><a href="#${id(k)}" data-sgir="${id(k)}">${E(e.m)} ${E(e.b)}</a></b></td><td>${E(e.k||"")}</td><td>${E(e.d||"")}</td><td>${E(e.f||"")}</td><td>${E(origenDe(e,L))}</td><td>${E(c.eqs.join(", ")||(notas.length?"ver nota":"—"))}</td><td>${E(c.bors.join(", ")||"—")}</td></tr>`}).join("")+"</table>"}
 function pendientes(K){const it=[];K.forEach(k=>{const e=C[k];if(!(e.n||[]).some(n=>"BECMFP".includes(n.k)))it.push(`${e.m} ${e.b} ${e.d||""}: sin recorrido borna a borna en la PWA.`);
   if(e.m=="E-A9"){const ut=par(k,2);if(ut&&!(C[ut].n||[]).some(n=>n.k!="?"))it.push(`${e.m} ${ut.split("|")[1]} (${C[ut].k||""}): la salida de test no tiene recorrido cargado (la entrada ${e.b} se alimenta desde ${origenDe(e,cadena(k,true).L)}).`)}});
@@ -105,14 +112,14 @@ const CSS=`.sgd{font-family:Helvetica,Arial,sans-serif;color:#1d1d1f;font-size:1
 .sgd .res{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;font-size:11px;margin:4px 0 6px}
 .sgd .nota{background:#f5f5f5;border-left:3px solid #999;padding:4px 7px;margin:4px 0;font-size:11px}.sgd .mini{font-size:10.5px;margin:3px 0;color:#333}
 .sgd .rev{background:#fff1f0;border-left:3px solid #c62828;padding:4px 7px;margin:4px 0;font-size:10.8px}.sgd .sv{margin:6px 0;overflow-x:auto;break-inside:avoid}.sgd .sv svg{max-width:none}
-.sgd .lado{display:grid;grid-template-columns:250px 1fr;gap:10px;align-items:start}.sgd .lado svg{width:240px;height:auto}
-.sgd table.t{border-collapse:collapse;width:100%;display:block;overflow-x:auto;font-size:10.5px;margin:4px 0}.sgd table.t th{background:#1d1d1f;color:#fff;text-align:left;padding:3px 5px}
-.sgd table.t td{border-bottom:1px solid #ddd;padding:3px 5px;vertical-align:top}.sgd table.t tr:nth-child(even) td{background:#fafafa}.sgd td.ocr{color:#c62828;font-weight:700}
+.sgd .sv.uno svg{width:260px;height:auto;display:block;margin:0 auto}
+.sgd table.t{border-collapse:collapse;width:100%;table-layout:fixed;font-size:10.5px;margin:4px 0}.sgd table.t th{background:#1d1d1f;color:#fff;text-align:left;padding:3px 5px}
+.sgd table.t td,.sgd table.t th{overflow-wrap:anywhere;word-break:normal;hyphens:auto}.sgd table.t td{border-bottom:1px solid #ddd;padding:3px 5px;vertical-align:top}.sgd table.t tr:nth-child(even) td{background:#fafafa}.sgd td.ocr{color:#c62828;font-weight:700}
 .sgd .ley span{display:inline-block;padding:2px 8px;border-radius:6px;margin:2px 6px 2px 0;border:1.5px solid}.sgd ol.pend li{margin:0 0 5px}.sgd a{color:#1565c0}
 .sgd mark.sgh{background:#ffeb3b;color:inherit;padding:0 1px;border-radius:2px}.sgd mark.sgh.on{background:#ff9800;outline:2px solid #e65100}
 .sgd svg text.sgh{fill:#d50000!important;font-weight:900}.sgd svg text.sgh.on{fill:#ff6d00!important;text-decoration:underline}
-@media(max-width:700px){.sgd .lado{grid-template-columns:1fr}.sgd .res{grid-template-columns:1fr}}
-@media print{.sgd table.t{display:table}.sgd .cir{break-inside:auto}.sgd .pg{break-before:page}.sgd .sv{overflow:visible}}`;
+@media(max-width:700px){.sgd .res{grid-template-columns:1fr}.sgd table.t{font-size:9.6px}.sgd table.t td,.sgd table.t th{padding:3px 3px}}
+@media print{.sgd .cir{break-inside:auto}.sgd .pg{break-before:page}.sgd .sv{overflow:visible}}`;
 function documento(){const K=entradas();const g=p=>K.filter(k=>k.startsWith(p)).map(secEntrada).join("");
  const v=window.__APPV||"";const hoy=new Date().toLocaleString("es-ES",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
  const IDX=[["sg1","1 · Arquitectura"],["sg2","2 · Resumen de entradas safety"],["sg3","3 · E-A8 · folio 68"],["sg4","4 · E-A9 · folio 69"],["sg5","5 · E-A10 · folio 70"],["sg6","6 · Bucles vigilados por relé"],["sg7","7 · Salidas E-A6 y contactores"],["sg8","8 · Dónde intervienen E-K0 y E-K0.1"],["sg9","9 · Puntos pendientes de revisión"]];
@@ -130,7 +137,7 @@ function documento(){const K=entradas();const g=p=>K.filter(k=>k.startsWith(p)).
 <div class="pg"><h2 id="sg5">5 · E-A10 · módulo de entradas de seguridad · folio 70</h2>${g("E-A10|")}</div>
 <div class="pg"><h2 id="sg6">6 · Bucles vigilados por relé</h2><p>Estos bucles no llevan 24 V fijos: el relé (E-U5 / P-U5) mide la continuidad o la resistencia del borde y su contacto 13-14 es el que entra en E-A8 2.1 / E-A10 8.1.</p>${["AUX|Bordes ruedas|41","AUX|Zapata|45"].map(secSalida).join("")}</div>
 <div class="pg"><h2 id="sg7">7 · Salidas E-A6 y contactores de seguridad</h2>${["E-A6|3.1|64","E-A6|3.3|64","E-A6|4.1|64","E-A6|4.3|64","E-A0|1.1|52","P-A5|4.1|85","E-A6|1.1|64","E-A6|2.1|64","E-A6|7.1|65","E-A6|8.1|65"].map(secSalida).join("")}</div>
-<div class="pg"><h2 id="sg8">8 · Dónde intervienen E-K0 y E-K0.1</h2><table class="t"><tr><th>Contactor</th><th>Parte</th><th>Dónde interviene</th><th>Folio</th><th>Fuente</th></tr>${DONDE_K0.map(([a,b,c,d,f])=>`<tr><td><b>${E(a)}</b></td><td>${E(b)}</td><td>${E(c)}</td><td>${E(d)}</td><td class="${/revisar/.test(f)?"ocr":""}">${E(f)}</td></tr>`).join("")}</table></div>
+<div class="pg"><h2 id="sg8">8 · Dónde intervienen E-K0 y E-K0.1</h2><table class="t"><colgroup><col style="width:12%"><col style="width:17%"><col style="width:47%"><col style="width:9%"><col style="width:15%"></colgroup><tr><th>Contactor</th><th>Parte</th><th>Dónde interviene</th><th>Folio</th><th>Fuente</th></tr>${DONDE_K0.map(([a,b,c,d,f])=>`<tr><td><b>${E(a)}</b></td><td>${E(b)}</td><td>${E(c)}</td><td>${E(d)}</td><td class="${/revisar/.test(f)?"ocr":""}">${E(f)}</td></tr>`).join("")}</table></div>
 <div class="pg"><h2 id="sg9">9 · Puntos pendientes de revisión</h2>${pendientes(K)}</div>`}
 /* ---------- capa a pantalla completa ---------- */
 let capa=null,HITS=[],cur=-1;
