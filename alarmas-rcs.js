@@ -34,6 +34,7 @@ Object.assign(window.RCS_AA,{
  "139":"No se puentea: lo resuelve el operador. 1º Rotonda vacía y nada cortando la barrera de rotonda (R-B1 / R-B2 · R-B3 / R-B4 → E-A10 3.1, que debe quedar encendida fija). 2º Autorización de rotonda R-S2 (E-A9 3.1) y botón azul «Pasarela vacía». 3º Si el aviso entra y sale solo: limpiar y alinear las ópticas de la barrera.",
  "141":"No se puentea: E-A10 7.1 es el selector CP-S16 LOCAL / REMOTO y E-A9 3.1 la autorización de rotonda R-S2. 1º Pedir la autorización a CGA / RCC («OK Apron», 10 s para aceptar). 2º Selector CP-S16 de REMOTO a LOCAL y otra vez a REMOTO. 3º Pasarela vacía y puerta de servicio cerrada.",
  "011":"No se puentea: es la LÍNEA DE SEGURIDADES (contactores E-K0 / E-K0.1; retorno E-K0 22-21 → E-A0 1.1, hilo 250 · E-K0.1 → P-A5 4.1, hilo 741). Cae porque alguna entrada de seguridad está abierta: mirar en E-A8, E-A9 y E-A10 qué LED está apagado y en la Magelis qué elemento está activado, y actuar en ese elemento (su alarma). Con todas encendidas: salidas E-A6 3.1 / 4.1 a las bobinas de E-K0 / E-K0.1 (hilos 616 / 618) y sus contactos.",
+ "024":"No se puentea: CONTACTOR DE SEGURIDADES 2 (E-K0.1), el segundo canal de la línea de seguridades (ver 011). Su bobina A1-A2 la da la salida safety E-A6 4.1 (hilos 618 / 619) y su contacto vuelve al PLC por P-A5 4.1 (hilo 741). 1º Mirar en E-A8, E-A9 y E-A10 qué LED está apagado y en la Magelis qué elemento está activado, y actuar en ese elemento (su alarma). 2º Con todas las entradas encendidas: LED de E-A6 4.1 y ≈24 VDC en la bobina de E-K0.1 (A1-A2). 3º Con tensión en la bobina y E-K0.1 sin entrar → bobina o contactor; si entra y sigue la alarma → su contacto de retorno y el hilo 741 a P-A5 4.1.",
  "013":"No se puentea: alarma de seguridad principal = línea de seguridades (E-K0 / E-K0.1). Mirar en E-A8, E-A9 y E-A10 qué LED está apagado y en la Magelis qué elemento está activado, y actuar en ese elemento. Con todas encendidas: salidas E-A6 3.1 / 4.1 a las bobinas de E-K0 / E-K0.1 (hilos 616 / 618) y retornos (E-A0 1.1 hilo 250 · P-A5 4.1 hilo 741).",
  "022":"No se puentea: test de la barrera de seguridad de rotonda (emisores R-B1 / R-B3, receptores R-B2 / R-B4 → E-A10 3.1). Limpiar ópticas, alinear y comprobar que nada corta el haz; rearmar."});
 /* ===== v892: AUTONIVELACIÓN · actuación propia de cada alarma, cotejada con el CABLEADO rev. J (folios 43, 52, 58, 61, 62, 66, 73, 85, 86).
@@ -101,7 +102,7 @@ const TXT=`001|Límite FC de inclinación
 021|Bumper brazo autonivelador
 022|Test error fotocélulas
 023|Fallo de comunicación con PLC de seguridad
-024|Desgaste de rodillos detectado TB Derecho
+024|Contactor de seguridades 2
 025|Desgaste de rodillos detectado TA Izquierdo
 026|Desgaste de rodillos detectado TA Derecho
 027|Láser descompensación elevación
@@ -328,7 +329,7 @@ const G={
  inf:{n:"Informativa",q:"Aviso informativo: no necesita resolverse.",a:"Retorno autónomo / prioridad de retorno: la PBB funciona con SAI. Control remoto activo / RCC: pasarela en manos del puesto remoto.",c:"ope"},
  rem:{n:"Puesto remoto (RCC)",q:"Fallo del puesto de control remoto o de sus comunicaciones: NO es avería de la pasarela.",a:"Avisar a CGA / RCC. La operación desde la pasarela tiene prioridad: selector de REMOTO a LOCAL para operar en local.",c:"esp"}};
 const GR=c=>{if(/^R/.test(c))return"rem";const n=+c;
- if(n<=5)return"fc";if([6,7,8,12,14,28,136].includes(n))return"eme";if([17,18,19,20].includes(n))return"ant";if(n>=24&&n<=26)return"mec";
+ if(n<=5)return"fc";if([6,7,8,12,14,28,136].includes(n))return"eme";if([17,18,19,20].includes(n))return"ant";if(n>=25&&n<=26)return"mec";/* v1272: 024 = contactor de seguridades 2 (seg) */
  if(n==27||(n>=56&&n<=59))return"ana";if(n>=49&&n<=54||n==80)return"mot";if(n==55||n==79||(n>=83&&n<=88))return"var";
  if([60,107,109].includes(n))return"equ";if([61,62,76,120,121,126,127,128].includes(n))return"ten";
  if((n>=63&&n<=71)||n==74||n==77||n==122||(n>=111&&n<=114))return"aut";if([72,73,75,96,97,98,99].includes(n))return"zap";

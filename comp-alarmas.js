@@ -33,10 +33,10 @@ const R=[
  [[/outrigger|estabilizador/],["081","273","352"]],[[/\bstb\b/],["117","118","119"]],[[/\bcpu\b|cabecera de bus|modulo plc|plc de seguridad/],["089","023"]],
  [[/seta|parada de emergencia/],["006","007","008","012","014","028"],/vdgs|svga|bumper|borde/],
  [[/final de carrera|\bfc\b/,/inclinaci/],["001","002"]],[[/final de carrera|\bfc\b/,/rotonda/],["003"]],[[/final de carrera|\bfc\b/,/extensi|retracc/],["004"]],[[/final de carrera|\bfc\b/,/giro|traslaci/],["005"]],
- [[/freno de seguridad/,/cabina/],["009"]],[[/freno de seguridad/,/tunel/],["016"]],[[/rodillo/],["024","025","026"]],
+ [[/freno de seguridad/,/cabina/],["009"]],[[/freno de seguridad/,/tunel/],["016"]],[[/rodillo/],["025","026"]],
  [[/sensor/,/presencia/],["102"]],[[/contaje/],["116"]],[[/anticolision/],["123","124","261","264","347","350"]],
  [[/detector|radar|laser/,/\bala\b/],["268","078","262","348"]],[[/bypass/],["337","354","355"]],[[/lector de tarjeta/],["353"]],[[/vdgs|svga|guiado/],["136","356"]],
- [[/linea de seguridad|rele de seguridad|modulo de seguridad|safety|contactor de seguridad|cadena de seguridad/],["011","013","065"]],[[/inductivo/,/outrigger/],["081"]],
+ [[/linea de seguridad|rele de seguridad|modulo de seguridad|safety|contactor de seguridad|cadena de seguridad/],["011","013","024","065"]],[[/inductivo/,/outrigger/],["081"]],
  [[/hombre muerto/],["256"]],[[/botonera de mantenimiento/],["271"]],[[/agua potable|pwc/],["285"]],[[/puesto remoto|rcc/],["R004","R013","R015"]],
 ];
 /* cotejo local: devuelve [{c,t,por}] */
