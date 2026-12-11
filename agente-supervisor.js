@@ -276,7 +276,10 @@
       finally{send.disabled=false;send.textContent="Enviar";syncViewport();log.scrollTop=log.scrollHeight}};
     form.addEventListener("submit",async e=>{
       e.preventDefault();let message=input.value.trim();if((!message&&!ADJ.length)||send.disabled)return;
-      const adj=ADJ;ADJ=[];pintaAdj();if(!message)message="Analiza lo adjunto en el contexto de la OT.";
+      let adj=ADJ;ADJ=[];pintaAdj();
+      /* v1271: fotos del PLC de la ficha de la OT que el agente aún no ha visto (caja «📷 Fotos del PLC» de Editar OT, fotos-plc.js) */
+      if(!libre&&caseOT&&typeof window.agFotosPlcPend==="function"&&adj.length<3){try{const ex=await window.agFotosPlcPend(caseOT,3-adj.length);if(ex&&ex.length){adj=[...adj,...ex];message=(message||"Revisa las fotos del PLC de la OT.")+(window.agFotosPlcTexto?window.agFotosPlcTexto(ex.length):"")}}catch(_){}}
+      if(!message)message="Analiza lo adjunto en el contexto de la OT.";
       input.blur();input.value="";const ub=add(message,"user");
       if(adj.length){const w=document.createElement("div");w.className="agadjm";w.innerHTML=adj.map(a=>a.ver?`<img src="${a.ver}" alt="">`:`<span>📄 ${a.nombre.replace(/[<&]/g,"")}</span>`).join("");ub.appendChild(w);log.scrollTop=log.scrollHeight}
       /* v1263: «duda: …» se anota como duda de campo (botón «Campo») y además se le pregunta al agente */
