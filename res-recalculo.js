@@ -116,14 +116,14 @@ if(!engancha()){let j=0;const t=setInterval(()=>{if(engancha()||++j>40)clearInte
 /* ===== v1256 (09/12/2026): EL RECÁLCULO SE CONVERSA EN EL CHAT DEL AGENTE =====
    · Lo que el agente pide (antes o después de recalcular) aparece en el chat de la OT, con pitido; la lengüeta abre esa OT.
    · La respuesta del técnico en el chat se anota en Observaciones de la OT y la Resolución IA se recalcula sola con Gemini
-     (máximo 3 recálculos automáticos por OT; después pide confirmación).
+     (máximo 5 recálculos automáticos por OT; después pide confirmación).
    · Si el motor falla, avisa del siguiente: Claude (con coste), solo si se acepta.
    · Tras cada recálculo el agente da su certeza. Sin preguntas, con certeza ≥ 99 % y con el fallo localizado o una sola
      hipótesis vigente, la resolución queda FINALIZADA y se muestra la ACTUACIÓN PRIORITARIA EN CAMPO (chat y ficha).
    · Sin preguntas pendientes sale «✅ Finalizar consulta con el agente» (resumen a Observaciones y fin del ciclo).
    · Barra fina de progreso bajo la caja del agente (hoja) y sobre la caja de texto del chat mientras el agente o la IA consultan.
    Estado en la OT: i.agRc = {preg, fase, ronda, auto, decision, certeza, prioritaria, fin, finTs, finPor, err, motor}. */
-const MAXAUTO=3;
+const MAXAUTO=5;/* v1273: 5 recálculos automáticos (antes 3) */
 const guarda=()=>{try{sv("pbb_inc",inc)}catch(_){}try{render()}catch(_){}};
 const OT=id=>L().find(x=>x.id==id);
 const rcDe=i=>i.agRc||(i.agRc={preg:[],auto:0});
