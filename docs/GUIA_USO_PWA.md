@@ -6,11 +6,13 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 - **Parte A** sigue la ruta de una OT, de principio a fin.
 - **Parte B** recoge los complementos del proyecto PBB Maintenance. Son botones con acciones independientes de la ruta de una OT: importación de hojas, mantenimiento preventivo, SOS, planos, componentes, gestión…
 - **Parte C** recoge la lógica interna, para mantenimiento de la app.
+- **Parte D** resume la lógica completa de la PWA, las fases del desarrollo y el objetivo final.
+- **Parte E** lista las revisiones pendientes en campo (RC) a la fecha de la guía, con hueco para anotar el resultado.
 
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1276 · 11/12/2026**
+Última actualización: **v1276 · 13/12/2026**
 
 ---
 
@@ -25,7 +27,7 @@ Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa p
 | ⏻ rojo (cabecera) | Apagado | Cierra turno o sesión (después pide turno e integrantes) |
 | **+** flotante (arriba izquierda) | Nueva OT / SOS | Abre el registro de una OT nueva. Doble toque en cualquier pantalla hace lo mismo |
 | **←** flotante (arriba derecha) | Atrás | Vuelve a la pantalla anterior o quita el filtro aplicado |
-| Pestaña ☰ abajo izquierda | Barra lateral izquierda | Navegación: Inicio, Seguimiento OT y herramientas (ver Parte B) |
+| Pestaña ☰ abajo izquierda | Barra lateral izquierda | Navegación: Inicio, Seguimiento OT, Planos, Guía, Check, **Safety**, Comp., Puentes, Campo, Clave IA… (ver Parte B) |
 | Pestaña ☰ abajo derecha | Barra lateral derecha | Modos (Técnico, Operador, Admin), Gestión y Actualizar |
 | AGENTE (borde lateral) | Agente supervisor | Chat técnico de la OT; un globo con número avisa de avisos pendientes |
 
@@ -76,8 +78,7 @@ _Izquierda (v1215): OT abierta con la primera actuación y la IA consultando. De
 | **PRIMERA ACTUACIÓN** (caja roja) | Lo que saca la pasarela ya: puente provisional validado o soltar hilo, con croquis del PLC |
 | Primera actuación tras ANALIZAR · v1266 | Mientras el motor IA analiza (GUARDAR Y ANALIZAR, ANALIZAR o recálculo) la caja roja **no se abre con lo anterior**: sale un recuadro gris «⏳ Primera actuación en campo · esperando a que termine el análisis del motor IA» y después «· el agente está revisando el análisis» (hasta 90 s). Al terminar, el agente revisa la resolución y dice si la primera actuación de las reglas corresponde: **sí** → la caja roja de siempre con «✔ confirmada por el agente»; **no** → la caja roja pasa a ser la del agente (🤖 PRIMERA ACTUACIÓN EN CAMPO + su actuación prioritaria). Al tocarla: **prioridades en campo** (2–4, por orden), decisión y certeza del agente, **💬 Seguir con el agente** (chat de la OT) y **📘 Guía de campo de la OT** (cajas recalculadas con la resolución nueva). Sin respuesta del agente en 90 s sale la caja de las reglas, como antes |
 | Sin ventana «Consultando…» · v1275 | Ya no sale la ventana azul «🤖 Consultando…» en el centro de la pantalla. Que la IA está trabajando se ve en la propia ficha (barra «Consultando motor IA», chip «⏳ Consultando…» de la cabecera, recuadro de espera de la primera actuación) y en la barra fina del agente |
-| Ficha fija mientras consulta · v1268 | La ficha ya no se pliega y despliega a saltos: el cuerpo queda oculto todo el tiempo que dure la consulta, tanto si consulta el motor IA como si consulta el agente (también en la conversación del agente). Cuenta cualquier «🤖 Consultando…» en pantalla para la OT que se está tratando: conversación del agente sin finalizar, análisis de los últimos 15 min o SOS de esa OT. Solo se abre cuando pasan **3 s seguidos sin consulta**; entonces pita dos veces y se despliega |
-| Ficha plegada mientras consulta · v1267 | Mientras el motor IA o el agente consultan, la ficha se **pliega** y en su cabecera parpadea «⏳ Consultando…»; tocarla **no la despliega** (aviso «la ficha se abrirá sola al terminar»). Al terminar, el agente **pita dos veces** (y vibra) y la ficha **se despliega sola** centrada en la primera actuación: la del agente si la de la PWA no corresponde, o la de la PWA grabada (confirmada por el agente, o sin respuesta del agente en 90 s) |
+| Ficha cerrada mientras consulta · v1267-v1268 | Mientras el motor IA o el agente consultan (también durante la conversación del agente), el cuerpo de la ficha queda **plegado** y en su cabecera parpadea «⏳ Consultando…»; tocarla **no la despliega** (aviso «la ficha se abrirá sola al terminar»). Cuenta cualquier consulta de esa OT: conversación del agente sin finalizar, análisis de los últimos 15 min o su SOS. Cuando pasan **3 s seguidos sin consulta**, el agente **pita dos veces** (y vibra) y la ficha **se despliega sola** centrada en la primera actuación: la del agente si la de la PWA no corresponde, o la de la PWA grabada (confirmada por el agente, o sin respuesta del agente en 90 s) |
 | Rótulo del croquis · v1260 | Dice qué elemento es: **FC ACTIVADO (final de carrera)** si es un freno o un F.C. (p. ej. 009 freno de cabina: IT-S3 CABIZ / CABDE → P-A6 2.4 / 3.1, folio 87, aunque su entrada esté en un módulo verde) o **Límite de trabajo** si es un límite (p. ej. límite cabina P-A6 1.1 / 2.1) |
 | Freno de cabina (009) · v1261 | Confirmado en campo: **un solo FC de freno para los dos sentidos** de giro de cabina (IT-S3), con un contacto por sentido: CABIZ → P-A6 2.4 (izquierda) y CABDE → P-A6 3.1 (derecha). El túnel B lleva otro FC (IT-S3 TÚNEL → P-A6 1.4). Se puentea solo la entrada del lado apagado |
 | Obs. + papelera | Observaciones de la OT; la papelera las borra |
@@ -257,7 +258,7 @@ _Acciones independientes de la ruta de una OT._
 | **Mantenimiento preventivo** | Barra derecha, grupo Admin, y Panel «Mantenimiento preventivo hoy» | Posiciones del día por terminal (tipos M, S y C). Los correctivos C parpadean. Cada caja tiene «Incidencias anteriores» y «Trabajos realizados». Importa la hoja semanal de AENA («CALENDARIO SEMANAL DE INCIDENCIAS») |
 | **SOS técnico** | **+** del Panel | Actuación directa por alarma o síntoma, con lupa, desplegable de la Magelis, **📷 Hacer o elegir fotos** (hasta 4 fotos de la Magelis: se eligen varias a la vez o se añaden de una en una; cada una con ✕ para quitarla y zoom al tocarla; se leen todas con IA y se juntan sus alarmas · v1244) e histórico. Desde el Histórico se asocia a una OT nueva. **Siempre nueva (v1254):** cada vez que se abre, la Actuación sale vacía (o con los datos de su OT si viene de una OT): no recupera la consulta IA, la foto ni las alarmas de la anterior. La anterior se ve en **🕘 Histórico** › «👁 Ver», que marca en azul «🤖 Consulta IA en marcha» o «terminada»; también desde el aviso «Consultando…». Al abrirse, el cursor queda en **Posición**, que se teclea (sin desplegable de posiciones, v1259) |
 | **Planos y esquemas** | Barra izquierda · Planos | Planos, esquemas, croquis y fotos de instalación por zona de la PBB, con los PDF de conjunto del PLC |
-| **Check de borneros** | Barra izquierda · Check | Comprobación de borneros y señales (detalle por completar con captura) |
+| **Check de borneros** | Barra izquierda · Check | Simulador de tensiones energizando desde el CBTH (sin programa del PLC): cada bornero con todas sus bornas, «Llega desde» / «Sale a» con folio, dónde poner las puntas y qué medir, interconexión entre mangueras y enlace al plano de cada folio. Las bornas pendientes de campo salen con «revisar en campo» (RC-023). 📷 _Captura pendiente_ |
 | **Safety · canales de seguridad** · v1274 | Barra izquierda · Safety (justo después de Check) | Documento **provisional para revisión** de los canales de seguridad: arquitectura, resumen de las 23 entradas de E-A8 / E-A9 / E-A10, un croquis por entrada del origen de los 24 V (UT del módulo o hilo 613) a la entrada IN con todos los borneros de paso, mangueras, hilos y elementos de campo, bucles de E-U5 / P-U5, salidas de E-A6, dónde intervienen E-K0 y E-K0.1 y puntos pendientes. Es **vivo**: se genera al abrirlo con el cableado actual de la PWA y las revisiones de campo (↻ lo vuelve a generar). **Buscador** de texto con ▲ ▼ entre coincidencias (también dentro de los croquis); el índice salta a cada sección; **🖨 PDF** abre la impresión para guardarlo como PDF. Desde la v1276 cada elemento de campo lleva al lado la descripción del componente (p. ej. «H-S3 22-21 (Seta emergencia)») y las tablas van debajo del croquis, a todo el ancho y sin cortar texto |
 | **Componentes de campo / Repuestos** | Barra izquierda · Comp. | Catálogo de componentes: incorporar desde el móvil, recortes, borneros |
 | **Puentes** | Barra izquierda · Puentes | Lista de puentes provisionales validados, soltar hilo y revisiones de campo pendientes |
@@ -306,7 +307,621 @@ _Acciones independientes de la ruta de una OT._
 | Recálculo en el chat del agente | `res-recalculo.js` (`agRcPinta`, `agRcResponde`, `agRcReintenta`, `agRcFinaliza`, `agRcChat`; estado `i.agRc`) · `agente-supervisor.js` (desvío del mensaje a `agRcResponde`, `sinPregunta`, `#pbb-agent-prog`) · `res-claude.js` (`rcMotorSet`, `rcJob`) · `agente-datos` (fase «despues»: `certeza` y `prioritaria`; `motor: "claude"` de respaldo) | Preguntas del agente al chat, respuestas a Observaciones, recálculo automático (máx. 5), aviso de motor siguiente, finalización con certeza ≥ 99 % y fallo localizado o una sola hipótesis, barra de progreso |
 | Agente (servidor) | `supabase/functions/agente-supervisor` | Seis apartados fijos, línea [ESTADO] con el estado del diagnóstico y herramientas PWA (hilos, bornas, componentes, alarmas, puentes, cámaras RCS…). Las instrucciones fijas del agente (SYSTEM) están en `agente-supervisor/sistema.ts` (v1269) para poder desplegar la función en partes de menos de 64 KB. **Puentes (v1270):** `index.ts` no repite la búsqueda de puentes con la pregunta fija «Analiza esta OT recién abierta…» ni en el análisis automático (`preparar`); `agente-croquis.js` (`puenteAplica`) filtra también portón y freno del túnel B. **Puentes (v1269):** `puentesProvisionales` de `herramientas.ts` (y sus copias `_shared/pbb-herramientas.ts` y `consulta-sos/herramientas.ts`) trata como genéricas «seguridad/es», «línea», «contactor», «setas», «emergencia» y «rearme». **Puentes (v1252):** en el análisis automático de una OT nueva (`agente-prepara.js`, `preparar:true`) el bloque de puentes solo se añade si la OT trae alarmas, componentes o palabras de elemento activado (FC, freno, activado, bloqueada…); una OT de cámara, iluminación o red no lleva puentes y el agente no habla de ellos. En `puentesProvisionales` (`herramientas.ts`) las palabras de lugar o lado (interior, exterior, túnel, derecha…) puntúan 0,5 y no bastan para elegir un puente: «cámara interior» ya no trae el antiatrapamiento del túnel interior |
 
+| Guía de uso en PDF | `tools/guia-uso/build_pdf.py` (portada «EN REVISIÓN», versión y fecha sacadas de «Última actualización», cada Parte en página nueva) · `tools/guia-uso/rc_pendientes.py` (regenera la Parte E desde `docs/revisiones-campo.json`; con un export JSON de la tabla `revision_campo` añade su estado y las dudas DC; la lista «Otras comprobaciones abiertas» se edita en `OTRAS`) | `python3 tools/guia-uso/build_pdf.py [salida.pdf]` |
+
 **Reglas de la casa para cambios**
 
 - Cada cambio sube la versión (`__APPV` y `version.json`), y los avisos de versión nueva salen en la franja verde.
 - Cada cambio de una pantalla se anota en esta guía.
+
+---
+
+# PARTE D · LÓGICA COMPLETA, FASES DEL DESARROLLO Y OBJETIVO FINAL
+
+## D1. Objetivo final de la aplicación
+
+Una herramienta de diagnóstico en campo para las pasarelas PBB TKE de Barajas (T4 / T4S), en el móvil del técnico, que:
+
+1. **Saca la PBB ya** cuando hay un elemento de seguridad activado: puente provisional validado de la PWA (o soltar hilo) con su croquis del módulo PLC, condiciones y cómo revertirlo.
+2. **Resuelve la avería** con la menor cantidad de pasos: alarma → señal del PLC → elemento de campo → recorrido borna a borna, con una comprobación cada vez (instrumento, puntas, condición y valor esperado).
+3. **Registra y cierra la OT** con horas, actuación, observaciones, informe y supervisor de cierre (nunca con puentes puestos).
+4. **Aprende de campo**: cada duda o discrepancia con los planos se convierte en revisión en campo (RC / DC); lo confirmado pasa a la fuente verificada que usan la IA y el agente.
+5. **Se comparte con toda la plantilla** sin edición, gratis y sin depender de una persona: cada técnico con su modo, su turno y, si quiere, su clave de IA.
+
+## D2. Lógica completa (de la alarma al cierre)
+
+| # | Paso | Qué pasa por dentro | Dónde |
+|---|---|---|---|
+| 1 | Registrar la OT | PBB, nº de OT, tipo, descripción de CGA y alarmas de la Magelis (marcadas en la lista o leídas de la foto). Empieza el tiempo y la cuenta atrás de CGA | A1 · `ot-sos-enlace.js` |
+| 2 | Actuación (SOS) unida a la OT | La ficha se completa con síntoma, alarmas y fotos de la Magelis; el agente revisa en segundo plano qué falta (1-3 preguntas) | A1 · `agente-datos` |
+| 3 | ✅ Aceptar y analizar | Motor IA (Gemini primero, Claude con aviso de coste) con la fuente verificada de la PWA: alarmas separadas (campo / operación) y cadena causal (origen → consecuencias) | A5 · `consulta-sos` |
+| 4 | El agente observa el análisis | Revisa la resolución, valida o sustituye la primera actuación de las reglas y da las prioridades de campo. Mientras, la ficha queda cerrada; al terminar pita dos veces y se abre | A3 · `primera-agente.js` · `res-recalculo.js` |
+| 5 | Primera actuación (caja roja) | Puente provisional validado / soltar hilo con croquis, o la actuación prioritaria del agente | A3 |
+| 6 | Guía de campo de la OT | Solo las cajas con ≥ 90 % para esa avería; Actuación prioritaria con la inspección completa cable a cable; el agente avisa de cajas ocultas que podrían interferir | A4 · `guia-80.js` |
+| 7 | Medidas y fotos en campo | El técnico escribe tensiones y observaciones en el chat del agente y añade fotos del PLC en Editar OT. El agente actualiza el estado del diagnóstico (bornas OK, fallo, hipótesis) y propone la siguiente comprobación | A6 · `fotos-plc.js` · `agente-supervisor` |
+| 8 | Recálculo conversado | Las preguntas del agente van al chat; las respuestas a Observaciones; recálculo automático (máx. 5). Con certeza ≥ 99 % y fallo localizado: **resolución finalizada** y «RESOLUCIÓN:» en la Actuación | A6 · `res-recalculo.js` |
+| 9 | Cierre CGA | Supervisor de cierre: puentes retirados, horas coherentes, prueba funcional y observaciones | A7 · `agente-ot.js` |
+| 10 | Histórico y aprendizaje | En el cambio de turno la OT cerrada pasa al histórico; las dudas y discrepancias quedan como RC / DC y lo confirmado vuelve al agente como «CONFIRMADO EN CAMPO» | B · Campo · `revisiones-campo.js` |
+
+**Fuentes de conocimiento, por orden de prioridad**
+
+1. **Confirmado en campo** (revisiones RC / DC confirmadas y resoluciones validadas N4-xx).
+2. **Fuente verificada de la PWA**: cableado borna a borna (rev. J, 504 y 507) con sus correcciones de campo, borneros, componentes con fotos, catálogo de alarmas, puentes validados y reglas. Se sincroniza sola al servidor (tabla `pbb_conocimiento`) al abrir la PWA en modo Administrador.
+3. **Planos y manuales indexados** (lectura OCR por página y folio): evidencia documental; si discrepan de la PWA se muestran las dos.
+
+## D3. Fases del desarrollo
+
+| Fase | Contenido | Estado a 13/12/2026 |
+|---|---|---|
+| 1 · Base operativa | Registro de OT, Panel de control, Seguimiento, turnos y modos, cuenta atrás de CGA, histórico por cambio de turno, importación de hojas manuscritas, mantenimiento preventivo, gestión | ✅ En uso; ajustes de aspecto |
+| 2 · Diagnóstico | Guía de campo por OT, primera actuación y puentes con croquis, Check de borneros, Planos, Componentes de campo, SOS con fotos de la Magelis, Resolución IA (Gemini / Claude), manos libres | ✅ En uso; afinando el filtro de cajas (90 %) |
+| 3 · Agente supervisor y validación en campo | Agente con herramientas de la PWA, estado del diagnóstico, recálculo conversado, primera actuación revisada por el agente, fotos del PLC interpretadas, supervisor de cierre, documento Safety, revisiones RC / DC, examen de técnicos | 🔄 **Fase actual**: probando en averías reales y cerrando las RC de la Parte E |
+| 4 · Documentación | Guía de uso viva (este documento), capturas 📷, caso práctico completo, PDF de revisiones | 🔄 En curso: faltan capturas y el caso práctico (A8) |
+| 5 · Paso a producción | Reactivar contraseñas y códigos de acceso; solo el administrador acepta el coste de Claude (técnicos solo Gemini); funciones de IA solo con sesión iniciada; compartir con la plantilla sin edición y ocultar la cuenta del administrador en la dirección; documentación de AAA y convertidores de 400 Hz para el agente | ⏳ Pendiente: se activa cuando el administrador lo indique |
+
+**Condiciones para pasar a producción (lista de revisión)**
+
+- [ ] RC de seguridad (setas, FC, antiatrapamientos, portón, bordes, bumpers) comprobadas en campo y confirmadas (Parte E).
+- [ ] Documento **Safety** revisado en campo: recorridos de E-A8 / E-A9 / E-A10 y potencia de E-K0 / E-K0.1.
+- [ ] Puentes provisionales de la lista revisados uno a uno con su croquis.
+- [ ] Al menos un caso práctico completo documentado con capturas (A8).
+- [ ] Accesos, permisos de IA y modo solo lectura para la plantilla activados.
+
+
+---
+
+# PARTE E · REVISIONES PENDIENTES EN CAMPO
+
+<!-- RC-INICIO -->
+_Revisiones en campo sin confirmar a **13/12/2026**: 28. Fuente: `docs/revisiones-campo.json` (botón **Campo** de la PWA). Cada una se marca **✔ Hecha** en campo con lo encontrado y el administrador la **✅ Confirma**; lo confirmado pasa al agente como «CONFIRMADO EN CAMPO»._
+
+## E1. Resumen
+
+| ☐ | RC | Dónde | Estado | Fecha |
+|---|---|---|---|---|
+| ☐ | **RC-001** | E-A1 · 3.1 | pendiente | 30/11/2026 |
+| ☐ | **RC-002** | E-A1 · 4.1 | pendiente | 30/11/2026 |
+| ☐ | **RC-003** | E-A1 · 8.2 | pendiente | 30/11/2026 |
+| ☐ | **RC-004** | E-A9 · 1.1 | pendiente | 30/11/2026 |
+| ☐ | **RC-005** | E-A10 · 7.1 | pendiente | 30/11/2026 |
+| ☐ | **RC-006** | COM | pendiente | 30/11/2026 |
+| ☐ | **RC-007** | P-A5 · 1.4 | pendiente | 30/11/2026 |
+| ☐ | **RC-008** | P-A5 · 2.4 | pendiente | 30/11/2026 |
+| ☐ | **RC-009** | P-A5 · 3.1 | pendiente | 30/11/2026 |
+| ☐ | **RC-010** | P-A5 · 5.1 | pendiente | 30/11/2026 |
+| ☐ | **RC-011** | P-A5 · 6.1 | pendiente | 30/11/2026 |
+| ☐ | **RC-012** | P-A5 · 5.4 | pendiente | 30/11/2026 |
+| ☐ | **RC-013** | P-A6 · 7.1 | pendiente | 30/11/2026 |
+| ☐ | **RC-014** | P-A6 · 8.1 | pendiente | 30/11/2026 |
+| ☐ | **RC-015** | P-A6 · 4.4 | pendiente | 30/11/2026 |
+| ☐ | **RC-016** | ACR | pendiente | 30/11/2026 |
+| ☐ | **RC-017** | CBTH · X2 / X61 | pendiente | 30/11/2026 |
+| ☐ | **RC-018** | AO | pendiente | 30/11/2026 |
+| ☐ | **RC-019** | AO | pendiente | 30/11/2026 |
+| ☐ | **RC-020** | E-A8 · 5.1 / 5.2 | pendiente | 01/12/2026 |
+| ☐ | **RC-021** | H-X51 · H-X51:24 / 25 | pendiente | 01/12/2026 |
+| ☐ | **RC-022** | H-X51 · H-X51:27 | pendiente | 01/12/2026 |
+| ☐ | **RC-023** | Borneros de servicio · varios (ver «revisar en campo» en el simulador) | pendiente | 01/12/2026 |
+| ☐ | **RC-024** | E-A10 · IN02S · P-X92.1:14-29-15 | pendiente | 01/12/2026 |
+| ☐ | **RC-025** | E-A9 · IN02S · 5.1 · 6.1 · 8.1 (antiatrapamientos) y E-A10 4.1 (SS-B15) | pendiente | 01/12/2026 |
+| ☐ | **RC-026** | E-A8 · 1.1 / 1.3 (C-S9 sensor portón) | pendiente | 01/12/2026 |
+| ☐ | **RC-027** | CAJA BORDE · ida / retorno (bucle E-U5 · H-X51:21-22) | pendiente | 02/12/2026 |
+| ☐ | **RC-028** | CON-ELEV / T-CON10 · pin 1 (ida del bucle E-U5 · H-X51:21) | pendiente | 09/12/2026 |
+
+## E2. Ficha de cada revisión
+
+<div class="rc" markdown="1">
+
+### RC-001 · E-A1 · 3.1 · LED 2.1
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** PLC_RCS: «válvula SUBIR elevación»; rev. J: «BAJA 1 ELEVACIÓN» (DON09, hilo 600). Se deja la rev. J.
+
+**Qué comprobar en campo:** Etiqueta y destino del hilo de E-A1 3.1: ¿válvula de subida o primera válvula de bajada? Mirar qué LED se enciende al subir y al bajar la PBB.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-002 · E-A1 · 4.1 · LED 2.2
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** PLC_RCS: «válvula BAJAR elevación»; rev. J: «BAJA 2 ELEVACIÓN» (DON10, hilo 601). Se deja la rev. J.
+
+**Qué comprobar en campo:** Junto con RC-001: al BAJAR la PBB, ¿se encienden los LED 1 y 2 del módulo 2 de E-A1, o solo el 2?
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-003 · E-A1 · 8.2 · LED 4.4
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: reserva sin hilo (DON28). Se deja reserva.
+
+**Qué comprobar en campo:** ¿Hay hilo en la borna 8.2 de E-A1 (módulo 4)? Si lo hay, número de hilo y a dónde va.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-004 · E-A9 · 1.1 · LED 1.1
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: «pulsador luminoso OK retirada PBB H-S11» (DIS01, hilo 680). Se deja la rev. J (no se puentea).
+
+**Qué comprobar en campo:** Etiqueta del hilo de E-A9 1.1 y si el LED 1 del módulo 1 se enciende al pulsar «OK retirada PBB» en el pupitre.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-005 · E-A10 · 7.1 · LED 4.1
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** PLC_RCS: modo LOCAL/REMOTO APAGADO en reposo (antes la app lo tenía como «cambia»). Se aplica el PLC_RCS.
+
+**Qué comprobar en campo:** LED 1 del módulo 4 de E-A10: apagado en LOCAL y encendido en REMOTO (o al revés).
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-006 · COM
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** Módulo de comunicación con el pupitre P-A0 al final del carril, después de E-A10. En el PLC_RCS está rotulado «E-A5», que ya es la alimentación de seguridades.
+
+**Qué comprobar en campo:** Etiqueta real de ese módulo en el armario (¿E-A11?) y LED de estado en servicio.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-007 · P-A5 · 1.4 · LED 1.3
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** Suelo sube derecha → soltar hilo (folio 85). Sale de la regla del estado en reposo, sin validar en campo.
+
+**Qué comprobar en campo:** Confirmar con la PBB en servicio el estado del LED y que la actuación saca la pasarela.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-008 · P-A5 · 2.4 · LED 1.4
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** Suelo sube izquierda → soltar hilo (folio 85). Sale de la regla del estado en reposo, sin validar en campo.
+
+**Qué comprobar en campo:** Confirmar con la PBB en servicio el estado del LED y que la actuación saca la pasarela.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-009 · P-A5 · 3.1 · LED 2.1
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** Sensores presencia de avión → soltar hilo (folio 85). Sale de la regla del estado en reposo, sin validar en campo.
+
+**Qué comprobar en campo:** Confirmar con la PBB en servicio el estado del LED y que la actuación saca la pasarela.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-010 · P-A5 · 5.1 · LED 3.1
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** Brazo autonivelador contacto → soltar hilo (folio 86). Sale de la regla del estado en reposo, sin validar en campo.
+
+**Qué comprobar en campo:** Confirmar con la PBB en servicio el estado del LED y que la actuación saca la pasarela.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-011 · P-A5 · 6.1 · LED 3.2
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** Brazo autonivelador arriba 2 → puente 6.1 ↔ 6.2 (+24 V) (folio 86). Sale de la regla del estado en reposo, sin validar en campo.
+
+**Qué comprobar en campo:** Confirmar con la PBB en servicio el estado del LED y que la actuación saca la pasarela.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-012 · P-A5 · 5.4 · LED 3.3
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** Brazo autonivelador arriba 1 → puente 5.4 ↔ 5.5 (+24 V) (folio 86). Sale de la regla del estado en reposo, sin validar en campo.
+
+**Qué comprobar en campo:** Confirmar con la PBB en servicio el estado del LED y que la actuación saca la pasarela.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-013 · P-A6 · 7.1 · LED 4.1
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** PLC_RCS: «PULSADOR LUMINOSO OK RETIRADA PBB» (apagado); rev. J: láser detector de ala DIG OUT 3 «velocidad lenta» (DIN13). Se deja la rev. J. Va con RC-004 (en el PLC_RCS el OK retirada está aquí y E-A9 1.1 es «autorización columna»).
+
+**Qué comprobar en campo:** Qué hay cableado en P-A6 borna 7.1: el pulsador OK retirada PBB (H-S11) o la salida del láser de ala. Pulsar «OK retirada PBB» y ver si se enciende P-A6 mód. 4 LED 1 o E-A9 mód. 1 LED 1.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-014 · P-A6 · 8.1 · LED 4.2
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** PLC_RCS: reserva (apagado); rev. J: láser detector de ala DIG OUT 1 «paro» (DIN14, encendido = sin ala). Se deja la rev. J.
+
+**Qué comprobar en campo:** ¿Hay hilo en P-A6 borna 8.1? Si la PBB tiene láser de ala, el LED debe estar encendido sin ala delante.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-015 · P-A6 · 4.4 · LED 2.4
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** PLC_RCS: reserva (apagado); la PWA: bypass AKS E-S7 solo en 504/508 (planos PBB 504), reserva en el resto.
+
+**Qué comprobar en campo:** En 504 o 508: hilo del bypass AKS E-S7 en P-A6 borna 4.4. En otra posición: borna libre.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-016 · ACR
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** Caja de bornas de 40 bornas (1-15 + PE 16 · 17-39 + PE 40) en el tren de rodaje, unida al armario AO por la manguera ACRAO-W1. No aparece en el esquema PBB 504/508, ni en el CBTH 504, ni en el AAA (PCA RDX 1520-4UG).
+
+**Qué comprobar en campo:** Etiqueta de la regleta (código +ACR-X…), a qué va cada manguera que sale (cuántas y su rótulo) y la relación con las señales AO del CBTH (X3:25-43).
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-017 · CBTH · X2 / X61
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** El plano del CBTH llama X2 al regletero de señales de la pasarela; el esquema PBB lo llama +CBTH-X61. Las bornas coinciden por función (8-9 seta AO, 13 desbloqueo AO, 16 bloqueo seta AO…). La PWA los trata como el mismo.
+
+**Qué comprobar en campo:** Etiqueta real del regletero en el armario CBTH (X2 o X61) y que la borna 13 lleva el desbloqueo AO hacia E-X61:13.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-018 · AO
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** No hay plano del armario AO. La PWA deduce su cableado del CBTH (X3:25-44): selector DESBLOQUEO «400Hz-PBB-PCA» → X3:38, MARCHA/PARADA A/A → X3:32/33, selector NB/WB/1T → X3:34/35/36, ENROLLAR/DESENROLLAR manguera A/A → X3:43/44.
+
+**Qué comprobar en campo:** Que cada mando del AO llega a su borna del CBTH X3 (medir 24 V al accionarlo) y de dónde salen los pilotos SERVICIO/ALARMA de 400 Hz, PCA y PBB. Conseguir el plano del AO (AENA / instalador).
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-019 · AO
+
+_Abierta el 30/11/2026 · estado: **pendiente**_
+
+**Qué pasa:** Mandos del AO que no aparecen en el CBTH X3: selector REFRIGERACIÓN/CALEFACCIÓN, pilotos MANGUERA RECOGIDA / COMPLETAMENTE EXTENDIDA y pulsadores ENROLLAR/DESENROLLAR del 400 Hz. Irían directos a la PCA o al recogedor 400 Hz (quizá por la caja +ACR del tren de rodaje, RC-016).
+
+**Qué comprobar en campo:** A dónde van esos mandos: seguir sus hilos desde el AO (¿manguera ACRAO-W1 a la caja +ACR, a la PCA o al recogedor del 400 Hz?).
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-020 · E-A8 · 5.1 / 5.2 · LED 3.1
+
+_Abierta el 01/12/2026 · estado: **pendiente**_
+
+**Qué pasa:** El plano se leyó como H-X51:3 y H-X51:12 con los conductores 12/13 cruzados. Se corrige a H-X51:12 (EH-W1 cond. 12, H-W11 BK) y H-X51:13 (EH-W1 cond. 13, H-W11 GY 285), como el resto de la manguera EH-W1 (mismo número de conductor y de borna en E-X55 y H-X51).
+
+**Qué comprobar en campo:** En la caja de elevación H-X51: ¿el F.C. de traslación H-S1 (manguera H-W11) entra por las bornas 12 (BK) y 13 (GY, hilo 285)? ¿Llegan a E-X55:12 y E-X55:13?
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-021 · H-X51 · H-X51:24 / 25
+
+_Abierta el 01/12/2026 · estado: **pendiente**_
+
+**Qué pasa:** En el folio 44 (electroválvulas) el texto del plano cita H-X51:24 y H-X51:25 junto al 0 V (205) y la tierra GNYE de las mangueras H-W6…H-W10. Se han puesto 24 = 0 V común de las electroválvulas (continúa a H-X51:23) y 25 = PE. Foto de la caja de elevación (01/12/2026): la regleta H-X51 tiene bornas verde-amarillo (PE) en la zona 24-25; comprobar si la 24 también es PE.
+
+**Qué comprobar en campo:** En la caja de elevación: ¿a qué bornas llegan los BU (0 V) y los GNYE (PE) de las electroválvulas H-Y1…H-Y5? ¿Hay puente 24 → 23?
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-022 · H-X51 · H-X51:27
+
+_Abierta el 01/12/2026 · estado: **pendiente**_
+
+**Qué pasa:** En el folio 61 (frenos y límites de traslación) salen H-X51:26, 27 y 30 con el +24 V (189) de las mangueras H-W19 y H-W20. Los datos llevan todos los retornos 189 a la 26; se ha añadido la 27 como +24 V común puenteado.
+
+**Qué comprobar en campo:** ¿Qué retornos 189 de H-W19 (motor izquierdo T-S5/T-S6) y H-W20 (motor derecho T-S7/T-S8) van a la 26 y cuáles a la 27?
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-023 · Borneros de servicio · varios (ver «revisar en campo» en el simulador)
+
+_Abierta el 01/12/2026 · estado: **pendiente**_
+
+**Qué pasa:** Se han añadido 193 bornas de iluminación, enchufes, focos, gálibos, lunetas, capota, portón, suelo basculante, suelo térmico, motores de cabina, bomba, frenos, megafonía, flash, semáforo y señales al CBTH (E-X53, E-X54, E-X56, E-X57, E-X59, E-X68.1, E-X70, E-X78, C-X51, C-X55, ET-X51, H-X52, IT-X50, IT-X52, MT-X51, P-X50, P-X51, P-X55, P-X60, P-X92, P-X92.1, P-X92.3, C4-X64, CBTH-X60). El circuito de cada grupo es seguro; el orden exacto de algunas bornas dentro del grupo no.
+
+**Qué comprobar en campo:** Al pasar por cada caja, cotejar las bornas marcadas «revisar en campo» (fases, neutro y PE de motores, capota, portón, cámara, megafonía, semáforo y señales P-X60 / CBTH-X60).
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-024 · E-A10 · IN02S · P-X92.1:14-29-15 · LED 2.1
+
+_Abierta el 01/12/2026 · estado: **pendiente**_
+
+**Qué pasa:** El bumper lateral izquierdo de cabina (C-B29 + C-B30 en serie, E-A10 2.1) no tiene alarma propia en el catálogo de la Magelis. Se ha asociado a 262 «Parada por detección lateral» (ya estaba) y también a 015 «Bumper del ala activado» (que la app tenía solo con el láser de ala). En la 015 la primera actuación mira el LED de E-A10 2.1 antes de ir al láser. 01/12/2026: confirmado el concepto (bumper de ala = bordes o bandas que protegen la cabina contra el fuselaje, no el radar de ala); en la app la 015 ya no lleva al láser de ala. Falta ver en campo que la 015 apaga el LED de E-A10 2.1.
+
+**Qué comprobar en campo:** Pisar el bumper lateral izquierdo de cabina (con la PBB parada y segura) y anotar qué alarma da la Magelis: 015, 262 u otra. Confirmar también en el manual RCS.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-025 · E-A9 · IN02S · 5.1 · 6.1 · 8.1 (antiatrapamientos) y E-A10 4.1 (SS-B15) · LED 2.1
+
+_Abierta el 01/12/2026 · estado: **pendiente**_
+
+**Qué pasa:** En el portón C-S9 (E-A8 1.1, sensor de 3 hilos sin hilo en la n.2) el puente a UT funciona (hilo 377 soltado, 1.1 ↔ 1.2: sin 108 y LED 1 encendido). Los antiatrapamientos (E-A9 2.1 / 5.1 / 6.1 / 8.1) y la puerta de servicio SS-B15 (E-A10 4.1) están en la misma situación y la app sigue dibujando IN ↔ +24 V hilo 613.
+
+**Qué comprobar en campo:** Con el elemento activado, soltar y aislar el hilo de campo de la entrada y probar el puente IN n.1 ↔ UT n.2: anotar si se quita la alarma y se enciende el LED sin fallo. Si funciona, pasar esos puentes a UT como en el portón.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-026 · E-A8 · 1.1 / 1.3 (C-S9 sensor portón) · LED 1.1
+
+_Abierta el 01/12/2026 · estado: **pendiente**_
+
+**Qué pasa:** Según la rev. J el C-S9 (3 hilos) lleva BN +24 V por P-X92.1:1 → E-X68.1:1 → E-X68:6 (hilo 613), BK señal por P-X92.1:2 → E-X68.1:2 → hilo 377 → E-A8 1.1 y BU 0 V por P-X92.2:3 → E-X68.1:3 → hilo 620 → E-A8 1.3. El croquis «En servicio» de la app solo dibuja el hilo 377 en 1.1 (1.2 libre) y no el 620 en 1.3.
+
+**Qué comprobar en campo:** En E-A8 módulo 1: ¿hay hilo en la borna 1.3? Anotar el número (¿620?) y si es el 0 V (BU) del C-S9. Si lo es, se añade al croquis «En servicio»; no se toca al poner el puente 1.1 ↔ 1.2.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-027 · CAJA BORDE · ida / retorno (bucle E-U5 · H-X51:21-22)
+
+_Abierta el 02/12/2026 · estado: **pendiente**_
+
+**Qué pasa:** Entre el conector de bordes CON-ELEV y el bornero H-X51:21-22 hay una caja de conexiones intermedia (CAJA BORDE) al lado del motor de la rueda derecha, que no sale en el folio 41. Tiene 3 prensaestopas: uno a la izquierda (cable negro) y dos a la derecha (cables grises FACAB EFK 300 P 2×1 mm²). El plano da H-W18 como H07RN-F 3×1,5 BN/BK de H-X51 al conector. En la app: H-X51:21 → H-W18 → CAJA BORDE:1 → CON-ELEV … CON-ELEV → CAJA BORDE:2 → H-W18 → H-X51:22.
+
+**Qué comprobar en campo:** Abrir la CAJA BORDE: ¿qué cable sube a H-X51 (¿el negro, H-W18?) y cuál va a CON-ELEV? ¿Para qué es el segundo cable gris? Anotar la numeración de bornas o empalmes de dentro (ida = H-X51:21, retorno = H-X51:22) y colores. Foto del interior para la ficha.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+<div class="rc" markdown="1">
+
+### RC-028 · CON-ELEV / T-CON10 · pin 1 (ida del bucle E-U5 · H-X51:21)
+
+_Abierta el 09/12/2026 · estado: **pendiente**_
+
+**Qué pasa:** En el cableado de la PWA (folio 41) el tramo CAJA BORDE → conector de bordes figura como «T-CON10:1», y T-CON10 vuelve a salir entre T-B5 y T-B6 (pines 3 y 2). El resto de la documentación de la app (examen, componentes, simulador) dice CON-ELEV → T-B5 → T-CON10 → T-B6: dos conectores distintos. Puede que el plano llame T-CON10 a los dos o que CON-ELEV sea otra referencia.
+
+**Qué comprobar en campo:** En el tren de ruedas: ¿cómo se rotula el conector al que llega H-W18 desde la CAJA BORDE (CON-ELEV o T-CON10)? ¿Es el mismo conector que une el delantero T-B5 con el trasero T-B6 o son dos? Anotar referencia, nº de pines y qué pin es ida (H-X51:21) y retorno (H-X51:22). Foto del rótulo.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
+## E3. Otras comprobaciones abiertas (no RC)
+
+| ☐ | Qué | Qué comprobar |
+|---|---|---|
+| ☐ | **Safety · potencia de E-K0 / E-K0.1** | Folios 13, 14, 18, 26 y 29-33: la potencia de los contactores sale del OCR de los planos. Cotejar en el armario E qué alimenta cada contacto (1-6 de E-K0, 1-4 y 5-6 de E-K0.1, 23-24 de E-K0). |
+| ☐ | **Safety · salidas de test de E-A9** | Las salidas UT de E-A9 no tienen recorrido cargado en la PWA: comprobar desde dónde se alimentan los antiatrapamientos y demás entradas (hilo 613 / E-X68:6 o UT del módulo). |
+| ☐ | **Alarma 024 · Contactor de seguridades 2** | Cambiada en el catálogo (antes «Desgaste de rodillos TB derecho»). Confirmar en otra Magelis que el texto es el mismo en todas las PBB. |
+| ☐ | **Examen nivel 5 (N5-01 a N5-03)** | Confirmar en campo los textos exactos de las alarmas simuladas y las bornas E-X56 / H-X52 de los frenos de traslación con SAI. |
+| ☐ | **Freno de cabina IT-S3 (009)** | Confirmado: un solo FC para los dos sentidos (CABIZ → P-A6 2.4, CABDE → P-A6 3.1) y otro en el túnel B (P-A6 1.4). Queda revisar el croquis de puente en otra PBB. |
+| ☐ | **PBB 504 / 508 y 507** | Los recorridos de la guía y del documento Safety son de la rev. J. Revisar las bornas que cambian en el plano PBB_504 y en el esquema de la 507. |
+<!-- RC-FIN -->
