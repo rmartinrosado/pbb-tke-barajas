@@ -14,7 +14,7 @@ const OT=id=>{try{return (inc||[]).find(x=>String(x.id)===String(id))}catch(_){r
 function estado(i){if(!i||i.estado!="abierta")return "";
  const res=i.resClaude&&String(i.resClaude.txt||"").trim();
  if(i.iaPend&&!res&&Date.now()-i.iaPend<IAMAX)return "ia";
- const J=window.rcJob&&window.rcJob();if(J&&String(J.id)===String(i.id)&&!J.fin&&!J.err)return "ia";
+ const J=window.rcJob&&window.rcJob();if(J&&String(J.id)===String(i.id)&&!J.fin&&!J.err&&Date.now()-(J.ini||0)<IAMAX+60000)return "ia";/* v1277: una consulta colgada no deja la ficha «Consultando…» para siempre */
  if(!res)return "";
  const ts=i.resClaude.ts||0,r=i.agRc||{};
  if(window.agRevisando&&window.agRevisando(i.id))return "ag";
@@ -32,24 +32,26 @@ const pita2=()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!
 const desbloquea=()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!AC&&C)AC=new C();if(AC&&AC.state==="suspended")AC.resume()}catch(_){}};
 document.addEventListener("pointerdown",desbloquea,{capture:true,passive:true});
 const ocupada=c=>c&&c.classList.contains("paesp");
-document.addEventListener("click",ev=>{const c=ev.target.closest&&ev.target.closest("#app .card.ot[data-oid]");if(!ocupada(c))return;
- if(c.classList.contains("oab")&&!ev.target.closest(".ohd"))return;
- ev.stopPropagation();ev.preventDefault();try{msg&&msg("⏳ Consultando… la ficha se abrirá sola al terminar")}catch(_){}},true);
-function abre(c,id){c.classList.add("oab");try{segAb.add(id);segPl&&segPl.delete(id)}catch(_){}
+/* v1277: mientras consulta, la ficha SE PUEDE ABRIR y consultar entera (ya no se bloquea el toque ni se pliega).
+   Solo la caja roja de primera actuación queda en espera hasta que terminen el motor IA y el agente */
+/* globo del agente en AZUL al terminar la consulta; vuelve a su color al abrir el agente */
+const globo=on=>{const l=document.getElementById("pbb-agent-launch");if(l)l.classList.toggle("agazul",!!on)};
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#pbb-agent-launch"))globo(false)},true);
+function abre(c,id){if(c.classList.contains("oab"))return;/* ya abierta: no se mueve la pantalla mientras se lee */c.classList.add("oab");try{segAb.add(id);segPl&&segPl.delete(id)}catch(_){}
  setTimeout(()=>{try{const b=c.querySelector(".paw .pact")||c.querySelector(".pactrow")||c.querySelector(".pact");(b||c).scrollIntoView({behavior:"smooth",block:"center"})}catch(_){}},250)}
 /* v1268: cualquier consulta de IA o del agente en marcha («🤖 Consultando…» en pantalla) cuenta para la OT que se está
    tratando (conversación del agente sin finalizar, análisis reciente o SOS de esa OT). Para salir de la espera hacen falta
    3 s seguidos sin consulta: así la ficha no se pliega y despliega a saltos entre una consulta y la siguiente */
 const consultaGlobal=()=>{const b=document.getElementById("iaCons");if(b&&b.classList.contains("on"))return true;
- const g=document.getElementById("pbb-agent-prog");return !!(g&&g.offsetParent&&getComputedStyle(g).display!="none"&&!g.hidden)};
-const deEstaOT=i=>{if(!i||i.estado!="abierta")return false;const r=i.agRc;if(r&&!r.fin&&(r.preg||r.fase||r.ronda))return true;
+ const g=document.getElementById("pbb-agent-prog");return !!(g&&g.classList.contains("on"))};
+const deEstaOT=i=>{if(!i||i.estado!="abierta")return false;const r=i.agRc;if(r&&!r.fin&&(r.preg||r.fase||r.ronda)&&Date.now()-Math.max(r.tsRev||0,r.tsRes||0,i.resClaude&&i.resClaude.ts||0)<15*60000)return true;
  if(window.__sosOT&&String(window.__sosOT)===String(i.id))return true;const t=Math.max(i.iaPend||0,i.resClaude&&i.resClaude.ts||0);return Date.now()-t<15*60000};
 const LIB={};
 function aplica(){const glob=consultaGlobal();document.querySelectorAll("#app .card[data-oid]").forEach(c=>{const i=OT(c.dataset.oid);let e=estado(i);
  const id=c.dataset.oid;if(!e||e=="ok"||e=="no"){if(glob&&deEstaOT(i))e="ia"}
  let esp=e=="ia"||e=="ag";
- if(esp){ESP.add(id);delete LIB[id];if(c.classList.contains("oab")){c.classList.remove("oab");try{segAb.delete(id)}catch(_){}}}
- else if(ESP.has(id)&&i){if(!LIB[id])LIB[id]=Date.now();if(Date.now()-LIB[id]<3000){esp=true;e="ag"}else{ESP.delete(id);delete LIB[id];pita2();abre(c,id)}}
+ if(esp){ESP.add(id);delete LIB[id]}
+ else if(ESP.has(id)&&i){if(!LIB[id])LIB[id]=Date.now();if(Date.now()-LIB[id]<3000){esp=true;e="ag"}else{ESP.delete(id);delete LIB[id];pita2();globo(true);abre(c,id)}}
  const hd=c.querySelector(".ohd");if(hd){let t=hd.querySelector(".pahd");if(esp&&!t){hd.insertAdjacentHTML("beforeend",'<span class="pahd">⏳ Consultando…</span>')}else if(!esp&&t)t.remove()}
  c.classList.toggle("paesp",e=="ia"||e=="ag");c.classList.toggle("pano",e=="no");
  let w=c.querySelector(":scope .paw");
@@ -75,7 +77,7 @@ setInterval(()=>{try{aplica()}catch(_){}},700);try{new MutationObserver(()=>{try
 const st=document.createElement("style");st.textContent=`
 html body #app#app#app .card.paesp .pact:not(.paag),html body #app#app#app .card.paesp .pactrow,html body #app#app#app .card.paesp .pactt,html body #app#app#app .card.paesp .pactt2,html body #app#app#app .card.paesp .segpro,
 html body #app#app#app .card.pano .pact:not(.paag),html body #app#app#app .card.pano .pactrow,html body #app#app#app .card.pano .segpro{display:none!important}
-html body #app#app#app .card.ot.paesp>.obd{display:none!important}
+#pbb-agent-launch.agazul .agchat{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23ffffff' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z' fill='%231e88e5'/><circle cx='8.5' cy='12' r='.8' fill='white'/><circle cx='12' cy='12' r='.8' fill='white'/><circle cx='15.5' cy='12' r='.8' fill='white'/></svg>")!important;filter:drop-shadow(0 0 4px #1e88e5cc)!important}
 #app .card.ot .ohd .pahd{flex:none;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#1d4ed8;color:#fff;white-space:nowrap;animation:pahdp 1.2s ease-in-out infinite}
 @keyframes pahdp{50%{opacity:.45}}
 #app .card .paw .pawt{margin:8px 0 2px;padding:9px 11px;border:2px dashed rgba(127,127,127,.55);border-radius:10px;font-weight:700;font-size:13.5px;opacity:.85}
