@@ -98,6 +98,17 @@ window.agCroquisFoto=function(el){const src=el.dataset.src;if(!src)return;const 
 /* v1257: el puente de un bumper, zapata, inductivo, antiatrapamiento, bandas o láser solo se dibuja si la OT habla de ese elemento
    (descripción, alarmas, definición, comentario u observaciones): un fallo de AUTONIVELACIÓN no es el bumper del brazo E-A10 1.1 */
 function puenteAplica(o){try{const p=o.puente;if(!p)return true;const m=ref(p.modulo||"");const C=window.CABLEADO||{};
+ /* v1281: lee las alarmas y la lista de puentes antes de dibujar un puente del agente:
+    · puente «SIN validar» (REVISAR EN CAMPO) de la lista de la PWA → sin croquis;
+    · OT de límite de ALTURA (111, 112…, medida analógica C-B14) → ningún puente;
+    · todas las alarmas de la OT dicen «No se puentea» y la OT no nombra otro elemento activado → ningún puente */
+ {const P=window.PBB_PUENTES;if(P){const fila=[].concat(P.SOL||[],P.V24||[],P.UT||[]).find(r=>ref(r[0])===m&&String(r[2])===String(p.de));if(fila&&fila[6]!="pwa")return false}}
+ {const id0=window.__agOT&&window.__agOT();const L0=typeof inc!="undefined"&&Array.isArray(inc)?inc:[];const i0=id0&&L0.find(x=>x.id==id0);
+  if(i0){const n0=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+   const tx=n0([i0.desc,i0.def,i0.com,i0.obs,i0.alMag,i0.alCod].map(x=>typeof x=="string"?x:JSON.stringify(x||"")).join(" "));
+   if(/limite\s+(superior|inferior|maximo|minimo)?\s*(de\s+)?altura/.test(tx)&&!/inclinac/.test(tx))return false;
+   const cods=[...new Set((String(i0.alCod||"")+" "+String(i0.alMag||"")).match(/\b\d{3}\b/g)||[])];const AA=window.RCS_AA||{};
+   if(cods.length&&cods.every(c=>/no se puentea/i.test(String(AA[c]||"")))&&!/(final de carrera|\bfc\b|freno|bumper|borde|zapata|antiatrapa|porton|barrera|inductivo)[^.]{0,40}activad|activad[^.]{0,20}(final de carrera|\bfc\b|freno|bumper|borde|zapata|antiatrapa|porton)/.test(n0([i0.desc,i0.def,i0.com].join(" "))))return false}}
  const k=Object.keys(C).find(k=>{const [mm,bb]=k.split("|");return ref(mm)===m&&bb===String(p.de)});
  const d=String((k&&C[k].d)||"")+" "+String(o.comp||"");const nr=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  const TIPO=[[/bumper/,/bumper|borde|banda|choque|parachoque/],[/zapata/,/zapata/],[/inductivo|puerta de servicio/,/inductivo|puerta de servicio/],[/atrapa/,/atrapa/],[/banda|borde/,/banda|borde|bumper/],[/laser|radar/,/laser|radar|\bala\b/],

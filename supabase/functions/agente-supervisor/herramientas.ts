@@ -121,7 +121,12 @@ export async function puentesProvisionales(db: Db, texto: string) {
   const sc = (r: Reg) => { const ti = elem(r); if (!tipoOK(r)) return 0;
     return (r.identificadores || []).filter((i) => ids.includes(i) && !/^[A-Z]-A\d+$/.test(i)).length * 3 + pal.filter((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.]/g, "\\.")}`).test(ti))
       .reduce((t, w) => t + (GEN.has(w) ? 0.5 : 2), 0); };
-  const L0 = all.filter((r) => r.clave !== "puente:NUNCA").map((r) => ({ r, s: sc(r) })).filter((x) => x.s >= 2).sort((a, b) => b.s - a.s);
+  // v1281: con un límite de ALTURA (medida analógica, «No se puentea») no hay ningún puente: ni de inclinación ni de brazo ni de otro elemento
+  if (ALTURA) return { puentes: [], croquis: [], nunca: nunca ? corta(nunca.contenido, 1600) : "",
+    nota: "Límite de altura (111 / 112 …): es el límite programado de la medida analógica de altura (ultrasonido C-B14 → E-A4 1.1) en la autonivelación. NO se puentea y no hay puente provisional: pasar a MANUAL, mover en sentido contrario y revisar la medida de altura." };
+  // v1281: los puentes «SIN validar» (REVISAR EN CAMPO) solo salen si el técnico los pide expresamente; nunca en el análisis automático
+  const pideSinValidar = /sin validar|no validad|revisar en campo|todos los puentes/.test(q);
+  const L0 = all.filter((r) => r.clave !== "puente:NUNCA" && (pideSinValidar || !/sin validar/i.test(r.titulo || ""))).map((r) => ({ r, s: sc(r) })).filter((x) => x.s >= 2).sort((a, b) => b.s - a.s);
   const top = L0[0]?.s || 0;
   const L = L0.filter((x) => x.s >= top - 1).slice(0, 4);
   const croquis = L.filter((x) => x.s >= top && /VALIDADO EN LA PWA/.test(x.r.contenido)).map((x) => {
