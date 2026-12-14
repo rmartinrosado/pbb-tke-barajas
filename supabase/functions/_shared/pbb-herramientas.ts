@@ -111,8 +111,12 @@ export async function puentesProvisionales(db: Db, texto: string) {
   // v1257: el TIPO de elemento del puente (bumper, zapata, inductivo, antiatrapamiento, bandas, láser) tiene que salir en la OT o en la pregunta,
   // o su componente / hilo: «brazo autonivelador» en una OT de autonivelación NO es el bumper del brazo (C-B27 / C-B28) si no hay alarma de bumper
   const TIPO: [RegExp, RegExp][] = [[/^bumper/, /bumper|borde|banda|choque|parachoque/], [/^zapata/, /zapata/], [/^inductivo/, /inductivo|puerta de servicio/],
-    [/^antiatrapa/, /atrapa/], [/^bandas/, /banda|borde|bumper/], [/^laser/, /laser|radar|\bala\b/]];
-  const tipoOK = (r: Reg) => { const ti = elem(r); const t = TIPO.find(([a]) => a.test(ti)); if (!t) return true;
+    [/^antiatrapa/, /atrapa/], [/^bandas/, /banda|borde|bumper/], [/^laser/, /laser|radar|\bala\b/],
+    // v1280: límites / FC de inclinación solo si la OT habla de inclinación o de no subir / no bajar
+    [/inclinac/, /inclinac|\bno (sube|baja)\b|\bsubir\b|\bbajar\b/]];
+  // v1280: «límite superior / inferior de ALTURA» (111…) es la medida analógica C-B14 de la autonivelación: nunca un puente de inclinación
+  const ALTURA = /limite\s+(superior|inferior|maximo|minimo)?\s*(de\s+)?altura/.test(q) && !/inclinac/.test(q);
+  const tipoOK = (r: Reg) => { const ti = elem(r); if (ALTURA && /inclinac/.test(ti)) return false; const t = TIPO.find(([a]) => a.test(ti)); if (!t) return true;
     return t[1].test(q) || (r.identificadores || []).some((i) => ids.includes(i) && !/^[A-Z]{1,2}-A\d+$/.test(i)); };
   const sc = (r: Reg) => { const ti = elem(r); if (!tipoOK(r)) return 0;
     return (r.identificadores || []).filter((i) => ids.includes(i) && !/^[A-Z]-A\d+$/.test(i)).length * 3 + pal.filter((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.]/g, "\\.")}`).test(ti))

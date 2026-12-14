@@ -102,10 +102,14 @@ function puenteAplica(o){try{const p=o.puente;if(!p)return true;const m=ref(p.mo
  const d=String((k&&C[k].d)||"")+" "+String(o.comp||"");const nr=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  const TIPO=[[/bumper/,/bumper|borde|banda|choque|parachoque/],[/zapata/,/zapata/],[/inductivo|puerta de servicio/,/inductivo|puerta de servicio/],[/atrapa/,/atrapa/],[/banda|borde/,/banda|borde|bumper/],[/laser|radar/,/laser|radar|\bala\b/],
   /* v1270: el portón (C-S9, E-A8 1.1) y el freno del túnel B (IT-S3 TÚNEL, P-A6 1.4) solo si la OT los nombra: la 011 no es ninguno de los dos */
-  [/porton|portal|c-s9/,/porton|portal|c-s9/],[/freno.{0,40}tunel|tunel b/,/freno|tunel|\b016\b/]];
+  [/porton|portal|c-s9/,/porton|portal|c-s9/],[/freno.{0,40}tunel|tunel b/,/freno|tunel|\b016\b/],
+  /* v1280: límites y FC de INCLINACIÓN (IT-B10 / IT-B11 → E-A2 2.4 / 3.1; IT-S2 / IT-S3 → E-A8 8.1) solo si la OT habla de inclinación o de no subir / no bajar;
+     «límite superior / inferior de ALTURA» (111…) es la medida analógica C-B14 de la autonivelación, sin puente */
+  [/inclinac/,/inclinac|\bno (sube|baja)\b|\bsubir\b|\bbajar\b/]];
  const t=TIPO.find(([a])=>a.test(nr(d)));if(!t)return true;
  const id=window.__agOT&&window.__agOT();const L=typeof inc!="undefined"&&Array.isArray(inc)?inc:[];const i=id&&L.find(x=>x.id==id);if(!i)return true;
  const txt=nr([i.desc,i.def,i.com,i.obs,i.alMag,i.alCod,i.act].map(x=>typeof x=="string"?x:JSON.stringify(x||"")).join(" "));
+ if(/inclinac/.test(nr(d))&&/limite\s+(superior|inferior|maximo|minimo)?\s*(de\s+)?altura/.test(txt)&&!/inclinac/.test(txt))return false;
  return t[1].test(txt)}catch(_){return true}}
 window.agCroquis=function(o){if(!o||typeof o!=="object")return"";if(!puenteAplica(o))return"";const e=busca(o);let h="";
  /* v1204: con elemento activado (puente) primero el puente para sacar la PBB, como en «Puentes» de la PWA; luego recorrido y componente */

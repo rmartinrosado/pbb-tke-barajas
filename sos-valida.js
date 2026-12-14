@@ -268,7 +268,7 @@ function mismoSis(tAl,o){/* v1098: «Bumper del ala» (015) es bumper de cabina 
 function sacarHTML(A){const X=A.cod.map(z=>z.x);const R=X.map(x=>{try{return rcsSacar(x)}catch(e){return null}}).filter(Boolean);if(!R.length)return null;
  const mk=d=>({id:"sosv_"+d.length,pos:"",tipo:"PAS",equipos:["PAS"],estado:"abierta",desc:d,def:"",com:"",obs:"",orden:"SOS",fecha:""});
  const cro=[];R.forEach(r=>{if(r.tipo=="puente")r.cro.forEach(o=>cro.push(o));
-  else if(r.tipo=="txt"||r.tipo=="op"){try{if(typeof _croqLista=="function")_croqLista(mk(r.x.c+" "+r.x.t)).filter(o=>mismoSis(r.x.t,o)).forEach(o=>{if(!cro.some(q=>q.mod==o.mod&&q.b1==o.b1&&q.b2==o.b2))cro.push(Object.assign({},o,{d:r.x.c+" · "+(o.d||"")}))})}catch(e){}}});
+  else if((r.tipo=="txt"||r.tipo=="op")&&!/no se puentea/i.test(String(r.txt||"")+" "+String((window.RCS_AA||{})[r.x.c]||""))){/* v1280: si la actuación de la alarma dice «No se puentea», sin croquis de puente */try{if(typeof _croqLista=="function")_croqLista(mk(r.x.c+" "+r.x.t)).filter(o=>mismoSis(r.x.t,o)).forEach(o=>{if(!cro.some(q=>q.mod==o.mod&&q.b1==o.b1&&q.b2==o.b2))cro.push(Object.assign({},o,{d:r.x.c+" · "+(o.d||"")}))})}catch(e){}}});
  const lin=R.map(r=>{let p="";
   /* v888: con «1º…» (actuación sin herramientas primero) el puente va después, «si no se recupera así»; con dos lados, cada puente
      lleva su señal (p. ej. FRENO CABINA IZDA / DCHA) para hacer SOLO el del lado apagado */
