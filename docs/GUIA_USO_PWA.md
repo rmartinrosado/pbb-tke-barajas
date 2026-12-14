@@ -12,7 +12,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1278 · 14/12/2026**
+Última actualización: **v1279 · 14/12/2026**
 
 ---
 
@@ -69,7 +69,7 @@ _Izquierda (v1215): OT abierta con la primera actuación y la IA consultando. De
 
 | Elemento de la ficha | Qué hace |
 |---|---|
-| Nº de PBB + tipo (PAS…) + título | Identifica la OT. Un toque despliega o pliega la ficha |
+| Nº de PBB + tipo (PAS…) + título | Identifica la OT. Un toque despliega o pliega la ficha. El número de la posición va un 20 % más grande desde la v1279 |
 | DÍA · INI · LLE · CIE | Fecha y horas de inicio, llegada y cierre |
 | 🔔 Magelis + alarmas | Alarmas de la Magelis de la OT en una columna: la primera junto a «Magelis» y las demás debajo, alineadas; justo debajo de la última sigue la hora de inicio, sin hueco (v1234) |
 | 🔔 Alarmas descartadas · v1245 | Las alarmas de OPERACIÓN leídas en las fotos (p. ej. «141 Esperando autorización remota», máquina ON/OFF) salen en la misma columna, en gris y tachadas, con «⊘ operación · no interviene»: no entran en el análisis |
