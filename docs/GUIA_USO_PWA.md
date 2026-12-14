@@ -12,7 +12,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1279 · 14/12/2026**
+Última actualización: **v1279 · 14/12/2026** (guía: OT nueva o Actuación directa, A1.1)
 
 ---
 
@@ -47,6 +47,21 @@ Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa p
    - Completa lo que falte y pulsa **✅ ACEPTAR Y ANALIZAR**: completa **esa misma OT** (no crea otra): suma las alarmas nuevas, anota los síntomas en Observaciones, pone la llegada y lanza el análisis y el agente.
    - Si sales sin aceptar, sale el aviso «Avería sin aceptar». La OT queda guardada igualmente y la Actuación se puede abrir después desde la ficha.
 7. Si se acerca el tiempo límite, suena una alarma con la OT prioritaria y el aviso de llamar a CGA, también con el móvil bloqueado.
+
+### A1.1 · OT nueva o Actuación directa: cuándo usar cada una
+
+Las dos terminan en lo mismo: una OT abierta en Seguimiento, analizada por la IA y revisada por el agente. Cambia el punto de partida y los datos y tiempos que se registran.
+
+| | **OT nueva** (**+** flotante o doble toque) | **Actuación directa** (**+** del SOS en el Panel) |
+|---|---|---|
+| Cuándo | Llega un **aviso de CGA** | Estás **ya en la pasarela** con una alarma, sin aviso ni nº de OT |
+| Datos | Terminal, PBB, **nº de OT de CGA**, reportado por, tipo (PAS, AAA, HZ…), descripción de CGA y alarmas de la Magelis | Posición, síntoma en campo, alarmas y hasta 4 fotos de la Magelis |
+| Tiempos | Al guardar empieza el tiempo con la **cuenta atrás de CGA**; la llegada queda pendiente (ficha verde hasta «He llegado») | Al aceptar, **inicio y llegada a la misma hora**, la de ese momento (ficha amarilla, sin cuenta atrás de llegada) |
+| La OT | Se crea al **guardar**; se abre sola su **Actuación (SOS) unida**, con PBB, síntoma y alarmas ya puestos | **No hay OT** hasta pulsar **✅ Aceptar y analizar**; entonces se crea sola: «Reportado por» = Responsable Turno, tipo PAS, **sin nº de OT**, descripción = síntoma en campo |
+| Aceptar y analizar | Completa **esa misma OT**: suma alarmas, anota la llegada y lanza la IA y el agente | Crea la OT y lanza la IA y el agente. Si ya hay una OT abierta igual en esa PBB y del mismo día, no crea otra: lleva a esa |
+| Si no se acepta | La OT queda guardada (aviso «Avería sin aceptar»); la Actuación se abre después desde la ficha | Queda solo en **🕘 Histórico** del SOS; desde allí se **asocia** a una OT abierta o se crea una **OT nueva** con esos datos |
+
+**En la práctica:** con aviso de CGA → **OT nueva** (nº de orden y tiempos correctos desde el principio). Avería encontrada en campo → **Actuación directa**, y después **ABIERTA ▾ › EDITAR OT** para poner el nº de CGA y cambiar el tipo si no es PAS.
 
 ## A2. Panel de control y llegada
 📷 _Captura pendiente: Panel de control con una OT abierta._
@@ -291,6 +306,7 @@ _Acciones independientes de la ruta de una OT._
 | Formato del agente | `agente-formato.js` | Apartados numerados y plegables de las respuestas |
 | Agente sobre la OT | `agente-ot.js` | Botones «A la OT», estado del diagnóstico (`i.agDiag`) y supervisor de cierre (envuelve `cerrar()`) |
 | OT nueva → Actuación | `ot-sos-enlace.js` | Envuelve `guardar()`: abre la ficha y la Actuación unida a la OT (`window.__sosOT`), la rellena, pinta «📋 Datos de la OT» y pide la revisión al agente |
+| OT nueva / Actuación directa (A1.1) | `ot-sos-enlace.js` (OT nueva → Actuación unida, `__sosOT`) · `sos-guarda-ot.js` (`creaOT`: OT desde la Actuación con inicio = llegada, Responsable Turno, PAS, sin nº; `completaOT`: completa la OT unida; evita duplicar una OT abierta igual del día) · `sos-historial.js` (Asociar / OT nueva desde el Histórico) | Dos entradas al mismo flujo de diagnóstico |
 | Actuación siempre nueva | `sos-ia.js` · `sos-historial.js` · `consultando.js` · `sos-ia-rellena.js` | Al abrir `sosRap()` las consultas IA de la hoja anterior se desenganchan (`S.fuera`, lista `ANT`): siguen trabajando y guardan su resolución en su OT, pero no se pintan ni rellenan la hoja nueva; se borran `__sosFotoAl`, `__sosFotoHTML` y `__sosMagFilas`. «👁 Ver» del histórico pone `__sosVerIA` (posición + avería) y la consulta que coincide se vuelve a enganchar; `sosIaEstado(pos,ob)` da «marcha» o «lista» para el aviso azul; `sosIaReabre()` la abre desde «Consultando…» (v1254) |
 | Aceptar sobre una OT unida | `sos-guarda-ot.js` · `completaOT()` | Con la Actuación unida a una OT abierta de la misma PBB, «Aceptar y analizar» completa esa OT en vez de crear otra |
 | Guía al 90 % | `guia-80.js` | Cierra la guía hasta el análisis IA, puntúa cada caja (alarma → señal del PLC → elemento, Resolución IA, descripción), oculta lo que no llega al 90 %, elige la «más eficaz» (`anaOT` envuelto; si no, Inspección cable a cable con `gIAuto` envuelto) y pide al agente que revise las ocultas |
