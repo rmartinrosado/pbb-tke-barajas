@@ -21,7 +21,7 @@ const SI=PAS.s.push({t:T,ef:1,g:[58,58],
  "5º · PRUEBAS FINALES: QUITAR EL PUENTE y mover la PBB en EXT y en RET todo el recorrido de trabajo, comprobando que la Magelis o el display marcan el límite correspondiente (extensión y retracción) y que la PBB para en él."],
  r:"Esquema general rev. J folio 58 (E-A2: detectores de extensión/retracción ET-B6 / ET-B7)"})-1;
 const nrm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
-const txt=i=>nrm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));
+const txt=i=>nrm([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));
 const RE_AT=/antiatrap|atrapamiento|barrera optica/;
 const esLimER=t=>/limite|tope/.test(t)&&/extensi|extend|retracc|retrae|recog|telescop/.test(t)&&!RE_AT.test(t)&&!/final(es)? de carrera|fin de carrera|\bf\.?c\.?\b|\bfc\b|pisad|linea de seguridad/.test(t);
 window.esLimiteTrabajoER=i=>!!i&&String(i.tipo||"PAS")=="PAS"&&esLimER(txt(i));

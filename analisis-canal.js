@@ -23,7 +23,7 @@ function elemSig(x){if(!x||!x.S)return [];const c=chOf(x);if(c&&CH[c])return CH[
 window.anaElemSig=elemSig;
 /* 1. análisis: canal analógico nombrado */
 (function(){const o=anaOT;anaOT=function(i){const r=o(i);if(!r||!i||r._can)return r;r._can=1;if(r.tipo&&r.tipo!="PAS")return r;
- try{const t=nrm([i.desc||i.def,i.com,i.obs].filter(Boolean).join(" "));if(!RE_AN.test(t))return r;/* la descripción actual manda sobre la definición original */
+ try{const t=nrm([i.desc||i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));if(!RE_AN.test(t))return r;/* la descripción actual manda sobre la definición original */
   const nom=canales(t).filter(c=>!(c==4&&["504","508"].includes(String(i.pos))));if(!nom.length)return r;
   let rel=(r.rel||[]).filter(x=>!chOf(x)||nom.includes(chOf(x)));
   if(!nom.includes(4))rel=rel.filter(x=>chOf(x)||!/rotonda/i.test(x.S&&x.S.t||""));
@@ -63,7 +63,7 @@ function chans(t){t=nrm(t);const c=new Set();
  if(/e-x62(?!\d|:\d)/.test(t)){c.add(1);c.add(2);c.add(4)}return c}
 const cruza=(c,nom)=>[...c].some(x=>nom.includes(x));
 function nomOT(){try{if(typeof gOT=="undefined"||!gOT||typeof inc=="undefined")return null;const i=inc.find(x=>x.id==gOT);if(!i||(i.tipo&&i.tipo!="PAS"))return null;
- const t=nrm([i.desc||i.def,i.com,i.obs].filter(Boolean).join(" "));if(!RE_AN.test(t))return null;const n=canales(t);return n.length?{n,i}:null}catch(e){return null}}
+ const t=nrm([i.desc||i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));if(!RE_AN.test(t))return null;const n=canales(t);return n.length?{n,i}:null}catch(e){return null}}
 let verTodo=false;window.anaCanTodo=v=>{verTodo=v;filtra(true)};
 const asunto=t=>{const k=t.search(/:\s/);return k>0&&k<110?t.slice(0,k):t.slice(0,90)};
 function filtra(forzar){const N=nomOT();

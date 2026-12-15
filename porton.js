@@ -20,7 +20,7 @@ const RE=/bloquead|bloqueo|no trasla|no se trasla|sin traslac|trasla(cion|da|dar
 const CAM=/camara|video|imagen|\bip\b|\bpoe\b|grabador/;
 const otAct=()=>{try{return typeof gOT!="undefined"&&gOT&&typeof inc!="undefined"?inc.find(x=>x.id==gOT):null}catch(e){return null}};
 const LIMP=t=>typeof window.segLimpia=="function"?window.segLimpia(t):t;
-const otTxt=i=>i?nrm([i.desc,i.def,LIMP(i.obs),LIMP(i.com)].filter(Boolean).join(" ")):""; /* v610: sin las frases que descartan */
+const otTxt=i=>i?nrm([i.desc,i.def,LIMP(__oc(i.obs)),LIMP(i.com)].filter(Boolean).join(" ")):""; /* v610: sin las frases que descartan */
 const remota=i=>i&&/^(538|539|580|581|582)$/.test(String(i.pos));
 const CUERPO=`<div class="ptn-t">⚠️ BAJAR PORTÓN de CABINA o anular el sensor del portón C-S9</div>
 <div class="ptn-s">Permite la <b>traslación HACIA ATRÁS</b> de la PBB con los servicios auxiliares <b>AAA</b> y <b>HZ</b> conectados al avión.</div>`;

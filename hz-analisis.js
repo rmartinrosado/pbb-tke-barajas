@@ -25,7 +25,7 @@ const MAP=[
  [/pin|clavija|conector|enchufe|punta/," conector pines"],
  [/mando|boton|botonera|pulsad/," mando"],
  [/avion|aeronave/," avion"]];
-function textoHZ(i){const base=[i.desc,i.obs,i.def,i.com].filter(Boolean).join(" ");const n=nrm(base);let x=base;
+function textoHZ(i){const base=[i.desc,__oc(i.obs),i.def,i.com].filter(Boolean).join(" ");const n=nrm(base);let x=base;
  MAP.forEach(([re,add])=>{if(re.test(n))x+=add});return x}
 const o=anaOT;anaOT=function(i){const r=o(i);if(!r||!i||r._hz||!esHZsolo(i))return r;
  const R=Object.assign({},r,{_hz:1,tipo:"HZ"});
@@ -38,7 +38,7 @@ const o=anaOT;anaOT=function(i){const r=o(i);if(!r||!i||r._hz||!esHZsolo(i))retu
   R.guia=gd.length?gd.filter(x=>x.sc>=top*.4).slice(0,4):(r.guia||[]).filter(g=>!CAPOTA.test(g.t));
   /* sin señales ni módulos del PLC de la PAS: el HZ tiene su propio mando (PDS 400) */
   R.rel=[];R.mods=[];
-  const tags=new Set(((i.desc||"")+" "+(i.obs||"")+" "+(i.def||"")+" "+(i.com||"")).toUpperCase().match(/\b([A-Z]{1,4}\d*-[A-Z]{1,3}\d+(?:\.\d+)?)/g)||[]);
+  const tags=new Set(((i.desc||"")+" "+(__oc(i.obs)||"")+" "+(i.def||"")+" "+(i.com||"")).toUpperCase().match(/\b([A-Z]{1,4}\d*-[A-Z]{1,3}\d+(?:\.\d+)?)/g)||[]);
   R.elem=(r.elem||[]).filter(t=>tags.has(t)&&!CAPOTA.test(t));
   R.pal=(r.pal||[]).filter(p=>!/capota/i.test(p.w))}
  catch(e){console.warn("hz-analisis",e);R.rel=(r.rel||[]).filter(x=>!CAPOTA.test(x.S.t+" "+[...(x.tg||[])].join(" ")));R.mods=[...new Set(R.rel.map(x=>x.mod))];

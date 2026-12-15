@@ -41,7 +41,7 @@ document.addEventListener("change",ev=>{const t=ev.target;if(!t||t.type!="checkb
 
 /* ---------- texto de la OT ---------- */
 function iaDe(id){try{if(typeof window.pcIAOT=="function"){const o=window.pcIAOT(id);if(o)return o}}catch(e){}return null}
-function textoOT(i){const o=iaDe(i.id);return nrm([window.otTextoAveria?window.otTextoAveria(i):[i.desc,i.def,i.obs,i.com].join(" "),o&&o.resumen].filter(Boolean).join(" "))}/* v969: sin la Actuación */
+function textoOT(i){const o=iaDe(i.id);return nrm([window.otTextoAveria?window.otTextoAveria(i):[i.desc,i.def,__oc(i.obs),i.com].join(" "),o&&o.resumen].filter(Boolean).join(" "))}/* v969: sin la Actuación */
 /* v965: el BLOQUEO (interbloqueo con CBTH, AAA y HZ) sale solo de lo que describe la AVERÍA: descripción, defecto, comentarios,
    observaciones escritas por el técnico y alarmas. No de la «Actuación» ni de las observaciones rellenadas por el análisis IA,
    donde «bloqueo» es la CONSIGNACIÓN («Bloqueo: abrir E-S0, bloquear y comprobar ausencia de tensión»). Esas frases de
@@ -54,7 +54,7 @@ const esBloqueo0=i=>/bloque|enclavam|interbloq|no traslad|no se mueve|no bloquea
    identificada. Si la OT trae alarma de la Magelis o nombra un elemento de la PBB (p. ej. 108 «Retén del portón activado»),
    la causa está localizada: solo salen su grupo de interbloqueo (si lo tiene) y las señales de la OT. Antes cualquier
    «bloqueo» (incluso el «bloqueo de traslación» del resumen de la IA) desplegaba también 400 Hz, AAA, AO… sin relación. */
-const otPlano=i=>nrm([i.desc,i.def,i.com,String(i.obs||"").trim()!==String((i.iaAct||{}).obs||"").trim()?i.obs:"",typeof i.alMag=="string"?i.alMag:""].filter(Boolean).join(" ")).replace(CONSIG," ");
+const otPlano=i=>nrm([i.desc,i.def,i.com,String(i.obs||"").trim()!==String((i.iaAct||{}).obs||"").trim()?__oc(i.obs):"",typeof i.alMag=="string"?i.alMag:""].filter(Boolean).join(" ")).replace(CONSIG," ");
 const alCods=i=>{try{return (window.rcsAlMagDe?window.rcsAlMagDe(i):[]).map(x=>String(x.c))}catch(e){return []}};
 /* causa localizada: alarma de la Magelis, código de un componente en el texto o un elemento concreto nombrado
    (otRelSig no vale: con «no traslada» devuelve todo el sistema de traslación aunque no se sepa la causa) */

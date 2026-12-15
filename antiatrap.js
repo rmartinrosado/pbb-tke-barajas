@@ -30,7 +30,7 @@ const SI=PAS.s.push({t:T,ef:1,g:[41,58,69],
  r:"Esquema general rev. J folios 41, 58, 69 · OT 600520 PBB 546 (11/11/2026)"})-1;
 const RE_AT=/antiatrap|atrapamiento/;
 function txt(i){const f=typeof segNorm=="function"?segNorm:(typeof gNorm=="function"?gNorm:(x=>String(x).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")));
- return f([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "))}
+ return f([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "))}
 function esAT(i){if(!i||String(i.tipo||"PAS")!="PAS")return false;const t=txt(i);if(!RE_AT.test(t))return false;return /interior|tunel a\b|a-b\b/.test(t)||!/\bmedio\b|tunel b\b|b-c\b/.test(t)}
 window.esAntiatrapInterior=esAT;
 if(typeof anaOT=="function"){const o=anaOT;anaOT=function(i){const r=o(i);if(!r||r._ati||!esAT(i)||r.tipo!="PAS")return r;r._ati=1;

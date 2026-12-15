@@ -131,7 +131,7 @@ window.conceptosActivos=t=>activas(nrm(t)).map(R=>String(R.box||R.fuera));
 
 /* ---------- Análisis de OT / guía de la OT: misma prioridad ---------- */
 if(typeof anaOT=="function"){const o=anaOT;window.anaOT=anaOT=function(i){const r=o.apply(this,arguments);try{
-  if(!r||r.tipo!="PAS"||!i||!r.guia)return r;const t=nrm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));const A=activas(t);if(!A.length)return r;
+  if(!r||r.tipo!="PAS"||!i||!r.guia)return r;const t=nrm([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));const A=activas(t);if(!A.length)return r;
   const tit=g=>nrm((PAS.s[g.si]&&PAS.s[g.si].t)||g.t||"");
   A.forEach(R=>{const f=fueraDe(R,t);if(f)r.guia=r.guia.filter(g=>!f.test(tit(g)));
    if(R.box){const si=PAS.s.findIndex(x=>R.box.test(nrm(x.t)));if(si>=0)r.guia=[{si,t:PAS.s[si].t,sc:99}].concat(r.guia.filter(g=>g.si!=si))}

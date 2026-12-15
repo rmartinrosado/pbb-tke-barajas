@@ -174,7 +174,7 @@ const MOVSEC=/traslaci|ruedas|almena|bordes de ruedas|portón|sin tensión/i;
 const FLASH=/flash|destell|baliza|rotativ/;
 const ruta=t=>C.filter(c=>c.re.test(t)&&!(c.no&&c.no.test(t)));
 const o=anaOT;anaOT=function(i){const r=o(i);if(!r||!i||r._sis)return r;r._sis=1;if(r.tipo&&r.tipo!="PAS")return r;
- const t=nrm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));
+ const t=nrm([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));
  let hit=ruta(t);if(FLASH.test(t))hit=hit.filter(c=>!/^(tunint|cabext|focos)$/.test(c.k)); /* el flash ya tiene su caja (v333) */
  /* un elemento concreto nombrado (gálibo, foco, Cotelo, semáforo) manda sobre las cajas genéricas por zona */
  if(hit.some(c=>/^(galibo|focos|cotelo|semaforo)$/.test(c.k)))hit=hit.filter(c=>!/^(tunint|cabext)$/.test(c.k));

@@ -15,7 +15,7 @@
 "use strict";
 const P5="507";
 const n_=t=>typeof segNorm=="function"?segNorm(t):String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-const txtOT=i=>n_([i&&i.desc,i&&i.def,i&&i.com,i&&i.obs].filter(Boolean).join(" "));
+const txtOT=i=>n_([i&&i.desc,i&&i.def,i&&i.com,i&&__oc(i.obs)].filter(Boolean).join(" "));
 function otActual(){try{const ab=gOTs();const id=gOT&&ab.some(x=>x.id==gOT)?gOT:(ab[0]&&ab[0].id);return inc.find(x=>x.id==id)||null}catch(e){return null}}
 const posAct=()=>{const i=otActual();return i?String(i.pos):""};
 

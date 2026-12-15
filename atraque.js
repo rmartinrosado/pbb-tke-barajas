@@ -153,7 +153,7 @@ const TXP={"P-A5|1|1":"Contacto avión DERECHO C-B51 que da señal SIN avión (2
 try{if(typeof PUENTE=="object"){Object.assign(PUENTE,TXP)}if(typeof PU_REQ=="object"){PU_REQ["P-A5|1|1"]=RX_ATQ;PU_REQ["P-A5|2|4"]=RX_ATQ}}catch(e){}
 if(typeof puentesOT=="function"){const oP=puentesOT;puentesOT=function(i){const P=oP(i)||[];try{
   if(!i||i.estado!="abierta"||(typeof otEsPAS=="function"&&!otEsPAS(i)))return P;
-  const txt=(typeof segNorm=="function"?segNorm:(x=>String(x).toLowerCase()))([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));if(!RX_ATQ.test(txt))return P;
+  const txt=(typeof segNorm=="function"?segNorm:(x=>String(x).toLowerCase()))([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));if(!RX_ATQ.test(txt))return P;
   const M=typeof PLC!="undefined"?PLC.find(m=>m.id=="P-A5"):null;
   /* si la descripción dice el lado, solo ese; si no, los dos (el LED encendido dice cuál) */
   const lados=/derech|c-?b51/.test(txt)&&!/izquier|c-?b52/.test(txt)?["P-A5|1|1"]:/izquier|c-?b52/.test(txt)&&!/derech|c-?b51/.test(txt)?["P-A5|2|4"]:["P-A5|2|4","P-A5|1|1"];/* v773: izquierdo a la izquierda */

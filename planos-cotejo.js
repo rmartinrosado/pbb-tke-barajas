@@ -60,7 +60,7 @@ async function texto(doc,av){if(TXT[doc.id])return TXT[doc.id];
 const VACIAS=new Set("cuando tiene esta estan desde hasta sobre entre donde porque equipo hacer queda quedan tambien".split(" "));
 function datosOT(i){let R=null;window.ANA_IA_OFF=1;try{R=anaOT(i)}catch(e){}finally{window.ANA_IA_OFF=0}/* v523: los códigos salen del análisis general, no del filtrado por la IA */
  const ef=$q("#app details.gd.gef");let efT="";if(ef){const w=document.createTreeWalker(ef,NodeFilter.SHOW_TEXT);const a=[];let n;while((n=w.nextNode()))a.push(n.nodeValue);efT=a.join(" ").replace(/\s+/g," ").trim()}
- const base=[i.desc,i.def,i.obs,i.com].filter(Boolean).join(" ");
+ const base=[i.desc,i.def,__oc(i.obs),i.com].filter(Boolean).join(" ");
  const fuente=(base+" "+(R?JSON.stringify(R):"")+" "+efT).toUpperCase();
  const cod=[];for(const m of fuente.matchAll(TAG)){const c=m[1];if(!cod.includes(c))cod.push(c)}
  const pal=[...new Set(nrm(base).split(/[^a-z0-9ñ]+/).filter(w=>w.length>=5&&!VACIAS.has(w)))].slice(0,12);

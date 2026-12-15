@@ -30,7 +30,7 @@ const n_=t=>typeof segNorm=="function"?segNorm(t):String(t||"").toLowerCase().no
 /* v1098: «bumper(s) de ala» (alarma 015) son los BORDES / BANDAS de seguridad que protegen la cabina contra el FUSELAJE, NO el
    radar de ala: se quita del texto antes de buscar «ala» (antes llevaba la 015 al láser de ala) */
 const BA=/\b(bumpers?|bandas?|bordes?|parachoques?)\s+(del?\s+)?(las?\s+)?alas?\b/g;
-const txt=i=>n_([i&&i.desc,i&&i.def,i&&i.com,i&&i.obs].filter(Boolean).join(" ")).replace(BA,"$1 cabina");
+const txt=i=>n_([i&&i.desc,i&&i.def,i&&i.com,i&&__oc(i.obs)].filter(Boolean).join(" ")).replace(BA,"$1 cabina");
 const RE_ALA=/\bradar\b|\blazar\b|\balas?\b|detecc\w*\s+(de\s+)?alas?\b|detect\w*\s+(el\s+|un\s+)?alas?\b/;
 const RE_LASER=/\bla[sz]er\b/;
 const RE_MED=/extensi|retracc|telescop|medid|\bmide\b|\bmedir\b|elongaci|analog|longitud|altura|ultrason/;

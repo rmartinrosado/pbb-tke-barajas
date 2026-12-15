@@ -36,7 +36,7 @@ if(k>=0&&Array.isArray(S[k].p)&&!S[k].p.some(x=>/no se bloquea/i.test(x)))S[k].p
 /* análisis: «no bloquea» → esta caja la primera */
 const nrm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const NB=/\bno (se )?bloque|sin bloque|no queda bloque|se mueve con (el )?(conector|400|manguera|convertidor)|traslada con (el )?(conector|400|manguera)/;
-if(typeof anaOT=="function"){const o=anaOT;anaOT=function(i){const r=o(i);try{if(!r||!i)return r;const t=nrm([i.desc,i.def,i.obs,i.com].filter(Boolean).join(" "));
+if(typeof anaOT=="function"){const o=anaOT;anaOT=function(i){const r=o(i);try{if(!r||!i)return r;const t=nrm([i.desc,i.def,__oc(i.obs),i.com].filter(Boolean).join(" "));
  const hz=[i.tipo,...(i.equipos||[])].includes("HZ");if(!hz||!NB.test(t))return r;const si=S.indexOf(E);if(si<0)return r;
  const g=(r.guia||[]).filter(x=>x.si!==si&&!/bloqueada por manguera/i.test(x.t||""));r.guia=[{si,t:E.t,sc:99}].concat(g).slice(0,4)}catch(e){}return r}}
 try{ANA_C={k:"",r:null}}catch(e){}

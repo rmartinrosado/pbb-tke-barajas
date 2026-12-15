@@ -14,7 +14,7 @@
 const nrm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const MANG=/(manguera|cable)( de)?( (del? )?(400 ?hz|400|hz))?[^.]{0,25}(extendid|fuera|sin recoger|no recog|desenrollad)|recogedor|enroll|enrrol|bloque\w*[^.]{0,30}(manguera|cable (de )?400)|(manguera|cable (de )?400)[^.]{0,30}bloque/;
-const txt=i=>nrm([i&&i.desc,i&&i.def,i&&i.com,i&&i.obs].filter(Boolean).join(" "));
+const txt=i=>nrm([i&&i.desc,i&&i.def,i&&i.com,i&&__oc(i.obs)].filter(Boolean).join(" "));
 const aplica=i=>{try{return !!i&&i.estado!="cerrada"&&String(i.pos)!="507"&&!(typeof REMOTAS!="undefined"&&REMOTAS.has(String(i.pos)))&&MANG.test(txt(i))}catch(e){return false}};
 window.manguera400OT=aplica;
 

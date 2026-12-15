@@ -17,7 +17,7 @@ window.pbbCuerpos=function(pos){pos=String(pos||"").trim();if(!pos)return null;i
 
 const nrm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const ES_AA=/antiatrap|atrapamiento|barrera optica/;
-const txt=i=>nrm([i&&i.desc,i&&i.def,i&&i.com,i&&i.obs,i&&i.alarma].filter(Boolean).join(" "));
+const txt=i=>nrm([i&&i.desc,i&&i.def,i&&i.com,i&&__oc(i.obs),i&&i.alarma].filter(Boolean).join(" "));
 const otAct=()=>{try{return (typeof gOT!="undefined"&&gOT&&Array.isArray(inc))?inc.find(x=>x.id==gOT):null}catch(e){return null}};
 /* qué túneles corresponden: {int,med} */
 window.pbbAATuneles=function(i){const t=txt(i);const nc=pbbCuerpos(i&&i.pos);

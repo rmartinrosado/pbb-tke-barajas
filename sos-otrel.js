@@ -20,7 +20,7 @@ window.otRelacionada=function(pos,texto,ot){try{
  const L=ot?[ot]:(typeof inc!="undefined"&&Array.isArray(inc)?inc:[]).filter(x=>String(x.pos).toUpperCase()==pos&&x.estado=="abierta");
  const T=nrm(texto);if(!T.trim())return L.length==1?L[0]:null;
  const fT=fams(T),pT=pals(T),cT=cods(texto);let mejor=null,mp=0;
- L.forEach(o=>{const d=[o.desc,o.def,o.com,o.obs,o.alarma].filter(Boolean).join(" ");const D=nrm(d);
+ L.forEach(o=>{const d=[o.desc,o.def,o.com,__oc(o.obs),o.alarma].filter(Boolean).join(" ");const D=nrm(d);
   if(o.orden&&String(o.orden).length>=5&&T.includes(nrm(o.orden))){mejor=o;mp=99;return}
   const fD=fams(D);if(fT.size&&fD.size&&![...fT].some(k=>fD.has(k)))return; /* familias distintas → otra avería */
   let p=0;fT.forEach(k=>{if(fD.has(k))p+=3});pals(d).forEach(w=>{if(pT.has(w))p+=1});cods(d).forEach(c=>{if(cT.has(c))p+=3});

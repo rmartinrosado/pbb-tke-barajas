@@ -19,7 +19,7 @@
 if(typeof GUIA=="undefined"||!GUIA.tipos||!GUIA.tipos.PAS)return;
 const PAS=GUIA.tipos.PAS;
 const n_=t=>typeof segNorm=="function"?segNorm(t):String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
-const txt=i=>n_([i&&i.desc,i&&i.def,i&&i.com,i&&i.obs].filter(Boolean).join(" "));
+const txt=i=>n_([i&&i.desc,i&&i.def,i&&i.com,i&&__oc(i.obs)].filter(Boolean).join(" "));
 const es=s=>typeof esc=="function"?esc(s):String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* páginas del PDF (índice del visor; la etiqueta impresa «Pág. n» es la página n+1) */

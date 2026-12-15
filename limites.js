@@ -14,11 +14,11 @@ const o=segOT;
 window.segOT=segOT=function(i){const S=o.apply(this,arguments);if(!S)return S;
  /* v1156: OT de CAPOTA / DOSEL: su final de carrera (C-S15 / C-S16 → E-A2 6.4 / 7.1) NO es de seguridad ni de traslación,
     extensión o rotonda → fuera los FC del módulo safety y los límites de otros movimientos; sin puentes provisionales */
- {const tc=segNorm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));
+ {const tc=segNorm([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));
   if(/capota|dosel|toldo|fuelle|\blona\b/.test(tc)&&!/no trasla|bloque|\bseta|emergencia/.test(segNorm([i.desc,i.def,i.com].filter(Boolean).join(" ")))){
    return null}}
  if(!S.lim)return S;
- const t=segNorm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));
+ const t=segNorm([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));
  const s=RSEG.test(t),n=RNOR.test(t);S.limT=s&&!n?"seg":"nor";S.limDef=!s&&!n;S.limMix=s&&n;
  /* v382: si la OT dice el sentido (superior / inferior, izquierda / derecha) solo quedan los elementos de ese sentido */
  {const up=/\bsuperior|\barriba\b|\bsub(e|ir|iendo)\b/.test(t),dn=/\binferior|\babajo\b|\bbaj(a|ar|ando)\b/.test(t),iz=/izquierd/.test(t),de=/derech/.test(t);
@@ -93,7 +93,7 @@ const contra=t=>{
 const o=segHTML;
 window.segHTML=segHTML=function(i,S){let h=o.apply(this,arguments);try{
  if(!S||!S.lim||S.limT=="nor"||S.soloTrabajo)return h;
- const t=segNorm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));const[fc,sen]=contra(t);
+ const t=segNorm([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));const[fc,sen]=contra(t);
  const b=`<div class="puit" style="border:2px solid #16a34a;background:#16a34a0d"><b>✅ Procedimiento de recuperación (validado en campo · PBB 546)</b>
   <div class="puac"><b>1.</b> Hacer el <b>puente provisional</b> indicado en el módulo del PLC (croquis y lista de puentes de abajo), con el compañero vigilando.</div>
   <div class="puac"><b>2.</b> Accionar el <b>bypass CP-S33 «BYPASS SEGURIDADES»</b> <b>ANTES de encender la PBB en LOCAL</b>.</div>

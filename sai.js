@@ -88,7 +88,7 @@ const ixPara=pos=>String(pos)==P5?IX_5:IX_J;
 (function(){const S=PAS.s.find(x=>/^PBB sin tensi/.test(x.t));if(S&&!S.p.some(x=>/Traslación con alimentación de SAI/.test(x))){S.p.push("Si hay que mover la PBB sin red de 400 V: guía «🔋 Traslación con alimentación de SAI (retorno autónomo)». El CT de SAI (cuarto de baja tensión) de la posición está en la cabecera de la guía y en el Mapa de alimentaciones.");if(S.g)S.g.push(29)}})();
 (function(){const o=anaOT;anaOT=function(i){const r=o(i);if(!r||r._sai)return r;r._sai=1;if(r.tipo&&r.tipo!="PAS")return r;
  const mia=i?ixPara(i.pos):IX_J,otra=mia==IX_J?IX_5:IX_J;r.guia=(r.guia||[]).filter(g=>g.si!=otra);
- const t=i?n_([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" ")):"";
+ const t=i?n_([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" ")):"";
  if(RE_SAI.test(t)){const mover=/retorno|\bsai\b|\bups\b|mover|retir|trasl|desplaz|aparc/.test(t);
   if(mover){r.guia=[{si:mia,t:PAS.s[mia].t,sc:99}].concat(r.guia.filter(g=>g.si!=mia))}
   else if(!r.guia.some(g=>g.si==mia))r.guia.push({si:mia,t:PAS.s[mia].t,sc:60})}

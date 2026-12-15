@@ -13,7 +13,7 @@ if(typeof GUIA=="undefined"||!GUIA.tipos||!GUIA.tipos.PAS)return;
 const nrm=t=>typeof segNorm=="function"?segNorm(t):String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const es=s=>typeof esc=="function"?esc(s):String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const RE=/zapata|autonivel|auto[- ]?nivel|nivelacion|neutral/;
-const txt=i=>nrm([i&&i.desc,i&&i.def,i&&i.com,i&&i.obs].filter(Boolean).join(" "));
+const txt=i=>nrm([i&&i.desc,i&&i.def,i&&i.com,i&&__oc(i.obs)].filter(Boolean).join(" "));
 const aplica=i=>!!i&&i.estado=="abierta"&&(!i.tipo||i.tipo=="PAS"||(i.equipos||[]).includes("PAS"))&&RE.test(txt(i));
 const que=i=>{const t=txt(i),a=[];if(/zapata/.test(t))a.push("zapata activada");if(/autonivel|auto[- ]?nivel|nivelacion/.test(t)){const sb=/\bsub(ir|e|ida)\b/.test(t),bj=/\bbaj(ar|a|ada)\b/.test(t);a.push("fallo de autonivelación"+(sb&&bj?" subir / bajar":sb?" subir":bj?" bajar":""))}if(/neutral/.test(t))a.push("sensores neutrales");return a.join(" / ")};
 window.resetAplica=aplica;

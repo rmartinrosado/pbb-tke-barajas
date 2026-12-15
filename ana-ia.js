@@ -141,7 +141,7 @@ function claveIA(){try{if(typeof gOT=="undefined"||!gOT||typeof inc=="undefined"
  /* v659: los mandos del pupitre (selector CP-S16, pulsadores, setas, display CP-A1…) los cita la IA para MANIOBRAR («selector en 0»,
     «ver la alarma en el display»), no porque estén averiados; salen en casi todos los casos de la guía (Antiatrapamiento, Sirena…).
     Solo cuentan si la OT habla del pupitre o si la IA no nombra nada más. */
- const OPER=/^CP-[A-Z]{1,2}\d/;const otT=String([i.desc,i.def,i.obs].filter(Boolean).join(" ")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const OPER=/^CP-[A-Z]{1,2}\d/;const otT=String([i.desc,i.def,__oc(i.obs)].filter(Boolean).join(" ")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  if(!/pupitre|selector|pulsador|\bseta|display|magelis|pantalla|joystick|mando/.test(otT))dis=dis.filter(t=>!OPER.test(t)); /* v660: siempre fuera, aunque no quede otro */
  const res=dis.map(t=>{const r=re(t);r.lab=t;return r});
  bornas(iaTexto(o)).forEach(b=>{const [x,n]=b.split(":");res.push(Object.assign(new RegExp("(^|[^A-Z0-9-])\\+?"+reE(x)+"\\s*(?::|BORNA|BORNE)\\s*"+reE(n)+"(?![0-9])"),{lab:b}))});
@@ -218,7 +218,7 @@ function filtraGuia(){if(typeof view=="undefined"||view!="tec")return;const app=
    /* v1230: palabras que suenan igual pero son otro sistema. «Autonivelación» es el BRAZO autonivelador (alarmas 06x «Fallo Auto»);
       el «Suelo basculante · nivelación automática» es el suelo de la cabina: no sale salvo que la OT hable del suelo */
    {const tt=((d.querySelector(":scope>summary>b")||d.querySelector(":scope>summary")||{}).textContent||"").replace(EMO_IA,"").trim();
-    const ot=[K.i.desc,K.i.def,K.i.com,K.i.obs,K.i.alMag,[].concat(K.i.alCod||[]).join(" ")].filter(Boolean).join(" ").toLowerCase();
+    const ot=[K.i.desc,K.i.def,K.i.com,__oc(K.i.obs),K.i.alMag,[].concat(K.i.alCod||[]).join(" ")].filter(Boolean).join(" ").toLowerCase();
     if(/^suelo basculante/i.test(tt)&&/auto\s*nivel|autonivel|brazo|fallo auto/.test(ot)&&!/suelo|bascul/.test(ot))return false}
    if(K.al)return K.al.rx.test(titCaja(d)); /* v1231: con alarmas, manda el sistema de la alarma */
    if(K.keys.has(k))return true;
@@ -275,7 +275,7 @@ const st=document.createElement("style");st.textContent=`
 /* v1230: el análisis de la OT (y con él la Actuación más eficaz) no propone el «Suelo basculante» en una OT de AUTONIVELACIÓN
    (brazo autonivelador, alarmas 06x «Fallo Auto»), salvo que la OT hable del suelo */
 (function(){try{if(typeof anaOT!="function")return;const oA=anaOT;anaOT=function(i){const R=oA.apply(this,arguments);try{
- const ot=[i&&i.desc,i&&i.def,i&&i.com,i&&i.obs,i&&i.alMag,[].concat((i&&i.alCod)||[]).join(" ")].filter(Boolean).join(" ").toLowerCase();
+ const ot=[i&&i.desc,i&&i.def,i&&i.com,i&&__oc(i.obs),i&&i.alMag,[].concat((i&&i.alCod)||[]).join(" ")].filter(Boolean).join(" ").toLowerCase();
  if(R&&Array.isArray(R.guia)&&/auto\s*nivel|autonivel|brazo|fallo auto/.test(ot)&&!/suelo|bascul/.test(ot))R.guia=R.guia.filter(g=>!/^suelo basculante/i.test(String(g.t||"")))}catch(e){}
  try{const al=R&&Array.isArray(R.guia)&&i&&window.guiaAlarmaRx?window.guiaAlarmaRx(i):null;const nz=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   if(al){const f=R.guia.filter(g=>al.rx.test(nz(g.t)));if(f.length)R.guia=f}}catch(e){}return R};window.anaOT=anaOT}catch(e){}})();

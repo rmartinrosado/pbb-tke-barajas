@@ -179,7 +179,7 @@ const pon=()=>{const r=document.getElementById("sr_res");if(!r)return;const h2=r
 if(typeof vTec=="function"){const o=vTec;vTec=function(){const r=o.apply(this,arguments);try{
  if(document.querySelector('details.gd[data-k="CMP"]'))return r;const ab=typeof gOTs=="function"?gOTs():[];const i=ab.find(x=>x.id==gOT)||ab[0];if(typeof gTipo!="undefined"&&gTipo!="PAS")return r;
  /* v474: entre «Mapa de alimentaciones» y «Cierre de la actuación» */
- const h=i?compCampoHTML([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" ")):"";
+ const h=i?compCampoHTML([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" ")):"";
  const cie=document.querySelector('details.gd[data-k="CIE"]');if(!cie)return r;const d=document.createElement("details");d.className="card gd";d.dataset.k="CMP";
  d.innerHTML=`<summary data-zic="1"><b class="gzi">${typeof zonaIcono=="function"?zonaIcono("final-carrera"):""}Componentes de Campo / Repuestos</b></summary>${h||""}<button class="sec" type="button" style="width:100%;margin-top:6px" onclick="compCatalogo()">CATÁLOGO + INCORPORAR</button>`;cie.before(d)}catch(e){console.warn("componentes",e)}return r}}
 const st=document.createElement("style");st.textContent=`

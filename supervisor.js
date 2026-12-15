@@ -13,8 +13,8 @@
   const GEN = /PRIMERA ACTUACI[ÓO]N EN CAMPO|Croquis del puente provisional|SIN C[ÓO]DIGO DEL MANUAL RCS|PUENTES PROVISIONALES\n/;
   const actGen = (i) => { const a = U(i.act); return !!a && (GEN.test(a) || (i.sosAct && i.sosAct.txt && a.indexOf(U(i.sosAct.txt).slice(0, 80)) >= 0)); };
   const act = (i) => (actGen(i) ? "" : U(i.act));
-  const tec = (i) => [i.desc, i.obs, act(i), i.def, i.com].map(U).join("\n");
-  const cie = (i) => [act(i), i.def, i.com, i.obs].map(U).join("\n");
+  const tec = (i) => [i.desc, __oc(i.obs), act(i), i.def, i.com].map(U).join("\n");
+  const cie = (i) => [act(i), i.def, i.com, __oc(i.obs)].map(U).join("\n");
   const imp = (i) => /importad/i.test(U(i.origen));   /* OT de la hoja CGA importada: registro histórico, sin reglas de cierre */
   const conPuente = (i) => { try { return !!((typeof otPrimAct == "function" && otPrimAct(i)) || (typeof puentesOT == "function" && (puentesOT(i) || []).length)); } catch (_) { return false; } };
   const min = (h) => { const m = /^(\d{1,2}):(\d{2})/.exec(U(h)); return m ? +m[1] * 60 + +m[2] : null; };
@@ -65,7 +65,7 @@
       const raros = [...new Set([...up.matchAll(RXC)].map((m) => m[1]))].filter((c) => !NO_EXISTE[c] && !S.has(c) && !S.has(c.replace(/\.\d+$/, "")));
       return raros.length ? ["av", `${raros.slice(0, 4).join(", ")} no figura${raros.length > 1 ? "n" : ""} en el catálogo ni en los planos del proyecto: revisa el código.`] : null; } },
     { k: "capota", f: (i) => {
-      if (!/capota|dosel|\blona\b/i.test(U(i.desc) + " " + U(i.obs))) return null;
+      if (!/capota|dosel|\blona\b/i.test(U(i.desc) + " " + U(__oc(i.obs)))) return null;
       return /(final(es)? de carrera|\bF\.?C\.?\b|freno)[^.\n]{0,40}(traslaci|rotonda|extensi|elevaci|giro de ruedas|inclinaci)/i.test(tec(i))
         ? ["err", "Avería de capota/dosel con finales de carrera de traslación, rotonda o extensión: no corresponde. Los FC de capota son C-S15 / C-S16."] : null; } },
     { k: "puente", f: (i) => {

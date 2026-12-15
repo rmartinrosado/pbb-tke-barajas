@@ -16,7 +16,7 @@ const AL=[[/\b(bumpers?|parachoques?)\s+(?:del?\s+)?(?:la\s+|las\s+|los\s+)?(tra
 /* v480: + alias aprendidos (tabla alias_avisos, los asigna el admin en «Avisos sin reconocer»: avisos-aprende.js) */
 const fix=t=>{let s=String(t==null?"":t);AL.forEach(([re,r])=>{s=s.replace(re,r)});(window.__alAp||[]).forEach(a=>{try{a.re.lastIndex=0;s=s.replace(a.re,a.sus)}catch(e){}});return s};
 window.aliasCampo=fix;
-const fixOT=o=>{if(!o||typeof o!="object")return o;const c=Object.assign({},o);["desc","def","com","obs"].forEach(k=>{if(c[k])c[k]=fix(c[k])});return c};
+const fixOT=o=>{if(!o||typeof o!="object")return o;const c=Object.assign({},window.otCampo?window.otCampo(o):o);/* v1291: sin el texto del agente */["desc","def","com","obs"].forEach(k=>{if(c[k])c[k]=fix(c[k])});return c};
 const envuelve=(n,modo)=>{const f=window[n];if(typeof f!="function"||f.__al)return;const g=function(){const a=[...arguments];if(modo=="ot")a[0]=fixOT(a[0]);else a[0]=fix(a[0]);return f.apply(this,a)};g.__al=1;
  try{window[n]=g}catch(e){}try{eval(n+"=g")}catch(e){}};
 ["anaOT","puentesOT","segOT","resetAplica","_croqLista","compCampoHTML"].forEach(n=>envuelve(n,n=="compCampoHTML"?"t":"ot"));

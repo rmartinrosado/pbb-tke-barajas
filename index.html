@@ -1,8 +1,17 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
+<script>/* v1291: TEXTO DE CAMPO PARA LAS REGLAS. Lo que escribe el agente en Observaciones («[hh:mm] Agente…», «Ficha editada…»,
+   «Consulta con el agente finalizada…») y la RESOLUCIÓN que pone en Actuación NO son datos de campo: las reglas de la PWA
+   (análisis de OT, puentes, croquis, primera actuación, guía, límites…) no los leen; de una pregunta del agente solo queda tu
+   respuesta. Así el texto del agente (CP-S16, CP-S33, ET-B6, «bloqueando el movimiento»…) no dispara puentes de otros sistemas. */
+window.__oc=function(t){if(typeof t!="string"||!t)return t;return t.split("\n").map(l=>{const m=l.match(/^\s*\[\d{1,2}:\d{2}\]\s*Agente \(pregunta \d+ de \d+\):.*?→\s*(.*)$/);
+ if(m)return /^dato editado en la ficha/i.test(m[1])?"":m[1];return /^\s*(\[\d{1,2}:\d{2}\]\s*)?(Agente\b|Ficha editada|Consulta con el agente)/i.test(l)?"":l}).filter(x=>x.trim()).join("\n")};
+window.__ac=function(t){if(typeof t!="string"||!t)return t;return t.replace(/RESOLUCI[ÓO]N:[\s\S]*?(?:\(certeza del agente[^)]*\)|$)/g,"").trim()};
+window.otCampo=function(o){if(!o||typeof o!="object")return o;if(typeof o.obs!="string"&&typeof o.act!="string")return o;const c=Object.assign({},o);c.obs=__oc(c.obs);c.act=__ac(c.act);return c};
+</script>
 <script>/* v394: versión de esta página + comprobación inmediata con version.json (sin caché) ANTES de mostrar nada.
  Si GitHub ya tiene una versión más nueva, se recarga al momento detrás de la pantalla de carga: nunca se ve una versión anterior. */
-window.__APPV=1290;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
+window.__APPV=1291;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
  try{const sp=new URLSearchParams(location.search);const yaTry=+(sessionStorage.getItem("pbb_vtry")||0);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const v=j?parseInt(String(j.v).replace(/\D/g,""),10):0;
    if(v>window.__APPV&&yaTry!==v){try{sessionStorage.setItem("pbb_vtry",String(v))}catch(e){}
@@ -1340,7 +1349,7 @@ const _pTipo=pTipo;pTipo=function(tag){if(/^[A-Z]{1,3}-[A-Z]/.test(tag))return _
 /* Autoselección del módulo (y señal si se indica) según el texto de la OT */
 let gIAutoOT=null,gIAutoTxt="";
 function gIAuto(){if(gIAutoOT===gOT)return;gIAutoOT=gOT;gIAutoTxt="";const i=inc.find(x=>x.id==gOT);if(!i)return;
- const t=[i.desc,i.def,i.com,i.obs,i.act,(i.alarmas||[]).join(" ")].filter(Boolean).join(" ");
+ const t=[i.desc,i.def,i.com,__oc(i.obs),__ac(i.act),(i.alarmas||[]).join(" ")].filter(Boolean).join(" ");
  const m=t.match(/\b([EP])\s*-?\s*A\s*(\d{1,2})\b/i);if(!m)return;const id=m[1].toUpperCase()+"-A"+(+m[2]);if(!RUTAS[id])return;
  gIMod=id;const R=RUTAS[id];let S=null;
  const ml=t.match(/m[oó]d(?:ulo)?\.?\s*(\d)\D{0,12}?LED\s*(\d)/i);if(ml)S=R.s.find(x=>x.k==+ml[1]&&x.l==+ml[2]);
@@ -1374,7 +1383,7 @@ function gInsHTML(){gIAuto();const R=RUTAS[gIMod]||RUTAS["E-A9"];
 /* ===== v41: llave en las OT abiertas de Inicio → solo la inspección cable a cable de esa OT ===== */
 const gNorm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 function gIAuto(){if(gIAutoOT===gOT)return;gIAutoOT=gOT;gIAutoTxt="";const i=inc.find(x=>x.id==gOT);if(!i)return;
- const t=window.otTextoAveria?window.otTextoAveria(i):[i.desc,i.def,i.com,i.obs,(i.alarmas||[]).join(" ")].filter(Boolean).join(" ");
+ const t=window.otTextoAveria?window.otTextoAveria(i):[i.desc,i.def,i.com,__oc(i.obs),(i.alarmas||[]).join(" ")].filter(Boolean).join(" ");
  const m=t.match(/\b([EP])\s*-?\s*A\s*(\d{1,2})\b/i);let id=m?m[1].toUpperCase()+"-A"+(+m[2]):"";let S=null,porTexto=false;
  if(id&&RUTAS[id]){const R=RUTAS[id];
   const ml=t.match(/m[oó]d(?:ulo)?\.?\s*(\d)\D{0,12}?LED\s*(\d)/i);if(ml)S=R.s.find(x=>x.k==+ml[1]&&x.l==+ml[2]);
@@ -1802,7 +1811,7 @@ gICopia=function(){if(!(insOv&&insTipo=="HZ"))return _gICopia53();
 function insSinHTML(){const T=GUIA.tipos[insTipo];return `<div class="gav">${esc(insTipo)}${T?" · "+esc(T.n):""}: no hay rutas cable a cable en los planos de este equipo. Usa la guía de campo de la pestaña Técnico.</div>`}
 insOT=function(id){const i=inc.find(x=>x.id==id);if(!i)return;gOT=id;gIAutoOT=null;insVerMods=false;insOv=true;
  const tipos=[i.tipo,...(i.equipos||[])];insTipo=tipos.includes("PAS")?"PAS":tipos.includes("HZ")?"HZ":(tipos.find(t=>GUIA.tipos[t])||"PAS");
- if(insTipo=="HZ"){const t=[i.desc,i.def,i.com,i.obs,i.act].filter(Boolean).join(" ");hzSig=hzAuto(t);gIMod="HZ";gISig=hzSig;const S=hzS();
+ if(insTipo=="HZ"){const t=[i.desc,i.def,i.com,__oc(i.obs),__ac(i.act)].filter(Boolean).join(" ");hzSig=hzAuto(t);gIMod="HZ";gISig=hzSig;const S=hzS();
   hzAutoTxt=S?`Ruta propuesta por el texto de la OT ${i.orden||""}: ${S.t}. Compruébala o pulsa «Cambiar».`:""}
  let o=document.querySelector(".insov");if(o)o.remove();o=document.createElement("div");o.className="insov";
  const body=insTipo=="HZ"?hzInsHTML():insTipo=="PAS"?gInsHTML():insSinHTML();
@@ -2412,7 +2421,7 @@ function guiHechos(i){const out=[];let sec="";
 const esHZ=i=>!!i&&[i.tipo,...(i.equipos||[])].includes("HZ");
 /* v514: si la OT HZ habla del bloqueo o la traslación de la PBB (p. ej. «No bloquea la pasarela», manguera extendida que bloquea),
    no es de conexión / desconexión del convertidor: sin el aviso del 90 %, directo a la guía */
-const hzTrasl=i=>{const t=String([i.desc,i.def,i.obs,i.com].filter(Boolean).join(" ")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const hzTrasl=i=>{const t=String([i.desc,i.def,__oc(i.obs),i.com].filter(Boolean).join(" ")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  return /bloque|traslad|traslac|no se mueve|se mueve|movimiento|\bgira\b|giro de (la )?(pbb|pasarela)|pasarela|\bpbb\b|\bpas\b/.test(t)&&!/90 ?%|noventa|no (da|hay) (potencia|tension|salida)|ext ?pwr/.test(t)};
 (function(){const o=insOT;insOT=function(id){const i=inc.find(x=>x.id==id);if(!esHZ(i)||esVideo(i)||hzTrasl(i)){o(id);return}
  $("#sheetc").innerHTML=`<div style="text-align:center"><div style="font-size:40px;line-height:1">⚠️</div>
@@ -2474,7 +2483,7 @@ function anaVoc(){if(ANA_VOC)return ANA_VOC;const s=new Set();const add=t=>anaPa
 function anaCorr(w){if(w.length<4||/\d/.test(w))return w;const V=anaVoc();if(V.has(w))return w;
  let best=w,bd=(w.length>=7?2:1)+1;for(const v of V){if(v[0]!=w[0]&&w.length<7)continue;const d=anaLev(w,v);if(d<bd||(d==bd&&v.length==w.length&&best.length!=w.length)){bd=d;best=v}}return best}
 const ANA_TAG=/\b([A-Z]{1,4}\d*-[A-Z]{1,3}\d+(?:\.\d+)?[A-Z]?'{0,2})/g;
-function anaTxtOT(i){return {d:i.desc||"",o:[i.def,i.com,i.obs].filter(Boolean).join(" ")}}
+function anaTxtOT(i){return {d:i.desc||"",o:[i.def,i.com,__oc(i.obs)].filter(Boolean).join(" ")}}
 /* Términos con peso a partir del texto de la OT */
 function anaTerminos(i){const T=anaTxtOT(i);const term=new Map(),pal=[];
  const grp=st=>ANA_SIN.findIndex(g=>g.some(x=>anaStem(x)==st));
@@ -2489,7 +2498,7 @@ function anaPunt(texto,A){const ws=new Set(anaPal(texto).map(w=>anaStem(w)));con
  A.term.forEach((e,st)=>{if(!ws.has(st))return;if(e.g<0){s+=e.w;return}gm.set(e.g,Math.max(gm.get(e.g)||0,e.w))});gm.forEach(v=>s+=v);return s}
 let ANA_C={k:"",r:null};
 /* Análisis completo de la OT: señales PLC, módulos, elementos de campo y averías de la guía */
-function anaOT(i){if(!i)return null;const key=[i.id,i.desc,i.def,i.com,i.obs,typeof PPACT!="undefined"?PPACT:""].join("¦");if(ANA_C.k==key)return ANA_C.r;
+function anaOT(i){if(!i)return null;const key=[i.id,i.desc,i.def,i.com,__oc(i.obs),typeof PPACT!="undefined"?PPACT:""].join("¦");if(ANA_C.k==key)return ANA_C.r;
  const A=anaTerminos(i);const sig=[];
  Object.keys(RUTAS).forEach(mod=>(RUTAS[mod].s||[]).forEach(S=>{if(/^reserva/i.test(S.t))return;
   let sc=anaPunt(S.t,A)*1.5;const pts=(S.p||[]).map(q=>q.p).join(" ");
@@ -3175,13 +3184,13 @@ const PU_REQ={"E-A8|1|1":/porton|persiana|enrollable|c-?s9/,"E-A9|3|1":/antiatra
 /* v273: el Análisis de OT tampoco relaciona señales de equipos de servicio (A/A, carro A/A, 400 Hz, conector) que la OT no nombra:
    el sinónimo «ruedas → carro» acercaba «Bloqueo PBB carro A/A» a una OT de bordes de ruedas. */
 const EQ_SIG=[[/cable 400 hz extendido|manguera/i,"P-A5|1|2"],[/carro a\/a/i,"E-A2|3|1"],[/a\/a|aire|pca|climatiz/i,"E-A2|2|4"],[/convertidor|400 ?hz/i,"E-A2|3|2"],[/90 ?%|conector/i,"E-A2|3|3"]];
-(function(){const o=anaOT;anaOT=function(i){const r=o(i);if(!r||r._eq||!i)return r;r._eq=1;const t=segNorm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));
+(function(){const o=anaOT;anaOT=function(i){const r=o(i);if(!r||r._eq||!i)return r;r._eq=1;const t=segNorm([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));
  const fuera=x=>{const e=EQ_SIG.find(([re])=>re.test(x.S.t));return e&&!PU_REQ[e[1]].test(t)};const quit=r.rel.filter(fuera);if(!quit.length)return r;
  r.rel=r.rel.filter(x=>!fuera(x));const tq=new Set();quit.forEach(x=>x.tg.forEach(g=>tq.add(g)));const tk=new Set();r.rel.forEach(x=>x.tg.forEach(g=>tk.add(g)));
  r.elem=r.elem.filter(g=>!tq.has(g)||tk.has(g));const ms=new Set(r.rel.map(x=>x.mod));r.mods=r.mods.filter(m=>ms.has(m)||!quit.some(x=>x.mod==m));
  r.guia=r.guia.filter(g=>!/equipos de servicio|carro a\/a|carro de aire/i.test(g.t)||EQ_SIG.some(([re,k])=>re.test(g.t)&&PU_REQ[k].test(t)));return r}})();
 function puentesOT(i){if(!i||i.estado!="abierta")return [];const R=anaOT(i);if(!R)return [];const pos=String(i.pos),out=[],vis=new Set();
- const txt=segNorm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));
+ const txt=segNorm([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));
  R.rel.forEach(x=>{const key=puKey(x.mod,x.S);if(!key||vis.has(key)||!PUENTE[key])return;if(PU_REQ[key]&&!PU_REQ[key].test(txt))return;const t=PUENTE[key];
   if(/^Solo 504\/507\/508/.test(t)&&!["504","507","508"].includes(pos))return;if(/^Solo 504 /.test(t)&&pos!="504")return;
   vis.add(key);const[id,k,l]=key.split("|");const M=PLC.find(m=>m.id==id);const L=M&&M.m[k-1]&&M.m[k-1][l-1];const b=M?pBorna(M,+k,+l):null;
@@ -3240,7 +3249,7 @@ const LIM_DEF=[
  {z:"sue",re:/suelo/,it:[["P-A6","3.4",null,"C-S2","F.C. límite suelo izquierda"],["P-A6","4.1",null,"C-S1","F.C. límite suelo derecha"]]}];
 const CONT_IT=[["E-A6","3.1","3.3","E-K0","Salida safety → bobina CONTACTOR SEGURIDAD 1 (E-K0)"],["E-A6","4.1","4.3","E-K0.1","Salida safety → bobina CONTACTOR SEGURIDAD 2 (E-K0.1)"],["E-A0","1.1",null,"E-K0 / E-K0.1","Entrada «Línea de seguridades» (estado de E-K0 y E-K0.1)"],["E-A8","3.1","3.2","CP-S33","Bypass seguridades (selector del pupitre)"]];
 function segNorm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")}
-function segOT(i){if(!i||i.estado!="abierta")return null;const t=segNorm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));
+function segOT(i){if(!i||i.estado!="abierta")return null;const t=segNorm([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));
  /* v1280: «límite superior / inferior de ALTURA» (111 y similares) es el límite programado de la medida analógica de altura
     (ultrasonido C-B14 → E-A4 1.1) en la autonivelación: NO es el límite de inclinación (IT-B10 / IT-B11 → E-A2 2.4 / 3.1) ni lleva puente */
  const altura=/limite\s+(superior|inferior|maximo|minimo)?\s*(de\s+)?altura|medid\w*\s+(de\s+)?altura/.test(t)&&!/inclinac/.test(t);
@@ -3313,7 +3322,7 @@ function senOT(t,pos){const out=[];SEN_DEF.forEach(d=>{if(!d.re.test(t))return;l
   if(!/medio/.test(t)||/interior/.test(t))out.push(["E-A9","6.1","6.2","IT-B2","Barrera óptica túnel interior derecha (504/507/508)"]);
   if(String(pos)=="504"&&/medio/.test(t))out.push(["E-A9","8.1","8.2","MT-B2","Barrera óptica túnel medio derecha (504)"])}
  return out.filter((x,k,a)=>a.findIndex(y=>y[0]==x[0]&&y[1]==x[1])==k)}
-(function(){const o=segOT;segOT=function(i){const r=o(i);if(!i||i.estado!="abierta")return r;const t=segNorm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));
+(function(){const o=segOT;segOT=function(i){const r=o(i);if(!i||i.estado!="abierta")return r;const t=segNorm([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));
  const sen=senOT(t,i.pos);if(!sen.length)return r;return Object.assign(r||{lim:false,cont:false,zs:[],n12:0},{sen})}})();
 (function(){const o=segHTML;segHTML=function(i,S){let h=o(i,S);if(!S.sen||!S.sen.length)return h;
  h=h.replace(/(<div class="pucab">🔌 PRIMERA ACTUACIÓN EN CAMPO · )/,`$1${esc(S.sen.map(x=>x[4]).join(" / "))} activado${S.lim||S.cont?" + ":""}`).replace(/ \+ <\/div>/,"</div>");
@@ -3348,7 +3357,7 @@ const SEG_ALL=[
  ["E-A10","8.1","8.2","C-B4 (relé P-U5)","Zapata de seguridad (antes RESET de P-U5)"],
  ["E-A10","3.1","","R-B1…R-B4","Barrera de seguridad de rotonda (no se puentea: rotonda libre)"]];
 const segK=x=>x[0]+"|"+x[1];
-(function(){const o=segOT;segOT=function(i){let r=o(i);if(!i||i.estado!="abierta")return r;const t=segNorm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));
+(function(){const o=segOT;segOT=function(i){let r=o(i);if(!i||i.estado!="abierta")return r;const t=segNorm([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));
  const linea=/linea (de )?seguridad(es)?( activada)?|seguridad(es)? activada/.test(t);
  if(linea&&!r)r={lim:false,cont:true,zs:[],n12:0,sen:[]};if(r&&linea)r.cont=true;
  const els=[].concat(i.segEl||[]).map(k=>SEG_ALL.find(x=>segK(x)==k)).filter(Boolean);
@@ -3481,7 +3490,7 @@ function bqBorra(){bqOT="";const e=$("#bq");if(e){e.value="";e.focus()}bqAplica(
  «Carrito aire abierto. PAS bloqueada.» → bloqueo por carro A/A (E-A2 DIN09), NO por portón.
  Actuación más eficaz: cerrar la puerta/tapa del carro de aire; si sigue, ajuste del FC del carro + cierre de puerta. */
 const CARRO_AIRE=/\bcarr(o|ito|ete|eta)s?\b[^.]{0,25}\b(aire|a\/?a|aa|pca|pcair|climatiz\w*)\b|\bpc ?air\b|\b(aire|a\/?a|aa|pca)\b[^.]{0,25}\bcarr(o|ito|ete|eta)s?\b/;
-function esCarroAire(i){if(!i)return false;const t=(typeof gNorm=="function"?gNorm:(x=>String(x).toLowerCase()))([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));return CARRO_AIRE.test(t)}
+function esCarroAire(i){if(!i)return false;const t=(typeof gNorm=="function"?gNorm:(x=>String(x).toLowerCase()))([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));return CARRO_AIRE.test(t)}
 const PAS_CA_SI=GUIA.tipos.PAS.s.push({t:"PAS bloqueada por carro de aire (A/A)",ef:1,
  p:["1º · El carro de aire (PCA) está abierto o mal cerrado: CERRAR la puerta / tapa del carro y dejar la manguera recogida. Al cerrarse, la PAS se desbloquea sola.",
   "2º · Si con la puerta cerrada sigue bloqueada: AJUSTE DEL FC DEL CARRO (final de carrera E-S100) + cierre de puerta, hasta que el FC detecte la puerta cerrada.",
@@ -3503,8 +3512,8 @@ const PAS_CA_SI=GUIA.tipos.PAS.s.push({t:"PAS bloqueada por carro de aire (A/A)"
 const EL_FAM=[[/port[oó]n/i,/porton|persiana|enrollable|c-?s9/],[/barrera.*rotonda|rotonda.*barrera|r-?b4/i,/barrera|r-?b4/],[/zapata/i,/zapata/],
  [/bumper/i,/bumper|parachoque|golpe|choque/],[/seta ao|setas? (de )?emergencia|\bsetas?\b/i,/\bsetas?\b|emergencia|\bparo\b|\bao\b/],[/antiatrap|barrera [oó]ptica/i,/antiatrap|atrapamiento|barrera optica/],
  [/puerta (de )?servicio|ss-?b15/i,/puerta (de )?servicio|escalera de servicio|ss-?b15/],[/freno manual/i,/freno manual|desfrenad|palanca de freno|t-?s[68]/],[/bandas|\bbordes?\b/i,/borde|banda|t-?b[56]/]];
-function otNombra(i){if(!i)return false;const S=segOT(i);return !!((S&&(S.sen&&S.sen.length||S.lim))||esCarroAire(i)||EQ_SIG.some(([,k])=>k!="E-A2|2|4"&&PU_REQ[k].test(segNorm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" ")))))}
-(function(){const o=anaOT;anaOT=function(i){const r=o(i);if(!r||r._nm||!i||!otNombra(i))return r;r._nm=1;const t=segNorm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));
+function otNombra(i){if(!i)return false;const S=segOT(i);return !!((S&&(S.sen&&S.sen.length||S.lim))||esCarroAire(i)||EQ_SIG.some(([,k])=>k!="E-A2|2|4"&&PU_REQ[k].test(segNorm([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" ")))))}
+(function(){const o=anaOT;anaOT=function(i){const r=o(i);if(!r||r._nm||!i||!otNombra(i))return r;r._nm=1;const t=segNorm([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));
  const ajeno=s=>{const fs=EL_FAM.filter(([re])=>re.test(s));return fs.length&&!fs.some(([,q])=>q.test(t))};
  r.rel=r.rel.filter(x=>!ajeno(x.S.t));
  const S=segOT(i);(S&&S.sen||[]).slice().reverse().forEach(e=>{const tag=e[3].split(/[ /(]/)[0];let hit=r.rel.find(x=>x.mod==e[0]&&(x.S.t.includes(tag)||x.tg.has(tag)));
@@ -3752,7 +3761,7 @@ const PU_AN={
  3:{re:/cabina/,nom:"AIN03 · Medidor de cabina (potenciómetro de giro C-R10 → convertidor E-R10)",hilo:"315",orig:"viene de la salida E-R10:7 del convertidor"},
  4:{re:/rotonda/,nom:"AIN04 · Potenciómetro de giro de rotonda (R-R1)",hilo:"316",orig:"viene de E-X62:5 (manguera EIT-W4)"}};
 const PU_AN_MED=/medid|\bmide|miden|medir|potenciom|laser|ultrason|analog|no marca|lectura|inclinom/;
-function puAnalog(i){if(!i||i.estado!="abierta")return [];const txt=segNorm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));
+function puAnalog(i){if(!i||i.estado!="abierta")return [];const txt=segNorm([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));
  if(!PU_AN_MED.test(txt))return [];const pos=String(i.pos);const out=[];
  [3,2,4].forEach(ch=>{const C=PU_AN[ch];if(!C.re.test(txt))return;if(ch==4&&["504","508"].includes(pos))return;
   out.push({key:"E-A4|1|"+ch,id:"E-A4",k:1,l:ch,an:ch,nom:C.nom,f:62,b:null,suelta:false,
@@ -3881,7 +3890,7 @@ const PU_AN2={
    t:"La señal de cabina no pasa por E-X62. En el convertidor E-R10 soltar el hilo 315 de la borna 7 (salida) y poner una resistencia de 2,2 kΩ 1 W entre E-R10:10 (+24 V, hilo 189) y el hilo 315: entran ≈11 mA fijos en AI03. Vale también si el averiado es el convertidor. Para otra posición: R = 24 V ÷ I."},
  4:{re:/rotonda/,nom:"AIN04 · Potenciómetro de giro de rotonda (R-R1)",b:"E-X62 · bornas 1 y 5",
    t:"En E-X62 soltar el conductor de señal de la manguera EIT-W4 (lado campo) de la borna 5 y aislarlo. Poner una resistencia de 2,2 kΩ 1 W entre E-X62:1 (+24 V) y E-X62:5: ≈11 mA fijos en AI04 (hilo 316). Para otra posición: R = 24 V ÷ I."}};
-function puAnalog(i){if(!i||i.estado!="abierta")return [];const txt=segNorm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));
+function puAnalog(i){if(!i||i.estado!="abierta")return [];const txt=segNorm([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));
  if(!PU_AN_MED.test(txt))return [];const pos=String(i.pos);const out=[];
  [3,2,4].forEach(ch=>{const C=PU_AN2[ch];if(!C.re.test(txt))return;if(ch==4&&["504","508"].includes(pos))return;
   out.push({key:"E-A4|1|"+ch,id:"E-A4",k:1,l:ch,an:ch,anb:C.b,nom:C.nom,f:62,b:null,suelta:false,t:C.t})});return out}
@@ -3909,7 +3918,7 @@ function puAnalog(i){if(!i||i.estado!="abierta")return [];const txt=segNorm([i.d
  S.g.splice(at,0,62,97)})();
 const AN_CH={1:/altura|ultrason/,2:/extensi|retracc|laser/,3:/cabina/,4:/rotonda/};
 (function(){const o=anaOT;anaOT=function(i){const r=o(i);if(!r||r._an||!i)return r;r._an=1;
- const txt=segNorm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));const pos=String(i.pos||"");
+ const txt=segNorm([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));const pos=String(i.pos||"");
  const nom=Object.keys(AN_CH).filter(k=>AN_CH[k].test(txt)).map(Number);if(!nom.length||!r.rel.some(x=>x.mod=="E-A4"))return r;
  const chOf=x=>x.mod=="E-A4"?+String(x.S.l):0;
  let rel=r.rel.filter(x=>!chOf(x)||nom.includes(chOf(x)));
@@ -3973,14 +3982,14 @@ const POS_PROPIO=["504","507","508"];
 <script src="docs-claude.js?v=7"></script>
 <script src="simulador.js?v=1072"></script>
 <script src="seguridades.js?v=1276"></script>
-<script src="pbb507.js?v=491"></script>
+<script src="pbb507.js?v=1291"></script>
 <script src="cableado507.js?v=325"></script>
 <script src="cab507.js?v=325"></script>
-<script src="sai.js?v=1249"></script>
-<script src="laser-ala.js?v=1098"></script>
-<script src="hidraulica.js?v=279"></script>
-<script src="antiatrap.js?v=735"></script><script src="analisis-filtro.js?v=273"></script>
-<script src="reset-pbb.js?v=509"></script>
+<script src="sai.js?v=1291"></script>
+<script src="laser-ala.js?v=1291"></script>
+<script src="hidraulica.js?v=1291"></script>
+<script src="antiatrap.js?v=1291"></script><script src="analisis-filtro.js?v=273"></script>
+<script src="reset-pbb.js?v=1291"></script>
 <script>
 /* ===== v101: PBB 507 (A380, plano propio T87911031230ES) y documentación nueva en la guía de campo: ver pbb507.js ===== */
 (function(){const o=cab;cab=function(){o();const h=document.querySelector("header small");if(h&&user)h.textContent=user.email+" · "+rol+" · v101"}})();
@@ -4351,7 +4360,7 @@ window.otTextoAveria=function(i){/* v969: texto de la AVERÍA de la OT (descripc
   /* v685: con reglas específicas, primero la señal principal de cada una (bandas de ruedas, FC del movimiento), luego el resto */
   if(ex){const pri=[];R.forEach(r=>{if(r.excl&&r.re.test(t)){const p=(r.orden?r.orden(t):[])[0]||r.ids[0];const k=out.findIndex(x=>x.S.id==p);if(k>=0)pri.push(out[k])}});out.sort((a,b)=>(pri.includes(b)?1:0)-(pri.includes(a)?1:0)||pri.indexOf(a)-pri.indexOf(b))}
   return out.length?{gr,rel:out,txt:i.desc||""}:null};
- const explicito=i=>/\b[EP]\s*-?\s*A\s*\d{1,2}\b/i.test([i.desc,i.def,i.com,i.obs,i.act].filter(Boolean).join(" "));
+ const explicito=i=>/\b[EP]\s*-?\s*A\s*\d{1,2}\b/i.test([i.desc,i.def,i.com,__oc(i.obs),__ac(i.act)].filter(Boolean).join(" "));
  const og=gIAuto;gIAuto=function(){const nueva=gIAutoOT!==gOT;const r=og.apply(this,arguments);if(!nueva)return r;
   const i=inc.find(x=>x.id==gOT);if(!i||explicito(i))return r;const A=otRelSig(i);if(!A)return r;
   const b=A.rel[0];gIMod=b.mod;gISig=b.S.id;
@@ -4784,7 +4793,7 @@ header .hb{align-self:flex-start}
  window.otPrimAct=motivo;
   /* v208: también la «1ª OPCIÓN RÁPIDA · RESET DE PASARELA» (zapata, fallo de autonivelación, sensores neutrales: reset-pbb.js) */
   const rapida=i=>{try{return typeof resetAplica=="function"&&resetAplica(i)}catch(e){return false}};
-  const rqe=i=>{const t=(typeof segNorm=="function"?segNorm:(x=>String(x).toLowerCase()))([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));const a=[];if(/zapata/.test(t))a.push("zapata activada");if(/autonivel|auto[- ]?nivel|nivelacion/.test(t))a.push("fallo de autonivelación");if(/neutral/.test(t))a.push("sensores neutrales");return a.join(" / ")};
+  const rqe=i=>{const t=(typeof segNorm=="function"?segNorm:(x=>String(x).toLowerCase()))([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));const a=[];if(/zapata/.test(t))a.push("zapata activada");if(/autonivel|auto[- ]?nivel|nivelacion/.test(t))a.push("fallo de autonivelación");if(/neutral/.test(t))a.push("sensores neutrales");return a.join(" / ")};
   window.otRapVa=function(id){const i=inc.find(x=>x.id==id);if(!i)return;if(motivo(i)||!(tecnico||admin)){sosVa(id);return}
    gOT=id;if(typeof gSyncOT!="undefined")gSyncOT=id;if(typeof gTipoOT=="function")gTipo=gTipoOT(i);if(view!="tec")go("tec");else vTec();
    setTimeout(()=>{const d=document.getElementById("greset");if(d)d.scrollIntoView({block:"start",behavior:"smooth"})},150)};
@@ -5137,7 +5146,7 @@ iframe{border-radius:4px}
 })();
 </script>
 <script src="guia-grupos.js?v=1237"></script>
-<script src="hz-analisis.js?v=2"></script>
+<script src="hz-analisis.js?v=1291"></script>
 <script src="pdf-hz.js?v=1"></script>
 <script>
 /* ===== v221: cabecera nueva «Tira de iconos» (opción 2).
@@ -6021,8 +6030,8 @@ html body #app .kpi.kpi.kesp.kesp{white-space:nowrap!important;letter-spacing:0!
  window._croqLista=lista;
 })();
 </script>
-<script src="bumpers.js?v=1108"></script>
-<script src="limites.js?v=1156"></script><script src="puente-plc.js?v=1089"></script><script src="porton.js?v=1101"></script><script src="rescate-bypass.js?v=1156"></script>
+<script src="bumpers.js?v=1291"></script>
+<script src="limites.js?v=1291"></script><script src="puente-plc.js?v=1089"></script><script src="porton.js?v=1291"></script><script src="rescate-bypass.js?v=1291"></script>
 <script src="texto.js?v=408"></script>
 <script>
 /* ===== v332: botón de Claude de Inicio · solo el logo y «Resolución IA», más grandes y centrados en el botón ===== */
@@ -6061,7 +6070,7 @@ html body #app .kpi.kpi.kesp.kesp{white-space:nowrap!important;letter-spacing:0!
  const MOV=/trasla|avanz|retroce|no gira|gira mal|giro|se mueve|no mueve|movimiento|limite|almena|variador|freno|banda|borde|inductiv|contaje|no anda|no va|bloque|para sola|se para/;
  const MOVSEC=/traslaci|ruedas|almena|bordes de ruedas|portón|sin tensión/i;
  const o=anaOT;anaOT=function(i){const r=o(i);if(!r||!i||r._luz)return r;r._luz=1;if(r.tipo&&r.tipo!="PAS")return r;
-  const t=nrm([i.desc,i.def,i.com,i.obs].filter(Boolean).join(" "));
+  const t=nrm([i.desc,i.def,i.com,__oc(i.obs)].filter(Boolean).join(" "));
   const fl=FLASH.test(t),lz=LUZ.test(t);if(!fl&&!lz)return r;
   const mov=MOV.test(t);const keep=(r.guia||[]).filter(g=>mov||!MOVSEC.test((S[g.si]||{}).t||g.t||""));
   FI=S.findIndex(x=>x.t==FT); /* v334: índice por título (otros módulos añaden cajas después) */
@@ -6079,7 +6088,7 @@ html body #app .kpi.kpi.kesp.kesp{white-space:nowrap!important;letter-spacing:0!
  try{ANA_C={k:"",r:null}}catch(e){}
 })();
 </script>
-<script src="sistemas-guia.js?v=617"></script><script src="freno-cabina.js?v=1261"></script><script src="borneros-st.js?v=1111"></script><script src="borneros-doc.js?v=1074"></script><script src="croquis-bor.js?v=474"></script><script src="croquis-pdf.js?v=858"></script><script src="pdf-puente.js?v=858"></script><script src="res-claude.js?v=1256"></script><script src="ia-valoracion.js?v=1205"></script><script src="sos-otrel.js?v=627"></script><script src="reglas-ia.js?v=1261"></script><script src="ocultar-guiada.js?v=1126"></script><script src="sos-ia.js?v=1254"></script><script src="recupera.js?v=380"></script><script src="fechas-ot.js?v=345"></script><script src="seg-sub.js?v=701"></script><script src="seg-resumen.js?v=1247"></script><script src="ohdesc.js?v=701"></script><script src="sigma.js?v=914"></script><script src="fab.js?v=908"></script><script src="atras.js?v=1117"></script><script src="llegada-prio.js?v=419"></script><script src="llegada-aviso.js?v=1116"></script><script src="nombres.js?v=1125"></script><script src="columnas.js?v=526&o=516"></script><script src="analisis-canal.js?v=666"></script>
+<script src="sistemas-guia.js?v=1291"></script><script src="freno-cabina.js?v=1261"></script><script src="borneros-st.js?v=1111"></script><script src="borneros-doc.js?v=1074"></script><script src="croquis-bor.js?v=474"></script><script src="croquis-pdf.js?v=858"></script><script src="pdf-puente.js?v=858"></script><script src="res-claude.js?v=1256"></script><script src="ia-valoracion.js?v=1205"></script><script src="sos-otrel.js?v=1291"></script><script src="reglas-ia.js?v=1261"></script><script src="ocultar-guiada.js?v=1126"></script><script src="sos-ia.js?v=1254"></script><script src="recupera.js?v=380"></script><script src="fechas-ot.js?v=345"></script><script src="seg-sub.js?v=701"></script><script src="seg-resumen.js?v=1291"></script><script src="ohdesc.js?v=701"></script><script src="sigma.js?v=914"></script><script src="fab.js?v=908"></script><script src="atras.js?v=1117"></script><script src="llegada-prio.js?v=419"></script><script src="llegada-aviso.js?v=1116"></script><script src="nombres.js?v=1125"></script><script src="columnas.js?v=526&o=516"></script><script src="analisis-canal.js?v=1291"></script>
 <script>
 /* ===== v350: Panel de control · Seguimiento y Claude permutados: Registrar | Claude (fila 1) · Seguimiento | SOS (fila 3) ===== */
 (function(){const P=["html body #app #pfix.p230","html body #app#app.p230"];const R=(sel,css)=>P.map(p=>p+" "+sel).join(",")+"{"+css+"}";
@@ -6092,8 +6101,8 @@ html body #app .kpi.kpi.kesp.kesp{white-space:nowrap!important;letter-spacing:0!
 /* ===== v351: SOS · «Aceptar · analizar con Claude» consulta en segundo plano (función consulta-sos) con barra de progreso
    en la misma pantalla del SOS y, al terminar, PDF A4 incrustado para ver, descargar o compartir (sos-ia.js). ===== */
 </script>
-<script src="sos-obs.js?v=911"></script><script src="unifica.js?v=1031"></script><script src="antiatrap-lado.js?v=439"></script><script src="cuerpos.js?v=634"></script><script src="pbb-caract.js?v=634"></script><script src="sos-ia-fijo.js?v=438"></script><script src="bordes-ruedas.js?v=1111"></script><script src="bordes-sim.js?v=1111"></script><script src="limite-trabajo.js?v=438"></script><script src="conceptos.js?v=1156"></script><script src="magelis-foto.js?v=1246"></script><script src="sos-compacto.js?v=456"></script><script src="sos-volver.js?v=444"></script><script src="sos-historial.js?v=1254"></script><script src="componentes.js?v=1111"></script><script src="medidas.js?v=875"></script><script src="reincidencias.js?v=701"></script><script src="plc-ia.js?v=490"></script><script src="json-ia.js?v=558"></script><script src="fotos-almacen.js?v=561"></script><script src="recorte.js?v=561"></script><script src="incorpora.js?v=1072"></script><script src="campo-extra.js?v=1238"></script><script src="alias-campo.js?v=617"></script><script src="acceso-faceid.js?v=1215"></script><script src="logo-toggle.js?v=478"></script><script src="avisos-aprende.js?v=791"></script><script src="tiempos.js?v=480"></script><script src="cierre-plus.js?v=522"></script><script src="guia-sinot.js?v=488"></script><script src="plc-foto.js?v=487"></script><script src="foto-zoom.js?v=489"></script><script src="manguera400.js?v=1286"></script><script src="hz-nobloquea.js?v=513"></script><script src="comp-importar-datos.js?v=1125"></script><script src="comp-nav.js?v=1148"></script><script src="comp-ficha.js?v=644"></script><script src="comp-edita.js?v=644"></script><script src="comp-alarmas.js?v=1272"></script><script src="visor-zoom.js?v=548"></script><script src="guia-foco.js?v=499"></script><script src="alarmas-rcs.js?v=1272"></script>
-<script src="magelis-eventos.js?v=1185"></script><script src="panel-estable.js?v=499"></script><script src="bloques-campo.js?v=511"></script><script src="planos-cotejo.js?v=1187"></script><script src="ia-motor.js?v=760"></script><script src="ana-ia.js?v=1231"></script><script src="ins-completa.js?v=1238"></script><script src="nav-fija.js?v=630"></script><script src="flot-fija.js?v=623"></script><script src="sos-valida.js?v=1280"></script><script src="comp-solo-admin.js?v=600"></script><script src="comp-instal.js?v=1124"></script><script src="inc-asigna.js?v=641"></script><script src="primera-integral.js?v=1127"></script><script src="orden-puente.js?v=632"></script><script src="guiada-auto.js?v=597"></script><script src="pa-fotos.js?v=1083"></script><script src="alarmas-comp.js?v=1272"></script><script src="alarmas-canal.js?v=1098"></script><script src="obs-com-del.js?v=606"></script><script src="seg-filtro.js?v=610"></script>
+<script src="sos-obs.js?v=911"></script><script src="unifica.js?v=1031"></script><script src="antiatrap-lado.js?v=439"></script><script src="cuerpos.js?v=1291"></script><script src="pbb-caract.js?v=634"></script><script src="sos-ia-fijo.js?v=438"></script><script src="bordes-ruedas.js?v=1111"></script><script src="bordes-sim.js?v=1111"></script><script src="limite-trabajo.js?v=1291"></script><script src="conceptos.js?v=1291"></script><script src="magelis-foto.js?v=1246"></script><script src="sos-compacto.js?v=456"></script><script src="sos-volver.js?v=444"></script><script src="sos-historial.js?v=1254"></script><script src="componentes.js?v=1291"></script><script src="medidas.js?v=875"></script><script src="reincidencias.js?v=701"></script><script src="plc-ia.js?v=490"></script><script src="json-ia.js?v=558"></script><script src="fotos-almacen.js?v=561"></script><script src="recorte.js?v=561"></script><script src="incorpora.js?v=1072"></script><script src="campo-extra.js?v=1238"></script><script src="alias-campo.js?v=1291"></script><script src="acceso-faceid.js?v=1215"></script><script src="logo-toggle.js?v=478"></script><script src="avisos-aprende.js?v=791"></script><script src="tiempos.js?v=480"></script><script src="cierre-plus.js?v=522"></script><script src="guia-sinot.js?v=488"></script><script src="plc-foto.js?v=487"></script><script src="foto-zoom.js?v=489"></script><script src="manguera400.js?v=1291"></script><script src="hz-nobloquea.js?v=1291"></script><script src="comp-importar-datos.js?v=1125"></script><script src="comp-nav.js?v=1148"></script><script src="comp-ficha.js?v=644"></script><script src="comp-edita.js?v=644"></script><script src="comp-alarmas.js?v=1272"></script><script src="visor-zoom.js?v=548"></script><script src="guia-foco.js?v=499"></script><script src="alarmas-rcs.js?v=1272"></script>
+<script src="magelis-eventos.js?v=1185"></script><script src="panel-estable.js?v=499"></script><script src="bloques-campo.js?v=511"></script><script src="planos-cotejo.js?v=1291"></script><script src="ia-motor.js?v=760"></script><script src="ana-ia.js?v=1291"></script><script src="ins-completa.js?v=1291"></script><script src="nav-fija.js?v=630"></script><script src="flot-fija.js?v=623"></script><script src="sos-valida.js?v=1280"></script><script src="comp-solo-admin.js?v=600"></script><script src="comp-instal.js?v=1124"></script><script src="inc-asigna.js?v=641"></script><script src="primera-integral.js?v=1291"></script><script src="orden-puente.js?v=632"></script><script src="guiada-auto.js?v=597"></script><script src="pa-fotos.js?v=1083"></script><script src="alarmas-comp.js?v=1272"></script><script src="alarmas-canal.js?v=1098"></script><script src="obs-com-del.js?v=606"></script><script src="seg-filtro.js?v=610"></script>
 <script src="pa-orden.js?v=1094"></script>
 <script src="regot.js?v=688"></script>
 <script src="dash-pro.js?v=944"></script>
@@ -6102,7 +6111,7 @@ html body #app .kpi.kpi.kesp.kesp{white-space:nowrap!important;letter-spacing:0!
 <script src="reorg.js?v=695"></script>
 <script src="seg-pro.js?v=1210"></script>
 <script src="sos-ins.js?v=684"></script>
-<script src="card-ot.js?v=1289"></script><script src="sos-guarda-ot.js?v=1235"></script><script src="guia-pa.js?v=992"></script><script src="sos-tecnico.js?v=1208"></script><script src="atraque.js?v=777"></script><script src="suelo-basculante.js?v=790"></script><script src="modo-desarrollo.js?v=1215"></script><script src="clave-ia.js?v=760"></script><script src="reabrir-ot.js?v=1054"></script>
+<script src="card-ot.js?v=1289"></script><script src="sos-guarda-ot.js?v=1235"></script><script src="guia-pa.js?v=1291"></script><script src="sos-tecnico.js?v=1208"></script><script src="atraque.js?v=1291"></script><script src="suelo-basculante.js?v=790"></script><script src="modo-desarrollo.js?v=1215"></script><script src="clave-ia.js?v=760"></script><script src="reabrir-ot.js?v=1054"></script>
 <script src="consultando.js?v=1275"></script>
 <script src="puentes-lista.js?v=1263"></script>
 <script src="revisiones-campo.js?v=1263"></script>
@@ -6120,10 +6129,10 @@ html body #app .kpi.kpi.kesp.kesp{white-space:nowrap!important;letter-spacing:0!
 <script src="capota-sim.js?v=1153"></script>
 
 <script src="agente-conocimiento.js?v=1263"></script>
-<script src="agente-croquis.js?v=1281"></script>
-<script src="agente-formato.js?v=1290"></script><script src="agente-supervisor.js?v=1290"></script><script src="agente-ot.js?v=1225"></script><script src="agente-prepara.js?v=1252"></script><script src="ot-sos-enlace.js?v=1235"></script><script src="guia-80.js?v=1250"></script><script src="ot-foto-magelis.js?v=1244"></script><script src="alarmas-segrega.js?v=1248"></script><script src="res-recalculo.js?v=1288"></script><script src="agente-guia.js?v=1288"></script><script src="agente-dedup.js?v=1288"></script><script src="sos-flujo.js?v=1259"></script>
+<script src="agente-croquis.js?v=1291"></script>
+<script src="agente-formato.js?v=1290"></script><script src="agente-supervisor.js?v=1291"></script><script src="agente-ot.js?v=1225"></script><script src="agente-prepara.js?v=1252"></script><script src="ot-sos-enlace.js?v=1235"></script><script src="guia-80.js?v=1250"></script><script src="ot-foto-magelis.js?v=1244"></script><script src="alarmas-segrega.js?v=1248"></script><script src="res-recalculo.js?v=1288"></script><script src="agente-guia.js?v=1288"></script><script src="agente-dedup.js?v=1288"></script><script src="sos-flujo.js?v=1259"></script>
 <script src="agente-documentos.js?v=1175"></script>
-<script src="supervisor.js?v=1213"></script>
+<script src="supervisor.js?v=1291"></script>
 <script src="historico-ot.js?v=1244"></script>
 <script src="fotos-plc.js?v=1271"></script>
 <script src="ot-menu-estado.js?v=1278"></script>

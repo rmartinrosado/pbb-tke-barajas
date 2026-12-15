@@ -105,7 +105,7 @@ function puenteAplica(o){try{const p=o.puente;if(!p)return true;const m=ref(p.mo
  {const P=window.PBB_PUENTES;if(P){const fila=[].concat(P.SOL||[],P.V24||[],P.UT||[]).find(r=>ref(r[0])===m&&String(r[2])===String(p.de));if(fila&&fila[6]!="pwa")return false}}
  {const id0=window.__agOT&&window.__agOT();const L0=typeof inc!="undefined"&&Array.isArray(inc)?inc:[];const i0=id0&&L0.find(x=>x.id==id0);
   if(i0){const n0=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-   const tx=n0([i0.desc,i0.def,i0.com,i0.obs,i0.alMag,i0.alCod].map(x=>typeof x=="string"?x:JSON.stringify(x||"")).join(" "));
+   const tx=n0([i0.desc,i0.def,i0.com,__oc(i0.obs),i0.alMag,i0.alCod].map(x=>typeof x=="string"?x:JSON.stringify(x||"")).join(" "));
    if(/limite\s+(superior|inferior|maximo|minimo)?\s*(de\s+)?altura/.test(tx)&&!/inclinac/.test(tx))return false;
    const cods=[...new Set((String(i0.alCod||"")+" "+String(i0.alMag||"")).match(/\b\d{3}\b/g)||[])];const AA=window.RCS_AA||{};
    if(cods.length&&cods.every(c=>/no se puentea/i.test(String(AA[c]||"")))&&!/(final de carrera|\bfc\b|freno|bumper|borde|zapata|antiatrapa|porton|barrera|inductivo)[^.]{0,40}activad|activad[^.]{0,20}(final de carrera|\bfc\b|freno|bumper|borde|zapata|antiatrapa|porton)/.test(n0([i0.desc,i0.def,i0.com].join(" "))))return false}}
@@ -119,7 +119,7 @@ function puenteAplica(o){try{const p=o.puente;if(!p)return true;const m=ref(p.mo
   [/inclinac/,/inclinac|\bno (sube|baja)\b|\bsubir\b|\bbajar\b/]];
  const t=TIPO.find(([a])=>a.test(nr(d)));if(!t)return true;
  const id=window.__agOT&&window.__agOT();const L=typeof inc!="undefined"&&Array.isArray(inc)?inc:[];const i=id&&L.find(x=>x.id==id);if(!i)return true;
- const txt=nr([i.desc,i.def,i.com,i.obs,i.alMag,i.alCod,i.act].map(x=>typeof x=="string"?x:JSON.stringify(x||"")).join(" "));
+ const txt=nr([i.desc,i.def,i.com,__oc(i.obs),i.alMag,i.alCod,__ac(i.act)].map(x=>typeof x=="string"?x:JSON.stringify(x||"")).join(" "));
  if(/inclinac/.test(nr(d))&&/limite\s+(superior|inferior|maximo|minimo)?\s*(de\s+)?altura/.test(txt)&&!/inclinac/.test(txt))return false;
  return t[1].test(txt)}catch(_){return true}}
 window.agCroquis=function(o){if(!o||typeof o!=="object")return"";if(!puenteAplica(o))return"";const e=busca(o);let h="";

@@ -51,7 +51,7 @@ function lleva(i){let pte=false,cor=false;
 function puente(i){let a=nrm(i.act||"");
  a=a.replace(/\b(sin|ni|no (se )?(pone|ponen|coloca|colocan|lleva|hace|hay)|nunca|prohibido)\s+(un |el |los |ningun |ningún )?puentes?( provisional(es)?)?/g," ")
   .replace(/\bpuente(a|an|ar|o|ado|ados|ada|adas|amos)\b/g," ").replace(/\b(sin|no|nunca|ni)\s+(soltar|aislar)\b/g," ");
- const seta=/\bsetas?\b|parada de emergencia|paro de emergencia/.test(nrm([i.desc,i.def,i.com,i.obs,i.act].filter(Boolean).join(" ")));
+ const seta=/\bsetas?\b|parada de emergencia|paro de emergencia/.test(nrm([i.desc,i.def,i.com,__oc(i.obs),__ac(i.act)].filter(Boolean).join(" ")));
  if(/\bpuente\b|soltad|suelt|aislad|aisla/.test(a)){const k=Math.max(a.lastIndexOf("puente"),a.lastIndexOf("hilo"));const tras=a.slice(Math.max(0,k));
   if(/(retir|quit|elimin|desmont|repuest|reconect|vuelto a conectar)/.test(tras))return "";const r=/\bpuente\b/.test(a)?"pte":"cor";return seta&&r=="pte"?"":r}
  const r=lleva(i);return seta&&r=="pte"?"":r}
