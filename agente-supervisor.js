@@ -316,7 +316,9 @@
     const L=[];const al=(c)=>{try{const a=(window.RCS_AL||[]).find(x=>x.c==c);return a?c+" "+a.t:c}catch(_){return c}};
     L.push(`PBB ${i.pos||"?"} · tipo ${i.tipo||"?"}${i.orden?" · OT "+i.orden:""}${i.estado?" · estado "+i.estado:""}${i.fecha?" · "+i.fecha:""}`);
     if(i.desc)L.push("Descripción: "+i.desc);
-    if(i.obs)L.push("Observaciones: "+String(i.obs).slice(0,1200));
+    if(i.obs)L.push("Observaciones: "+String(window.__ocOp?window.__ocOp(String(i.obs)):i.obs).slice(0,1200));
+    /* v1292: frases de operación (p. ej. «Trasladar desde remoto»): complemento para la resolución, no la avería */
+    try{const C=window.__opFrases?[...new Set([].concat(window.__opFrases(i.obs),window.__opFrases(i.com),window.__opFrases(i.desc)))]:[];if(C.length)L.push("Complemento para la resolución (instrucción de operación, NO es la avería): "+C.join(" · "))}catch(_){}
     const cods=[].concat(i.alCod||[]).filter(Boolean);
     if(cods.length)L.push("Alarmas RCS: "+cods.map(al).join(" | "));
     if(i.alMag)L.push("Alarma Magelis: "+i.alMag);

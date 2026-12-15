@@ -29,8 +29,11 @@ function compila(i){const P=[];
   if(S.campo.length)P.push("Alarmas de la Magelis (campo):\n"+S.campo.map(f=>`- ${f.cod} ${f.texto}${f.estado?" · "+f.estado:""}${f.hora?" · "+f.hora:""}`).join("\n"));
   if(S.ope.length)P.push("Alarmas descartadas (operación, no componente de campo): "+S.ope.map(f=>`${f.cod} ${f.texto}`).join(" · "))}catch(_){}
  if(!P.length&&i.alMag)P.push("Alarmas de la Magelis: "+String(i.alMag).replace(/\n+/g," · "));
- const sint=[i.obs,i.sosAct&&i.sosAct.ob].map(x=>String(x||"").replace(/\s+/g," ").trim()).filter(Boolean);
+ /* v1292: las frases de operación («Trasladar desde remoto»…) van aparte, como COMPLEMENTO para la resolución, no como síntoma */
+ const opF=t=>window.__ocOp?window.__ocOp(String(t||"")):t;const comp=window.__opFrases?[...new Set([].concat(window.__opFrases(i.obs),window.__opFrases(i.com),window.__opFrases(i.desc)))]:[];
+ const sint=[opF(i.obs),i.sosAct&&i.sosAct.ob].map(x=>String(x||"").replace(/\s+/g," ").trim()).filter(Boolean);
  if(sint.length)P.push("Síntomas y observaciones de campo: "+[...new Set(sint)].join(" · "));
+ if(comp.length)P.push("Complemento para la resolución (instrucción de operación de la PBB, NO es la avería; tenlo en cuenta para la actuación y la prueba final): "+comp.join(" · "));
  if(String(i.act||"").trim())P.push("Actuación realizada: "+String(i.act).trim());
  const M=(Array.isArray(i.medidas)?i.medidas:[]).map(m=>`- ${m.paso||""}: ${m.v||""}${m.esp?" (esperado "+m.esp+")":""}${m.ok===false?" ✗ fuera de valor":m.ok?" ✔":""}`);
  const D=i.agDiag&&typeof i.agDiag=="object"?i.agDiag:null;

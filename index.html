@@ -5,13 +5,20 @@
    (análisis de OT, puentes, croquis, primera actuación, guía, límites…) no los leen; de una pregunta del agente solo queda tu
    respuesta. Así el texto del agente (CP-S16, CP-S33, ET-B6, «bloqueando el movimiento»…) no dispara puentes de otros sistemas. */
 window.__oc=function(t){if(typeof t!="string"||!t)return t;return t.split("\n").map(l=>{const m=l.match(/^\s*\[\d{1,2}:\d{2}\]\s*Agente \(pregunta \d+ de \d+\):.*?→\s*(.*)$/);
- if(m)return /^dato editado en la ficha/i.test(m[1])?"":m[1];return /^\s*(\[\d{1,2}:\d{2}\]\s*)?(Agente\b|Ficha editada|Consulta con el agente)/i.test(l)?"":l}).filter(x=>x.trim()).join("\n")};
+ if(m)return /^dato editado en la ficha/i.test(m[1])?"":m[1];return /^\s*(\[\d{1,2}:\d{2}\]\s*)?(Agente\b|Ficha editada|Consulta con el agente)/i.test(l)?"":l}).filter(x=>x.trim()).map(l=>window.__ocOp?window.__ocOp(l):l).filter(x=>String(x||"").trim()).join("\n")};
+/* v1292: frases de OPERACIÓN («Trasladar desde remoto», «Mover a posición de aparcamiento»…) no son la avería: las reglas no las
+   leen; se pasan a la IA y al agente como COMPLEMENTO para la resolución. Si la frase habla de fallo (no traslada, bloqueada,
+   alarma…) sí cuenta como avería. */
+window.__opRe=/^\s*(?:se\s+)?(?:trasladar|traslado|traslada|mover|mueve|recoger|retraer|extender|subir|bajar|girar|aparcar|llevar|dejar|acercar|retirar)\b[^.;\n]*?\b(?:desde|en|a|al|hasta|para)\s+(?:el\s+|la\s+)?(?:remoto|rcs|rcc|puesto remoto|posici[oó]n|aparcamiento|parking|stand|reposo|avi[oó]n|parada|hangar)\b/i;
+window.__opFallo=/\bno\b|bloque|fall|aver[ií]|alarma|error|disparo|salta|\bpara(?:da)?\b|\bse queda|atasc/i;
+window.__opFrases=function(t){const R=[];String(t||"").replace(/([.;])[ \t]+/g,"$1\n").split("\n").forEach(f=>{const x=f.trim().replace(/[.;]+$/,"");if(x&&__opRe.test(x)&&!__opFallo.test(x))R.push(x)});return R};
+window.__ocOp=function(t){if(typeof t!="string"||!t)return t;return t.split("\n").map(l=>l.replace(/([.;])[ \t]+/g,"$1\u0001").split("\u0001").filter(f=>{const x=f.trim().replace(/[.;]+$/,"");return !(x&&__opRe.test(x)&&!__opFallo.test(x))}).join(" ")).filter(x=>x.trim()).join("\n")};
 window.__ac=function(t){if(typeof t!="string"||!t)return t;return t.replace(/RESOLUCI[ÓO]N:[\s\S]*?(?:\(certeza del agente[^)]*\)|$)/g,"").trim()};
 window.otCampo=function(o){if(!o||typeof o!="object")return o;if(typeof o.obs!="string"&&typeof o.act!="string")return o;const c=Object.assign({},o);c.obs=__oc(c.obs);c.act=__ac(c.act);return c};
 </script>
 <script>/* v394: versión de esta página + comprobación inmediata con version.json (sin caché) ANTES de mostrar nada.
  Si GitHub ya tiene una versión más nueva, se recarga al momento detrás de la pantalla de carga: nunca se ve una versión anterior. */
-window.__APPV=1291;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
+window.__APPV=1292;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
  try{const sp=new URLSearchParams(location.search);const yaTry=+(sessionStorage.getItem("pbb_vtry")||0);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const v=j?parseInt(String(j.v).replace(/\D/g,""),10):0;
    if(v>window.__APPV&&yaTry!==v){try{sessionStorage.setItem("pbb_vtry",String(v))}catch(e){}
@@ -6130,7 +6137,7 @@ html body #app .kpi.kpi.kesp.kesp{white-space:nowrap!important;letter-spacing:0!
 
 <script src="agente-conocimiento.js?v=1263"></script>
 <script src="agente-croquis.js?v=1291"></script>
-<script src="agente-formato.js?v=1290"></script><script src="agente-supervisor.js?v=1291"></script><script src="agente-ot.js?v=1225"></script><script src="agente-prepara.js?v=1252"></script><script src="ot-sos-enlace.js?v=1235"></script><script src="guia-80.js?v=1250"></script><script src="ot-foto-magelis.js?v=1244"></script><script src="alarmas-segrega.js?v=1248"></script><script src="res-recalculo.js?v=1288"></script><script src="agente-guia.js?v=1288"></script><script src="agente-dedup.js?v=1288"></script><script src="sos-flujo.js?v=1259"></script>
+<script src="agente-formato.js?v=1290"></script><script src="agente-supervisor.js?v=1292"></script><script src="agente-ot.js?v=1225"></script><script src="agente-prepara.js?v=1252"></script><script src="ot-sos-enlace.js?v=1235"></script><script src="guia-80.js?v=1250"></script><script src="ot-foto-magelis.js?v=1244"></script><script src="alarmas-segrega.js?v=1248"></script><script src="res-recalculo.js?v=1292"></script><script src="agente-guia.js?v=1288"></script><script src="agente-dedup.js?v=1288"></script><script src="sos-flujo.js?v=1259"></script>
 <script src="agente-documentos.js?v=1175"></script>
 <script src="supervisor.js?v=1291"></script>
 <script src="historico-ot.js?v=1244"></script>
