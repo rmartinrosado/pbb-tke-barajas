@@ -181,4 +181,8 @@ document.addEventListener("click",e=>{const p=e.target.closest&&e.target.closest
 html body #app .card.ot .otalm.otalm{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:8px;row-gap:0;align-items:start}
 html body #app .card.ot .otalm>.otalt{grid-column:1;grid-row:1 / span 30;align-self:start;padding-top:5px;white-space:nowrap}
 html body #app .card.ot .otalm>.otalc{grid-column:2;justify-self:start;width:fit-content;max-width:100%;box-sizing:border-box;margin-bottom:6px}
-html body #app .card.ot .otalm>.otalc:last-child{margin-bottom:0}`;document.head.appendChild(st)})();
+html body #app .card.ot .otalm>.otalc:last-child{margin-bottom:0}
+/* v1289: la alarma de la Magelis va en su propia línea, justo debajo de la descripción (Observaciones) y en la misma columna, encima de las horas; sin la etiqueta «Magelis» a la izquierda */
+html body #app .card.ot .otalm.otalm.otalm{display:flex!important;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 6px}
+html body #app .card.ot .otalm.otalm>.otalt{display:none!important}
+html body #app .card.ot .otalm.otalm>.otalc{margin:0!important;max-width:100%}`;document.head.appendChild(st)})();
