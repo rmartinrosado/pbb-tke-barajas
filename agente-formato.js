@@ -44,7 +44,8 @@ window.agFormatea=function(text){const w=document.createElement("div");w.classNa
  if(!sec.length){w.innerHTML=cuerpo(text);return w}
  let h="";const it=intro.join("\n").trim();if(it)h+=`<div class="agf-intro">${cuerpo(it)}</div>`;
  const main=sec.filter(s=>!DOC.test(s.t)),doc=sec.filter(s=>DOC.test(s.t));
- main.forEach((s,k)=>{const abre=k===0||CAMPO.test(s.t);const b=s.b.join("\n").trim();
+ /* v1290: apartados PLEGADOS de entrada; solo se abre la resolución / diagnóstico / reparación final. Los croquis (puente, soltar hilo, recorrido) van antes, a la vista */
+ main.forEach((s,k)=>{const abre=/(diagn[oó]stico|reparaci[oó]n|resoluci[oó]n|conclusi[oó]n) final|^resoluci[oó]n$|^diagn[oó]stico$/i.test(String(s.t).trim());const b=s.b.join("\n").trim();
   h+=`<details class="agf-s${CAMPO.test(s.t)?" agf-campo":""}"${abre?" open":""}><summary><span class="agf-num">${k+1}</span><span class="agf-tt">${E(s.t)}</span></summary><div class="agf-b">${b?cuerpo(b):'<p class="agf-p agf-vac">—</p>'}</div></details>`});
  doc.forEach(s=>{const b=s.b.join("\n").trim();
   h+=`<details class="agf-s agf-doc"><summary><span class="agf-num">📎</span><span class="agf-tt">${E(s.t)}</span></summary><div class="agf-b">${b?cuerpo(b):""}</div></details>`});

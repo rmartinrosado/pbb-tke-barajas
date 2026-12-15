@@ -137,7 +137,7 @@
       const opening=!panel.classList.contains("open");
       panel.classList.toggle("open");
       input.blur();
-      if(opening){input.setAttribute("readonly","");syncViewport();ultimo();
+      if(opening){input.setAttribute("readonly","");syncViewport();window.__agFinal&&window.__agFinal();
         /* v1216: VISUALIZACIÓN INICIAL. Al abrir desde la lengüeta (tras el pitido del agente o sin chat en curso) se muestra
            la conversación de la OT: la que acaba de preparar el agente en segundo plano o, si no, la de la OT abierta más
            reciente que tenga chat. Ya no hace falta entrar por la caja de la IA de la ficha para verla. */
@@ -169,7 +169,7 @@
       text=text.replace(/\[CROQUIS\]([\s\S]*?)\[\/CROQUIS\]/gi,(m,j)=>{try{cro.push(JSON.parse(j.replace(/[“”]/g,'"')))}catch(_){}return ""}).replace(/\n{3,}/g,"\n\n");
       const k=text.search(MARCA);d.replaceChildren();
       const main=(k<0?text:text.slice(0,k)).trimEnd();/* v1217: apartados numerados y plegables (agente-formato.js) */if(typeof window.agFormatea=="function"&&!d.classList.contains("pbb-agent-user")){d.classList.add("agf-on");d.append(window.agFormatea(main))}else d.append(document.createTextNode(main));
-      if(cro.length&&typeof window.agDiagCroquis=="function")cro=cro.map(c=>window.agDiagCroquis(c));if(cro.length&&typeof window.agCroquis=="function"){const w=document.createElement("div");w.innerHTML=cro.map(c=>window.agCroquis(c)).join("");if(w.innerHTML)d.append(w)}
+      if(cro.length&&typeof window.agDiagCroquis=="function")cro=cro.map(c=>window.agDiagCroquis(c));if(cro.length&&typeof window.agCroquis=="function"){const w=document.createElement("div");w.className="agcroqw";w.innerHTML=cro.map(c=>window.agCroquis(c)).join("");if(w.innerHTML)d.prepend(w)}/* v1290: croquis primero, a la vista */
       if(dif){const b=document.createElement("div");b.className="pbb-agent-dif";
         b.innerHTML='<b>⚠️ Diagnóstico difícil</b><span></span><button type="button">🧠 Consultar modelo superior</button>';
         b.querySelector("span").textContent=dif;b.querySelector("button").onclick=()=>window.pbbAgenteSuperior&&window.pbbAgenteSuperior(b);d.append(b)}
@@ -186,7 +186,10 @@
        se lee la respuesta. Si no has escrito nada, en el inicio de la última respuesta del agente. Si estás leyendo más arriba
        (te has movido), no se te mueve el chat. */
     let agMov=0;log.addEventListener("touchmove",()=>{agMov=Date.now()},{passive:true});log.addEventListener("wheel",()=>{agMov=Date.now()},{passive:true});
-    function ultimo(forzar){try{if(!forzar&&Date.now()-agMov<4000)return;
+    /* v1290: al ENTRAR en el agente (abrir la lengüeta o volver a una OT con conversación) el chat se coloca AL FINAL de la conversación, para seguir actuando; durante 3 s lo que se pinte después (estado, guía) no lo mueve de ahí */
+    let finHasta=0;
+    window.__agFinal=()=>{finHasta=Date.now()+3000;const f=()=>{if(Date.now()-agMov<1500&&Date.now()>finHasta-2600)return;log.scrollTop=log.scrollHeight};f();[150,600,1300,2500].forEach(t=>setTimeout(f,t))};
+    function ultimo(forzar){try{if(Date.now()<finHasta){log.scrollTop=log.scrollHeight;return}if(!forzar&&Date.now()-agMov<4000)return;
       const U=[...log.querySelectorAll(":scope>.pbb-agent-user,:scope>.agrcqm")];let a=U.pop();
       if(!a){const A=[...log.querySelectorAll(":scope>.pbb-agent-ai:not(.agguia):not(.agrc)")];a=A.pop()}
       if(!a){log.scrollTop=log.scrollHeight;return}
@@ -216,10 +219,11 @@
             /* v1223: estado del diagnóstico arriba y botones «A la OT» en la última respuesta */
             try{window.agRcPinta&&window.agRcPinta(caseOT)}catch(_){}
             try{const la=[...data].reverse().find(m=>m.rol==="assistant");if(la&&caseOT&&window.agDiagRespuesta)window.agDiagRespuesta(caseOT,la.contenido);window.agDiagCard&&window.agDiagCard(caseOT);const el=[...log.querySelectorAll(".pbb-agent-ai")].pop();if(la&&el&&caseOT&&window.agAcciones)window.agAcciones(el,caseOT,la.contenido)}catch(_){}
+            window.__agFinal&&window.__agFinal();
             return;}}catch(_){}
       }
       add("Expediente de "+(titulo||"OT")+".\n"+caseCtx.split("\nESTADO DEL DIAGNÓSTICO")[0].split("\nMODO COPILOTO")[0].slice(0,1200),"assistant");try{window.agDiagCard&&window.agDiagCard(caseOT)}catch(_){}
-      if(op.sinPregunta){try{window.agRcPinta&&window.agRcPinta(caseOT)}catch(_){}return}
+      if(op.sinPregunta){try{window.agRcPinta&&window.agRcPinta(caseOT)}catch(_){}window.__agFinal&&window.__agFinal();return}
       input.value=pregunta||"Analiza esta OT con la fuente verificada de la PWA y los planos: causas posibles ordenadas y la primera comprobación concreta (instrumento, puntos de medida, condición y valor esperado).";
       form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event("submit",{cancelable:true}));
     };
