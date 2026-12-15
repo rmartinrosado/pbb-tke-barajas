@@ -385,7 +385,8 @@ Deno.serve(async (req) => {
   // ---- 1) FUENTE VERIFICADA PWA (prioritaria) ----
   let verified: any[] = [];
   let verifiedBlock = "";
-  try {
+  // v1298: las cuatro búsquedas previas (fuente verificada, planos RAG, puentes y cámaras) van EN PARALELO: la consulta tarda lo que la más lenta
+  const pVer = (async () => { try {
     const ids = queryIds(searchText);
     const q = ftsQuery(searchText);
     const { data: first, error } = await admin.rpc("buscar_conocimiento_pbb", { q, ids: ids.length ? ids : null, n: 14 });
@@ -410,13 +411,13 @@ Deno.serve(async (req) => {
   } catch (error) {
     verifiedBlock = "";
     console.warn("fuente verificada", error);
-  }
+  } })();
 
   // ---- 2) RAG documental (embeddings + literal + referencias cruzadas + conductor) ----
   let sources: any[] = [];
   let evidence = "";
   let retrievalWarning = "";
-  try {
+  const pRag = (async () => { try {
     const { count: indexedCount, error: countError } = await admin.from("pbb_documentos")
       .select("id", { count: "exact", head: true }).in("estado_indexacion", ["indexado", "parcial"]);
     if (countError) throw new Error(countError.message);
@@ -561,7 +562,7 @@ Deno.serve(async (req) => {
     }
   } catch (error) {
     retrievalWarning = "La búsqueda documental no ha podido completarse: " + String((error as Error)?.message || error);
-  }
+  } })();
 
   // v1204: elemento ACTIVADO o petición de sacar la PBB → puentes validados de la PWA SIEMPRE, con su croquis (no depende de que el modelo llame a la herramienta)
   const db = { url, key: service };
@@ -571,7 +572,7 @@ Deno.serve(async (req) => {
   const datosOT = caseContext.split("\n").filter((l) => /^(Descripci|Alarmas RCS|Alarma Magelis|Componentes|Observaciones)/i.test(l)).join(" ").slice(0, 800);
   // v1252: en el análisis automático de la OT (preparar) la pregunta fija siempre nombra «puente»; manda lo que trae la OT
   // (una OT de cámara no tiene elemento activado → sin bloque de puentes)
-  if (body?.preparar === true ? (RX_SACAR.test(datosOT) || /Alarma(s RCS| Magelis)|Componentes/i.test(datosOT)) : RX_SACAR.test(message)) {
+  const pPue = (async () => { if (body?.preparar === true ? (RX_SACAR.test(datosOT) || /Alarma(s RCS| Magelis)|Componentes/i.test(datosOT)) : RX_SACAR.test(message)) {
     // v1270: el segundo intento (con la pregunta y los mensajes anteriores) NO se hace en el análisis automático (preparar), y nunca usa
     // la pregunta fija «Analiza esta OT recién abierta…»: su texto («final de carrera, sensor de seguridad, freno…») traía puentes ajenos
     // a la OT (p. ej. el sensor del portón C-S9 · E-A8 1.1 en una OT de la 011)
@@ -580,13 +581,14 @@ Deno.serve(async (req) => {
       const prev = (history || []).filter((m: any) => m.rol === "user" && !FIJA.test(String(m.contenido))).slice(-4, -1).map((m: any) => String(m.contenido).slice(0, 400)).join(" ");
       puentesPre = await puentesProvisionales(db, message + " " + prev + " " + datosOT); } } catch { puentesPre = null; }
     if (!puentesPre?.puentes?.length) puentesPre = null;
-  }
+  } })();
   // v1218: GUÍA DE CAMPO · cámaras RCS y red de la PBB de la OT cuando se pregunta por cámaras, IP, web, red, ping o switch
   let camBlock = "";
-  if (/c[aá]mara|v[ií]deo|\bip\b|direcci[oó]n web|\bweb\b|\burl\b|http|\bred\b|\bping\b|switch|e-v1|poe/i.test(message)) {
+  const pCam = (async () => { if (/c[aá]mara|v[ií]deo|\bip\b|direcci[oó]n web|\bweb\b|\burl\b|http|\bred\b|\bping\b|switch|e-v1|poe/i.test(message)) {
     const posM = (message.match(/\b(5\d\d)\b/) || caseContext.match(/\bPBB\s*(5\d\d)\b/i) || [])[1];
     if (posM) { try { const cr = await camarasRcs(db, posM, ""); if (!(cr as any).error) { camBlock = `\n\n=== GUÍA DE CAMPO · CÁMARAS RCS Y RED DE LA PBB ${posM} (PWA) ===\n${JSON.stringify(cr)}\n=== FIN GUÍA DE CAMPO ===`; } } catch { camBlock = ""; } }
-  }
+  } })();
+  await Promise.all([pVer, pRag, pPue, pCam]);
   const contents = (history || []).map((m: any) => ({ role: m.rol === "assistant" ? "model" : "user", parts: [{ text: String(m.contenido).slice(0, 12000) }] }));
   const last = contents[contents.length - 1];
   if (last?.role === "user") {
@@ -639,22 +641,24 @@ Deno.serve(async (req) => {
       } else msgs.push({ role, content: media.length ? bloques : text });
     }
     while (msgs.length && msgs[0].role !== "user") msgs.shift();
-    for (let ronda = 0; ronda < 6; ronda++) {
+    for (let ronda = 0; ronda < 4; ronda++) { // v1298: 4 rondas (antes 6): con las búsquedas previas y herramientas en paralelo sobra
       const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
         headers: { "x-api-key": ka, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({ model: modelo, max_tokens: 6000, system: (sys ?? SYSTEM) + extra, messages: msgs, ...(ronda < 5 ? { tools } : {}) }) });
+        body: JSON.stringify({ model: modelo, max_tokens: 6000, system: (sys ?? SYSTEM) + extra, messages: msgs, ...(ronda < 3 ? { tools } : {}) }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) return { ok: false, texto: "", error: j?.error?.message || `Claude HTTP ${r.status}` };
       const blocks: any[] = j.content || [];
       const uses = blocks.filter((b: any) => b.type === "tool_use");
       if (!uses.length || j.stop_reason !== "tool_use") return { ok: true, texto: blocks.filter((b: any) => b.type === "text").map((b: any) => b.text).join("").trim() };
       msgs.push({ role: "assistant", content: blocks });
-      const res: any[] = [];
-      for (const u of uses.slice(0, 6)) {
+      // v1298: Claude exige un tool_result por CADA tool_use (antes se cortaba a 6 y fallaba «tool_use ids were found without
+      // tool_result blocks»); las herramientas se ejecutan EN PARALELO; a partir de la 8.ª se contesta que no se ejecuta
+      const res: any[] = await Promise.all(uses.map(async (u: any, k: number) => {
+        if (k >= 8) return { type: "tool_result", tool_use_id: u.id, content: JSON.stringify({ error: "límite de consultas por ronda: pide solo lo imprescindible" }) };
         usadas.push(`${u.name}(${Object.values(u.input || {}).join(" ")})`);
         const out = await ejecuta(db, u.name, u.input || {});
-        res.push({ type: "tool_result", tool_use_id: u.id, content: JSON.stringify(out).slice(0, 20000) });
-      }
+        return { type: "tool_result", tool_use_id: u.id, content: JSON.stringify(out).slice(0, 12000) };
+      }));
       msgs.push({ role: "user", content: res });
     }
     return { ok: true, texto: "" };
@@ -664,7 +668,9 @@ Deno.serve(async (req) => {
   // conectado y cuál es la conexión más adecuada). Con OT abierta en el chat sigue el diagnóstico del supervisor.
   // v1296: en MODO CONSULTA responde primero GEMINI (consultas de dato); pasa a CLAUDE si Gemini no lo encuentra, falla o está
   // saturado, o si el técnico pulsa «🧠 Preguntar a Claude» (motor: "claude"). El diagnóstico de OT sigue con Claude como principal.
-  const CONSULTA = body?.modo === "libre" || (!caseContext && body?.preparar !== true);
+  // v1298: también es CONSULTA una pregunta de dato dentro de un chat de OT («dame las bornas de IT-X51», «qué es el hilo 205»…)
+  const PREG_DATO = /^\s*(dame|dime|ens[eé][nñ]ame|qu[eé] (es|son|hay|hace|significa)|cu[aá]l(es)?|d[oó]nde|explica|define|lista|bornas? de|recorrido del?|para qu[eé] sirve)\b/i;
+  const CONSULTA = body?.modo === "libre" || (body?.preparar !== true && (!caseContext || PREG_DATO.test(message)));
   const pideClaude = body?.motor === "claude";
   if (CONSULTA && !superior && pideClaude) {
     const ka = await claveClaude();
@@ -708,7 +714,7 @@ Deno.serve(async (req) => {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
           body: JSON.stringify({ systemInstruction: { parts: [{ text: CONSULTA ? SYS_CONSULTA : SYSTEM }] }, contents,
-            tools: ronda < 4 ? [{ functionDeclarations: DECLARACIONES }] : undefined,
+            tools: ronda < 3 ? [{ functionDeclarations: DECLARACIONES }] : undefined,
             generationConfig: { temperature: 0.15, maxOutputTokens: 2600 } }),
         });
         const result = await ai.json().catch(() => ({}));
@@ -723,7 +729,7 @@ Deno.serve(async (req) => {
   };
   let geminiCaido = false;
   let tLlenas = 0, tVacias = 0; // v1296: lo que devuelven las herramientas a Gemini (para pasar a Claude si no hay datos)
-  for (let ronda = 0; ronda < 5 && !superior && !answerText; ronda++) {
+  for (let ronda = 0; ronda < 4 && !superior && !answerText; ronda++) { // v1298: 4 rondas (antes 5)
     const result = await llamaGemini(ronda);
     if (result?.__error) {
       if (result.__fatal) return json({ error: "El proveedor IA ha rechazado la consulta", detail: result.__error }, 502);
@@ -735,13 +741,15 @@ Deno.serve(async (req) => {
     if (!llamadas.length) { answerText = parts.map((part: any) => part.text || "").join("").trim(); break; }
     contents.push({ role: "model", parts });
     const respuestas: any[] = [];
-    for (const p of llamadas.slice(0, 6)) {
+    // v1298: herramientas de Gemini EN PARALELO y una respuesta por cada llamada
+    respuestas.push(...await Promise.all(llamadas.map(async (p: any, k: number) => {
       const nombre = String(p.functionCall.name || ""), args = p.functionCall.args || {};
+      if (k >= 8) return { functionResponse: { name: nombre, response: { resultado: { error: "límite de consultas por ronda" } } } };
       usadas.push(`${nombre}(${Object.values(args).join(" ")})`);
       const r = await ejecuta(db, nombre, args);
       if (/"registros":\[\]|Sin registros|no figura|no tiene esa borna|"existe":false|"error"/.test(JSON.stringify(r))) tVacias++; else tLlenas++;
-      respuestas.push({ functionResponse: { name: nombre, response: { resultado: r } } });
-    }
+      return { functionResponse: { name: nombre, response: { resultado: r } } };
+    })));
     contents.push({ role: "user", parts: respuestas });
   }
   let escalado = "";
