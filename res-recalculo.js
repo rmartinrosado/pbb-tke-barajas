@@ -65,7 +65,7 @@ new MutationObserver(()=>{if($i("t_sel")&&$i("t_def"))rellena();else HOJA=null})
 /* ---------- 2 · la consulta lleva los datos y la orden de recálculo ---------- */
 function envuelveG(){const g=window.guardaTec;if(typeof g!="function"||g.__rrc)return false;
  const w=function(){try{const s=$i("t_sel"),t=$i("t_dat");const i=s&&L().find(x=>x.id==s.value);
-  if(i){if(i.agRc&&i.agRc.fin){i.agRc.fin=false;i.agRc.auto=0;i.agRc.preg=[];i.agRc.nPreg=0;i.agRc.diagnostico="";i.agRc.comprobar="";i.agRc.reparacion=""}/* v1256: un recálculo a mano reabre la consulta con el agente */i.datRecalc=t?t.value.trim():compila(i);i.recalc=(i.recalc||0)+(i.resClaude?1:0);PEND={id:i.id,ts:i.resClaude&&i.resClaude.ts||0,t0:Date.now()}}}catch(e){}
+  if(i){if(i.agRc&&i.agRc.fin){i.agRc.fin=false;i.agRc.auto=0;i.agRc.preg=[];i.agRc.nPreg=0;if(Array.isArray(i.agRc.hist)&&i.agRc.hist.length)i.agRc.hist.push({sep:"Nueva consulta (recálculo a mano)"});i.agRc.diagnostico="";i.agRc.comprobar="";i.agRc.reparacion=""}/* v1256: un recálculo a mano reabre la consulta con el agente */i.datRecalc=t?t.value.trim():compila(i);i.recalc=(i.recalc||0)+(i.resClaude?1:0);PEND={id:i.id,ts:i.resClaude&&i.resClaude.ts||0,t0:Date.now()}}}catch(e){}
   return g.apply(this,arguments)};w.__rrc=1;window.guardaTec=w;try{guardaTec=w}catch(_){}return true}
 {let k=0;const t=setInterval(()=>{if(envuelveG()||++k>60)clearInterval(t)},500)}
 const of=window.fetch;if(of&&!of.__rrc){const f=function(u,init){try{const url=String(u&&u.url||u||"");
@@ -176,6 +176,16 @@ window.agRcChat=id=>{const i=OT(id);if(!i||typeof window.pbbAgenteConsulta!="fun
  let hilo=i.agHilo||null;if(!hilo){try{hilo=localStorage.getItem("pbb_aghilo_"+i.id)}catch(_){}}
  window.pbbAgenteConsulta(window.pbbCtxOT?window.pbbCtxOT(i):"",`PBB ${i.pos||""} · ${i.tipo||""}${i.orden?" · OT "+i.orden:""}`,"",{ot:i.id,hilo,sinPregunta:true})};
 
+/* v1285: HILO DEL DIAGNÓSTICO. Cada pregunta del agente y su respuesta (escrita en el chat o tomada de la ficha editada)
+   se guarda en i.agRc.hist y se pinta siempre en el chat, encima del estado del recálculo, para seguir la conversación
+   aunque se recalcule, se cierre o se reabra el chat. Las OT anteriores lo reconstruyen desde Observaciones. */
+function regQA(r,preg,resp,via){r.hist=Array.isArray(r.hist)?r.hist:[];r.hist.push({n:r.nPreg||r.hist.filter(x=>!x.sep).length+1,p:(preg||[]).join(" / "),a:String(resp||"").trim(),t:Date.now(),via:via||"chat"})}
+function histDe(i){const r=i.agRc||{};if(Array.isArray(r.hist)&&r.hist.length)return r.hist;
+ const H=[];String(i.obs||"").split("\n").forEach(l=>{const m=l.match(/^\[(\d\d:\d\d)\] Agente \(pregunta (\d+) de \d+\): (.*?) → (.*)$/);
+  if(m)H.push({n:+m[2],p:m[3],a:m[4].replace(/^dato editado en la ficha \((.*)\)$/,"$1"),hm:m[1],via:/^dato editado en la ficha/.test(m[4])?"ficha":"chat"})});return H}
+function hiloHTML(i){const H=histDe(i);if(!H.length)return "";
+ return `<div class="agrcH"><div class="agrcHT">🧵 Hilo del diagnóstico</div>${H.map(x=>x.sep?`<div class="agrcHS">— ${E(x.sep)} —</div>`:
+  `<div class="agrcHQ"><b>Pregunta ${E(x.n)} de ${MAXPREG}</b>${x.t||x.hm?` · ${E(x.hm||hm(x.t))}`:""}<div>${E(x.p)}</div></div><div class="agrcHA"><b>${x.via=="ficha"?"📝 Ficha editada":"👷 Respuesta"}</b><div>${E(x.a)}</div></div>`).join("")}</div>`}
 /* --- bloque del recálculo al final del chat --- */
 function agRcPinta(id){const log=window.__agLog&&window.__agLog();const i=OT(id);if(!log||!i||!i.agRc)return;
  log.querySelectorAll(".agrc").forEach(x=>x.remove());const r=i.agRc;const J=window.rcJob&&window.rcJob();
@@ -197,12 +207,13 @@ function agRcPinta(id){const log=window.__agLog&&window.__agLog();const i=OT(id)
   <div class="agrcP"><b>ACTUACIÓN PRIORITARIA EN CAMPO</b><div>${E(prioritariaDe(i))}</div></div>
   <div class="agrcN">El agente no tiene más preguntas.${r.certeza!=null&&r.certeza<99?" Aún no llega al 99 % de certeza: mide lo que indica y escríbelo en el chat, o finaliza.":""}</div>
   <div class="agrcB"><button type="button" class="fin" onclick="agRcFinaliza('${E(id)}')">✅ Finalizar consulta con el agente</button><button type="button" onclick="agRcReintenta('${E(id)}','gemini')">↻ Recalcular otra vez</button></div>`;
- if(!h)return;const d=document.createElement("div");d.className="pbb-agent-msg pbb-agent-ai agrc";d.innerHTML=h;log.appendChild(d);log.scrollTop=log.scrollHeight}
+ h=hiloHTML(i)+h;if(!h)return;const d=document.createElement("div");d.className="pbb-agent-msg pbb-agent-ai agrc";d.innerHTML=h;log.appendChild(d);log.scrollTop=log.scrollHeight}
 window.agRcPinta=agRcPinta;
 
 /* --- la respuesta del técnico en el chat --- */
 window.agRcResponde=(id,msg,conAdj)=>{const i=OT(id);const r=i&&i.agRc;if(!r||r.fin||conAdj||!(r.preg||[]).length)return false;
  r.nPreg=Math.min(MAXPREG,(r.nPreg||0)+r.preg.length);/* v1282 */
+ if(!Array.isArray(r.hist))r.hist=histDe(i).slice();regQA(r,r.preg,msg,"chat");
  anotaObs(i,`[${ahora()}] Agente (pregunta ${r.nPreg} de ${MAXPREG}): ${r.preg.join(" / ")} → ${String(msg).trim()}`);r.preg=[];
  const add=window.__pbbAgenteAdd;
  if(r.nPreg>=MAXPREG){r.auto=(r.auto||0)+1;guarda();add&&add(`✔ Anotado en Observaciones. Era la pregunta ${MAXPREG} de ${MAXPREG}: recalculo y el agente te da el DIAGNÓSTICO FINAL…`,"assistant");lanza(i,"gemini");return true}
@@ -253,7 +264,7 @@ setInterval(()=>{try{if(editando())return;const J=window.rcJob&&window.rcJob();
   if(!ya&&J&&!J.fin&&!J.err)return;if(!ya&&PEND)return;if(AGT[i.id+"|despues"]&&AGT[i.id+"|despues"].on)return;
   const que=QUE(i.agFp,h);i.agFp=h;delete CAMB[i.id];const r=rcDe(i);
   const al=String(i.alMag||"").replace(/\n+/g," · ").trim();
-  if((r.preg||[]).length){r.nPreg=Math.min(MAXPREG,(r.nPreg||0)+r.preg.length);anotaObs(i,`[${ahora()}] Agente (pregunta ${r.nPreg} de ${MAXPREG}): ${r.preg.join(" / ")} → dato editado en la ficha (${que}${al&&/alarma/.test(que)?": "+al:""})`);r.preg=[]}
+  if((r.preg||[]).length){r.nPreg=Math.min(MAXPREG,(r.nPreg||0)+r.preg.length);if(!Array.isArray(r.hist))r.hist=histDe(i).slice();regQA(r,r.preg,que+(al&&/alarma/.test(que)?": "+al:""),"ficha");anotaObs(i,`[${ahora()}] Agente (pregunta ${r.nPreg} de ${MAXPREG}): ${r.preg.join(" / ")} → dato editado en la ficha (${que}${al&&/alarma/.test(que)?": "+al:""})`);r.preg=[]}
   else anotaObs(i,`[${ahora()}] Ficha editada (${que}${al&&/alarma/.test(que)?": "+al:""}): el agente recalcula con los datos nuevos.`);
   if(r.fin){r.fin=false;r.finPor="";r.diagnostico="";r.comprobar="";r.reparacion=""}
   guarda();const add=window.__pbbAgenteAdd;
@@ -289,7 +300,7 @@ html body #app .card.ot details.rcagc>summary{cursor:pointer;font-weight:800;col
 #pbb-agent-prog span{display:none}
 @keyframes agpr{0%{left:-35%}100%{left:100%}}
 .agrc .agrcT{font-weight:800;margin-bottom:4px}.agrc .agrcT.ok{color:#16a34a}.agrc .agrcT.er{color:#d97706}
-.agrc .agrcD{margin:3px 0}.agrc .agrcQ{margin:6px 0;padding:6px 8px;border-left:3px solid #f97316;background:color-mix(in srgb,#f97316 8%,transparent);border-radius:6px}
+.agrc .agrcH{margin:0 0 8px;padding-bottom:6px;border-bottom:1px dashed color-mix(in srgb,currentColor 25%,transparent)}.agrc .agrcHT{font-weight:700;margin-bottom:4px}.agrc .agrcHQ{margin:5px 0 2px;padding:5px 8px;border-left:3px solid #f97316;background:color-mix(in srgb,#f97316 8%,transparent);border-radius:6px}.agrc .agrcHA{margin:0 0 4px 14px;padding:5px 8px;border-left:3px solid #3b82f6;background:color-mix(in srgb,#3b82f6 10%,transparent);border-radius:6px}.agrc .agrcHS{text-align:center;opacity:.7;font-size:.85em;margin:6px 0}.agrc .agrcD{margin:3px 0}.agrc .agrcQ{margin:6px 0;padding:6px 8px;border-left:3px solid #f97316;background:color-mix(in srgb,#f97316 8%,transparent);border-radius:6px}
 .agrc .agrcN{margin-top:6px;font-size:12.5px;opacity:.8}.agrc .agrcP{margin:6px 0;padding:8px;border:2px solid #d32f2f;border-radius:10px}.agrc .agrcDF{border-color:#16a34a;background:#16a34a14}.agrc .agrcDF>div{font-size:15px;font-weight:700}.agrc .agrcP b{color:#d32f2f;font-size:12.5px;letter-spacing:.5px}
 .agrc .agrcB{display:flex;flex-direction:column;gap:6px;margin-top:8px}.agrc .agrcB button{min-height:42px;border-radius:10px;border:1.5px solid #7c3aed;background:transparent;color:inherit;font-weight:800}
 .agrc .agrcB button.fin{background:#16a34a;border-color:#16a34a;color:#fff}.agrc .agrcB button.cl{background:#d97706;border-color:#d97706;color:#fff}
