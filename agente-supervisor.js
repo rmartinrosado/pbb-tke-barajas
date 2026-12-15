@@ -85,7 +85,7 @@
     const log=panel.querySelector("#pbb-agent-log"),form=panel.querySelector("#pbb-agent-form"),input=panel.querySelector("#pbb-agent-input"),send=panel.querySelector("#pbb-agent-send");
     const newCaseButton=panel.querySelector("#pbb-agent-new-case");
     /* v1240: MODO «💬 CLAUDE LIBRE» · conversación directa con Claude (sin formato fijo, sin OT, sin fuentes de la PWA) */
-    let libre=false;const welcomeLibre="💬 Claude libre · conversación directa con Claude (Anthropic), sobre cualquier tema y sin el formato del supervisor. Puedes adjuntar fotos o PDF con 📎. Para diagnosticar una avería con los datos verificados de la PWA, los planos y los puentes, vuelve a «🛡 Supervisor PBB».";
+    let libre=false;const welcomeLibre="💬 Claude libre · pregúntame cualquier cosa de las PBB: un hilo («¿qué es el hilo 205?»), una borna, un bornero, un elemento de campo, un componente, una alarma o advertencia, un concepto o lo que salga en los planos. Te digo qué es, qué función hace, dónde está conectado y cuál es la conexión más adecuada, con los datos de la PWA y los planos. Puedes adjuntar fotos o PDF con 📎.";
     const modoBar=panel.querySelector("#pbb-agent-modo");
     const pintaModo=()=>{modoBar.querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.m==="libre")===libre));panel.classList.toggle("aglibre",libre)};
     const ponModo=(l,nuevo)=>{libre=!!l;pintaModo();if(nuevo)newCaseButton?.click()};
@@ -93,7 +93,7 @@
     const esc_=t=>String(t||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
     const libreHTML=t=>{const bloques=String(t||"").split(/```/);return bloques.map((b,k)=>k%2?`<pre class="aglpre">${esc_(b.replace(/^[a-z]*\n/,""))}</pre>`:
       esc_(b).replace(/^#{1,4}\s*(.+)$/gm,"<b class=\"aglh\">$1</b>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/^\s*[-*•]\s+/gm,"• ").replace(/\n/g,"<br>")).join("")};
-    const welcome="Asistente técnico. Expediente nuevo: describe la OT, síntomas y mediciones. Consultaré los documentos técnicos indexados y citaré sus páginas; si no hay evidencia suficiente, lo indicaré.";
+    const welcome="Asistente técnico PBB. Pregúntame cualquier cosa de las PBB (hilos, bornas, borneros, elementos de campo, componentes, alarmas, conceptos, planos) o describe una avería con síntomas y mediciones. Uso los datos de la PWA y los planos indexados y cito sus páginas; si algo no aparece, te lo digo.";
     newCaseButton?.addEventListener("click",()=>{
       threadId=null;caseCtx="";caseOT=null;window.__agCaseOT=null;
       log.replaceChildren();
@@ -105,7 +105,7 @@
       send.textContent="Enviar";
       syncViewport();
       log.scrollTop=0;
-      input.placeholder=libre?"Pregunta lo que quieras a Claude…":"Describe una OT nueva, síntomas y mediciones…";
+      input.placeholder=libre?"Pregunta lo que quieras de las PBB…":"Pregunta cualquier cosa de las PBB o describe una avería…";
     });
     const ragButton=panel.querySelector("#pbb-rag-open");
     const adminToggle=document.getElementById("adm");
@@ -285,7 +285,7 @@
         const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:libre?undefined:(caseCtx||undefined),modo:libre?"libre":undefined,reintento:!!reintento,adjuntos:(adj||[]).map(a=>({mime:a.mime,data:a.data,nombre:a.nombre}))}});
         if(error)throw error;
         if(data?.error)throw new Error(data.detail||data.error);
-        threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}if(data?.libre){wait.innerHTML=libreHTML(data.answer||"Sin respuesta")}else{pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));tras(wait,data?.answer);}if(data?.modelo){const m=document.createElement("div");m.className="agmod";m.textContent="Motor: "+(/claude-opus/.test(data.modelo)?"Claude Opus":/claude-sonnet/.test(data.modelo)?"Claude Sonnet":/claude/.test(data.modelo)?"Claude":/gemini/.test(data.modelo)?"Google Gemini":"")+" · "+data.modelo;wait.appendChild(m)}
+        threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}if(data?.libre){wait.innerHTML=`<div class="aglt">${libreHTML(data.answer||"Sin respuesta")}</div>`/* v1295: consulta abierta (libre / supervisor sin OT), con nombres de componentes */}else{pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));tras(wait,data?.answer);}if(data?.modelo){const m=document.createElement("div");m.className="agmod";m.textContent="Motor: "+(/claude-opus/.test(data.modelo)?"Claude Opus":/claude-sonnet/.test(data.modelo)?"Claude Sonnet":/claude/.test(data.modelo)?"Claude":/gemini/.test(data.modelo)?"Google Gemini":"")+" · "+data.modelo;wait.appendChild(m)}
       }catch(err){await errAgente(wait,err,message,adj)}
       finally{send.disabled=false;send.textContent="Enviar";syncViewport();ultimo()}};
     form.addEventListener("submit",async e=>{

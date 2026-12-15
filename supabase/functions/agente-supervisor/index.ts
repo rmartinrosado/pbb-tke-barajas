@@ -10,7 +10,7 @@
 //    pedidos solo «E-…».
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { DECLARACIONES, ejecuta, puentesProvisionales, camarasRcs } from "./herramientas.ts";
-import { SYSTEM } from "./sistema.ts";
+import { SYSTEM, SYS_CONSULTA } from "./sistema.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -367,7 +367,9 @@ Deno.serve(async (req) => {
   if (historyError) return json({ error: "No se pudo recuperar el historial" }, 500);
 
   // v1240: MODO «💬 CLAUDE LIBRE» · conversación directa con Claude, sin el formato fijo del supervisor, sin RAG ni herramientas
-  if (body?.modo === "libre") {
+  // v1295: el modo libre ya no va «a ciegas»: pasa por la fuente verificada, los planos (RAG) y las herramientas (MODO CONSULTA, más abajo).
+  // Este camino directo solo queda si el cliente lo pide expresamente (libreSinDatos).
+  if (body?.modo === "libre" && body?.libreSinDatos === true) {
     let ka = "";
     try { const { data: kp } = await admin.rpc("ia_clave_usuario", { u: user.id, p: "anthropic" }); if (typeof kp === "string") ka = kp; } catch { /* */ }
     if (!ka) ka = Deno.env.get("ANTHROPIC_API_KEY") || "";
@@ -653,7 +655,7 @@ Si te adjuntan fotos o documentos, analízalos. Fecha de hoy: ${new Date().toISO
     if (!ka) { try { const { data: kv } = await admin.rpc("clave_lector", { n: "ANTHROPIC_API_KEY" }); if (typeof kv === "string") ka = kv; } catch { /* */ } }
     return ka;
   };
-  const conClaude = async (ka: string, modelo: string, extra: string): Promise<{ ok: boolean; texto: string; error?: string }> => {
+  const conClaude = async (ka: string, modelo: string, extra: string, sys?: string): Promise<{ ok: boolean; texto: string; error?: string }> => {
     const tipo = (t: any): any => { if (!t || typeof t !== "object") return t; const o: any = Array.isArray(t) ? [] : {};
       for (const [k, v] of Object.entries(t)) o[k] = k === "type" && typeof v === "string" ? v.toLowerCase() : tipo(v); return o; };
     const tools = DECLARACIONES.map((d: any) => ({ name: d.name, description: d.description, input_schema: tipo(d.parameters) }));
@@ -676,7 +678,7 @@ Si te adjuntan fotos o documentos, analízalos. Fecha de hoy: ${new Date().toISO
     for (let ronda = 0; ronda < 6; ronda++) {
       const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
         headers: { "x-api-key": ka, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({ model: modelo, max_tokens: 6000, system: SYSTEM + extra, messages: msgs, ...(ronda < 5 ? { tools } : {}) }) });
+        body: JSON.stringify({ model: modelo, max_tokens: 6000, system: (sys ?? SYSTEM) + extra, messages: msgs, ...(ronda < 5 ? { tools } : {}) }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) return { ok: false, texto: "", error: j?.error?.message || `Claude HTTP ${r.status}` };
       const blocks: any[] = j.content || [];
@@ -693,6 +695,19 @@ Si te adjuntan fotos o documentos, analízalos. Fecha de hoy: ${new Date().toISO
     }
     return { ok: true, texto: "" };
   };
+  // v1295: MODO CONSULTA · «💬 Claude libre» y «🛡 Supervisor PBB» sin OT: chat abierto sobre cualquier tema de las PBB, analizado
+  // como Claude libre pero con las herramientas, la fuente verificada y los planos de la PWA (qué es, qué función hace, dónde está
+  // conectado y cuál es la conexión más adecuada). Con OT abierta en el chat sigue el diagnóstico del supervisor.
+  const CONSULTA = body?.modo === "libre" || (!caseContext && body?.preparar !== true);
+  if (CONSULTA && !superior) {
+    const ka = await claveClaude();
+    if (ka) {
+      const m = Deno.env.get("ANTHROPIC_MODEL_LIBRE") || "claude-sonnet-5-5";
+      let r = await conClaude(ka, m, "", SYS_CONSULTA + `\nFecha de hoy: ${new Date().toISOString().slice(0, 10)}.`);
+      if (!r.ok && /overloaded|529|rate|limit|unavailable/i.test(r.error || "")) { await wait(2000); r = await conClaude(ka, m, "", SYS_CONSULTA); }
+      if (r.ok && r.texto) { answerText = r.texto; modeloUsado = m; }
+    }
+  }
   if (superior) {
     const ka = await claveClaude();
     if (!ka) return json({ error: "Sin clave de Claude", detail: "Falta ANTHROPIC_API_KEY (o tu clave propia en «Mi clave IA») para consultar el modelo superior" }, 503);
@@ -704,7 +719,7 @@ Si te adjuntan fotos o documentos, analízalos. Fecha de hoy: ${new Date().toISO
   }
   // v1208: CLAUDE es el motor PRINCIPAL del agente (Sonnet); Gemini queda de respaldo si Claude falla o no hay clave
   let claudeProbado = false, avisoMotor = "";
-  if (!superior && (Deno.env.get("AGENTE_MOTOR") || "claude") === "claude") {
+  if (!superior && !answerText && (Deno.env.get("AGENTE_MOTOR") || "claude") === "claude") {
     const ka = await claveClaude();
     if (ka) {
       claudeProbado = true;
@@ -725,7 +740,7 @@ Si te adjuntan fotos o documentos, analízalos. Fecha de hoy: ${new Date().toISO
         const ai = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents,
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: CONSULTA ? SYS_CONSULTA : SYSTEM }] }, contents,
             tools: ronda < 4 ? [{ functionDeclarations: DECLARACIONES }] : undefined,
             generationConfig: { temperature: 0.15, maxOutputTokens: 2600 } }),
         });
@@ -835,5 +850,6 @@ Si te adjuntan fotos o documentos, analízalos. Fecha de hoy: ${new Date().toISO
     tools: usadas,
     dificil: dificil || null,
     modelo: modeloUsado,
+    libre: CONSULTA || undefined, // v1295: respuesta de consulta abierta → la PWA la pinta en formato libre
   });
 });

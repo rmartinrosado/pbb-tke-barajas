@@ -128,7 +128,7 @@ function yaDicho(pre,tag,nm){const p=sinT(pre).slice(-40).replace(/[\s:·,(]+$/,
 /* Zonas de la pantalla donde hay instrucciones */
 const SEL=".gst,.gblq,.anal,.anaw,.anap,.anass,.gav,.sia,.srtx,.puac,.elusd,.elh,.gfix,.gsub,.gres,.grec"+
  /* v1293: también en el chat del agente (respuestas, preguntas, diagnóstico, comprobar, reparación, actuación prioritaria, guía) */
- ",.agf-p,.agf-l,.agf-intro,.agrcD,.agrcQ,.agrcP,.agrcN,.agrcT,.aggt,.aggn,.agdupn";
+ ",.agf-p,.agf-l,.agf-intro,.agrcD,.agrcQ,.agrcP,.agrcN,.agrcT,.aggt,.aggn,.agdupn,.aglt";
 const NO="svg,button,textarea,input,select,script,style,code,.elnm,.cxin,.cxd,[data-nonm],[contenteditable=true]";
 const RE=/(^|[^A-Z0-9+_-])\+?((?:CBTH|[A-Z]{1,4}\d?)-[A-Z]{1,3}\d+(?:\.\d+)?)(?![0-9A-Za-z])/g;
 const VISTO=new WeakMap();
