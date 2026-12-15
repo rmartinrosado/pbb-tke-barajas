@@ -65,7 +65,7 @@ new MutationObserver(()=>{if($i("t_sel")&&$i("t_def"))rellena();else HOJA=null})
 /* ---------- 2 · la consulta lleva los datos y la orden de recálculo ---------- */
 function envuelveG(){const g=window.guardaTec;if(typeof g!="function"||g.__rrc)return false;
  const w=function(){try{const s=$i("t_sel"),t=$i("t_dat");const i=s&&L().find(x=>x.id==s.value);
-  if(i){if(i.agRc&&i.agRc.fin){i.agRc.fin=false;i.agRc.auto=0;i.agRc.preg=[]}/* v1256: un recálculo a mano reabre la consulta con el agente */i.datRecalc=t?t.value.trim():compila(i);i.recalc=(i.recalc||0)+(i.resClaude?1:0);PEND={id:i.id,ts:i.resClaude&&i.resClaude.ts||0,t0:Date.now()}}}catch(e){}
+  if(i){if(i.agRc&&i.agRc.fin){i.agRc.fin=false;i.agRc.auto=0;i.agRc.preg=[];i.agRc.nPreg=0;i.agRc.diagnostico="";i.agRc.comprobar=""}/* v1256: un recálculo a mano reabre la consulta con el agente */i.datRecalc=t?t.value.trim():compila(i);i.recalc=(i.recalc||0)+(i.resClaude?1:0);PEND={id:i.id,ts:i.resClaude&&i.resClaude.ts||0,t0:Date.now()}}}catch(e){}
   return g.apply(this,arguments)};w.__rrc=1;window.guardaTec=w;try{guardaTec=w}catch(_){}return true}
 {let k=0;const t=setInterval(()=>{if(envuelveG()||++k>60)clearInterval(t)},500)}
 const of=window.fetch;if(of&&!of.__rrc){const f=function(u,init){try{const url=String(u&&u.url||u||"");
@@ -90,9 +90,9 @@ async function revisa(i,fase,forzar,motor){if(typeof sb=="undefined"||!sb.functi
  const k=i.id+"|"+fase;if(AGT[k]&&AGT[k].on)return;if(AGT[k]&&!forzar&&fase=="antes"&&Date.now()-AGT[k].t<60000){pintaHoja(i);return}
  AGT[k]={on:true,t:Date.now()};if(fase=="antes")pintaHoja(i);
  const datos={pos:i.pos,desc:i.desc||"",def:(($i("t_def")||{}).value)||i.def||"",com:(($i("t_com")||{}).value)||i.com||"",ficha:(($i("t_dat")||{}).value)||compila(i),
-  anterior:cadena(i.resClaude&&i.resClaude.txt),resolucion:fase=="despues"?String(i.resClaude&&i.resClaude.txt||"").slice(0,5000):"",primera:fase=="despues"?(function(){try{return (window.otPrimAct&&window.otPrimAct(i))||""}catch(_){return""}})():""};
+  anterior:cadena(i.resClaude&&i.resClaude.txt),resolucion:fase=="despues"?String(i.resClaude&&i.resClaude.txt||"").slice(0,5000):"",primera:fase=="despues"?(function(){try{return (window.otPrimAct&&window.otPrimAct(i))||""}catch(_){return""}})():"",preguntas:Math.min(MAXPREG,(i.agRc&&i.agRc.nPreg)||0),maxPreguntas:MAXPREG};
  try{const {data,error}=await sb.functions.invoke("agente-datos",{body:Object.assign({modo:"recalculo",fase,datos},motor?{motor}:{})});if(error)throw error;if(data&&data.error)throw new Error(data.detail||data.error);
-  AGT[k]={t:Date.now(),decision:String(data.decision||""),faltan:Array.isArray(data.faltan)?data.faltan:[],certeza:data.certeza,prioritaria:String(data.prioritaria||""),primera_ok:data.primera_ok,prioridades:Array.isArray(data.prioridades)?data.prioridades:[]};
+  AGT[k]={t:Date.now(),decision:String(data.decision||""),faltan:Array.isArray(data.faltan)?data.faltan:[],certeza:data.certeza,prioritaria:String(data.prioritaria||""),primera_ok:data.primera_ok,diagnostico:String(data.diagnostico||""),comprobar:String(data.comprobar||""),prioridades:Array.isArray(data.prioridades)?data.prioridades:[]};
   try{rcTras(i,fase,AGT[k],data.modelo)}catch(e){console.warn("agRc",e)}
   if(fase=="despues"){const o=L().find(x=>x.id==i.id);if(o){o.agRecalc={ts:Date.now(),decision:AGT[k].decision,faltan:AGT[k].faltan};try{sv("pbb_inc",inc)}catch(_){}try{render()}catch(_){}}}
   }
@@ -124,6 +124,10 @@ if(!engancha()){let j=0;const t=setInterval(()=>{if(engancha()||++j>40)clearInte
    · Barra fina de progreso bajo la caja del agente (hoja) y sobre la caja de texto del chat mientras el agente o la IA consultan.
    Estado en la OT: i.agRc = {preg, fase, ronda, auto, decision, certeza, prioritaria, fin, finTs, finPor, err, motor}. */
 const MAXAUTO=5;/* v1273: 5 recálculos automáticos (antes 3) */
+/* v1282: MÁXIMO 5 PREGUNTAS del agente por OT, una cada vez (la que más separe las causas). Con la 5.ª respondida (o antes, si ya
+   llega al 99 %) deja de preguntar y AFIRMA el diagnóstico final: avería confirmada, certeza y qué comprobar para confirmarla.
+   La consulta se da por finalizada sola y el diagnóstico va a Observaciones y a «RESOLUCIÓN:» de la Actuación. */
+const MAXPREG=5;
 const guarda=()=>{try{sv("pbb_inc",inc)}catch(_){}try{render()}catch(_){}};
 const OT=id=>L().find(x=>x.id==id);
 const rcDe=i=>i.agRc||(i.agRc={preg:[],auto:0});
@@ -135,7 +139,7 @@ function prioritariaDe(i){const r=i.agRc||{};if(r.prioritaria)return r.prioritar
 /* v1258: al finalizar la consulta con el agente (por certeza ≥ 99 % o a mano), la resolución se escribe al final de la caja
    «Actuación» de la OT (i.act, la misma del SOS y del Cierre OT) tras la línea «RESOLUCIÓN:». Si ya había una, se sustituye. */
 function ponResolucion(i){const r=i.agRc||{};
- const t=["RESOLUCIÓN:",(r.decision||"").trim(),"Actuación prioritaria en campo: "+prioritariaDe(i)+(r.certeza!=null?` (certeza del agente ${r.certeza} %)`:"")].filter(Boolean).join("\n");
+ const t=["RESOLUCIÓN:",r.diagnostico?"Diagnóstico final: "+r.diagnostico.trim():(r.decision||"").trim(),r.comprobar?"Comprobar para confirmar: "+r.comprobar.trim():"","Actuación prioritaria en campo: "+prioritariaDe(i)+(r.certeza!=null?` (certeza del agente ${r.certeza} %)`:"")].filter(Boolean).join("\n");
  const base=String(i.act||"").replace(/\n*RESOLUCI[ÓO]N:[\s\S]*$/,"").trimEnd();i.act=(base?base+"\n\n":"")+t;
  try{const ta=$i("r_a");const sc=$i("sheetc");if(ta&&sc&&i.orden&&sc.textContent.includes(String(i.orden))){const b2=String(ta.value||"").replace(/\n*RESOLUCI[ÓO]N:[\s\S]*$/,"").trimEnd();ta.value=(b2?b2+"\n\n":"")+t}}catch(_){}}
 const certOK=(i,c)=>{const D=i.agDiag||{};return c>=99&&(!!D.fallo||(D.hip||[]).length===1)};
@@ -144,15 +148,17 @@ const certOK=(i,c)=>{const D=i.agDiag||{};return c>=99&&(!!D.fallo||(D.hip||[]).
 function rcTras(i,fase,a,modelo){const o=OT(i.id)||i;if(o.agRc&&o.agRc.fin)return;
  if(fase=="antes"&&!o.agRc&&!(a.faltan||[]).length)return;const r=rcDe(o);
  r.err=null;r.decision=a.decision||r.decision||"";r.fase=fase;r.modelo=modelo||"";
- const nuevas=(a.faltan||[]).map(x=>String(x.pregunta||"").trim()).filter(Boolean);
+ let nuevas=(a.faltan||[]).map(x=>String(x.pregunta||"").trim()).filter(Boolean);
+ const hechas=r.nPreg||0;nuevas=hechas>=MAXPREG?[]:nuevas.slice(0,1);/* v1282: una pregunta cada vez y nunca más de 5 */
+ if(a.diagnostico)r.diagnostico=a.diagnostico;if(a.comprobar)r.comprobar=a.comprobar;
  if(fase=="despues"){r.ronda=o.recalc||0;r.certeza=a.certeza!=null?a.certeza:null;if(a.prioritaria)r.prioritaria=a.prioritaria;
   /* v1266: el agente dice si la primera actuación de la PWA (franja roja) corresponde y da las prioridades de campo */
   r.primeraOk=typeof a.primera_ok=="boolean"?a.primera_ok:null;r.prioridades=a.prioridades||[];r.tsRes=o.resClaude&&o.resClaude.ts||0;r.tsRev=Date.now()}
  if(nuevas.length){const igual=nuevas.join("|")===(r.preg||[]).join("|");r.preg=nuevas;guarda();if(!igual)avisa(o);return}
  const habia=(r.preg||[]).length;r.preg=[];
  if(fase=="antes"){if(habia)guarda();return}
- if(certOK(o,+r.certeza||0)){r.fin=true;r.finTs=Date.now();r.finPor="agente";
-  anotaObs(o,`[${ahora()}] Agente: resolución FINALIZADA (certeza ${r.certeza} %). Actuación prioritaria en campo: ${prioritariaDe(o)}`);ponResolucion(o);guarda();avisa(o);return}
+ if(certOK(o,+r.certeza||0)||(+r.certeza||0)>=99&&r.diagnostico||(r.nPreg||0)>=MAXPREG){r.fin=true;r.finTs=Date.now();r.finPor=(r.nPreg||0)>=MAXPREG&&(+r.certeza||0)<99?"agente5":"agente";
+  anotaObs(o,`[${ahora()}] Agente: DIAGNÓSTICO FINAL${(r.nPreg||0)?" tras "+r.nPreg+" pregunta"+(r.nPreg>1?"s":""):""} (certeza ${r.certeza!=null?r.certeza:"—"} %): ${r.diagnostico||r.decision||""}${r.comprobar?" · Comprobar para confirmar: "+r.comprobar:""} · Actuación prioritaria en campo: ${prioritariaDe(o)}`);ponResolucion(o);guarda();avisa(o);return}
  guarda();avisa(o)}
 function rcErrAgente(i,fase,err,motor){const o=OT(i.id)||i,r=rcDe(o);if(r.fin)return;
  r.err={que:"agente",fase,mot:motor||"gemini",msg:err};guarda();avisa(o)}
@@ -172,7 +178,9 @@ window.agRcChat=id=>{const i=OT(id);if(!i||typeof window.pbbAgenteConsulta!="fun
 function agRcPinta(id){const log=window.__agLog&&window.__agLog();const i=OT(id);if(!log||!i||!i.agRc)return;
  log.querySelectorAll(".agrc").forEach(x=>x.remove());const r=i.agRc;const J=window.rcJob&&window.rcJob();
  const enCurso=J&&J.id==id&&!J.fin&&!J.err;let h="";
- if(r.fin)h=`<div class="agrcT ok">✅ Resolución finalizada · certeza ${E(r.certeza!=null?r.certeza+" %":"—")}${r.finPor=="tecnico"?" · cerrada por el técnico":""}</div>
+ if(r.fin)h=`<div class="agrcT ok">✅ ${r.diagnostico?"DIAGNÓSTICO FINAL":"Resolución finalizada"} · certeza ${E(r.certeza!=null?r.certeza+" %":"—")}${r.finPor=="tecnico"?" · cerrada por el técnico":r.nPreg?` · ${E(r.nPreg)} de ${MAXPREG} preguntas`:""}</div>
+  ${r.diagnostico?`<div class="agrcP agrcDF"><b>🎯 AVERÍA</b><div>${E(r.diagnostico)}</div></div>`:""}${r.comprobar?`<div class="agrcP"><b>✔ COMPROBAR PARA CONFIRMARLA</b><div>${E(r.comprobar)}</div></div>`:""}
+  ${r.finPor=="agente5"?`<div class="agrcN">Tras las ${MAXPREG} preguntas el agente no llega al 99 %: es la causa más probable. Confírmala con la comprobación de arriba.</div>`:""}
   <div class="agrcP"><b>ACTUACIÓN PRIORITARIA EN CAMPO</b><div>${E(prioritariaDe(i))}</div></div>`;
  else if(r.err){const mot=r.err.mot=="claude"?"Claude":"Gemini";
   h=`<div class="agrcT er">⚠️ ${E(r.err.que=="agente"?"El agente (revisión con "+mot+")":mot+" (Resolución IA)")} ha dado error</div><div class="agrcD">${E(r.err.msg||"")}</div>
@@ -181,7 +189,7 @@ function agRcPinta(id){const log=window.__agLog&&window.__agLog();const i=OT(id)
  else if(enCurso)h=`<div class="agrcT">⏳ Recalculando la Resolución IA…</div><div class="agrcD">Cuando termine, el agente la revisa y te dice si falta algo.</div>`;
  else if((r.preg||[]).length){const n=(r.auto||0);
   h=`<div class="agrcT">💬 Agente · ${r.fase=="despues"?"revisión del recálculo nº "+(r.ronda||1):"datos para el recálculo"}</div>${r.decision?`<div class="agrcD">${E(r.decision)}</div>`:""}
-  <div class="agrcQ"><b>Necesito saber:</b>${r.preg.map((p,k)=>`<div>${k+1}. ${E(p)}</div>`).join("")}</div>
+  <div class="agrcQ"><b>Pregunta ${E(Math.min(MAXPREG,(r.nPreg||0)+1))} de ${MAXPREG}:</b>${r.preg.map((p,k)=>`<div>${k+1}. ${E(p)}</div>`).join("")}</div>
   <div class="agrcN">Contesta aquí abajo. Tu respuesta se anota en Observaciones y ${n<MAXAUTO?`la Resolución IA se recalcula sola con Gemini (automático ${n+1} de ${MAXAUTO}).`:`te pediré confirmación para recalcular (ya van ${MAXAUTO} automáticos).`}</div>`}
  else if(r.decision||r.certeza!=null)h=`<div class="agrcT">💬 Agente · recálculo nº ${E(r.ronda||1)}${r.certeza!=null?" · certeza "+E(r.certeza)+" %":""}</div>${r.decision?`<div class="agrcD">${E(r.decision)}</div>`:""}
   <div class="agrcP"><b>ACTUACIÓN PRIORITARIA EN CAMPO</b><div>${E(prioritariaDe(i))}</div></div>
@@ -192,8 +200,10 @@ window.agRcPinta=agRcPinta;
 
 /* --- la respuesta del técnico en el chat --- */
 window.agRcResponde=(id,msg,conAdj)=>{const i=OT(id);const r=i&&i.agRc;if(!r||r.fin||conAdj||!(r.preg||[]).length)return false;
- anotaObs(i,`[${ahora()}] Agente: ${r.preg.join(" / ")} → ${String(msg).trim()}`);r.preg=[];
+ r.nPreg=Math.min(MAXPREG,(r.nPreg||0)+r.preg.length);/* v1282 */
+ anotaObs(i,`[${ahora()}] Agente (pregunta ${r.nPreg} de ${MAXPREG}): ${r.preg.join(" / ")} → ${String(msg).trim()}`);r.preg=[];
  const add=window.__pbbAgenteAdd;
+ if(r.nPreg>=MAXPREG){r.auto=(r.auto||0)+1;guarda();add&&add(`✔ Anotado en Observaciones. Era la pregunta ${MAXPREG} de ${MAXPREG}: recalculo y el agente te da el DIAGNÓSTICO FINAL…`,"assistant");lanza(i,"gemini");return true}
  if((r.auto||0)>=MAXAUTO){guarda();add&&add(`✔ Anotado en Observaciones. Ya van ${MAXAUTO} recálculos automáticos: pulsa «Recalcular otra vez» si quieres otro.`,"assistant");
   r.decision=r.decision||"Respuestas anotadas.";agRcPinta(id);return true}
  r.auto=(r.auto||0)+1;guarda();add&&add(`✔ Anotado en Observaciones. Recalculando la Resolución IA con Gemini (automático ${r.auto} de ${MAXAUTO})…`,"assistant");
@@ -251,7 +261,7 @@ html body #app .card.ot details.rcagc>summary{cursor:pointer;font-weight:800;col
 @keyframes agpr{0%{left:-35%}100%{left:100%}}
 .agrc .agrcT{font-weight:800;margin-bottom:4px}.agrc .agrcT.ok{color:#16a34a}.agrc .agrcT.er{color:#d97706}
 .agrc .agrcD{margin:3px 0}.agrc .agrcQ{margin:6px 0;padding:6px 8px;border-left:3px solid #f97316;background:color-mix(in srgb,#f97316 8%,transparent);border-radius:6px}
-.agrc .agrcN{margin-top:6px;font-size:12.5px;opacity:.8}.agrc .agrcP{margin:6px 0;padding:8px;border:2px solid #d32f2f;border-radius:10px}.agrc .agrcP b{color:#d32f2f;font-size:12.5px;letter-spacing:.5px}
+.agrc .agrcN{margin-top:6px;font-size:12.5px;opacity:.8}.agrc .agrcP{margin:6px 0;padding:8px;border:2px solid #d32f2f;border-radius:10px}.agrc .agrcDF{border-color:#16a34a;background:#16a34a14}.agrc .agrcDF>div{font-size:15px;font-weight:700}.agrc .agrcP b{color:#d32f2f;font-size:12.5px;letter-spacing:.5px}
 .agrc .agrcB{display:flex;flex-direction:column;gap:6px;margin-top:8px}.agrc .agrcB button{min-height:42px;border-radius:10px;border:1.5px solid #7c3aed;background:transparent;color:inherit;font-weight:800}
 .agrc .agrcB button.fin{background:#16a34a;border-color:#16a34a;color:#fff}.agrc .agrcB button.cl{background:#d97706;border-color:#d97706;color:#fff}
 html body #app .card.ot details.rcfin{border-color:#16a34a}html body #app .card.ot details.rcfin>summary{color:#16a34a}
