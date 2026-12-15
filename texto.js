@@ -13,7 +13,7 @@ const st=document.createElement("style");st.textContent=`
 li.tj,.tj li{text-align:left}`;
 document.head.appendChild(st);
 const RE=new RegExp([
- "[+\\-]?[A-Z][A-Z0-9]*(?:\\.\\d+)?-[A-Z0-9]+(?:[.\\/'’\"][A-Z0-9'’\"]*)*(?:\\([A-Z0-9]+\\))?(?::[A-Za-z0-9.()]+(?:-[A-Za-z0-9.()]+)?)?",
+ "[+\\-]?[A-Z][A-Z0-9]*(?:\\.\\d+)?-[A-Z0-9]+(?:[.'’\"][A-Z0-9'’\"]*|\\/\\d+(?![A-Z\\-]))*(?:\\([A-Z0-9]+\\))?(?::[A-Za-z0-9.()]+(?:-[A-Za-z0-9.()]+)?)?",
  "(?:hilos?|cond\\.|conductor|folios?|bornas?|LED|módulo|pin|canal|salida|entrada)\\s+\\d[\\w.,:/-]*",
  "(?:DIN|DON|DIS|DOS|AIN|IN|OUT|UT)\\d{1,2}S?",
  "[≈~]?\\s?\\d+(?:[.,]\\d+)?\\s?(?:V⎓|V~|Vdc|Vac|VDC|VAC|V|mA|A|mm²|mm|kW|kA|kVA|VA|Ω|°|rpm|Hz|min|s)(?![A-Za-zÀ-ÿ0-9])",

@@ -126,7 +126,9 @@ function yaDicho(pre,tag,nm){const p=sinT(pre).slice(-40).replace(/[\s:·,(]+$/,
  if(cl&&YA[cl]&&YA[cl].test(p.trimEnd()))return true;
  const w=sinT(nm).split(/[\s/()]+/).filter(x=>x.length>=4);if(w[0]&&p.slice(-26).includes(w[0]))return true;return false}
 /* Zonas de la pantalla donde hay instrucciones */
-const SEL=".gst,.gblq,.anal,.anaw,.anap,.anass,.gav,.sia,.srtx,.puac,.elusd,.elh,.gfix,.gsub,.gres,.grec";
+const SEL=".gst,.gblq,.anal,.anaw,.anap,.anass,.gav,.sia,.srtx,.puac,.elusd,.elh,.gfix,.gsub,.gres,.grec"+
+ /* v1293: también en el chat del agente (respuestas, preguntas, diagnóstico, comprobar, reparación, actuación prioritaria, guía) */
+ ",.agf-p,.agf-l,.agf-intro,.agrcD,.agrcQ,.agrcP,.agrcN,.agrcT,.aggt,.aggn,.agdupn";
 const NO="svg,button,textarea,input,select,script,style,code,.elnm,.cxin,.cxd,[data-nonm],[contenteditable=true]";
 const RE=/(^|[^A-Z0-9+_-])\+?((?:CBTH|[A-Z]{1,4}\d?)-[A-Z]{1,3}\d+(?:\.\d+)?)(?![0-9A-Za-z])/g;
 const VISTO=new WeakMap();
@@ -134,19 +136,24 @@ const VISTO=new WeakMap();
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--elnm:#4dd0c8}}:root[data-theme=dark]{--elnm:#4dd0c8}`;document.head.appendChild(st)})();
 /* texto visible justo antes del nodo dentro del bloque (aunque esté en otro <span>, p. ej. los .nw de texto.js) */
 function antes(tn,cont){const w=document.createTreeWalker(cont,NodeFilter.SHOW_TEXT);w.currentNode=tn;let acc="";
- while(acc.length<40&&w.previousNode()){const p=w.currentNode.parentElement;if(p&&p.closest(".elnm"))break;acc=w.currentNode.nodeValue+acc}return acc}
+ while(acc.length<40&&w.previousNode()){const p=w.currentNode.parentElement;if(p&&p.closest(".elnm"))break;acc=w.currentNode.nodeValue+" "+acc}return acc}
 function procTexto(tn,cont){const s=tn.nodeValue;if(!s||!/[A-Z]-[A-Z]/.test(s))return;
  let set=VISTO.get(cont);if(!set){set=new Set();VISTO.set(cont,set)}
  RE.lastIndex=0;let m,last=0,frag=null;
  while((m=RE.exec(s))){const tag=m[2],ini=m.index+m[1].length;const sig=s.slice(m.index+m[0].length,m.index+m[0].length+8);
   const base=tag.replace(/^\+/,"");const nm=nombre(base,sig);if(!nm)continue;const key=base+"|"+nm;if(set.has(key))continue;set.add(key);
   let pre=s.slice(0,ini);if(pre.length<40)pre=antes(tn,cont)+pre;
-  if(yaDicho(pre,base,nm))continue;
+  /* v1293: en el chat del agente solo se da por dicho si el texto ya trae el nombre COMPLETO (p. ej. «los inductivos H-B3» → «los inductivos límite giro izda H-B3») */
+  const enAg=!!(cont.closest&&cont.closest("#pbb-agent-panel"));
+  if(enAg){const tail=sinT(pre).slice(-60),ws=sinT(nm).split(/[\s/()·,]+/).filter(x=>x.length>=3);if(ws.length&&ws.every(x=>tail.includes(x)))continue}
+  else if(yaDicho(pre,base,nm))continue;
   frag=frag||document.createDocumentFragment();frag.append(s.slice(last,ini));
-  const sp=document.createElement("span");sp.className="elnm";sp.textContent=nm+" ";frag.append(sp);last=ini}
+  /* v1293: «FC H-S1» → «FC traslación H-S1» (no «FC FC traslación»): si la palabra de delante es la primera del nombre, no se repite */
+  let nm2=nm;{const ul=(sinT(pre).match(/([a-z0-9.]+)\W*$/)||[])[1],pw=nm.split(/\s+/);const p0=sinT(pw[0]).replace(/\.$/,"");if(ul&&pw.length>1&&(p0===ul.replace(/\.$/,"")||(p0.length>=4&&ul.startsWith(p0))))nm2=pw.slice(1).join(" ")}
+  const sp=document.createElement("span");sp.className="elnm";sp.textContent=nm2+" ";frag.append(sp);last=ini}
  if(!frag)return;frag.append(s.slice(last));
  /* código suelto dentro de un <span class="nw"> (texto.js): el nombre va delante del span, que puede partir línea */
- const pa=tn.parentElement;if(pa&&pa.classList.contains("nw")&&pa.childNodes.length==1&&frag.firstChild&&frag.firstChild.nodeType==3&&!frag.firstChild.nodeValue&&frag.childNodes[1]&&frag.childNodes[1].className=="elnm"){
+ const pa=tn.parentElement;if(pa&&(pa.classList.contains("nw")||pa.classList.contains("agf-cod"))&&pa.childNodes.length==1&&frag.firstChild&&frag.firstChild.nodeType==3&&!frag.firstChild.nodeValue&&frag.childNodes[1]&&frag.childNodes[1].className=="elnm"){
   const sp=frag.childNodes[1];pa.parentNode.insertBefore(sp,pa);frag.removeChild(frag.firstChild)}
  tn.parentNode.replaceChild(frag,tn)}
 function procCont(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest(NO)||p.closest(SEL)!==c)return NodeFilter.FILTER_REJECT;
