@@ -65,7 +65,7 @@ new MutationObserver(()=>{if($i("t_sel")&&$i("t_def"))rellena();else HOJA=null})
 /* ---------- 2 · la consulta lleva los datos y la orden de recálculo ---------- */
 function envuelveG(){const g=window.guardaTec;if(typeof g!="function"||g.__rrc)return false;
  const w=function(){try{const s=$i("t_sel"),t=$i("t_dat");const i=s&&L().find(x=>x.id==s.value);
-  if(i){if(i.agRc&&i.agRc.fin){i.agRc.fin=false;i.agRc.auto=0;i.agRc.preg=[];i.agRc.nPreg=0;i.agRc.diagnostico="";i.agRc.comprobar=""}/* v1256: un recálculo a mano reabre la consulta con el agente */i.datRecalc=t?t.value.trim():compila(i);i.recalc=(i.recalc||0)+(i.resClaude?1:0);PEND={id:i.id,ts:i.resClaude&&i.resClaude.ts||0,t0:Date.now()}}}catch(e){}
+  if(i){if(i.agRc&&i.agRc.fin){i.agRc.fin=false;i.agRc.auto=0;i.agRc.preg=[];i.agRc.nPreg=0;i.agRc.diagnostico="";i.agRc.comprobar="";i.agRc.reparacion=""}/* v1256: un recálculo a mano reabre la consulta con el agente */i.datRecalc=t?t.value.trim():compila(i);i.recalc=(i.recalc||0)+(i.resClaude?1:0);PEND={id:i.id,ts:i.resClaude&&i.resClaude.ts||0,t0:Date.now()}}}catch(e){}
   return g.apply(this,arguments)};w.__rrc=1;window.guardaTec=w;try{guardaTec=w}catch(_){}return true}
 {let k=0;const t=setInterval(()=>{if(envuelveG()||++k>60)clearInterval(t)},500)}
 const of=window.fetch;if(of&&!of.__rrc){const f=function(u,init){try{const url=String(u&&u.url||u||"");
@@ -92,7 +92,7 @@ async function revisa(i,fase,forzar,motor){if(typeof sb=="undefined"||!sb.functi
  const datos={pos:i.pos,desc:i.desc||"",def:(($i("t_def")||{}).value)||i.def||"",com:(($i("t_com")||{}).value)||i.com||"",ficha:(($i("t_dat")||{}).value)||compila(i),
   anterior:cadena(i.resClaude&&i.resClaude.txt),resolucion:fase=="despues"?String(i.resClaude&&i.resClaude.txt||"").slice(0,5000):"",primera:fase=="despues"?(function(){try{return (window.otPrimAct&&window.otPrimAct(i))||""}catch(_){return""}})():"",preguntas:Math.min(MAXPREG,(i.agRc&&i.agRc.nPreg)||0),maxPreguntas:MAXPREG};
  try{const {data,error}=await sb.functions.invoke("agente-datos",{body:Object.assign({modo:"recalculo",fase,datos},motor?{motor}:{})});if(error)throw error;if(data&&data.error)throw new Error(data.detail||data.error);
-  AGT[k]={t:Date.now(),decision:String(data.decision||""),faltan:Array.isArray(data.faltan)?data.faltan:[],certeza:data.certeza,prioritaria:String(data.prioritaria||""),primera_ok:data.primera_ok,diagnostico:String(data.diagnostico||""),comprobar:String(data.comprobar||""),prioridades:Array.isArray(data.prioridades)?data.prioridades:[]};
+  AGT[k]={t:Date.now(),decision:String(data.decision||""),faltan:Array.isArray(data.faltan)?data.faltan:[],certeza:data.certeza,prioritaria:String(data.prioritaria||""),primera_ok:data.primera_ok,diagnostico:String(data.diagnostico||""),comprobar:String(data.comprobar||""),reparacion:String(data.reparacion||""),prioridades:Array.isArray(data.prioridades)?data.prioridades:[]};
   try{rcTras(i,fase,AGT[k],data.modelo)}catch(e){console.warn("agRc",e)}
   if(fase=="despues"){const o=L().find(x=>x.id==i.id);if(o){o.agRecalc={ts:Date.now(),decision:AGT[k].decision,faltan:AGT[k].faltan};try{sv("pbb_inc",inc)}catch(_){}try{render()}catch(_){}}}
   }
@@ -139,7 +139,7 @@ function prioritariaDe(i){const r=i.agRc||{};if(r.prioritaria)return r.prioritar
 /* v1258: al finalizar la consulta con el agente (por certeza ≥ 99 % o a mano), la resolución se escribe al final de la caja
    «Actuación» de la OT (i.act, la misma del SOS y del Cierre OT) tras la línea «RESOLUCIÓN:». Si ya había una, se sustituye. */
 function ponResolucion(i){const r=i.agRc||{};
- const t=["RESOLUCIÓN:",r.diagnostico?"Diagnóstico final: "+r.diagnostico.trim():(r.decision||"").trim(),r.comprobar?"Comprobar para confirmar: "+r.comprobar.trim():"","Actuación prioritaria en campo: "+prioritariaDe(i)+(r.certeza!=null?` (certeza del agente ${r.certeza} %)`:"")].filter(Boolean).join("\n");
+ const t=["RESOLUCIÓN:",r.diagnostico?"Diagnóstico final: "+r.diagnostico.trim():(r.decision||"").trim(),r.comprobar?"Comprobar para confirmar: "+r.comprobar.trim():"",r.reparacion?"Reparación final: "+r.reparacion.trim():"","Actuación prioritaria en campo: "+prioritariaDe(i)+(r.certeza!=null?` (certeza del agente ${r.certeza} %)`:"")].filter(Boolean).join("\n");
  const base=String(i.act||"").replace(/\n*RESOLUCI[ÓO]N:[\s\S]*$/,"").trimEnd();i.act=(base?base+"\n\n":"")+t;
  try{const ta=$i("r_a");const sc=$i("sheetc");if(ta&&sc&&i.orden&&sc.textContent.includes(String(i.orden))){const b2=String(ta.value||"").replace(/\n*RESOLUCI[ÓO]N:[\s\S]*$/,"").trimEnd();ta.value=(b2?b2+"\n\n":"")+t}}catch(_){}}
 const certOK=(i,c)=>{const D=i.agDiag||{};return c>=99&&(!!D.fallo||(D.hip||[]).length===1)};
@@ -150,15 +150,17 @@ function rcTras(i,fase,a,modelo){const o=OT(i.id)||i;if(o.agRc&&o.agRc.fin)retur
  r.err=null;r.decision=a.decision||r.decision||"";r.fase=fase;r.modelo=modelo||"";
  let nuevas=(a.faltan||[]).map(x=>String(x.pregunta||"").trim()).filter(Boolean);
  const hechas=r.nPreg||0;nuevas=hechas>=MAXPREG?[]:nuevas.slice(0,1);/* v1282: una pregunta cada vez y nunca más de 5 */
- if(a.diagnostico)r.diagnostico=a.diagnostico;if(a.comprobar)r.comprobar=a.comprobar;
+ /* v1283: con el 99 % de certeza no se pregunta más, tampoco en el primer análisis: solución final */
+ if(fase=="despues"&&(+a.certeza||0)>=99)nuevas=[];
+ if(a.diagnostico)r.diagnostico=a.diagnostico;if(a.comprobar)r.comprobar=a.comprobar;if(a.reparacion)r.reparacion=a.reparacion;
  if(fase=="despues"){r.ronda=o.recalc||0;r.certeza=a.certeza!=null?a.certeza:null;if(a.prioritaria)r.prioritaria=a.prioritaria;
   /* v1266: el agente dice si la primera actuación de la PWA (franja roja) corresponde y da las prioridades de campo */
   r.primeraOk=typeof a.primera_ok=="boolean"?a.primera_ok:null;r.prioridades=a.prioridades||[];r.tsRes=o.resClaude&&o.resClaude.ts||0;r.tsRev=Date.now()}
  if(nuevas.length){const igual=nuevas.join("|")===(r.preg||[]).join("|");r.preg=nuevas;guarda();if(!igual)avisa(o);return}
  const habia=(r.preg||[]).length;r.preg=[];
  if(fase=="antes"){if(habia)guarda();return}
- if(certOK(o,+r.certeza||0)||(+r.certeza||0)>=99&&r.diagnostico||(r.nPreg||0)>=MAXPREG){r.fin=true;r.finTs=Date.now();r.finPor=(r.nPreg||0)>=MAXPREG&&(+r.certeza||0)<99?"agente5":"agente";
-  anotaObs(o,`[${ahora()}] Agente: DIAGNÓSTICO FINAL${(r.nPreg||0)?" tras "+r.nPreg+" pregunta"+(r.nPreg>1?"s":""):""} (certeza ${r.certeza!=null?r.certeza:"—"} %): ${r.diagnostico||r.decision||""}${r.comprobar?" · Comprobar para confirmar: "+r.comprobar:""} · Actuación prioritaria en campo: ${prioritariaDe(o)}`);ponResolucion(o);guarda();avisa(o);return}
+ if(certOK(o,+r.certeza||0)||(+r.certeza||0)>=99||(r.nPreg||0)>=MAXPREG){r.fin=true;r.finTs=Date.now();r.finPor=(r.nPreg||0)>=MAXPREG&&(+r.certeza||0)<99?"agente5":"agente";
+  anotaObs(o,`[${ahora()}] Agente: DIAGNÓSTICO FINAL${(r.nPreg||0)?" tras "+r.nPreg+" pregunta"+(r.nPreg>1?"s":""):""} (certeza ${r.certeza!=null?r.certeza:"—"} %): ${r.diagnostico||r.decision||""}${r.comprobar?" · Comprobar para confirmar: "+r.comprobar:""}${r.reparacion?" · REPARACIÓN FINAL: "+r.reparacion:""} · Actuación prioritaria en campo: ${prioritariaDe(o)}`);ponResolucion(o);guarda();avisa(o);return}
  guarda();avisa(o)}
 function rcErrAgente(i,fase,err,motor){const o=OT(i.id)||i,r=rcDe(o);if(r.fin)return;
  r.err={que:"agente",fase,mot:motor||"gemini",msg:err};guarda();avisa(o)}
@@ -179,7 +181,7 @@ function agRcPinta(id){const log=window.__agLog&&window.__agLog();const i=OT(id)
  log.querySelectorAll(".agrc").forEach(x=>x.remove());const r=i.agRc;const J=window.rcJob&&window.rcJob();
  const enCurso=J&&J.id==id&&!J.fin&&!J.err;let h="";
  if(r.fin)h=`<div class="agrcT ok">✅ ${r.diagnostico?"DIAGNÓSTICO FINAL":"Resolución finalizada"} · certeza ${E(r.certeza!=null?r.certeza+" %":"—")}${r.finPor=="tecnico"?" · cerrada por el técnico":r.nPreg?` · ${E(r.nPreg)} de ${MAXPREG} preguntas`:""}</div>
-  ${r.diagnostico?`<div class="agrcP agrcDF"><b>🎯 AVERÍA</b><div>${E(r.diagnostico)}</div></div>`:""}${r.comprobar?`<div class="agrcP"><b>✔ COMPROBAR PARA CONFIRMARLA</b><div>${E(r.comprobar)}</div></div>`:""}
+  ${r.diagnostico?`<div class="agrcP agrcDF"><b>🎯 AVERÍA</b><div>${E(r.diagnostico)}</div></div>`:""}${r.comprobar?`<div class="agrcP"><b>✔ COMPROBAR PARA CONFIRMARLA</b><div>${E(r.comprobar)}</div></div>`:""}${r.reparacion?`<div class="agrcP agrcDF"><b>🔧 REPARACIÓN FINAL</b><div>${E(r.reparacion)}</div></div>`:""}
   ${r.finPor=="agente5"?`<div class="agrcN">Tras las ${MAXPREG} preguntas el agente no llega al 99 %: es la causa más probable. Confírmala con la comprobación de arriba.</div>`:""}
   <div class="agrcP"><b>ACTUACIÓN PRIORITARIA EN CAMPO</b><div>${E(prioritariaDe(i))}</div></div>`;
  else if(r.err){const mot=r.err.mot=="claude"?"Claude":"Gemini";
