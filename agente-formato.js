@@ -64,6 +64,12 @@ const st=document.createElement("style");st.textContent=`
 .agf-s>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;padding:10px 12px;font-weight:800;color:#60a5fa;font-size:15.5px;-webkit-tap-highlight-color:transparent}
 .agf-s>summary::-webkit-details-marker{display:none}
 .agf-s>summary::after{content:"▾";margin-left:auto;color:#60a5fa;transition:transform .15s;flex:none}
+/* v1294: las cajas de los apartados se ajustan al ancho del chat; el texto parte línea (también códigos con su nombre) */
+.agf,.agf-s,.agf-b,.agf-intro{max-width:100%;min-width:0;box-sizing:border-box}
+.agf-b,.agf-intro,.agf-p,.agf-l{overflow-wrap:anywhere;word-break:normal}
+.agf .agf-cod{white-space:normal!important}
+.agf .agf-cod .elnm{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700}
+.pbb-agent-ai .agf table{display:block;max-width:100%;overflow-x:auto}
 .agf-s:not([open])>summary::after{transform:rotate(-90deg)}
 .agf-num{flex:none;min-width:26px;height:26px;border-radius:8px;background:#2563eb;color:#fff;font:900 14px/26px ui-monospace,Menlo,monospace;text-align:center}
 .agf-tt{text-transform:uppercase;letter-spacing:.3px}
