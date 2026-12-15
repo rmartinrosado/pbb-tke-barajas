@@ -4,6 +4,7 @@
 // v1248: modo «recalculo» → revisa los datos de la ficha antes de recalcular la Resolución IA y la nueva resolución después.
 // v1283: certeza ≥ 99 % → sin preguntas y «reparacion» final (también en el primer análisis).
 // v1282: máximo 5 preguntas (una cada vez) y «diagnostico» / «comprobar» del diagnóstico final.
+// v1286: «guia» (propuestas de la guía de campo de la OT) → prioridad 1 para sacar la PBB.
 // v1266: fase «despues» con «primera» (franja roja de la PWA) → «primera_ok» y «prioridades».
 // v1256: modo «recalculo» con «motor: claude» (respaldo aceptado en la PWA) y, en la fase «despues», «certeza» (0-100) y «prioritaria».
 // v1236: modo «guia» → revisa las cajas OCULTAS de la guía de campo (≥90 % desde v1250) y avisa de las que podrían interferir.
@@ -106,7 +107,12 @@ Responde SOLO JSON: {"avisos":[{"titulo":"...","motivo":"..."}]}`;
     const txt = [`Posición: ${s(d.pos, 20)}`, `Descripción del aviso: ${s(d.desc)}`, `Definición de la avería: ${s(d.def)}`, `Comentario: ${s(d.com)}`,
       `DATOS DE LA FICHA:\n${String(d.ficha || "").slice(0, 6000)}`, `RESOLUCIÓN ANTERIOR (cadena causal):\n${String(d.anterior || "—").slice(0, 2500)}`,
       fase === "despues" ? `NUEVA RESOLUCIÓN IA:\n${String(d.resolucion || "").slice(0, 5000)}` : "",
-      fase === "despues" ? `PRIMERA ACTUACIÓN QUE PROPONE LA PWA POR SUS REGLAS (franja roja de la ficha): ${s(d.primera, 400) || "ninguna"}` : ""].filter(Boolean).join("\n\n");
+      fase === "despues" ? `PRIMERA ACTUACIÓN QUE PROPONE LA PWA POR SUS REGLAS (franja roja de la ficha): ${s(d.primera, 400) || "ninguna"}` : "",
+      // v1286: lo que la GUÍA DE CAMPO de esta OT propone (puente provisional, soltar hilo, croquis, simulaciones)
+      `GUÍA DE CAMPO DE ESTA OT (validada por la PWA): ${String(d.guia || "").slice(0, 1500) || "sin puente, sin soltar hilo y sin croquis propios"}`].filter(Boolean).join("\n\n");
+    const GUIA = String(d.guia || "").trim()
+      ? `GUÍA DE CAMPO: la guía de esta OT trae un puente provisional, un hilo a soltar o un croquis. PRIORIDAD 1 es esa actuación para SACAR LA PBB EN SERVICIO YA: ponla la PRIMERA en «prioridades» y en «prioritaria» (con su módulo y borna, tal como viene, sin inventar otros). Después sigue el diagnóstico de la avería (preguntas, diagnóstico final y reparación).`
+      : "";
     // v1282: máximo 5 preguntas por OT, una cada vez; con la 5.ª respondida, diagnóstico final sin más preguntas
     const MAXP = Math.max(1, Math.min(5, Number(d.maxPreguntas) || 5)), hechas = Math.max(0, Math.min(MAXP, Number(d.preguntas) || 0)), quedan = MAXP - hechas;
     const LIM = quedan > 0
@@ -117,6 +123,7 @@ ${fase === "antes"
   ? "Revisa los datos ANTES del recálculo: di en «decision» (máx. 35 palabras) qué alarma es probablemente el ORIGEN según la cadena causal y los datos nuevos, o si los datos nuevos la cambian. En «faltan» pide SOLO lo que de verdad falte para un recálculo seguro (medidas clave, estado de una alarma, síntoma concreto, resultado de una comprobación ya indicada)."
   : "Revisa la NUEVA resolución contra los datos de la ficha y la cadena causal anterior: di en «decision» (máx. 40 palabras) si es coherente, qué alarma es el ORIGEN y la siguiente comprobación de campo; avisa si contradice medidas del técnico o si repite comprobaciones ya hechas. En «faltan» pide SOLO los datos que falten para cerrar el diagnóstico. En «certeza» (0-100) di cuánta certeza tienes de que la causa y la actuación prioritaria son las correctas: 99 o más SOLO si las medidas del técnico localizan el fallo o dejan una única causa posible; si quedan varias causas o faltan medidas, menos de 90. En «prioritaria» resume la ACTUACIÓN PRIORITARIA EN CAMPO (máx. 45 palabras: dónde, qué medir o hacer y valor esperado). En «primera_ok» di true si la PRIMERA ACTUACIÓN QUE PROPONE LA PWA corresponde a esta avería y es lo primero que hay que hacer en campo, o false si no corresponde o hay algo más prioritario (si la PWA no propone ninguna, false). En «prioridades» da de 2 a 4 actuaciones de campo ordenadas por prioridad (máx. 20 palabras cada una)."}
 ${LIM}
+${GUIA}
 Cada pregunta de menos de 18 palabras, en castellano, para un técnico en campo; nunca repitas una pregunta ya contestada en los datos de la ficha (Observaciones). No inventes bornas ni códigos.${fase === "despues" ? "\nEn «diagnostico» AFIRMA la avería (máx. 35 palabras: qué ha fallado, dónde y por qué) cuando no preguntes nada; si aún preguntas, déjalo vacío. En «comprobar» di la comprobación de campo que confirma ese diagnóstico (máx. 30 palabras: punto, instrumento y valor esperado). En «reparacion» di la REPARACIÓN FINAL (máx. 35 palabras: qué reparar, ajustar o sustituir, con el código del componente o la borna, y la prueba funcional para dar la PBB en servicio)." : ""}
 Responde SOLO JSON: ${fase === "antes" ? '{"decision":"...","faltan":[{"campo":"otro","pregunta":"..."}]}' : '{"decision":"...","faltan":[{"campo":"otro","pregunta":"..."}],"certeza":0,"prioritaria":"...","primera_ok":true,"prioridades":["..."],"diagnostico":"...","comprobar":"...","reparacion":"..."}'}`;
     const r: any = body?.motor === "claude" ? await pideClaude(SYS, txt) : await pide(SYS, txt);

@@ -193,7 +193,7 @@ setInterval(pinta,1500);
    En cualquier guía, paso, actuación o instrucción cuyo texto cite la leva / el contacto «-400HZ» / el recogedor de la manguera
    se dibuja debajo la misma simulación en movimiento (recogedor + palpador/leva + contacto 13-14 + P-A5 LED 2).
    Una sola por caja (la del primer paso que lo cita) y nunca repetida si la caja ya la lleva. */
-window.m400Sim=sim;
+window.m400Sim=sim;window.m400CardHTML=i=>cardM(i);/* v1286: la caja en el chat del agente */
 const RECOG=/recogedor|-400 ?hz/,LEVA=/\bleva|\bcontacto|palpador|rodillo|\btope\b/;
 const CAJA=".gst,.gav,details,.card,.sheet,#sheet,section";
 function escanea(){try{

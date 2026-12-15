@@ -90,7 +90,7 @@ async function revisa(i,fase,forzar,motor){if(typeof sb=="undefined"||!sb.functi
  const k=i.id+"|"+fase;if(AGT[k]&&AGT[k].on)return;if(AGT[k]&&!forzar&&fase=="antes"&&Date.now()-AGT[k].t<60000){pintaHoja(i);return}
  AGT[k]={on:true,t:Date.now()};if(fase=="antes")pintaHoja(i);
  const datos={pos:i.pos,desc:i.desc||"",def:(($i("t_def")||{}).value)||i.def||"",com:(($i("t_com")||{}).value)||i.com||"",ficha:(($i("t_dat")||{}).value)||compila(i),
-  anterior:cadena(i.resClaude&&i.resClaude.txt),resolucion:fase=="despues"?String(i.resClaude&&i.resClaude.txt||"").slice(0,5000):"",primera:fase=="despues"?(function(){try{return (window.otPrimAct&&window.otPrimAct(i))||""}catch(_){return""}})():"",preguntas:Math.min(MAXPREG,(i.agRc&&i.agRc.nPreg)||0),maxPreguntas:MAXPREG};
+  anterior:cadena(i.resClaude&&i.resClaude.txt),resolucion:fase=="despues"?String(i.resClaude&&i.resClaude.txt||"").slice(0,5000):"",primera:fase=="despues"?(function(){try{return (window.otPrimAct&&window.otPrimAct(i))||""}catch(_){return""}})():"",preguntas:Math.min(MAXPREG,(i.agRc&&i.agRc.nPreg)||0),maxPreguntas:MAXPREG,guia:(function(){try{return (window.agGuiaTexto&&window.agGuiaTexto(i))||""}catch(_){return""}})()};
  try{const {data,error}=await sb.functions.invoke("agente-datos",{body:Object.assign({modo:"recalculo",fase,datos},motor?{motor}:{})});if(error)throw error;if(data&&data.error)throw new Error(data.detail||data.error);
   AGT[k]={t:Date.now(),decision:String(data.decision||""),faltan:Array.isArray(data.faltan)?data.faltan:[],certeza:data.certeza,prioritaria:String(data.prioritaria||""),primera_ok:data.primera_ok,diagnostico:String(data.diagnostico||""),comprobar:String(data.comprobar||""),reparacion:String(data.reparacion||""),prioridades:Array.isArray(data.prioridades)?data.prioridades:[]};
   try{rcTras(i,fase,AGT[k],data.modelo)}catch(e){console.warn("agRc",e)}
@@ -187,7 +187,7 @@ function hiloHTML(i){const H=histDe(i);if(!H.length)return "";
  return `<div class="agrcH"><div class="agrcHT">🧵 Hilo del diagnóstico</div>${H.map(x=>x.sep?`<div class="agrcHS">— ${E(x.sep)} —</div>`:
   `<div class="agrcHQ"><b>Pregunta ${E(x.n)} de ${MAXPREG}</b>${x.t||x.hm?` · ${E(x.hm||hm(x.t))}`:""}<div>${E(x.p)}</div></div><div class="agrcHA"><b>${x.via=="ficha"?"📝 Ficha editada":"👷 Respuesta"}</b><div>${E(x.a)}</div></div>`).join("")}</div>`}
 /* --- bloque del recálculo al final del chat --- */
-function agRcPinta(id){const log=window.__agLog&&window.__agLog();const i=OT(id);if(!log||!i||!i.agRc)return;
+function agRcPinta(id){try{window.agGuiaPinta&&setTimeout(window.agGuiaPinta,0)}catch(_){}const log=window.__agLog&&window.__agLog();const i=OT(id);if(!log||!i||!i.agRc)return;
  log.querySelectorAll(".agrc").forEach(x=>x.remove());const r=i.agRc;const J=window.rcJob&&window.rcJob();
  const enCurso=J&&J.id==id&&!J.fin&&!J.err;let h="";
  if(r.fin)h=`<div class="agrcT ok">✅ ${r.diagnostico?"DIAGNÓSTICO FINAL":"Resolución finalizada"} · certeza ${E(r.certeza!=null?r.certeza+" %":"—")}${r.finPor=="tecnico"?" · cerrada por el técnico":r.nPreg?` · ${E(r.nPreg)} de ${MAXPREG} preguntas`:""}</div>
