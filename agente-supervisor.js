@@ -85,7 +85,7 @@
     const log=panel.querySelector("#pbb-agent-log"),form=panel.querySelector("#pbb-agent-form"),input=panel.querySelector("#pbb-agent-input"),send=panel.querySelector("#pbb-agent-send");
     const newCaseButton=panel.querySelector("#pbb-agent-new-case");
     /* v1240: MODO «💬 CLAUDE LIBRE» · conversación directa con Claude (sin formato fijo, sin OT, sin fuentes de la PWA) */
-    let libre=false;const welcomeLibre="💬 Claude libre · pregúntame cualquier cosa de las PBB: un hilo («¿qué es el hilo 205?»), una borna, un bornero, un elemento de campo, un componente, una alarma o advertencia, un concepto o lo que salga en los planos. Te digo qué es, qué función hace, dónde está conectado y cuál es la conexión más adecuada, con los datos de la PWA y los planos. Puedes adjuntar fotos o PDF con 📎.";
+    let libre=false;const welcomeLibre="💬 Claude libre · pregúntame cualquier cosa de las PBB: un hilo («¿qué es el hilo 205?»), una borna, un bornero, un elemento de campo, un componente, una alarma o advertencia, un concepto o lo que salga en los planos. Te digo qué es, qué función hace, dónde está conectado y cuál es la conexión más adecuada, con los datos de la PWA y los planos. Responde Google Gemini; si no lo encuentra, pasa solo a Claude, y debajo de cada respuesta tienes «🧠 Preguntar a Claude». Puedes adjuntar fotos o PDF con 📎.";
     const modoBar=panel.querySelector("#pbb-agent-modo");
     const pintaModo=()=>{modoBar.querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.m==="libre")===libre));panel.classList.toggle("aglibre",libre)};
     const ponModo=(l,nuevo)=>{libre=!!l;pintaModo();if(nuevo)newCaseButton?.click()};
@@ -279,6 +279,14 @@
        else if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){if(f.size>4*1024*1024){try{msg("El PDF pasa de 4 MB: envía solo las páginas que hacen falta")}catch(_){}continue}ADJ.push({mime:"application/pdf",data:await b64(f),nombre:f.name||"documento.pdf"})}
        else{try{msg("Solo fotos o PDF")}catch(_){}}}catch(err){try{msg("No se ha podido adjuntar "+(f.name||"")+": "+(err.message||err))}catch(_){}}}
       fileIn.value="";pintaAdj()});
+    /* v1296: «🧠 Preguntar a Claude» sobre una respuesta de consulta de Gemini */
+    const preguntaClaude=async(message,btn)=>{btn.disabled=true;btn.textContent="Consultando a Claude…";const wait=add("🧠 Claude está revisando la pregunta…","assistant");send.disabled=true;
+      try{const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:libre?undefined:(caseCtx||undefined),modo:libre?"libre":undefined,motor:"claude",repregunta:true}});
+        if(error)throw error;if(data?.error)throw new Error(data.detail||data.error);threadId=data?.thread_id||threadId;
+        wait.innerHTML=`<div class="aglt">${libreHTML("🧠 Respuesta de Claude\n\n"+(data?.answer||"Sin respuesta"))}</div>`;
+        const m=document.createElement("div");m.className="agmod";m.textContent="Motor: Claude · "+(data?.modelo||"");wait.appendChild(m);btn.remove()}
+      catch(err){wait.textContent="Error de Claude: "+await readableError(err);btn.disabled=false;btn.textContent="🧠 Preguntar a Claude"}
+      finally{send.disabled=false;syncViewport();ultimo()}};
     const enviar=async(message,reintento,adj)=>{send.disabled=true;send.textContent="…";refresca(message,reintento);
       const wait=add(reintento?"Reintentando…":"Analizando…","assistant");
       try{
@@ -286,6 +294,8 @@
         if(error)throw error;
         if(data?.error)throw new Error(data.detail||data.error);
         threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}if(data?.libre){wait.innerHTML=`<div class="aglt">${libreHTML(data.answer||"Sin respuesta")}</div>`/* v1295: consulta abierta (libre / supervisor sin OT), con nombres de componentes */}else{pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));tras(wait,data?.answer);}if(data?.modelo){const m=document.createElement("div");m.className="agmod";m.textContent="Motor: "+(/claude-opus/.test(data.modelo)?"Claude Opus":/claude-sonnet/.test(data.modelo)?"Claude Sonnet":/claude/.test(data.modelo)?"Claude":/gemini/.test(data.modelo)?"Google Gemini":"")+" · "+data.modelo;wait.appendChild(m)}
+        /* v1296: respuesta de consulta dada por Gemini → botón «🧠 Preguntar a Claude» (misma pregunta, sin duplicarla) */
+        if(data?.libre&&/gemini/i.test(data?.modelo||"")){const b=document.createElement("button");b.type="button";b.className="pbb-agent-retry agclaude";b.textContent="🧠 Preguntar a Claude";b.onclick=()=>preguntaClaude(message,b);wait.appendChild(b)}
       }catch(err){await errAgente(wait,err,message,adj)}
       finally{send.disabled=false;send.textContent="Enviar";syncViewport();ultimo()}};
     form.addEventListener("submit",async e=>{
