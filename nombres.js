@@ -153,7 +153,7 @@ function procTexto(tn,cont){const s=tn.nodeValue;if(!s||!/[A-Z]-[A-Z]/.test(s))r
   const sp=document.createElement("span");sp.className="elnm";sp.textContent=nm2+" ";frag.append(sp);last=ini}
  if(!frag)return;frag.append(s.slice(last));
  /* código suelto dentro de un <span class="nw"> (texto.js): el nombre va delante del span, que puede partir línea */
- const pa=tn.parentElement;if(pa&&(pa.classList.contains("nw")||pa.classList.contains("agf-cod"))&&pa.childNodes.length==1&&frag.firstChild&&frag.firstChild.nodeType==3&&!frag.firstChild.nodeValue&&frag.childNodes[1]&&frag.childNodes[1].className=="elnm"){
+ const pa=tn.parentElement;if(pa&&(pa.classList.contains("nw")||pa.classList.contains("agf-cod")||pa.classList.contains("agbn"))&&pa.childNodes.length==1&&frag.firstChild&&frag.firstChild.nodeType==3&&!frag.firstChild.nodeValue&&frag.childNodes[1]&&frag.childNodes[1].className=="elnm"){
   const sp=frag.childNodes[1];pa.parentNode.insertBefore(sp,pa);frag.removeChild(frag.firstChild)}
  tn.parentNode.replaceChild(frag,tn)}
 function procCont(c){const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest(NO)||p.closest(SEL)!==c)return NodeFilter.FILTER_REJECT;

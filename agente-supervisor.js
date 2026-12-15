@@ -43,7 +43,7 @@
   #pbb-agent-modo button{flex:1 1 0;width:auto!important;min-height:0!important;margin:0!important;padding:6px 8px!important;font-size:12.5px!important;font-weight:700;border-radius:999px!important;border:1.5px solid var(--bd,#ccc)!important;background:transparent!important;color:var(--tx,#222)!important}
   #pbb-agent-modo button.on{background:#7b1fa2!important;border-color:#7b1fa2!important;color:#fff!important}
   #pbb-agent-panel.aglibre #pbb-agent-modo button.on{background:#d97706!important;border-color:#d97706!important}
-  .aglh{display:block;margin:8px 0 2px;color:#7b1fa2}.aglpre{white-space:pre-wrap;font-size:12px;background:#0002;padding:8px;border-radius:8px;overflow:auto}
+  .aglh{display:block;margin:10px 0 3px;color:#7b1fa2;font-size:1.18em;line-height:1.25}.aglpre{white-space:pre-wrap;font-size:12px;background:#0002;padding:8px;border-radius:8px;overflow:auto}
   .agmod{margin-top:8px;font-size:11px;opacity:.6;text-align:right}
   .agadjm{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.agadjm img{width:84px;height:84px;object-fit:cover;border-radius:8px}.agadjm span{font-size:12px;opacity:.85}
   #pbb-agent-form{display:flex;align-items:stretch;gap:8px;padding:10px;flex:none;border-top:1px solid var(--bd,#ddd);background:var(--card,#fff);padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
@@ -166,6 +166,15 @@
        plegadas al final en «📎 Fuentes», para que la conversación se lea mejor. */
     const MARCA=/\n\s*\n(?=Herramientas PWA consultadas:|Fuente verificada PWA consultada:|Fuentes documentales recuperadas|\*?\*?Cotejo documental:)/;
     /* v1188: bloque [CROQUIS]{json}[/CROQUIS] → croquis dibujado con el cableado verificado (agente-croquis.js) */
+    /* v1299: fuentes documentales, fuente verificada y herramientas consultadas SIEMPRE plegadas (también en consultas libres) */
+    const srcDet=(raw)=>{const tail=String(raw||"").trim().replace(/\*\*(.*?)\*\*/g,"$1");
+      const nh=(tail.match(/^Herramientas PWA consultadas: (.*)$/m)||["",""])[1].split(" · ").filter(Boolean).length;
+      const np=(tail.match(/^\s+- PWA · /gm)||[]).length, nd=(tail.match(/^DOCUMENTO: /gm)||[]).length;
+      const det=document.createElement("details");det.className="pbb-agent-src";
+      const sm=document.createElement("summary");const pl=(n,a,b)=>n+" "+(n===1?a:b);
+      sm.textContent="📎 Fuentes"+[nh?pl(nh,"consulta PWA","consultas PWA"):"",np?pl(np,"registro PWA","registros PWA"):"",nd?pl(nd,"documento","documentos"):""].filter(Boolean).map(x=>" · "+x).join("");
+      const pre=document.createElement("div");pre.className="pbb-agent-srcb";pre.textContent=tail;det.append(sm,pre);return det};
+    const libreConFuentes=(d,text)=>{text=String(text||"");const k=text.search(MARCA);d.innerHTML=`<div class="aglt">${libreHTML(k<0?text:text.slice(0,k).trimEnd())}</div>`;if(k>=0)d.append(srcDet(text.slice(k)))};
     const pinta=(d,text)=>{text=String(text||"");let cro=[];let dif="";
       text=text.replace(/\[DIFICIL\]([\s\S]*?)\[\/DIFICIL\]/gi,(m,t)=>{dif=t.trim()||"Caso con varias causas posibles";return ""});text=text.replace(/\[ESTADO\][\s\S]*?\[\/ESTADO\]/gi,"");
       text=text.replace(/\[CROQUIS\]([\s\S]*?)\[\/CROQUIS\]/gi,(m,j)=>{try{cro.push(JSON.parse(j.replace(/[“”]/g,'"')))}catch(_){}return ""}).replace(/\n{3,}/g,"\n\n");
@@ -176,13 +185,7 @@
         b.innerHTML='<b>⚠️ Diagnóstico difícil</b><span></span><button type="button">🧠 Consultar modelo superior</button>';
         b.querySelector("span").textContent=dif;b.querySelector("button").onclick=()=>window.pbbAgenteSuperior&&window.pbbAgenteSuperior(b);d.append(b)}
       if(k<0)return;
-      const tail=text.slice(k).trim().replace(/\*\*(.*?)\*\*/g,"$1");
-      const nh=(tail.match(/^Herramientas PWA consultadas: (.*)$/m)||["",""])[1].split(" · ").filter(Boolean).length;
-      const np=(tail.match(/^\s+- PWA · /gm)||[]).length, nd=(tail.match(/^DOCUMENTO: /gm)||[]).length;
-      const det=document.createElement("details");det.className="pbb-agent-src";
-      const sm=document.createElement("summary");const pl=(n,a,b)=>n+" "+(n===1?a:b);
-      sm.textContent="📎 Fuentes"+[nh?pl(nh,"consulta PWA","consultas PWA"):"",np?pl(np,"registro PWA","registros PWA"):"",nd?pl(nd,"documento","documentos"):""].filter(Boolean).map(x=>" · "+x).join("");
-      const pre=document.createElement("div");pre.className="pbb-agent-srcb";pre.textContent=tail;det.append(sm,pre);d.append(det);};
+      d.append(srcDet(text.slice(k)));};
     const add=(text,who)=>{const d=document.createElement("div");d.className="pbb-agent-msg "+(who==="user"?"pbb-agent-user":"pbb-agent-ai");if(who==="user")d.textContent=text;else pinta(d,text);log.appendChild(d);ultimo();return d;};
     /* v1288: el chat no salta al final del texto: se coloca en TU último mensaje (o en la última pregunta del agente) y debajo
        se lee la respuesta. Si no has escrito nada, en el inicio de la última respuesta del agente. Si estás leyendo más arriba
@@ -240,7 +243,7 @@
         if(e2)throw e2;
         ponModo(h.contexto&&h.contexto.modo==="libre",false);newCaseButton?.click();threadId=h.id;log.replaceChildren();
         const f=new Date(h.updated_at);add("↺ Chat recuperado · «"+(h.titulo||"sin título")+"» · "+f.toLocaleDateString("es-ES")+" "+f.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})+". Sigue escribiendo para continuar.","assistant");
-        if(libre){(ms||[]).forEach(m=>{if(m.rol==="assistant"){const d=add("","assistant");d.innerHTML=libreHTML(m.contenido)}else add(m.contenido,"user")});return}
+        if(libre){(ms||[]).forEach(m=>{if(m.rol==="assistant"){const d=add("","assistant");libreConFuentes(d,m.contenido)}else add(m.contenido,"user")});return}
         (ms||[]).forEach(m=>add(m.rol==="assistant"?String(m.contenido).replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "):m.contenido,m.rol==="assistant"?"assistant":"user"));
       }catch(err){add("No se pudo recuperar el último chat: "+(err.message||err),"assistant")}
       finally{lastButton.disabled=false}
@@ -285,7 +288,7 @@
     const preguntaClaude=async(message,btn)=>{btn.disabled=true;btn.textContent="Consultando a Claude…";const wait=add("🧠 Claude está revisando la pregunta…","assistant");send.disabled=true;
       try{const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:libre?undefined:(caseCtx||undefined),modo:libre?"libre":undefined,motor:"claude",repregunta:true}});
         if(error)throw error;if(data?.error)throw new Error(data.detail||data.error);threadId=data?.thread_id||threadId;
-        wait.innerHTML=`<div class="aglt">${libreHTML("🧠 Respuesta de Claude\n\n"+(data?.answer||"Sin respuesta"))}</div>`;
+        libreConFuentes(wait,"🧠 Respuesta de Claude\n\n"+(data?.answer||"Sin respuesta"));
         const m=document.createElement("div");m.className="agmod";m.textContent="Motor: Claude · "+(data?.modelo||"");wait.appendChild(m);btn.remove()}
       catch(err){wait.textContent="Error de Claude: "+await readableError(err);btn.disabled=false;btn.textContent="🧠 Preguntar a Claude"}
       finally{send.disabled=false;syncViewport();ultimo()}};
@@ -295,7 +298,7 @@
         const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:libre?undefined:(caseCtx||undefined),modo:libre?"libre":undefined,reintento:!!reintento,adjuntos:(adj||[]).map(a=>({mime:a.mime,data:a.data,nombre:a.nombre}))}});
         if(error)throw error;
         if(data?.error)throw new Error(data.detail||data.error);
-        threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}if(data?.libre){wait.innerHTML=`<div class="aglt">${libreHTML(data.answer||"Sin respuesta")}</div>`/* v1295: consulta abierta (libre / supervisor sin OT), con nombres de componentes */}else{pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));tras(wait,data?.answer);}if(data?.modelo){const m=document.createElement("div");m.className="agmod";m.textContent="Motor: "+(/claude-opus/.test(data.modelo)?"Claude Opus":/claude-sonnet/.test(data.modelo)?"Claude Sonnet":/claude/.test(data.modelo)?"Claude":/gemini/.test(data.modelo)?"Google Gemini":"")+" · "+data.modelo;wait.appendChild(m)}
+        threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}if(data?.libre){libreConFuentes(wait,data.answer||"Sin respuesta")/* v1295/v1299: consulta abierta, fuentes plegadas */}else{pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));tras(wait,data?.answer);}if(data?.modelo){const m=document.createElement("div");m.className="agmod";m.textContent="Motor: "+(/claude-opus/.test(data.modelo)?"Claude Opus":/claude-sonnet/.test(data.modelo)?"Claude Sonnet":/claude/.test(data.modelo)?"Claude":/gemini/.test(data.modelo)?"Google Gemini":"")+" · "+data.modelo;wait.appendChild(m)}
         /* v1296: respuesta de consulta dada por Gemini → botón «🧠 Preguntar a Claude» (misma pregunta, sin duplicarla) */
         if(data?.libre&&/gemini/i.test(data?.modelo||"")){const b=document.createElement("button");b.type="button";b.className="pbb-agent-retry agclaude";b.textContent="🧠 Preguntar a Claude";b.onclick=()=>preguntaClaude(message,b);wait.appendChild(b)}
       }catch(err){await errAgente(wait,err,message,adj)}

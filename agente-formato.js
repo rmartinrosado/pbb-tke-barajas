@@ -72,7 +72,7 @@ const st=document.createElement("style");st.textContent=`
 .pbb-agent-ai .agf table{display:block;max-width:100%;overflow-x:auto}
 .agf-s:not([open])>summary::after{transform:rotate(-90deg)}
 .agf-num{flex:none;min-width:26px;height:26px;border-radius:8px;background:#2563eb;color:#fff;font:900 14px/26px ui-monospace,Menlo,monospace;text-align:center}
-.agf-tt{text-transform:uppercase;letter-spacing:.3px}
+.agf-tt{text-transform:uppercase;letter-spacing:.3px;font-size:1.14em}
 .agf-b{padding:2px 12px 10px;border-top:1px solid #33415588}
 .agf-campo{border-color:#2563eb99}
 .agf-doc{border-color:#47556966;background:transparent}
