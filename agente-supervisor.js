@@ -23,6 +23,8 @@
   .pbb-agent-dif b{color:#b45309;font-size:13.5px}.pbb-agent-dif span{font-size:13px;line-height:1.35}
   .pbb-agent-dif button{align-self:flex-start;margin:0!important;width:auto!important;padding:8px 12px!important;border-radius:999px!important;border:0!important;background:#d97706!important;color:#fff!important;font-weight:800!important;font-size:13px!important}
   .pbb-agent-ai.pbb-agent-sup{border:1.5px solid #d97706}
+  #pbb-agent-panel .pbb-agent-msg.agwel,#pbb-agent-panel .pbb-agent-msg.agwel *{font-size:11.5px!important;line-height:1.35!important;opacity:.8}
+  #pbb-agent-panel .pbb-agent-msg.agwel{padding:7px 10px!important;max-width:100%!important}
   .pbb-agent-retry{margin-top:8px!important;width:auto!important;padding:7px 14px!important;border-radius:999px!important;border:0!important;background:#7a12b5!important;color:#fff!important;font-weight:800!important;font-size:13px!important}
   .pbb-agent-src{margin-top:10px;border-top:1px dashed #8884;padding-top:6px;white-space:normal}
   .pbb-agent-src>summary{cursor:pointer;font-size:12px;font-weight:700;opacity:.75;list-style:none}
@@ -97,7 +99,7 @@
     newCaseButton?.addEventListener("click",()=>{
       threadId=null;caseCtx="";caseOT=null;window.__agCaseOT=null;
       log.replaceChildren();
-      add(libre?welcomeLibre:welcome,"assistant");
+      {const w=add(libre?welcomeLibre:welcome,"assistant");if(w&&w.classList)w.classList.add("agwel")}/* v1296: caja de instrucciones en letra pequeña */
       input.value="";
       input.blur();
       input.setAttribute("readonly","");
