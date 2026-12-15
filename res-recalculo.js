@@ -187,9 +187,27 @@ function hiloHTML(i){const H=histDe(i);if(!H.length)return "";
  return `<div class="agrcH"><div class="agrcHT">🧵 Hilo del diagnóstico</div>${H.map(x=>x.sep?`<div class="agrcHS">— ${E(x.sep)} —</div>`:
   `<div class="agrcHQ"><b>Pregunta ${E(x.n)} de ${MAXPREG}</b>${x.t||x.hm?` · ${E(x.hm||hm(x.t))}`:""}<div>${E(x.p)}</div></div><div class="agrcHA"><b>${x.via=="ficha"?"📝 Ficha editada":"👷 Respuesta"}</b><div>${E(x.a)}</div></div>`).join("")}</div>`}
 /* --- bloque del recálculo al final del chat --- */
+/* v1288: el chat del agente es una CONVERSACIÓN que no se pierde: cada pregunta del agente queda como mensaje fijo (no se borra al
+   recalcular), seguida de tu respuesta; las preguntas ya contestadas pierden la nota «Contesta aquí abajo». Al reabrir el chat,
+   las preguntas y respuestas que no estén en él se reponen en orden (desde i.agRc.hist u Observaciones). El bloque de estado
+   (recalculando / diagnóstico final / error) es el único que se sustituye, al final. El chat se coloca en tu último mensaje
+   o en la última pregunta (window.__agUltimo), no salta al final del texto. */
+const qKey=t=>"q|"+String(t||"").toLowerCase().replace(/\s+/g," ").trim().slice(0,160);
+const ult=()=>{try{window.__agUltimo&&window.__agUltimo()}catch(_){}};
+function hilo(log,i,pend){const H=histDe(i);let ant=null;
+ log.querySelectorAll(".agrcqm").forEach(q=>{if(q.dataset.q!==pend){q.classList.add("resp");q.querySelectorAll(".agrcN").forEach(x=>x.remove())}});
+ H.forEach(x=>{if(x.sep)return;const k=qKey(x.p);let q=log.querySelector(`.agrcqm[data-q="${CSS.escape(k)}"]`);const fin=log.querySelector(".agrc:not(.agrcqm)");
+  const pon=el=>{if(ant&&ant.parentNode)ant.insertAdjacentElement("afterend",el);else if(fin)fin.insertAdjacentElement("beforebegin",el);else log.appendChild(el)};
+  let nueva=false;
+  if(!q){q=document.createElement("div");q.className="pbb-agent-msg pbb-agent-ai agrc agrcqm resp";q.dataset.q=k;
+   q.innerHTML=`<div class="agrcT">💬 Agente · Pregunta ${E(x.n)} de ${MAXPREG}${x.t||x.hm?` · ${E(x.hm||hm(x.t))}`:""}</div><div class="agrcQ"><div>${E(x.p)}</div></div>`;pon(q);nueva=true}
+  ant=q;
+  if((nueva||x.via=="ficha")&&!log.querySelector(`.agrca[data-q="${CSS.escape(k)}"]`)){const a=document.createElement("div");a.className="pbb-agent-msg pbb-agent-user agrca";a.dataset.q=k;
+   a.textContent=(x.via=="ficha"?"📝 Ficha editada: ":"")+x.a;q.insertAdjacentElement("afterend",a);ant=a}
+  else if(!nueva){let s=q.nextElementSibling;while(s&&!s.classList.contains("pbb-agent-user")&&!s.classList.contains("agrcqm"))s=s.nextElementSibling;if(s&&s.classList.contains("pbb-agent-user"))ant=s}})}
 function agRcPinta(id){try{window.agGuiaPinta&&setTimeout(window.agGuiaPinta,0)}catch(_){}const log=window.__agLog&&window.__agLog();const i=OT(id);if(!log||!i||!i.agRc)return;
- log.querySelectorAll(".agrc").forEach(x=>x.remove());const r=i.agRc;const J=window.rcJob&&window.rcJob();
- const enCurso=J&&J.id==id&&!J.fin&&!J.err;let h="";
+ log.querySelectorAll(".agrc:not(.agrcqm)").forEach(x=>x.remove());const r=i.agRc;const J=window.rcJob&&window.rcJob();
+ const enCurso=J&&J.id==id&&!J.fin&&!J.err;let h="",nuevo=false;hilo(log,i,(r.preg||[]).length?qKey(r.preg.join(" / ")):"");
  if(r.fin)h=`<div class="agrcT ok">✅ ${r.diagnostico?"DIAGNÓSTICO FINAL":"Resolución finalizada"} · certeza ${E(r.certeza!=null?r.certeza+" %":"—")}${r.finPor=="tecnico"?" · cerrada por el técnico":r.nPreg?` · ${E(r.nPreg)} de ${MAXPREG} preguntas`:""}</div>
   ${r.diagnostico?`<div class="agrcP agrcDF"><b>🎯 AVERÍA</b><div>${E(r.diagnostico)}</div></div>`:""}${r.comprobar?`<div class="agrcP"><b>✔ COMPROBAR PARA CONFIRMARLA</b><div>${E(r.comprobar)}</div></div>`:""}${r.reparacion?`<div class="agrcP agrcDF"><b>🔧 REPARACIÓN FINAL</b><div>${E(r.reparacion)}</div></div>`:""}
   ${r.finPor=="agente5"?`<div class="agrcN">Tras las ${MAXPREG} preguntas el agente no llega al 99 %: es la causa más probable. Confírmala con la comprobación de arriba.</div>`:""}
@@ -199,15 +217,17 @@ function agRcPinta(id){try{window.agGuiaPinta&&setTimeout(window.agGuiaPinta,0)}
   ${r.err.mot=="claude"?`<div class="agrcD">Claude tampoco ha respondido. Reintenta en unos minutos.</div><div class="agrcB"><button type="button" onclick="agRcReintenta('${E(id)}','gemini')">↻ Reintentar con Gemini</button></div>`
   :`<div class="agrcD">Siguiente motor: <b>Claude (con coste)</b>.</div><div class="agrcB"><button type="button" class="cl" onclick="agRcReintenta('${E(id)}','claude')">🧠 Seguir con Claude</button><button type="button" onclick="agRcReintenta('${E(id)}','gemini')">↻ Esperar y reintentar con Gemini</button></div>`}`}
  else if(enCurso)h=`<div class="agrcT">⏳ Recalculando la Resolución IA…</div><div class="agrcD">Cuando termine, el agente la revisa y te dice si falta algo.</div>`;
- else if((r.preg||[]).length){const n=(r.auto||0);
-  h=`<div class="agrcT">💬 Agente · ${r.fase=="despues"?"revisión del recálculo nº "+(r.ronda||1):"datos para el recálculo"}</div>${r.decision?`<div class="agrcD">${E(r.decision)}</div>`:""}
-  <div class="agrcQ"><b>Pregunta ${E(Math.min(MAXPREG,(r.nPreg||0)+1))} de ${MAXPREG}:</b>${r.preg.map((p,k)=>`<div>${k+1}. ${E(p)}</div>`).join("")}</div>
-  <div class="agrcN">Contesta aquí abajo. Tu respuesta se anota en Observaciones y ${n<MAXAUTO?`la Resolución IA se recalcula sola con Gemini (automático ${n+1} de ${MAXAUTO}).`:`te pediré confirmación para recalcular (ya van ${MAXAUTO} automáticos).`}</div>`}
+ else if((r.preg||[]).length){const n=(r.auto||0),key=qKey(r.preg.join(" / "));
+  if(!log.querySelector(`.agrcqm[data-q="${CSS.escape(key)}"]`)){const q=document.createElement("div");q.className="pbb-agent-msg pbb-agent-ai agrc agrcqm";q.dataset.q=key;
+   q.innerHTML=`<div class="agrcT">💬 Agente · Pregunta ${E(Math.min(MAXPREG,(r.nPreg||0)+1))} de ${MAXPREG}</div>${r.decision?`<div class="agrcD">${E(r.decision)}</div>`:""}
+   <div class="agrcQ">${r.preg.map(p=>`<div>${E(p)}</div>`).join("")}</div>
+   <div class="agrcN">Contesta aquí abajo. Tu respuesta se anota en Observaciones y ${n<MAXAUTO?`la Resolución IA se recalcula sola con Gemini (automático ${n+1} de ${MAXAUTO}).`:`te pediré confirmación para recalcular (ya van ${MAXAUTO} automáticos).`}</div>`;
+   log.appendChild(q);nuevo=true}}
  else if(r.decision||r.certeza!=null)h=`<div class="agrcT">💬 Agente · recálculo nº ${E(r.ronda||1)}${r.certeza!=null?" · certeza "+E(r.certeza)+" %":""}</div>${r.decision?`<div class="agrcD">${E(r.decision)}</div>`:""}
   <div class="agrcP"><b>ACTUACIÓN PRIORITARIA EN CAMPO</b><div>${E(prioritariaDe(i))}</div></div>
   <div class="agrcN">El agente no tiene más preguntas.${r.certeza!=null&&r.certeza<99?" Aún no llega al 99 % de certeza: mide lo que indica y escríbelo en el chat, o finaliza.":""}</div>
   <div class="agrcB"><button type="button" class="fin" onclick="agRcFinaliza('${E(id)}')">✅ Finalizar consulta con el agente</button><button type="button" onclick="agRcReintenta('${E(id)}','gemini')">↻ Recalcular otra vez</button></div>`;
- h=hiloHTML(i)+h;if(!h)return;const d=document.createElement("div");d.className="pbb-agent-msg pbb-agent-ai agrc";d.innerHTML=h;log.appendChild(d);log.scrollTop=log.scrollHeight}
+ if(!h){if(nuevo)ult();return}const d=document.createElement("div");d.className="pbb-agent-msg pbb-agent-ai agrc";d.innerHTML=h;log.appendChild(d);ult()}
 window.agRcPinta=agRcPinta;
 
 /* --- la respuesta del técnico en el chat --- */

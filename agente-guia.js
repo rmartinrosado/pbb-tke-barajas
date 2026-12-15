@@ -26,7 +26,7 @@ window.agGuiaTexto=function(i){if(!i||i.estado!="abierta")return "";const P=[];
 function html(i){const L=croqs(i),sinP=L.sinPte||[];let top="",m4="",hi="";
  try{if(window.manguera400OT&&window.manguera400OT(i)&&window.m400CardHTML)m4=window.m400CardHTML(i)}catch(_){}
  try{const k=window.hidrOT&&window.hidrOT(i);if(k&&window.hidrHTML)hi=window.hidrHTML(i,k)}catch(_){}
- if(L.length){let svg="";try{svg=L.map(o=>`<div class="aggi"><div class="aggt">${o.suelta?"✂️":"🔌"} ${E(txtCroq(o))}</div>${typeof croquisPuente=="function"?croquisPuente(o,5):""}</div>`).join("")}catch(_){}
+ if(L.length){let svg="";try{svg=L.map(o=>`<div class="aggi" data-k="${E((o.suelta?"su:":"pu:")+String(o.mod).toUpperCase()+" "+o.b1)}"><div class="aggt">${o.suelta?"✂️":"🔌"} ${E(txtCroq(o))}</div>${typeof croquisPuente=="function"?croquisPuente(o,5):""}</div>`).join("")}catch(_){}
   let ti="Croquis";try{ti=window.croqTit(L).t}catch(_){}
   top=`<div class="aggs"><div class="aggh">${E(ti)}${L.length>1?` · ${L.length} (desliza)`:""}</div><div class="aggr">${svg}</div></div>`}
  if(sinP.length)top+=`<div class="aggn">${sinP.map(x=>`⚠️ <b>${E(x.nom)}</b> (${E(x.id)} · borna ${E(x.a)}) es un <b>límite de trabajo</b>: no se puentea. En MANUAL mueve la pasarela en sentido contrario para liberarlo y mira su LED.`).join("<br>")}</div>`;
@@ -41,8 +41,8 @@ function pinta(){try{const log=window.__agLog&&window.__agLog();if(!log)return;c
  const old=log.querySelector(".agguia");if(!i||i.estado!="abierta"){if(old)old.remove();return}
  const k=clave(i);let d=old;
  if(!d||d.dataset.k!==k){const h=html(i);if(old)old.remove();if(!h)return;d=document.createElement("div");d.className="pbb-agent-msg pbb-agent-ai agguia";d.dataset.k=k;d.innerHTML=h}
- const rc=log.querySelector(".agrc");
- if(rc){if(d.nextElementSibling!==rc)rc.insertAdjacentElement("beforebegin",d)}else if(!d.parentNode)log.appendChild(d)}catch(e){console.warn("agguia",e)}}
+ /* v1288: arriba del todo (tras la cabecera del expediente), fijo: no se mueve al final ni tapa la conversación */
+ if(!d.parentNode){const f=log.firstElementChild;if(f&&!f.classList.contains("agguia"))f.insertAdjacentElement("afterend",d);else log.prepend(d)}}catch(e){console.warn("agguia",e)}}
 window.agGuiaPinta=pinta;setInterval(pinta,2000);
 const st=document.createElement("style");st.textContent=`.agguia{border:2px solid #7cc4fa;max-width:100%!important}.agguia .aggH{font-weight:800;margin-bottom:4px}
 .agguia:has(.aggH.urg){border-color:var(--pk-w,#ff3b30)}.agguia .aggH.urg{color:var(--pk-w,#ff3b30)}

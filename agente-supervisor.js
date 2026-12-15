@@ -137,7 +137,7 @@
       const opening=!panel.classList.contains("open");
       panel.classList.toggle("open");
       input.blur();
-      if(opening){input.setAttribute("readonly","");syncViewport();log.scrollTop=log.scrollHeight;
+      if(opening){input.setAttribute("readonly","");syncViewport();ultimo();
         /* v1216: VISUALIZACIÓN INICIAL. Al abrir desde la lengüeta (tras el pitido del agente o sin chat en curso) se muestra
            la conversación de la OT: la que acaba de preparar el agente en segundo plano o, si no, la de la OT abierta más
            reciente que tenga chat. Ya no hace falta entrar por la caja de la IA de la ficha para verla. */
@@ -181,7 +181,17 @@
       const sm=document.createElement("summary");const pl=(n,a,b)=>n+" "+(n===1?a:b);
       sm.textContent="📎 Fuentes"+[nh?pl(nh,"consulta PWA","consultas PWA"):"",np?pl(np,"registro PWA","registros PWA"):"",nd?pl(nd,"documento","documentos"):""].filter(Boolean).map(x=>" · "+x).join("");
       const pre=document.createElement("div");pre.className="pbb-agent-srcb";pre.textContent=tail;det.append(sm,pre);d.append(det);};
-    const add=(text,who)=>{const d=document.createElement("div");d.className="pbb-agent-msg "+(who==="user"?"pbb-agent-user":"pbb-agent-ai");if(who==="user")d.textContent=text;else pinta(d,text);log.appendChild(d);log.scrollTop=log.scrollHeight;return d;};
+    const add=(text,who)=>{const d=document.createElement("div");d.className="pbb-agent-msg "+(who==="user"?"pbb-agent-user":"pbb-agent-ai");if(who==="user")d.textContent=text;else pinta(d,text);log.appendChild(d);ultimo();return d;};
+    /* v1288: el chat no salta al final del texto: se coloca en TU último mensaje (o en la última pregunta del agente) y debajo
+       se lee la respuesta. Si no has escrito nada, en el inicio de la última respuesta del agente. Si estás leyendo más arriba
+       (te has movido), no se te mueve el chat. */
+    let agMov=0;log.addEventListener("touchmove",()=>{agMov=Date.now()},{passive:true});log.addEventListener("wheel",()=>{agMov=Date.now()},{passive:true});
+    function ultimo(forzar){try{if(!forzar&&Date.now()-agMov<4000)return;
+      const U=[...log.querySelectorAll(":scope>.pbb-agent-user,:scope>.agrcqm")];let a=U.pop();
+      if(!a){const A=[...log.querySelectorAll(":scope>.pbb-agent-ai:not(.agguia):not(.agrc)")];a=A.pop()}
+      if(!a){log.scrollTop=log.scrollHeight;return}
+      const y=a.getBoundingClientRect().top-log.getBoundingClientRect().top+log.scrollTop-6;log.scrollTop=Math.max(0,y)}catch(_){}}
+    window.__agUltimo=ultimo;
     window.__pbbAgenteAdd=add;
     /* v1256: acceso para el recálculo (res-recalculo.js): registro del chat, OT del chat y barra fina de progreso sobre la caja de texto */
     window.__agLog=()=>log;window.__agOT=()=>caseOT;window.__agAbierto=()=>panel.classList.contains("open");window.__agAbre=()=>{panel.classList.add("open");syncViewport()};
@@ -240,7 +250,7 @@
         pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));wait.classList.add("pbb-agent-sup");tras(wait,data?.answer);
         if(btn)btn.remove();
       }catch(err){wait.textContent="Error del modelo superior: "+await readableError(err);if(bt){bt.disabled=false;bt.textContent="🧠 Reintentar con el modelo superior"}}
-      finally{send.disabled=false;syncViewport();log.scrollTop=log.scrollHeight}};
+      finally{send.disabled=false;syncViewport();ultimo()}};
     /* v1207: si el proveedor IA está saturado, mensaje claro y botón «Reintentar» (no duplica la pregunta) */
     const errAgente=async(wait,err,message,adj)=>{let t=await readableError(err);
       const sat=/high demand|overloaded|saturad|try again later|unavailable|503|429/i.test(t);
@@ -273,7 +283,7 @@
         if(data?.error)throw new Error(data.detail||data.error);
         threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}if(data?.libre){wait.innerHTML=libreHTML(data.answer||"Sin respuesta")}else{pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));tras(wait,data?.answer);}if(data?.modelo){const m=document.createElement("div");m.className="agmod";m.textContent="Motor: "+(/claude-opus/.test(data.modelo)?"Claude Opus":/claude-sonnet/.test(data.modelo)?"Claude Sonnet":/claude/.test(data.modelo)?"Claude":/gemini/.test(data.modelo)?"Google Gemini":"")+" · "+data.modelo;wait.appendChild(m)}
       }catch(err){await errAgente(wait,err,message,adj)}
-      finally{send.disabled=false;send.textContent="Enviar";syncViewport();log.scrollTop=log.scrollHeight}};
+      finally{send.disabled=false;send.textContent="Enviar";syncViewport();ultimo()}};
     form.addEventListener("submit",async e=>{
       e.preventDefault();let message=input.value.trim();if((!message&&!ADJ.length)||send.disabled)return;
       let adj=ADJ;ADJ=[];pintaAdj();
@@ -281,11 +291,11 @@
       if(!libre&&caseOT&&typeof window.agFotosPlcPend==="function"&&adj.length<3){try{const ex=await window.agFotosPlcPend(caseOT,3-adj.length);if(ex&&ex.length){adj=[...adj,...ex];message=(message||"Revisa las fotos del PLC de la OT.")+(window.agFotosPlcTexto?window.agFotosPlcTexto(ex.length):"")}}catch(_){}}
       if(!message)message="Analiza lo adjunto en el contexto de la OT.";
       input.blur();input.value="";const ub=add(message,"user");
-      if(adj.length){const w=document.createElement("div");w.className="agadjm";w.innerHTML=adj.map(a=>a.ver?`<img src="${a.ver}" alt="">`:`<span>📄 ${a.nombre.replace(/[<&]/g,"")}</span>`).join("");ub.appendChild(w);log.scrollTop=log.scrollHeight}
+      if(adj.length){const w=document.createElement("div");w.className="agadjm";w.innerHTML=adj.map(a=>a.ver?`<img src="${a.ver}" alt="">`:`<span>📄 ${a.nombre.replace(/[<&]/g,"")}</span>`).join("");ub.appendChild(w);ultimo()}
       /* v1263: «duda: …» se anota como duda de campo (botón «Campo») y además se le pregunta al agente */
       if(!libre){try{window.agDudaCampo&&window.agDudaCampo(message)}catch(_){}}
       /* v1256: si el agente del recálculo espera respuestas de esta OT, el mensaje es la respuesta: va a Observaciones y se recalcula */
-      if(!libre&&caseOT&&typeof window.agRcResponde==="function"){let k=false;try{k=window.agRcResponde(caseOT,message,!!adj.length)}catch(_){}if(k){syncViewport();log.scrollTop=log.scrollHeight;return}}
+      if(!libre&&caseOT&&typeof window.agRcResponde==="function"){let k=false;try{k=window.agRcResponde(caseOT,message,!!adj.length)}catch(_){}if(k){syncViewport();ultimo();return}}
       if(true){await enviar(message,false,adj);return}
       send.disabled=true;send.textContent="…";
       const wait=add("Analizando…","assistant");
@@ -295,7 +305,7 @@
         if(data?.error)throw new Error(data.detail||data.error);
         threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));
       }catch(err){wait.textContent="Error del agente: "+await readableError(err);}
-      finally{send.disabled=false;send.textContent="Enviar";syncViewport();log.scrollTop=log.scrollHeight;}
+      finally{send.disabled=false;send.textContent="Enviar";syncViewport();ultimo();}
     });
   }
   function ctxOT(i){
