@@ -233,6 +233,33 @@ window.agRcFinaliza=id=>{const i=OT(id);if(!i)return;const r=rcDe(i);r.fin=true;
 
 /* v1266: el agente OBSERVA cada análisis nuevo (no solo los recálculos): al llegar la resolución IA de una OT abierta,
    la revisa (fase «despues»), dice si la primera actuación de la franja roja corresponde y da las prioridades de campo */
+/* v1284: EL AGENTE VIGILA LA FICHA DE LA OT. Si se edita algo que cambia el diagnóstico (descripción, definición, comentario,
+   alarmas de la Magelis, tipo, posición, fotos de la Magelis o del PLC), en cuanto se cierra la edición y pasan 4 s sin más
+   cambios: lo anota en Observaciones, da por contestada la pregunta pendiente con ese dato, reabre la consulta si estaba
+   finalizada y RECALCULA la Resolución IA con la ficha nueva; el agente la vuelve a revisar (preguntas / diagnóstico final).
+   Huella guardada en la OT (i.agFp): lo editado con la app cerrada también se detecta al abrirla. Solo OT abiertas ya analizadas. */
+const huella=i=>{const f=v=>typeof v=="string"?v.replace(/\s+/g," ").trim():JSON.stringify(v||"");
+ return [f(i.desc),f(i.def),f(i.com),f(i.alMag),f(i.alCod),f(i.alarmas),f(i.tipo),f(i.pos),(Array.isArray(i.fotosMag)?i.fotosMag.length:0)+"/"+(Array.isArray(i.fotosPlc)?i.fotosPlc.length:0)].join("¦")};
+const QUE=(a,b)=>{const A=a.split("¦"),B=b.split("¦"),N=["descripción","definición","comentario","alarmas","alarmas","alarmas","tipo","posición","fotos"];
+ return [...new Set(N.filter((_,k)=>A[k]!==B[k]))].join(", ")};
+const CAMB={};
+const editando=()=>{const sc=document.getElementById("sheetc");return !!(sc&&sc.querySelector('button[onclick^="guardaEdit("]')&&getComputedStyle(document.getElementById("sheet")).display!="none")};
+setInterval(()=>{try{if(editando())return;const J=window.rcJob&&window.rcJob();
+ L().forEach(i=>{if(!i||i.estado!="abierta"||!i.resClaude||!String(i.resClaude.txt||"").trim())return;const h=huella(i);
+  if(!i.agFp){i.agFp=h;guarda();return}if(i.agFp===h){delete CAMB[i.id];return}
+  const c=CAMB[i.id];if(!c||c.h!==h){CAMB[i.id]={h,t:Date.now()};return}if(Date.now()-c.t<4000)return;
+  /* si la propia PWA ya está recalculando esta OT por el cambio (p. ej. descripción editada → rcActualiza), no se lanza otro */
+  const ya=J&&String(J.id)===String(i.id)&&((!J.fin&&!J.err)||(J.ini||0)>=c.t-1500);
+  if(!ya&&J&&!J.fin&&!J.err)return;if(!ya&&PEND)return;if(AGT[i.id+"|despues"]&&AGT[i.id+"|despues"].on)return;
+  const que=QUE(i.agFp,h);i.agFp=h;delete CAMB[i.id];const r=rcDe(i);
+  const al=String(i.alMag||"").replace(/\n+/g," · ").trim();
+  if((r.preg||[]).length){r.nPreg=Math.min(MAXPREG,(r.nPreg||0)+r.preg.length);anotaObs(i,`[${ahora()}] Agente (pregunta ${r.nPreg} de ${MAXPREG}): ${r.preg.join(" / ")} → dato editado en la ficha (${que}${al&&/alarma/.test(que)?": "+al:""})`);r.preg=[]}
+  else anotaObs(i,`[${ahora()}] Ficha editada (${que}${al&&/alarma/.test(que)?": "+al:""}): el agente recalcula con los datos nuevos.`);
+  if(r.fin){r.fin=false;r.finPor="";r.diagnostico="";r.comprobar="";r.reparacion=""}
+  guarda();const add=window.__pbbAgenteAdd;
+  try{if(add&&window.__agAbierto&&window.__agAbierto()&&window.__agOT&&window.__agOT()==i.id)add(`🔄 La ficha de la OT ha cambiado (${que}${al&&/alarma/.test(que)?": "+al:""}). Recalculo la Resolución IA con los datos nuevos…`,"assistant")}catch(_){}
+  if(!ya)lanza(i,"gemini")})}catch(_){}},2000);
+window.agFichaCambia=id=>{const i=OT(id);return i?{huella:huella(i),guardada:i.agFp}:null};
 const VISTO=new Set();
 setInterval(()=>{try{const J=window.rcJob&&window.rcJob();L().forEach(i=>{if(!i||i.estado!="abierta"||!i.resClaude||!String(i.resClaude.txt||"").trim())return;
  const ts=i.resClaude.ts||0,k=i.id+"|"+ts;if(!ts||Date.now()-ts>30*60000||VISTO.has(k))return;
