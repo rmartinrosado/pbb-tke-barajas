@@ -34,7 +34,9 @@ function candado(){if(document.getElementById("fidlk"))return;const o=document.c
   const ok=async()=>{const r=await sb.auth.signInWithPassword({email:user.email,password:document.getElementById("fid_p").value});if(r.error){m("Contraseña incorrecta");return}abre()};
   document.getElementById("fid_ok").onclick=ok;document.getElementById("fid_p").onkeydown=e=>{if(e.key=="Enter")ok()};setTimeout(()=>document.getElementById("fid_p").focus(),50)}}
 function abre(){const o=document.getElementById("fidlk");if(o)o.remove();try{sessionStorage.setItem("pbb_fidok","1")}catch(e){}if(AUTO_ADMIN){entraAdmin();setTimeout(()=>{if(!admin)entraAdmin()},1500)}}
-const mira=()=>{try{if(hecho)return;if(typeof user=="undefined"||!user||typeof rol=="undefined")return;if(document.getElementById("login"))return;
+/* v1301: no se decide nada hasta que la página ha cargado TODOS sus scripts (document.readyState "complete"): antes, con la red
+   lenta, el candado se pintaba un instante antes de que modo-desarrollo.js marcara PBB_DEV y lo quitara (parpadeo al arrancar) */
+const mira=()=>{try{if(hecho)return;if(document.readyState!=="complete")return;if(typeof user=="undefined"||!user||typeof rol=="undefined")return;if(document.getElementById("login"))return;
  hecho=true;
  /* v1215: en DESARROLLO el candado de Face ID no se crea nunca (antes se pintaba un instante al abrir y lo quitaba modo-desarrollo.js) */
  if(window.PBB_DEV){try{sessionStorage.setItem("pbb_fidok","1")}catch(e){}if(AUTO_ADMIN&&!admin)entraAdmin();return}let ya=false;try{ya=sessionStorage.getItem("pbb_fidok")=="1"}catch(e){}
