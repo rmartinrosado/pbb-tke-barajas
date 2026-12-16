@@ -47,7 +47,7 @@ html.lt .dstar .segrot{background:#1a1206;border-color:#5a3a10}
     if(!L.length){r.classList.add("vac");r.innerHTML="<i>SIN OT ABIERTAS</i>";r.title="Sin OT abiertas";return}
     r.classList.remove("vac");
     const sep="<em>◆</em>";
-    r.innerHTML="<i>"+L.map(e=>"PBB <b>"+esc(e.p)+"</b>"+(e.n>1?" ×"+e.n:"")).join(sep)+sep+"</i>";
+    r.innerHTML="<i>"+L.map(e=>"<b>"+esc(e.p)+"</b>"+(e.n>1?" ×"+e.n:"")).join(sep)+sep+"</i>";
     r.title="Posiciones con OT abiertas: "+L.map(e=>e.p).join(", ");
     const i=r.firstChild;
     requestAnimationFrame(()=>{const w=r.clientWidth||200,tw=i.scrollWidth||200;
