@@ -289,7 +289,7 @@
       try{const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:libre?undefined:(caseCtx||undefined),modo:libre?"libre":undefined,motor:"claude",repregunta:true}});
         if(error)throw error;if(data?.error)throw new Error(data.detail||data.error);threadId=data?.thread_id||threadId;
         libreConFuentes(wait,"🧠 Respuesta de Claude\n\n"+(data?.answer||"Sin respuesta"));
-        const m=document.createElement("div");m.className="agmod";m.textContent="Motor: Claude · "+(data?.modelo||"");wait.appendChild(m);btn.remove()}
+        const m=document.createElement("div");m.className="agmod";m.textContent="Motor: Claude · "+(data?.modelo||"");wait.appendChild(m);btn.remove();try{window.agPdfPon&&window.agPdfPon(wait,message,data?.answer||"",data?.modelo||"")}catch(_){}}
       catch(err){wait.textContent="Error de Claude: "+await readableError(err);btn.disabled=false;btn.textContent="🧠 Preguntar a Claude"}
       finally{send.disabled=false;syncViewport();ultimo()}};
     const enviar=async(message,reintento,adj)=>{send.disabled=true;send.textContent="…";refresca(message,reintento);
@@ -301,6 +301,8 @@
         threadId=data?.thread_id||threadId;if(caseOT&&threadId){try{localStorage.setItem("pbb_aghilo_"+caseOT,threadId)}catch(_){}}if(data?.libre){libreConFuentes(wait,data.answer||"Sin respuesta")/* v1295/v1299: consulta abierta, fuentes plegadas */}else{pinta(wait,(data?.answer||"Sin respuesta").replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "));tras(wait,data?.answer);}if(data?.modelo){const m=document.createElement("div");m.className="agmod";m.textContent="Motor: "+(/claude-opus/.test(data.modelo)?"Claude Opus":/claude-sonnet/.test(data.modelo)?"Claude Sonnet":/claude/.test(data.modelo)?"Claude":/gemini/.test(data.modelo)?"Google Gemini":"")+" · "+data.modelo;wait.appendChild(m)}
         /* v1296: respuesta de consulta dada por Gemini → botón «🧠 Preguntar a Claude» (misma pregunta, sin duplicarla) */
         if(data?.libre&&/gemini/i.test(data?.modelo||"")){const b=document.createElement("button");b.type="button";b.className="pbb-agent-retry agclaude";b.textContent="🧠 Preguntar a Claude";b.onclick=()=>preguntaClaude(message,b);wait.appendChild(b)}
+        /* v1300: «📄 PDF» debajo de cada respuesta; si la pregunta pide un PDF se genera solo (agente-pdf.js) */
+        try{window.agPdfPon&&window.agPdfPon(wait,message,data?.answer||"",data?.modelo||"")}catch(_){}
       }catch(err){await errAgente(wait,err,message,adj)}
       finally{send.disabled=false;send.textContent="Enviar";syncViewport();ultimo()}};
     form.addEventListener("submit",async e=>{
