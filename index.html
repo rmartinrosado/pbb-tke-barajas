@@ -18,7 +18,7 @@ window.otCampo=function(o){if(!o||typeof o!="object")return o;if(typeof o.obs!="
 </script>
 <script>/* v394: versión de esta página + comprobación inmediata con version.json (sin caché) ANTES de mostrar nada.
  Si GitHub ya tiene una versión más nueva, se recarga al momento detrás de la pantalla de carga: nunca se ve una versión anterior. */
-window.__APPV=1305;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
+window.__APPV=1306;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
  try{const sp=new URLSearchParams(location.search);const yaTry=+(sessionStorage.getItem("pbb_vtry")||0);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const v=j?parseInt(String(j.v).replace(/\D/g,""),10):0;
    if(v>window.__APPV&&yaTry!==v){try{sessionStorage.setItem("pbb_vtry",String(v))}catch(e){}
@@ -4438,7 +4438,8 @@ window.otTextoAveria=function(i){/* v969: texto de la AVERÍA de la OT (descripc
    de la Resolución IA abre el proyecto PBB TKE en Claude e incluye la actuación guiada en el texto ===== */
 (function(){
  const o=card;card=function(i){const h=o.apply(this,arguments);
-  if(!i||i.estado!="abierta"||!(i.guiada||"").trim()||!(tecnico||admin))return h;
+  /* v1306: sin botón Claude/Gemini en la ficha (repetido con el botón flotante IA) */
+  if(true||!i||i.estado!="abierta"||!(i.guiada||"").trim()||!(tecnico||admin))return h;
   const b=`<button class="otcl" aria-label="Resolución IA con Claude o Gemini" title="Resolución IA con Claude o Gemini" onclick="event.stopPropagation();otClaude('${i.id}')"><span class="otlg"><img src="claude-logo.png" alt="Claude"><span class="otgm"><svg class="gmS" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="gmG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285f4"/><stop offset=".45" stop-color="#9b72cb"/><stop offset=".75" stop-color="#d96570"/><stop offset="1" stop-color="#f2a93b"/></linearGradient></defs><path fill="url(#gmG2)" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z"/></svg></span></span></button>`;
   return h.replace(/<\/div>\s*$/,b+"</div>")};
  window.otClaude=id=>{const i=inc.find(x=>x.id==id);if(!i)return;resTec(id);
@@ -6095,7 +6096,7 @@ html body #app .kpi.kpi.kesp.kesp{white-space:nowrap!important;letter-spacing:0!
  try{ANA_C={k:"",r:null}}catch(e){}
 })();
 </script>
-<script src="sistemas-guia.js?v=1291"></script><script src="freno-cabina.js?v=1261"></script><script src="borneros-st.js?v=1111"></script><script src="borneros-doc.js?v=1074"></script><script src="croquis-bor.js?v=474"></script><script src="croquis-pdf.js?v=858"></script><script src="pdf-puente.js?v=858"></script><script src="res-claude.js?v=1256"></script><script src="ia-valoracion.js?v=1205"></script><script src="sos-otrel.js?v=1291"></script><script src="reglas-ia.js?v=1261"></script><script src="ocultar-guiada.js?v=1126"></script><script src="sos-ia.js?v=1254"></script><script src="recupera.js?v=380"></script><script src="fechas-ot.js?v=345"></script><script src="seg-sub.js?v=701"></script><script src="seg-resumen.js?v=1291"></script><script src="ohdesc.js?v=701"></script><script src="sigma.js?v=914"></script><script src="fab.js?v=908"></script><script src="atras.js?v=1117"></script><script src="llegada-prio.js?v=419"></script><script src="llegada-aviso.js?v=1116"></script><script src="nombres.js?v=1299"></script><script src="columnas.js?v=526&o=516"></script><script src="analisis-canal.js?v=1291"></script>
+<script src="sistemas-guia.js?v=1291"></script><script src="freno-cabina.js?v=1261"></script><script src="borneros-st.js?v=1111"></script><script src="borneros-doc.js?v=1074"></script><script src="croquis-bor.js?v=474"></script><script src="croquis-pdf.js?v=858"></script><script src="pdf-puente.js?v=858"></script><script src="res-claude.js?v=1306"></script><script src="ia-valoracion.js?v=1205"></script><script src="sos-otrel.js?v=1291"></script><script src="reglas-ia.js?v=1261"></script><script src="ocultar-guiada.js?v=1126"></script><script src="sos-ia.js?v=1254"></script><script src="recupera.js?v=380"></script><script src="fechas-ot.js?v=345"></script><script src="seg-sub.js?v=701"></script><script src="seg-resumen.js?v=1306"></script><script src="ohdesc.js?v=701"></script><script src="sigma.js?v=914"></script><script src="fab.js?v=908"></script><script src="atras.js?v=1117"></script><script src="llegada-prio.js?v=419"></script><script src="llegada-aviso.js?v=1116"></script><script src="nombres.js?v=1299"></script><script src="columnas.js?v=526&o=516"></script><script src="analisis-canal.js?v=1291"></script>
 <script>
 /* ===== v350: Panel de control · Seguimiento y Claude permutados: Registrar | Claude (fila 1) · Seguimiento | SOS (fila 3) ===== */
 (function(){const P=["html body #app #pfix.p230","html body #app#app.p230"];const R=(sel,css)=>P.map(p=>p+" "+sel).join(",")+"{"+css+"}";
@@ -6137,7 +6138,7 @@ html body #app .kpi.kpi.kesp.kesp{white-space:nowrap!important;letter-spacing:0!
 
 <script src="agente-conocimiento.js?v=1263"></script>
 <script src="agente-croquis.js?v=1291"></script>
-<script src="agente-formato.js?v=1299"></script><script src="agente-supervisor.js?v=1302"></script><script src="agente-ot.js?v=1225"></script><script src="agente-prepara.js?v=1252"></script><script src="ot-sos-enlace.js?v=1235"></script><script src="guia-80.js?v=1250"></script><script src="ot-foto-magelis.js?v=1244"></script><script src="alarmas-segrega.js?v=1248"></script><script src="res-recalculo.js?v=1292"></script><script src="agente-guia.js?v=1288"></script><script src="agente-dedup.js?v=1299"></script><script src="agente-pdf.js?v=1300"></script><script src="sos-flujo.js?v=1259"></script>
+<script src="agente-formato.js?v=1299"></script><script src="agente-supervisor.js?v=1302"></script><script src="agente-ot.js?v=1225"></script><script src="agente-prepara.js?v=1252"></script><script src="ot-sos-enlace.js?v=1235"></script><script src="guia-80.js?v=1250"></script><script src="ot-foto-magelis.js?v=1244"></script><script src="alarmas-segrega.js?v=1248"></script><script src="res-recalculo.js?v=1306"></script><script src="agente-guia.js?v=1288"></script><script src="agente-dedup.js?v=1299"></script><script src="agente-pdf.js?v=1300"></script><script src="sos-flujo.js?v=1259"></script>
 <script src="agente-documentos.js?v=1175"></script>
 <script src="supervisor.js?v=1291"></script>
 <script src="historico-ot.js?v=1244"></script>

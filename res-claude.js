@@ -114,8 +114,9 @@ AJUSTA LA RESOLUCIÓN con estos datos: descarta lo que ya queda comprobado, conc
   /* v355: botón Claude con el logotipo «Claude» (estrella + palabra) */
   const cb=document.querySelector('#sheetc button[aria-label="Instrucciones IA"]');if(cb&&!cb.dataset.v355){cb.dataset.v355="1";cb.classList.add("rcBtn");cb.innerHTML='<span class="rcBtnW"><img src="claude-wordmark-ia.png" alt="Claude"></span>'}
   /* v601: «Selecciona el motor de búsqueda (IA)»: Gemini IA (gratis) o Claude IA (con coste); el botón Claude queda oculto y lo dispara la elección */
-  if(cb&&document.getElementById("rcMot"))cb.style.setProperty("display","none","important");
-  if(cb&&!document.getElementById("rcMot")){cb.style.setProperty("display","none","important");const m=document.createElement("div");m.id="rcMot";m.className="rcMot";
+  if(cb)cb.style.setProperty("display","none","important");
+  /* v1306: la caja «Selecciona el motor de búsqueda (IA)» se quita (estaba repetida): se calcula con «✨ Calcular con IA» de la caja de datos (Gemini; Claude si Gemini falla) */
+  if(cb&&false&&!document.getElementById("rcMot")){cb.style.setProperty("display","none","important");const m=document.createElement("div");m.id="rcMot";m.className="rcMot";
    m.innerHTML=`<div class="rcMotT">Selecciona el motor de búsqueda (IA)</div><div class="rcMotG">
     <button type="button" class="rcMotB" data-m="gemini" onclick="rcMotor('gemini')">${GEM.replace(/rcGg/g,"rcGg"+(++window.__rcG||(window.__rcG=1)))}<span class="rcMotN"><b>GEMINI</b><small>GRATIS</small></span><i></i></button>
     <button type="button" class="rcMotB" data-m="claude" onclick="rcMotor('claude')"><img src="claude-logo.png" alt=""><span class="rcMotN"><b>CLAUDE</b><small>CON COSTE</small></span><i></i></button></div>`;
