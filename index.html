@@ -18,7 +18,7 @@ window.otCampo=function(o){if(!o||typeof o!="object")return o;if(typeof o.obs!="
 </script>
 <script>/* v394: versión de esta página + comprobación inmediata con version.json (sin caché) ANTES de mostrar nada.
  Si GitHub ya tiene una versión más nueva, se recarga al momento detrás de la pantalla de carga: nunca se ve una versión anterior. */
-window.__APPV=1303;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
+window.__APPV=1304;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
  try{const sp=new URLSearchParams(location.search);const yaTry=+(sessionStorage.getItem("pbb_vtry")||0);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const v=j?parseInt(String(j.v).replace(/\D/g,""),10):0;
    if(v>window.__APPV&&yaTry!==v){try{sessionStorage.setItem("pbb_vtry",String(v))}catch(e){}
@@ -4048,7 +4048,7 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
  addEventListener("keydown",e=>{if(e.key=="Escape")cierra()});
  let x0=null,y0=0,modo="";
  addEventListener("touchstart",e=>{const t=e.touches[0];if(!t)return;
-  if(!ab()&&t.clientX<=22&&tab.classList.contains("ver")){x0=t.clientX;y0=t.clientY;modo="abrir"}else if(ab()&&!nav.contains(e.target)){x0=t.clientX;y0=t.clientY;modo="cerrar"}else x0=null},{passive:true});
+  if(false/* v1304: la barra izquierda ya no se abre deslizando desde el borde (ese gesto es «Atrás», gesto-atras.js); se abre con su pestaña */&&!ab()&&t.clientX<=22&&tab.classList.contains("ver")){x0=t.clientX;y0=t.clientY;modo="abrir"}else if(ab()&&!nav.contains(e.target)){x0=t.clientX;y0=t.clientY;modo="cerrar"}else x0=null},{passive:true});
  addEventListener("touchend",e=>{if(x0==null)return;const t=e.changedTouches[0];const dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);
   if(dy<70){if(modo=="abrir"&&dx>45)abre();else if(modo=="cerrar"&&dx<-45)cierra()}x0=null},{passive:true});
 })();
@@ -6124,7 +6124,7 @@ html body #app .kpi.kpi.kesp.kesp{white-space:nowrap!important;letter-spacing:0!
 <script src="revisiones-campo.js?v=1263"></script>
 <script src="nav-vertical.js?v=802"></script>
 <script src="guia-completa.js?v=794"></script><script src="guia-act.js?v=878"></script>
-<script src="nav-derecha.js?v=1149"></script>
+<script src="nav-derecha.js?v=1304"></script>
 <script src="obs-lineas.js?v=834"></script><script src="panel-mas.js?v=864"></script><script src="reparar-compacto.js?v=1103"></script><script src="croquis-mitad.js?v=902"></script><script src="croquis-zoom.js?v=907"></script><script src="sub-alarma.js?v=1098"></script>
 <script src="giro.js?v=1066"></script>
 <script src="hoja-oscura.js?v=1264"></script>
@@ -6146,4 +6146,5 @@ html body #app .kpi.kpi.kesp.kesp{white-space:nowrap!important;letter-spacing:0!
 <script src="primera-agente.js?v=1277"></script>
 <script src="estilo-plano.js?v=1265"></script>
 <script src="gesto-atras.js?v=1303"></script>
+<script src="ia-flotante.js?v=1304"></script>
 </body></html>

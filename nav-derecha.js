@@ -96,7 +96,7 @@ setInterval(vigila,1000);addEventListener("load",vigila);vigila();
 let x0=null,y0=0,modo="";
 const BORDE=22;
 addEventListener("touchstart",e=>{const t=e.touches[0];if(!t)return;
- if(!ab()&&t.clientX>=innerWidth-BORDE&&tab.classList.contains("ver")){x0=t.clientX;y0=t.clientY;modo="abrir"}
+ if(false/* v1304: la barra derecha ya no se abre deslizando desde el borde; se abre con su pestaña */&&!ab()&&t.clientX>=innerWidth-BORDE&&tab.classList.contains("ver")){x0=t.clientX;y0=t.clientY;modo="abrir"}
  else if(ab()&&!nav.contains(e.target)){x0=t.clientX;y0=t.clientY;modo="cerrar"}else x0=null},{passive:true});
 addEventListener("touchend",e=>{if(x0==null)return;const t=e.changedTouches[0];const dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);
  if(dy<70){if(modo=="abrir"&&dx<-45)abre();else if(modo=="cerrar"&&dx>45)cierra()}x0=null},{passive:true});
