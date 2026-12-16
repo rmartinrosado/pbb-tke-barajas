@@ -12,6 +12,7 @@ const st=document.createElement("style");st.textContent=`
 /* la caja del Panel sale de ahí: Seguimiento ocupa las dos columnas */
 html body #app#app #pfix#pfix.p230 .p230-7.cl232,html body #app#app#app.p230 .p230-7.cl232,html body #app .p230 button.cl232{display:none!important}
 html body #app#app #pfix#pfix.p230:not(#x1):not(#x2) .p230-4.p230-4.dstar,html body #app#app#app.p230:not(#x1):not(#x2) .p230-4.p230-4.dstar{grid-column:1/3!important}
+#iafab.iadrag{transition:none!important;transform:scale(1.08);box-shadow:0 10px 26px #0008!important;opacity:.95}
 #iafab{position:fixed;right:12px;bottom:calc(250px + env(safe-area-inset-bottom,0px));z-index:2147481900;width:60px;height:60px;border-radius:50%;border:0;padding:0;
  background:#fff;box-shadow:0 6px 18px #0006,0 0 0 2.5px transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;
  -webkit-tap-highlight-color:transparent;transition:transform .12s,opacity .2s;isolation:isolate}
@@ -46,6 +47,31 @@ function pinta(){try{const A=abiertas(),o=actual();
  const tapa=!!(document.getElementById("login")||document.getElementById("splash")||document.getElementById("fidlk")||document.querySelector("#sheet[style*=flex]")||(typeof user=="undefined"||!user));
  b.classList.toggle("oc",tapa)}catch(_){}}
 setInterval(pinta,700);pinta();
+/* v1310: el botón se arrastra por la pantalla. Al soltar se pega al borde izquierdo o derecho más cercano
+   y la posición se guarda en el móvil (localStorage «iafabPos»). Un toque sin arrastrar abre la IA como siempre. */
+const KP="iafabPos",M=12;let arr=null,movido=false,sueltoT=0;
+const sa=()=>{try{return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sab"))||0}catch(_){return 0}};
+function coloca(lado,y){const W=innerWidth,H=innerHeight,w=b.offsetWidth||60,h=b.offsetHeight||60;
+ const yy=Math.max(70,Math.min(H-h-30,y));
+ b.style.setProperty("top",yy+"px","important");b.style.setProperty("bottom","auto","important");
+ if(lado=="i"){b.style.setProperty("left",M+"px","important");b.style.setProperty("right","auto","important")}
+ else{b.style.setProperty("right",M+"px","important");b.style.setProperty("left","auto","important")}}
+function restaura(){try{const p=JSON.parse(localStorage.getItem(KP)||"null");if(p&&p.f>=0)coloca(p.l,p.f*innerHeight)}catch(_){}}
+restaura();addEventListener("resize",restaura);addEventListener("orientationchange",()=>setTimeout(restaura,300));
+b.style.touchAction="none";
+b.addEventListener("pointerdown",e=>{if(e.button>0)return;const r=b.getBoundingClientRect();arr={x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId};movido=false},{passive:true});
+b.addEventListener("pointermove",e=>{if(!arr||e.pointerId!==arr.id)return;
+ if(!movido&&Math.hypot(e.clientX-arr.x,e.clientY-arr.y)<8)return;
+ if(!movido){movido=true;b.classList.add("iadrag");try{b.setPointerCapture(e.pointerId)}catch(_){}}
+ const w=b.offsetWidth,h=b.offsetHeight;
+ const x=Math.max(0,Math.min(innerWidth-w,e.clientX-arr.dx)),y=Math.max(0,Math.min(innerHeight-h,e.clientY-arr.dy));
+ b.style.setProperty("left",x+"px","important");b.style.setProperty("right","auto","important");
+ b.style.setProperty("top",y+"px","important");b.style.setProperty("bottom","auto","important")});
+const suelta=e=>{if(!arr)return;const fue=movido;arr=null;b.classList.remove("iadrag");if(!fue)return;
+ sueltoT=Date.now();const r=b.getBoundingClientRect();const l=(r.left+r.width/2)<innerWidth/2?"i":"d";
+ coloca(l,r.top);try{localStorage.setItem(KP,JSON.stringify({l,f:+(b.getBoundingClientRect().top/innerHeight).toFixed(4)}))}catch(_){}};
+b.addEventListener("pointerup",suelta);b.addEventListener("pointercancel",suelta);
+b.addEventListener("click",e=>{if(Date.now()-sueltoT<400){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return}},true);
 b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();const A=abiertas();
  if(!A.length){try{msg("No hay OT abiertas para la IA")}catch(_){}return}
  const o=actual();try{resTec(o?o.id:A[0].id)}catch(err){console.warn("iafab",err)}});

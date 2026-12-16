@@ -24,7 +24,7 @@ document.body.appendChild(g);
 let x0=0,y0=0,act=false,dx=0,ok=false;
 const fab=()=>document.getElementById("fabb");
 const hayAtras=()=>{const b=fab();return !!(b&&!b.classList.contains("oc"))};
-const bloquea=el=>!!(el&&el.closest&&el.closest("#navtab,#navbg,#navd,#navdtab,input,textarea,select,[contenteditable],.czon"));
+const bloquea=el=>!!(el&&el.closest&&el.closest("#iafab,#navtab,#navbg,#navd,#navdtab,input,textarea,select,[contenteditable],.czon"));
 document.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;const t=e.touches[0];if(t.clientX>B||bloquea(e.target)){act=false;return}
  x0=t.clientX;y0=t.clientY;dx=0;ok=false;act=true},{passive:true,capture:true});
 document.addEventListener("touchmove",e=>{if(!act)return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;
