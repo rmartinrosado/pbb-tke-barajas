@@ -10,7 +10,8 @@
   const QUE=["Elemento cambiado","Hilo / borna floja o cortada","Ajuste / reglaje","Suciedad / agua / golpe","Rearme sin causa encontrada","Operación (no avería)","Otro"];
   const L=()=>{try{return Array.isArray(inc)?inc:[]}catch(_){return []}};
   const yo=()=>{try{return (typeof tecNombre!="undefined"&&tecNombre)||(user&&user.email)||""}catch(_){return ""}};
-  const codigos=i=>{try{const D=window.pbbDiag?window.pbbDiag(i):null;if(D&&D.alarmas.length)return [...new Set(D.alarmas.map(a=>a.cod))]}catch(_){}
+  /* v1326: sin llamar a pbbDiag (pbbDiag → pbbCausasDe → codigos → pbbDiag era un bucle infinito con OT cerradas sin «alarmas») */
+  const codigos=i=>{try{const S=window.alarmasSegregadas?window.alarmasSegregadas(i):null;if(S&&S.campo&&S.campo.length)return [...new Set(S.campo.map(f=>f.cod))]}catch(_){}
     return [...new Set(String(i.alMag||"").match(/\bR?\d{3}\b/g)||[])]};
   let REM=[];/* filas de pbb_causas */
   async function carga(){try{if(typeof sb=="undefined")return;const {data,error}=await sb.from("pbb_causas").select("ot_id,pos,alarmas,donde,que,txt,creado").order("creado",{ascending:false}).limit(2000);
@@ -19,6 +20,7 @@
   function todas(){const m=new Map();REM.forEach(r=>{if(r&&r.ot_id)m.set(r.ot_id,r)});
     L().forEach(i=>{if(i&&i.causa&&i.estado=="cerrada"&&!m.has(i.id))m.set(i.id,{ot_id:i.id,pos:i.pos,alarmas:i.causa.alarmas||codigos(i),donde:i.causa.donde,que:i.causa.que,txt:i.causa.txt})});
     return [...m.values()]}
+  window.pbbCausasTodas=todas; /* v1326: historial por PBB */
   window.pbbCausasDe=function(i){const A=codigos(i);if(!A.length)return {n:0,top:[],pbb:0};
     const R=todas().filter(r=>r.ot_id!==i.id&&(r.alarmas||[]).some(a=>A.includes(a))&&r.que!="Operación (no avería)");
     const cnt=new Map();R.forEach(r=>{const k=(r.donde||"?")+" · "+(r.que||"?");cnt.set(k,(cnt.get(k)||0)+1)});

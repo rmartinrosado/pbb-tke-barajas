@@ -224,7 +224,26 @@ def main():
             ok("sin errores de JavaScript en planos sin cobertura", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 
-            print("11 · Registro de errores")
+            print("11 · Historial y reincidencias por PBB")
+            pg = nueva(b)
+            pg.evaluate("""inc.push({id:'r1',orden:'961',pos:'540',tipo:'PAS',estado:'cerrada',desc:'Alarma',alMag:'015 Bumper del ala activado',fecha:new Date(Date.now()-12*864e5).toISOString().slice(0,10),hIni:'03:46',hCie:'04:07',causa:{donde:'Otro',que:'Ajuste / reglaje'}});
+              inc.push({id:'r2',orden:'962',pos:'540',tipo:'PAS',estado:'cerrada',desc:'Alarma',alMag:'015 Bumper del ala activado',fecha:new Date(Date.now()-5*864e5).toISOString().slice(0,10),hIni:'10:00',hCie:'10:30'});
+              inc.push({id:'r3',orden:'963',pos:'540',tipo:'PAS',estado:'abierta',desc:'015 Bumper del ala activado',alMag:'015 Bumper del ala activado',fecha:new Date().toISOString().slice(0,10)});go('track','todas');0""")
+            time.sleep(1.2)
+            S = pg.evaluate("pbbHistStats('540')")
+            ok("sin bucle infinito con OT cerradas con causa y sin «alarmas» (fallo de v1323)", True)
+            ok("historial: 3 OT de la PBB 540 en 30 días", S["n30"]==3, S["n30"])
+            ok("historial: días medios entre averías", S["mtbf"] and 5<=S["mtbf"]<=7, S["mtbf"])
+            ok("historial: alarma más repetida 015 ×3", S["alarmas"] and S["alarmas"][0]["c"]=="015" and S["alarmas"][0]["n"]==3, S["alarmas"][:2])
+            ok("historial: resolución media 26 min", S["tmed"]==26, S["tmed"])
+            pg.evaluate("document.querySelector('.card.ot[data-oid=\"r3\"] .orc.rnc').click();0"); time.sleep(1)
+            ok("la pastilla 🔁 abre el historial de la PBB", "Historial · PBB 540" in pg.evaluate("document.getElementById('sheetc').innerText"))
+            pg.evaluate("pbbRanking();0"); time.sleep(0.8)
+            ok("ranking de PBB con la 540 en rojo", pg.evaluate("!!document.querySelector('#sheetc .rk.rj')"))
+            ok("sin errores de JavaScript en Historial", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
+
+            print("12 · Registro de errores")
             pg = nueva(b)
             pg.evaluate("setTimeout(()=>{null.prueba},5);0"); time.sleep(0.6)
             ok("un error de JavaScript queda en la cola", any("prueba" in e["mensaje"] for e in errores_js(pg)))

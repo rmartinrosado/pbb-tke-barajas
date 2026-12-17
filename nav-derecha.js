@@ -84,6 +84,8 @@ function copia(){try{
     /* v1149: listado especial de examen técnico (solo administrador) */
     ["examen()",SV('<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'),"Examen"],
     /* v1319: registro de errores de los móviles (Fase 1a) */
+    /* v1326: ranking de PBB con más OT (historial y reincidencias) */
+    ["pbbRanking()",SV('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),"Reincidencias"],
     ["pbbErrores()",SV('<path d="M8 6a4 4 0 0 1 8 0v2H8z"/><rect x="6" y="8" width="12" height="12" rx="6"/><path d="M12 12v4M3 13h3M18 13h3M4 7l3 2M20 7l-3 2"/>'),"Errores"]]
    .forEach(([oc,ic,t])=>{const x=document.createElement("button");x.type="button";x.className="hki hkadm";x.setAttribute("onclick",oc);x.setAttribute("aria-label",t);x.innerHTML=ic+"<span>"+t+"</span>";nav.appendChild(x)})}
   [...nav.querySelectorAll(".hki")].forEach((b,k)=>{const n=document.createElement("i");n.className="tkn";n.textContent=String(k+1).padStart(2,"0");b.prepend(n)})}
