@@ -13,7 +13,7 @@ Fase actual: **beta avanzada / preproducción** (17/12/2026). Funcionalmente com
 | **5 · Sin cobertura real** | Cola de OT/SOS en el móvil y envío al volver la red | ✅ v1324 (OT) · ✅ v1325 (planos) |
 | **6 · Campo** | ✅ v1326 historial y reincidencias por PBB · ✅ v1327 parte de relevo · ✅ v1328 mediciones guiadas por la ruta · ✅ v1329 QR por PBB · ✅ v1330 voz manos libres | ✅ |
 | **7 · Interfaz** | Barra inferior fija (Panel · Seguimiento · SOS · IA · Más) que convive con las laterales, botones grandes, alto contraste | ✅ v1331 |
-| 8 · Reorganización interna ⏳ siguiente | Módulos por área, eventos en vez de temporizadores (135 `setInterval`, 153 observadores en v1318) | ⏳ por partes |
+| 8 · Reorganización interna ⏸ en pausa (17/12/2026, a la espera de probar las fases 1-7 en campo) | Módulos por área, eventos en vez de temporizadores (135 `setInterval`, 153 observadores en v1318) | ⏳ por partes |
 | Skills | Ampliar `pbb-tke` con lo aprendido; skill de parte/relevo; skill de desarrollo (reglas del repo) | ⏳ |
 
 Reglas de trabajo: pruebas en verde antes de subir · cada fallo corregido añade su prueba · revisar «Errores» al empezar.
