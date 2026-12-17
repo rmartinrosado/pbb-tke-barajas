@@ -18,7 +18,7 @@ window.otCampo=function(o){if(!o||typeof o!="object")return o;if(typeof o.obs!="
 </script>
 <script>/* v394: versión de esta página + comprobación inmediata con version.json (sin caché) ANTES de mostrar nada.
  Si GitHub ya tiene una versión más nueva, se recarga al momento detrás de la pantalla de carga: nunca se ve una versión anterior. */
-window.__APPV=1339;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
+window.__APPV=1340;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
  try{const sp=new URLSearchParams(location.search);const yaTry=+(sessionStorage.getItem("pbb_vtry")||0);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const v=j?parseInt(String(j.v).replace(/\D/g,""),10):0;
    if(v>window.__APPV&&yaTry!==v){try{sessionStorage.setItem("pbb_vtry",String(v))}catch(e){}
@@ -40,6 +40,7 @@ window.__vOK.then(()=>{window.__vListo=true});</script>
   if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();
    rs.forEach(r=>{try{const w=r.active||r.waiting||r.installing;if(w&&!/\/sw\.js(\?|$)/.test(w.scriptURL))r.unregister();else r.update().catch(()=>{})}catch(e){}})}
   localStorage.setItem("pbb_limpio",V)}catch(e){}},3000)})}catch(e){}})();</script>
+<script src="fluidez.js?v=1340"></script>
 <script src="errores.js?v=1319"></script>
 <script src="mo-filtro.js?v=884"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">

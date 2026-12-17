@@ -315,6 +315,13 @@ def main():
             ok("mantener pulsado el SOS: menú abierto, sin selección de texto y sin abrir la Actuación",
                pg.evaluate("document.getElementById('fabm').classList.contains('on')&&!String(getSelection()).length&&!(document.getElementById('sr_p')&&document.getElementById('sr_p').getBoundingClientRect().width>0)"),
                pg.evaluate("[document.getElementById('fabm').className,String(getSelection()).slice(0,40),!!document.getElementById('sr_p')]"))
+            pg.evaluate("window.__agAbre&&window.__agAbre();0"); time.sleep(0.5)
+            ok("agente abierto: lo de debajo no se pinta", pg.evaluate("document.documentElement.classList.contains('agOpen')&&getComputedStyle(document.getElementById('app')).visibility=='hidden'&&getComputedStyle(document.getElementById('pbb-agent-panel')).visibility=='visible'"))
+            n = pg.evaluate("""new Promise(r=>{let c=0;const id=setInterval(()=>c++,50);dispatchEvent(new Event('scroll'));let sig=true;const t=()=>{if(!sig)return;dispatchEvent(new Event('scroll'));setTimeout(t,100)};t();
+                setTimeout(()=>{sig=false;const a=c;setTimeout(()=>{clearInterval(id);r([a,c])},900)},600)})""")
+            ok("al desplazar, las tareas repetidas esperan y luego siguen", n[0] == 0 and n[1] > 3, n)
+            pg.evaluate("document.getElementById('pbb-agent-panel').classList.remove('open');0"); time.sleep(0.3)
+            ok("agente cerrado: vuelve a verse la app", not pg.evaluate("document.documentElement.classList.contains('agOpen')"))
             ok("sin errores de JavaScript en SOS táctil", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 
