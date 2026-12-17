@@ -355,6 +355,9 @@ def main():
             d = pg.evaluate("(()=>{const n=document.getElementById('navd');const it=[...n.querySelectorAll('.hki')];return {sh:n.scrollHeight,ch:n.clientHeight,n:it.length,cols:getComputedStyle(n).gridTemplateColumns,cort:it.filter(e=>{const s=e.querySelector('span');return s&&s.scrollWidth>e.clientWidth-4}).map(e=>e.textContent.trim()),min:Math.min(...it.map(e=>{const s=e.querySelector('span');return s?parseFloat(getComputedStyle(s).fontSize):99}))}})()")
             ok("barra derecha en dos columnas con todos los botones a la vista", d["sh"]<=d["ch"]+1 and d["n"]>=12 and len(d["cols"].split())==2, d)
             ok("barra derecha: ningún texto cortado y letra de 8,5 px o más", not d["cort"] and d["min"]>=8.5, d)
+            pg.evaluate("modosCierra();document.getElementById('navtab').click();0"); time.sleep(1.3)
+            e = pg.evaluate("(()=>{const f=id=>{const n=document.getElementById(id);const b=n.querySelector(':scope>button,:scope>.hki');return [n.offsetHeight,n.offsetWidth,b.offsetWidth,Math.round(parseFloat(getComputedStyle(b.querySelector('svg')).width)),getComputedStyle(n).gridTemplateColumns.split(' ').length]};return [f('nav'),f('navd')]})()")
+            ok("las dos barras iguales: altura, ancho, botón, icono y dos columnas", e[0]==e[1] and e[0][4]==2, e)
             ok("sin errores de JavaScript en barras laterales", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 
