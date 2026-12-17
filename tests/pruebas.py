@@ -210,7 +210,21 @@ def main():
             ok("sin errores de JavaScript sin cobertura", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 
-            print("10 · Registro de errores")
+            print("10 · Planos sin cobertura")
+            pg = nueva(b)
+            pg.evaluate("""(()=>{class Api{constructor(){this.bucketId='planos'}async list(){return {data:[{name:'1_ESQUEMA_REV_J.pdf',id:'a',metadata:{mimetype:'application/pdf',size:9}}],error:null}}
+              async download(p){return navigator.onLine?{data:new Blob(['%PDF-prueba'],{type:'application/pdf'}),error:null}:{data:null,error:new Error('sin red')}}}
+              window.__api=new Api();__pbbPlEng(window.__api)})();0""")
+            pg.evaluate("__api.list('',{});__api.download('1_ESQUEMA_REV_J.pdf');0"); time.sleep(1)
+            pg.context.set_offline(True); time.sleep(0.3)
+            r = pg.evaluate("(async()=>{const l=await __api.list('',{});const d=await __api.download('1_ESQUEMA_REV_J.pdf');return [l.data&&l.data.length,d.data?await d.data.text():null]})()")
+            ok("sin red: la lista de planos sale de lo guardado", r[0]==1, r)
+            ok("sin red: el plano abierto antes se abre desde el móvil", r[1]=="%PDF-prueba", r)
+            pg.context.set_offline(False)
+            ok("sin errores de JavaScript en planos sin cobertura", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
+
+            print("11 · Registro de errores")
             pg = nueva(b)
             pg.evaluate("setTimeout(()=>{null.prueba},5);0"); time.sleep(0.6)
             ok("un error de JavaScript queda en la cola", any("prueba" in e["mensaje"] for e in errores_js(pg)))
