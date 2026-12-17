@@ -22,7 +22,8 @@
 #qrsc video{width:100%;height:100%;object-fit:cover}#qrsc .mk{position:absolute;width:62vw;max-width:300px;aspect-ratio:1;border:3px solid #f97316;border-radius:18px;box-shadow:0 0 0 100vmax #0008}
 #qrsc .tx{position:absolute;top:calc(env(safe-area-inset-top) + 60px);left:0;right:0;text-align:center;color:#fff;font:800 16px system-ui}
 #qrsc button{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 30px);padding:14px 26px;border-radius:14px;border:0;font:800 16px system-ui;background:#fff;color:#111}
-.qrb{position:absolute!important;top:-4px;right:0;width:auto!important;margin:0!important;padding:3px 9px!important;font-size:15px!important;line-height:1.2;z-index:2}
+.qrb.qrbsuelto{position:absolute!important;top:-4px;right:0;width:auto!important;margin:0!important;padding:3px 9px!important;line-height:1.2;z-index:2}
+.qrb svg{width:22px;height:22px}
 .pfh h2{margin:2px 0 8px;font-size:21px}.pfh .ac{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.pfh .ac button{margin:0!important;padding:12px 6px!important}
 .pfh .it{border:1px solid #8885;border-radius:10px;padding:8px 10px;margin:5px 0;font-size:13.5px;cursor:pointer}.pfh .it small{display:block;opacity:.7}
 .pfh .vac{opacity:.7;font-size:13px;margin:4px 0}`;
@@ -57,12 +58,16 @@
     setTimeout(()=>{const k=document.querySelector("#app .sosk");if(k)k.click();let n=0;const t=setInterval(()=>{const p=document.getElementById("sr_p");if(p||++n>30){clearInterval(t);if(!p)return;
       p.value=pos;p.dispatchEvent(new Event("input",{bubbles:true}));p.dispatchEvent(new Event("change",{bubbles:true}));try{window.sosAlarmaLista&&window.sosAlarmaLista()}catch(_){}}},150)},250)};
 
-  /* 📷 junto a «Posición» en la Actuación */
-  setInterval(()=>{const p=document.getElementById("sr_p");if(!p)return;const cont=p.parentNode;if(!cont||cont.querySelector(".qrb"))return;
-    const b=document.createElement("button");b.type="button";b.className="sec qrb";b.title="Escanear la etiqueta QR de la PBB";b.setAttribute("aria-label","Escanear QR de la PBB");b.textContent="📷";
-    b.onclick=e=>{e.preventDefault();e.stopPropagation();window.pbbEscanear(pos=>{p.value=pos;p.dispatchEvent(new Event("input",{bubbles:true}));p.dispatchEvent(new Event("change",{bubbles:true}));try{window.sosAlarmaLista&&window.sosAlarmaLista()}catch(_){}})};
-    /* esquina superior derecha de la caja «Posición» (el rótulo lo reescribe sos-tecnico.js, por eso no va dentro) */
-    if(getComputedStyle(cont).position=="static")cont.style.position="relative";cont.appendChild(b)},800);
+  /* v1339: 📷 QR en la cabecera de la caja 1 «Avería detectada», a la izquierda del micrófono (antes, encima de «Posición») */
+  const IQR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/><path d="M13 7h4v2M7 15v2h2"/></svg>';
+  const qrClick=e=>{e.preventDefault();e.stopPropagation();window.pbbEscanear(pos=>{const p=document.getElementById("sr_p");if(!p)return;p.value=pos;p.dispatchEvent(new Event("input",{bubbles:true}));p.dispatchEvent(new Event("change",{bubbles:true}));try{window.sosAlarmaLista&&window.sosAlarmaLista()}catch(_){}})};
+  const ponQR=()=>{const p=document.getElementById("sr_p");if(!p)return;
+    const col=document.querySelector("#sheetc #sostf .sostp1>.sostph .sostcol2");
+    let b=document.querySelector("#sheetc .qrb");
+    if(!b){b=document.createElement("button");b.type="button";b.className="sec qrb";b.title="Escanear la etiqueta QR de la PBB";b.setAttribute("aria-label","Escanear QR de la PBB");b.innerHTML=IQR;b.onclick=qrClick}
+    if(col){b.classList.remove("qrbsuelto");const mic=col.querySelector(".micb");if(b.parentNode!==col||(mic&&b.nextSibling!==mic))col.insertBefore(b,mic||col.firstChild)}
+    else if(!b.parentNode){const cont=p.parentNode;if(!cont)return;if(getComputedStyle(cont).position=="static")cont.style.position="relative";b.classList.add("qrbsuelto");cont.appendChild(b)}};
+  setInterval(ponQR,500);new MutationObserver(()=>{if(document.getElementById("sr_p"))ponQR()}).observe(document.body,{childList:true,subtree:true});
   /* «📷 ESCANEAR PBB» en el menú del SOS (mantener pulsado) */
   setInterval(()=>{const m=document.getElementById("fabm");if(!m||m.querySelector("[data-a=qr]"))return;
     const b=document.createElement("button");b.type="button";b.dataset.a="qr";b.style.background="#0f766e";b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 12h10"/></svg>Escanear PBB`;

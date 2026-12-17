@@ -22,8 +22,8 @@ def ok(nombre, cond, detalle=""):
     print(("  ✓ " if cond else "  ✗ ") + nombre + ("" if cond else f"  → {detalle}"), flush=True)
 
 
-def nueva(b):
-    pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1)
+def nueva(b, tactil=False):
+    pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1, has_touch=tactil)
     # sin internet: solo el servidor local; Supabase sustituido por el stub
     pg.route("**/*", lambda r: r.abort() if "localhost" not in r.request.url else r.continue_())
     pg.route("**/supabase.min.js", lambda r: r.fulfill(path=STUB, content_type="application/javascript"))
@@ -290,10 +290,32 @@ def main():
             ok("ficha de la PBB con su OT abierta, SOS e Historial", "PBB 586" in t and "004 Límite" in t and "SOS con PBB 586" in t and "Historial" in t)
             pg.evaluate("pbbSosCon('586');0"); time.sleep(3)
             ok("🆘 SOS con la PBB: posición puesta y lista de alarmas abierta", pg.evaluate("(document.getElementById('sr_p')||{}).value")=="586" and pg.evaluate("document.querySelectorAll('#rcs_l .rcsit').length")>50, pg.evaluate("(document.getElementById('sr_p')||{}).value"))
-            ok("📷 junto a «Posición» en la Actuación", pg.evaluate("!!document.querySelector('.qrb')"))
+            ok("📷 QR en la cabecera de la caja 1, a la izquierda del micrófono", pg.evaluate("(()=>{const b=document.querySelector('#sostf .sostp1>.sostph .sostcol2 .qrb');return !!b&&!!b.nextElementSibling&&b.nextElementSibling.classList.contains('micb')})()"))
             pg.evaluate("closeSheet();go('dash');0"); time.sleep(1.2)
+            pg.click("#app .sosk .sos2s"); time.sleep(1.5)
+            ok("toque en SOS: cursor en «Posición»", pg.evaluate("(document.activeElement||{}).id")=="sr_p", pg.evaluate("(document.activeElement||{}).id"))
+            pg.evaluate("closeSheet();go('dash');0"); time.sleep(1.2)
+            pg.evaluate("(()=>{const m=document.getElementById('fabm'),v=document.getElementById('fabv');m.classList.add('on');v.classList.add('on')})();0")
+            pg.click("#fabm [data-a=ot]"); time.sleep(1.5)
+            ok("«OT nueva»: cursor en «Posición»", pg.evaluate("['f_posn','f_pos'].includes((document.activeElement||{}).id)"), pg.evaluate("(document.activeElement||{}).id"))
+            pg.evaluate("go('dash');0"); time.sleep(1.2)
             ok("«Escanear PBB» en el menú del SOS", pg.evaluate("!!document.querySelector('#fabm [data-a=qr]')"))
             ok("sin errores de JavaScript en QR", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
+
+            print("14b · SOS táctil (iPhone)")
+            pg = nueva(b, True)
+            pg.tap("#app .sosk .sos2s"); time.sleep(1.5)
+            ok("toque táctil en SOS: abre la Actuación con el cursor en «Posición»", pg.evaluate("(document.activeElement||{}).id")=="sr_p", pg.evaluate("(document.activeElement||{}).id"))
+            pg.evaluate("closeSheet();go('dash');0"); time.sleep(1.2)
+            bx = pg.evaluate("(()=>{const r=document.querySelector('#app .sosk').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+            cdp = pg.context.new_cdp_session(pg)
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": bx[0], "y": bx[1]}]}); time.sleep(0.8)
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); time.sleep(0.6)
+            ok("mantener pulsado el SOS: menú abierto, sin selección de texto y sin abrir la Actuación",
+               pg.evaluate("document.getElementById('fabm').classList.contains('on')&&!String(getSelection()).length&&!(document.getElementById('sr_p')&&document.getElementById('sr_p').getBoundingClientRect().width>0)"),
+               pg.evaluate("[document.getElementById('fabm').className,String(getSelection()).slice(0,40),!!document.getElementById('sr_p')]"))
+            ok("sin errores de JavaScript en SOS táctil", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 
             print("15 · Voz manos libres")
