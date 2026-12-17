@@ -165,7 +165,30 @@ def main():
             ok("sin errores de JavaScript en Diagnóstico", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 
-            print("8 · Registro de errores")
+            print("8 · Causa real (aprender de las OT cerradas)")
+            pg = nueva(b)
+            al = "004 Límite FC de extensión-retracción"
+            pg.evaluate("""inc.push({id:'h1',orden:'801',pos:'586',tipo:'PAS',estado:'cerrada',desc:'x',alMag:'%s',fecha:'2026-12-10',causa:{donde:'ET-S1 · E-A8 6.1',que:'Elemento cambiado',alarmas:['004']}});
+              inc.push({id:'h2',orden:'802',pos:'542',tipo:'PAS',estado:'cerrada',desc:'x',alMag:'%s',fecha:'2026-12-11',causa:{donde:'ET-S1 · E-A8 6.1',que:'Elemento cambiado',alarmas:['004']}});
+              inc.push({id:'h3',orden:'803',pos:'586',tipo:'PAS',estado:'cerrada',desc:'x',alMag:'%s',fecha:'2026-12-12',causa:{donde:'Otro',que:'Hilo / borna floja o cortada',alarmas:['004']}});
+              inc.push({id:'t6',orden:'906',pos:'586',tipo:'PAS',estado:'abierta',desc:'%s',alMag:'%s',fecha:'2026-12-17',hIni:'10:00',act:'Cambiado el final de carrera ET-S1, prueba en remoto OK'});go('track','todas');0""" % (al,al,al,al,al))
+            time.sleep(1)
+            h = pg.evaluate("pbbCausasDe(inc.find(i=>i.id=='t6'))")
+            ok("historial: 3 OT cerradas con la alarma 004", h["n"]==3, h)
+            ok("historial: lo más repetido primero (ET-S1 cambiado ×2)", h["top"] and h["top"][0]["n"]==2 and "ET-S1" in h["top"][0]["k"], h["top"])
+            ok("historial en esta PBB (2)", h["pbb"]==2, h)
+            ok("historial en los datos para la IA", "HISTORIAL CONFIRMADO" in pg.evaluate("pbbDiagTexto(inc.find(i=>i.id=='t6'))"))
+            ok("aviso de cierre sin causa real", any("Causa real" in a for a in pg.evaluate("agRevisaCierre('t6').avisos")))
+            pg.evaluate("resolver('t6');0"); time.sleep(1.5)
+            ok("bloque 🎯 CAUSA REAL en la hoja de cierre", pg.evaluate("!!document.querySelector('#sheetc .cauR')"))
+            ok("CAUSA REAL va antes de «Comprobado antes de cerrar»", pg.evaluate("(()=>{const c=document.querySelector('#sheetc .cauR');return !!c&&c.nextElementSibling&&c.nextElementSibling.classList.contains('vchk')})()"))
+            ok("opciones de DÓNDE salen del plano (ET-S1 · E-A8 6.1)", "ET-S1 · E-A8 6.1" in pg.evaluate("(document.querySelector('#sheetc .cauR .cg[data-g=donde]')||{}).innerText||''"))
+            pg.evaluate("document.querySelector('#sheetc .cauR .cg[data-g=donde] button').click();[...document.querySelectorAll('#sheetc .cauR .cg[data-g=que] button')][0].click();0"); time.sleep(0.3)
+            ok("causa guardada en la OT", pg.evaluate("(inc.find(i=>i.id=='t6').causa||{}).que")=="Elemento cambiado")
+            ok("sin errores de JavaScript en Causa real", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
+
+            print("9 · Registro de errores")
             pg = nueva(b)
             pg.evaluate("setTimeout(()=>{null.prueba},5);0"); time.sleep(0.6)
             ok("un error de JavaScript queda en la cola", any("prueba" in e["mensaje"] for e in errores_js(pg)))

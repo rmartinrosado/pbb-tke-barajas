@@ -38,7 +38,7 @@ function pon(){try{const sc=$q("#sheetc");if(!sc)return;const bc=sc.querySelecto
   const ref=sc.querySelector(".infcie")||bc;ref.before(d)}
  /* v484: orden final · Observaciones → Claude → Comprobado → Informe PDF → Cancelar → CERRAR OT (al final) */
  {const ro=$q("#r_o");const can=[...sc.querySelectorAll(":scope>button")].filter(x=>/^\s*Cancelar\s*$/.test(x.textContent)).pop();
-  const seq=[sc.querySelector(":scope>#r_cl"),sc.querySelector(":scope>#rc_prog"),sc.querySelector(":scope>.vchk"),sc.querySelector(":scope>.infcie"),can,bc].filter(Boolean);
+  const seq=[sc.querySelector(":scope>#r_cl"),sc.querySelector(":scope>#rc_prog"),sc.querySelector(":scope>.cauR")/* v1323 causa real */,sc.querySelector(":scope>.vchk"),sc.querySelector(":scope>.infcie"),can,bc].filter(Boolean);
   if(ro&&ro.parentNode===sc){let prev=ro,ok=true;for(const el of seq){if(prev.nextElementSibling!==el){ok=false;break}prev=el}
    if(!ok){let p=ro;seq.forEach(el=>{p.after(el);p=el})}}}
  /* 2) botón 🎙 Dictar junto a «Actuación» */

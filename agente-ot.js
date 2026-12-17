@@ -107,6 +107,8 @@ function revisaCierre(id){const i=otDe(id);if(!i)return {bloquea:"",avisos:[]};c
  {const A=typeof window.ptesAct=="function"?window.ptesAct(i):[];if(A.length)return {bloquea:`Quedan ${A.length} puente${A.length>1?"s":""} / hilo${A.length>1?"s":""} anotado${A.length>1?"s":""} sin retirar: ${A.map(p=>p.que).join(" · ")}. Retíralos y márcalos «✓ Retirado» en 🔌 antes de cerrar.`,avisos:[]}}
  if(conPuente(i)&&ck("puentes")!==true)bloquea="Esta OT tuvo puente provisional o soltar hilo. No se cierra con puentes puestos: quítalos y marca «Puentes retirados».";
  const av=[];
+ /* v1323 (Fase 4): la causa real enseña a la app; si falta, se avisa (no bloquea) */
+ if(!(i.causa&&i.causa.que))av.push("No se ha marcado la 🎯 Causa real (qué era de verdad): ayuda a que la app acierte la próxima vez.");
  if(!hi)av.push("Falta la hora de inicio.");
  if(antes(hi,hl))av.push(`La llegada (${hl}) es anterior al inicio (${hi}).`);
  if(antes(hl,hc))av.push(`El cierre (${hc}) es anterior a la llegada (${hl}).`);

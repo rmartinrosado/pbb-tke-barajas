@@ -30,11 +30,13 @@
     return {refs:[...refs],fuera}}
   window.pbbDiag=function(i){if(!i)return null;const al=alarmas(i),sen=senales(i),pts=puentes(i),ia=revisaIA(i,sen,pts);
     const certeza=!al.length?0:sen.length?(pts.length?95:85):40;
-    return {alarmas:al,senales:sen,puentes:pts,ia,certeza}};
+    let hist={n:0,top:[],pbb:0};try{if(window.pbbCausasDe)hist=window.pbbCausasDe(i)}catch(_){}  /* v1323 (Fase 4) */
+    return {alarmas:al,senales:sen,puentes:pts,ia,certeza,hist}};
   window.pbbDiagTexto=function(i){const D=window.pbbDiag(i);if(!D||!D.senales.length)return "";
     const L=["PLANOS (MANDAN SOBRE LA IA): señales del PLC de las alarmas, según el esquema eléctrico rev. J:"];
     D.senales.forEach(s=>L.push(`- ${s.mod} bornas ${s.b1}${s.b2?" / "+s.b2:""}${s.el?" · elemento "+s.el:""}${s.d?" · "+s.d:""}${s.seg?" (seguridad)":""}`));
     if(D.puentes.length)L.push("Puente / hilo de la guía de campo para sacar la PBB: "+D.puentes.map(p=>`${p.suelta?"soltar y aislar":"puente"} ${p.mod} ${p.b1}${p.b2&&!p.suelta?" → "+p.b2:""}${p.d?" ("+p.d+")":""}`).join(" · "));
+    if(D.hist&&D.hist.n)L.push(`HISTORIAL CONFIRMADO EN CAMPO (${D.hist.n} OT cerradas con la misma alarma${D.hist.pbb?", "+D.hist.pbb+" en esta PBB":""}): `+D.hist.top.map(t=>`${t.k} ×${t.n}`).join(" · ")+". Ordena tus hipótesis empezando por lo más repetido.");
     L.push("REGLA: no propongas puentes, hilos sueltos ni elementos de campo fuera de estas señales salvo que los datos de campo lo justifiquen expresamente (y dilo).");
     return L.join("\n")};
   window.pbbDiagHTML=function(i){const D=window.pbbDiag(i);if(!D||(!D.alarmas.length&&!D.senales.length))return "";
@@ -43,6 +45,7 @@
     h+=fila("1",`<b>Alarma${D.alarmas.length>1?"s":""}</b> ${D.alarmas.map(a=>esc(a.cod+" "+a.txt)).join(" · ")||"—"}`,"datos");
     h+=fila("2",D.senales.length?D.senales.map(s=>`<b>${esc(s.mod)} ${esc(s.b1)}${s.b2?"/"+esc(s.b2):""}</b>${s.el?" · "+esc(s.el):""}${s.d?" · "+esc(s.d):""}`).join("<br>"):"Sin señal de plano para esta alarma","plano");
     if(D.puentes.length)h+=fila("3",D.puentes.map(p=>`${p.suelta?"✂️ Soltar":"🔌 Puente"} <b>${esc(p.mod)} ${esc(p.b1)}${p.b2&&!p.suelta?" → "+esc(p.b2):""}</b>${p.d?" · "+esc(p.d):""}`).join("<br>"),"guía");
+    if(D.hist&&D.hist.n)h+=fila("4",`<b>Otras veces fue:</b> `+D.hist.top.map(t=>`${esc(t.k)} <b>×${t.n}</b>`).join(" · ")+(D.hist.pbb?` <small style="opacity:.7">(${D.hist.pbb} en esta PBB)</small>`:""),"historial");
     if(D.ia.fuera.length)h+=`<div class="dgw">⚠ La IA propone fuera de los planos: ${D.ia.fuera.map(f=>`<b>${esc(f.c)}</b>`).join(", ")}. Para esta alarma manda el plano (${esc(D.senales.map(s=>s.mod+" "+s.b1).join(", "))}). Compruébalo antes de puentear.<small>${esc(D.ia.fuera[0].fr)}</small></div>`;
     return `<div class="pbbdg">${h}</div>`};
   const st=document.createElement("style");
