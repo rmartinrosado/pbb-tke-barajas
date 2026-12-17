@@ -44,7 +44,8 @@ function pinta(){try{const A=abiertas(),o=actual();
  b.querySelector(".iabd").textContent=A.length||"";b.querySelector(".iabd").style.display=A.length?"":"none";
  const t=b.querySelector(".iaot");t.textContent=o?("OT "+(o.pos||"")):(A.length>1?"Elegir OT":"");t.style.display=t.textContent?"":"none";
  b.classList.toggle("off",!A.length);
- const tapa=!!(document.getElementById("login")||document.getElementById("splash")||document.getElementById("fidlk")||document.querySelector("#sheet[style*=flex]")||(typeof user=="undefined"||!user));
+ /* v1317: en el Panel de control (Inicio) el botón IA no sale; se activa al entrar en Seguimiento y en el resto de pantallas */
+ const tapa=!!((typeof view!="undefined"&&view=="dash")||document.getElementById("login")||document.getElementById("splash")||document.getElementById("fidlk")||document.querySelector("#sheet[style*=flex]")||(typeof user=="undefined"||!user));
  b.classList.toggle("oc",tapa)}catch(_){}}
 setInterval(pinta,700);pinta();
 /* v1310: el botón se arrastra por la pantalla. Al soltar se pega al borde izquierdo o derecho más cercano
