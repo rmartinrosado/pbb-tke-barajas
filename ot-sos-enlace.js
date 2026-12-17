@@ -51,7 +51,7 @@ function filas(D){const o=D.o,F=[];
  return F}
 function ir(c){if(c=="pos"){const p=$i("sr_p");if(p){p.scrollIntoView({block:"center",behavior:"smooth"});p.focus()}return}
  if(c=="sintoma"){const s=$i("sr_ob");if(s){const dt=s.closest("details");if(dt)dt.open=true;s.scrollIntoView({block:"center",behavior:"smooth"});try{s.focus();const n=s.value.length;s.setSelectionRange(n,n)}catch(_){}}return}
- if(c=="alarma"){const q=$i("rcs_q")||$i("sr_a");if(q){q.scrollIntoView({block:"center",behavior:"smooth"});try{q.focus()}catch(_){}}return}
+ if(c=="alarma"){if($i("rcs_q")&&typeof window.sosAlarmaLista=="function"){window.sosAlarmaLista();return}const q=$i("rcs_q")||$i("sr_a");if(q){q.scrollIntoView({block:"center",behavior:"smooth"});try{q.focus()}catch(_){}}return}/* v1313: lista sin teclado */
  if(c=="foto"){const f=$i("sr_f");if(f)f.click()}}
 const BOT={pos:"Ir",sintoma:"✍️ Escribir",alarma:"🔔 Elegir",foto:"📷 Foto"};
 let ULT="";
