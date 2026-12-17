@@ -18,7 +18,7 @@ window.otCampo=function(o){if(!o||typeof o!="object")return o;if(typeof o.obs!="
 </script>
 <script>/* v394: versión de esta página + comprobación inmediata con version.json (sin caché) ANTES de mostrar nada.
  Si GitHub ya tiene una versión más nueva, se recarga al momento detrás de la pantalla de carga: nunca se ve una versión anterior. */
-window.__APPV=1335;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
+window.__APPV=1336;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
  try{const sp=new URLSearchParams(location.search);const yaTry=+(sessionStorage.getItem("pbb_vtry")||0);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const v=j?parseInt(String(j.v).replace(/\D/g,""),10):0;
    if(v>window.__APPV&&yaTry!==v){try{sessionStorage.setItem("pbb_vtry",String(v))}catch(e){}
@@ -921,7 +921,7 @@ const PLC=[
   [["Variador U1 adelante",0],["Variador U1 atrás",0],["Variador U2 adelante",0],["Variador U2 atrás",0],["Variador U1 velocidad 1",0],["Variador U1 velocidad 2",0],["Variador U2 velocidad 1",0],["Variador U2 velocidad 2",0]],
   [["Válvula elevación BAJA 1 (rev. J · revisar en campo)",0],["Válvula elevación BAJA 2 (rev. J · revisar en campo)",0],["Reserva",0],["Capota izq desplegar",0],["Capota izq recoger",0],["Capota dcha desplegar",0],["Capota dcha recoger",0],["Test barrera seguridad rotonda",1]],
   [["Señal pasarela activada",1],["Señal pasarela en servicio",0],["Señal pasarela mantenimiento",0],["Reserva",0],["Señal pasarela alarma",0],["Reserva",0],["Luces flash",1],["Reserva",0]],
-  [["Resistencia caldeo armario y pupitre",0],["Reserva",0],["Lunetas térmicas",0],["Reserva",0],["Autorización rotonda",0],["Iluminación escalera servicio",0],["Subir portón",0],["Bajar portón",0]]]},
+  [["Resistencia caldeo armario y pupitre",0],["Reserva",0],["Lunetas térmicas",0],["Autorización columna? · hilo 678 (RC-003 campo PBB 564 · destino por confirmar)",0],["Autorización rotonda",0],["Iluminación escalera servicio",0],["Subir portón",0],["Bajar portón",0]]]},
  {id:"E-A2",n:"Entradas digitales armario E",t:"DI",f:[58,58,59,59],p:"E-Q30.3 (común de entradas, hilo 189 · E-X68:1) y E-Q30.2 (módulo, hilo 215)",m:[
   [["Termostato caldeo armario E",0],["Fallo variador U1 (encendido = OK)",1],["Fallo variador U2 (encendido = OK)",1],["Límite inferior inclinación",1]],
   [["Límite superior inclinación",0],["Detector 1 extensión/retracción",2],["Detector 2 extensión/retracción",2],["Bloqueo PBB máquina A/A",0]],
@@ -955,7 +955,7 @@ const PLC=[
   [["Bumper brazo autonivelador",1],["Bumper lateral izquierdo cabina",1]],
   [["Barrera seguridad rotonda",1],["Inductivo puerta de servicio SS-B15",1]],
   [["Modo AUTO",0],["Modo MANUAL",1]],
-  [["Modo LOCAL/REMOTO",0],["Zapata",1]]]},
+  [["Modo LOCAL/REMOTO (encendido en REMOTO · RC-005 campo PBB 564)",1],["Zapata",1]]]},
  {id:"P-A0",n:"Cabecera PLC pupitre",t:"PWR",f:[72,72,72,72],p:"P-Q30.1",m:[
   [["Comunicación con armario E",1]],[["Reserva",0]],[["Alimentación desde P-Q30.1",1]],[["Alimentación 24 VDC desde pupitre P-X92:1 (los dos)",1]]]},
  {id:"P-A1",n:"Salidas digitales pupitre",t:"DO",f:[73,74,75,76],p:"P-Q30.2",m:[
@@ -5978,7 +5978,7 @@ html body #app .kpi.kpi.kesp.kesp{white-space:nowrap!important;letter-spacing:0!
   try{eval(fn+"=window."+fn)}catch(e){}});
 })();
 </script>
-<script src="puente-croquis.js?v=1089"></script><script src="guia-titulos.js?v=417"></script><script src="pdf-pellizco.js?v=280"></script>
+<script src="puente-croquis.js?v=1336"></script><script src="guia-titulos.js?v=417"></script><script src="pdf-pellizco.js?v=280"></script>
 <script>
 /* ===== v267: CROQUIS DEL PUENTE en la Guía de campo · cuando la OT tiene primera actuación en campo por LÍMITE, entre la caja SOS y la
    de «Primera actuación en campo» se dibuja el bloque exacto del módulo del PLC (colores reales de E-A… / P-A…), con el cable del puente
@@ -6132,7 +6132,7 @@ html body #app .kpi.kpi.kesp.kesp{white-space:nowrap!important;letter-spacing:0!
 <script src="hoja-oscura.js?v=1264"></script>
 <script src="reg-flujo.js?v=950"></script>
 <script src="sos-ot.js?v=1030"></script><script src="sos-ia-rellena.js?v=1254"></script><script src="teclado-visible.js?v=961"></script><script src="guia-niveles.js?v=1237"></script>
-<script src="iconos-linea.js?v=956"></script><script src="seg-card2.js?v=1113"></script><script src="seg-kpi.js?v=1228"></script><script src="seg-tecnicos.js?v=1199"></script><script src="nav-dedo.js?v=1005"></script><script src="cierre-pro.js?v=1008"></script><script src="panel9.js?v=1112"></script><script src="plano-plc.js?v=1185"></script><script src="planos-orden.js?v=1151"></script><script src="armario-ao.js?v=1047"></script><script src="comp-salto.js?v=1131"></script><script src="login-fix.js?v=1056"></script><script src="instrucciones.js?v=1141"></script><script src="mag-analisis.js?v=1128"></script>
+<script src="iconos-linea.js?v=956"></script><script src="seg-card2.js?v=1113"></script><script src="seg-kpi.js?v=1228"></script><script src="seg-tecnicos.js?v=1199"></script><script src="nav-dedo.js?v=1005"></script><script src="cierre-pro.js?v=1008"></script><script src="panel9.js?v=1112"></script><script src="plano-plc.js?v=1336"></script><script src="planos-orden.js?v=1151"></script><script src="armario-ao.js?v=1047"></script><script src="comp-salto.js?v=1131"></script><script src="login-fix.js?v=1056"></script><script src="instrucciones.js?v=1141"></script><script src="mag-analisis.js?v=1128"></script>
 <script src="examen.js?v=1262"></script>
 <script src="planos-zonas.js?v=1181"></script>
 <script src="capota-sim.js?v=1153"></script>

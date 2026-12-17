@@ -11,7 +11,7 @@ ORDER = ['E-A0', 'E-A1', 'E-A2', 'E-A3', 'E-A4', 'E-A5', 'E-A6', 'E-A7', 'E-A8',
 SAFE = {'E-A6', 'E-A7', 'E-A8', 'E-A9', 'E-A10'}
 FACE = {'P-A0': '#f39a2b', 'P-A1': '#ec6fa8', 'P-A2': '#ec6fa8', 'P-A3': '#5cc2ec', 'P-A4': '#5cc2ec', 'P-A5': '#5cc2ec', 'P-A6': '#5cc2ec', 'COM': '#f39a2b', 'E-A0': '#f39a2b', 'E-A1': '#ec6fa8', 'E-A2': '#5cc2ec', 'E-A3': '#5cc2ec', 'E-A4': '#7fd36b', 'E-A5': '#26282c',
         'E-A6': '#f39a2b', 'E-A7': '#ec6fa8', 'E-A8': '#5cc2ec', 'E-A9': '#5cc2ec', 'E-A10': '#5cc2ec'}
-TIPO = {'COM': 'Comunicación con el pupitre P-A0', 'DI': 'Entradas digitales', 'DO': 'Salidas digitales', 'SDI': 'Entradas de seguridad', 'SDO': 'Salidas de seguridad',
+TIPO = {'COM': 'E-A11 · Comunicación con el pupitre P-A0 (LED UL verde en servicio)', 'DI': 'Entradas digitales', 'DO': 'Salidas digitales', 'SDI': 'Entradas de seguridad', 'SDO': 'Salidas de seguridad',
         'AI': 'Entradas analógicas', 'PWR': 'Alimentación módulos de seguridad'}
 
 # acciones por (módulo, borna IN)
@@ -154,7 +154,7 @@ def conjunto():
         # etiqueta amarilla del módulo como en la foto
         mw = x - xs
         out.append(f'<rect x="{xs+4}" y="{y0-24}" width="{min(46, mw-8)}" height="17" rx="2" fill="#ffe94a" stroke="#0006"/>'
-                   f'<text x="{xs+6+min(46,mw-8)/2-2}" y="{y0-11.5}" font-size="{9 if mid=="COM" else 11}" font-weight="900" text-anchor="middle" fill="#111">{mid}</text>')
+                   f'<text x="{xs+6+min(46,mw-8)/2-2}" y="{y0-11.5}" font-size="{9 if mid=="COM" else 11}" font-weight="900" text-anchor="middle" fill="#111">{'E-A11' if mid=='COM' else mid}</text>')
         # llave inferior con tipo
         out.append(f'<path d="M{xs+2} {y0+222} v8 h{mw-4} v-8" fill="none" stroke="#9aa3ad" stroke-width="1.5"/>'
                    f'<text x="{xs+mw/2}" y="{y0+246}" font-size="10.5" font-weight="800" text-anchor="middle" fill="#e8eaed">{E(t)}</text>')

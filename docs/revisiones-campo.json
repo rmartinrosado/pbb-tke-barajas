@@ -8,7 +8,8 @@
   "origen": "Cotejo PLC_RCS ↔ esquema rev. J",
   "estado": "pendiente",
   "nota": "PLC_RCS: «válvula SUBIR elevación»; rev. J: «BAJA 1 ELEVACIÓN» (DON09, hilo 600). Se deja la rev. J.",
-  "comprobar": "Etiqueta y destino del hilo de E-A1 3.1: ¿válvula de subida o primera válvula de bajada? Mirar qué LED se enciende al subir y al bajar la PBB."
+  "comprobar": "Etiqueta y destino del hilo de E-A1 3.1: ¿válvula de subida o primera válvula de bajada? Mirar qué LED se enciende al subir y al bajar la PBB.",
+  "resultado": "PBB 564 (17/12/2026, parcial): en E-A1 borna 3.1 hay hilo 600 rojo (como la rev. J). Falta ver qué LED se enciende al subir y al bajar la PBB."
  },
  {
   "id": "RC-002",
@@ -28,9 +29,10 @@
   "led": "4.4",
   "borna": "8.2",
   "origen": "Cotejo PLC_RCS ↔ esquema rev. J",
-  "estado": "pendiente",
+  "estado": "hecha",
   "nota": "PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: reserva sin hilo (DON28). Se deja reserva.",
-  "comprobar": "¿Hay hilo en la borna 8.2 de E-A1 (módulo 4)? Si lo hay, número de hilo y a dónde va."
+  "comprobar": "¿Hay hilo en la borna 8.2 de E-A1 (módulo 4)? Si lo hay, número de hilo y a dónde va.",
+  "resultado": "PBB 564 (17/12/2026): en E-A1 borna 8.2 HAY hilo, nº 678; destino sin identificar. Cuadra con el PLC_RCS («autorización columna»), no con la rev. J (reserva). App: «Autorización columna? · hilo 678 · destino por confirmar»."
  },
  {
   "id": "RC-004",
@@ -50,9 +52,10 @@
   "led": "4.1",
   "borna": "7.1",
   "origen": "Cotejo PLC_RCS",
-  "estado": "pendiente",
+  "estado": "hecha",
   "nota": "PLC_RCS: modo LOCAL/REMOTO APAGADO en reposo (antes la app lo tenía como «cambia»). Se aplica el PLC_RCS.",
-  "comprobar": "LED 1 del módulo 4 de E-A10: apagado en LOCAL y encendido en REMOTO (o al revés)."
+  "comprobar": "LED 1 del módulo 4 de E-A10: apagado en LOCAL y encendido en REMOTO (o al revés).",
+  "resultado": "PBB 564 (17/12/2026): en REMOTO el LED 1 del módulo 4 de E-A10 (borna 7.1) está ENCENDIDO. Pendiente anotar el estado en LOCAL. App: «Modo LOCAL/REMOTO» encendido en reposo (REMOTO)."
  },
  {
   "id": "RC-006",
@@ -61,9 +64,10 @@
   "led": "",
   "borna": "",
   "origen": "Cotejo PLC_RCS",
-  "estado": "pendiente",
+  "estado": "hecha",
   "nota": "Módulo de comunicación con el pupitre P-A0 al final del carril, después de E-A10. En el PLC_RCS está rotulado «E-A5», que ya es la alimentación de seguridades.",
-  "comprobar": "Etiqueta real de ese módulo en el armario (¿E-A11?) y LED de estado en servicio."
+  "comprobar": "Etiqueta real de ese módulo en el armario (¿E-A11?) y LED de estado en servicio.",
+  "resultado": "PBB 564 (17/12/2026): el módulo verde al final del carril, después de E-A10, está rotulado E-A11 y tiene su LED (UL) verde encendido en servicio. App y PDF del armario: E-A11 · comunicación con el pupitre."
  },
  {
   "id": "RC-007",
@@ -160,9 +164,10 @@
   "led": "2.4",
   "borna": "4.4",
   "origen": "Cotejo PLC_RCS ↔ planos PBB 504",
-  "estado": "pendiente",
+  "estado": "hecha",
   "nota": "PLC_RCS: reserva (apagado); la PWA: bypass AKS E-S7 solo en 504/508 (planos PBB 504), reserva en el resto.",
-  "comprobar": "En 504 o 508: hilo del bypass AKS E-S7 en P-A6 borna 4.4. En otra posición: borna libre."
+  "comprobar": "En 504 o 508: hilo del bypass AKS E-S7 en P-A6 borna 4.4. En otra posición: borna libre.",
+  "resultado": "PBB 564 (17/12/2026): P-A6 borna 4.4 LIBRE (sin hilo), como se esperaba fuera de 504/508."
  },
  {
   "id": "RC-016",
@@ -281,9 +286,10 @@
   "led": "1.1",
   "borna": "1.1 / 1.3 (C-S9 sensor portón)",
   "origen": "Cotejo croquis del puente ↔ esquema rev. J (folio 68)",
-  "estado": "pendiente",
+  "estado": "hecha",
   "nota": "Según la rev. J el C-S9 (3 hilos) lleva BN +24 V por P-X92.1:1 → E-X68.1:1 → E-X68:6 (hilo 613), BK señal por P-X92.1:2 → E-X68.1:2 → hilo 377 → E-A8 1.1 y BU 0 V por P-X92.2:3 → E-X68.1:3 → hilo 620 → E-A8 1.3. El croquis «En servicio» de la app solo dibuja el hilo 377 en 1.1 (1.2 libre) y no el 620 en 1.3.",
-  "comprobar": "En E-A8 módulo 1: ¿hay hilo en la borna 1.3? Anotar el número (¿620?) y si es el 0 V (BU) del C-S9. Si lo es, se añade al croquis «En servicio»; no se toca al poner el puente 1.1 ↔ 1.2."
+  "comprobar": "En E-A8 módulo 1: ¿hay hilo en la borna 1.3? Anotar el número (¿620?) y si es el 0 V (BU) del C-S9. Si lo es, se añade al croquis «En servicio»; no se toca al poner el puente 1.1 ↔ 1.2.",
+  "resultado": "PBB 564 (17/12/2026): en E-A8 borna 1.3 hay hilo 620 BLANCO (0 V del C-S9), como la rev. J. App: el croquis «En servicio» del portón lo indica y no se toca al poner el puente 1.1 ↔ 1.2."
  },
  {
   "id": "RC-027",

@@ -1,36 +1,22 @@
 # Revisiones en campo · PWA PBB TKE
 
-Pendientes: 28 · Hechas: 0
+Pendientes: 23 · Hechas: 5
 
 ## RC-001 · E-A1 · LED 2.1 · borna 3.1 · PENDIENTE
 - Origen: Cotejo PLC_RCS ↔ esquema rev. J (2026-11-30)
 - Qué pasa: PLC_RCS: «válvula SUBIR elevación»; rev. J: «BAJA 1 ELEVACIÓN» (DON09, hilo 600). Se deja la rev. J.
 - Qué comprobar: Etiqueta y destino del hilo de E-A1 3.1: ¿válvula de subida o primera válvula de bajada? Mirar qué LED se enciende al subir y al bajar la PBB.
+- Resultado: PBB 564 (17/12/2026, parcial): en E-A1 borna 3.1 hay hilo 600 rojo (como la rev. J). Falta ver qué LED se enciende al subir y al bajar la PBB.
 
 ## RC-002 · E-A1 · LED 2.2 · borna 4.1 · PENDIENTE
 - Origen: Cotejo PLC_RCS ↔ esquema rev. J (2026-11-30)
 - Qué pasa: PLC_RCS: «válvula BAJAR elevación»; rev. J: «BAJA 2 ELEVACIÓN» (DON10, hilo 601). Se deja la rev. J.
 - Qué comprobar: Junto con RC-001: al BAJAR la PBB, ¿se encienden los LED 1 y 2 del módulo 2 de E-A1, o solo el 2?
 
-## RC-003 · E-A1 · LED 4.4 · borna 8.2 · PENDIENTE
-- Origen: Cotejo PLC_RCS ↔ esquema rev. J (2026-11-30)
-- Qué pasa: PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: reserva sin hilo (DON28). Se deja reserva.
-- Qué comprobar: ¿Hay hilo en la borna 8.2 de E-A1 (módulo 4)? Si lo hay, número de hilo y a dónde va.
-
 ## RC-004 · E-A9 · LED 1.1 · borna 1.1 · PENDIENTE
 - Origen: Cotejo PLC_RCS ↔ esquema rev. J (2026-11-30)
 - Qué pasa: PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: «pulsador luminoso OK retirada PBB H-S11» (DIS01, hilo 680). Se deja la rev. J (no se puentea).
 - Qué comprobar: Etiqueta del hilo de E-A9 1.1 y si el LED 1 del módulo 1 se enciende al pulsar «OK retirada PBB» en el pupitre.
-
-## RC-005 · E-A10 · LED 4.1 · borna 7.1 · PENDIENTE
-- Origen: Cotejo PLC_RCS (2026-11-30)
-- Qué pasa: PLC_RCS: modo LOCAL/REMOTO APAGADO en reposo (antes la app lo tenía como «cambia»). Se aplica el PLC_RCS.
-- Qué comprobar: LED 1 del módulo 4 de E-A10: apagado en LOCAL y encendido en REMOTO (o al revés).
-
-## RC-006 · COM · PENDIENTE
-- Origen: Cotejo PLC_RCS (2026-11-30)
-- Qué pasa: Módulo de comunicación con el pupitre P-A0 al final del carril, después de E-A10. En el PLC_RCS está rotulado «E-A5», que ya es la alimentación de seguridades.
-- Qué comprobar: Etiqueta real de ese módulo en el armario (¿E-A11?) y LED de estado en servicio.
 
 ## RC-007 · P-A5 · LED 1.3 · borna 1.4 · PENDIENTE
 - Origen: Tabla de puentes (actuación sin validar) (2026-11-30)
@@ -71,11 +57,6 @@ Pendientes: 28 · Hechas: 0
 - Origen: Cotejo PLC_RCS ↔ esquema rev. J (pupitre) (2026-11-30)
 - Qué pasa: PLC_RCS: reserva (apagado); rev. J: láser detector de ala DIG OUT 1 «paro» (DIN14, encendido = sin ala). Se deja la rev. J.
 - Qué comprobar: ¿Hay hilo en P-A6 borna 8.1? Si la PBB tiene láser de ala, el LED debe estar encendido sin ala delante.
-
-## RC-015 · P-A6 · LED 2.4 · borna 4.4 · PENDIENTE
-- Origen: Cotejo PLC_RCS ↔ planos PBB 504 (2026-11-30)
-- Qué pasa: PLC_RCS: reserva (apagado); la PWA: bypass AKS E-S7 solo en 504/508 (planos PBB 504), reserva en el resto.
-- Qué comprobar: En 504 o 508: hilo del bypass AKS E-S7 en P-A6 borna 4.4. En otra posición: borna libre.
 
 ## RC-016 · ACR · PENDIENTE
 - Origen: Foto de campo · caja Himel en el tren de rodaje (manguera ACRAO-W1 al armario AO) (2026-11-30)
@@ -127,11 +108,6 @@ Pendientes: 28 · Hechas: 0
 - Qué pasa: En el portón C-S9 (E-A8 1.1, sensor de 3 hilos sin hilo en la n.2) el puente a UT funciona (hilo 377 soltado, 1.1 ↔ 1.2: sin 108 y LED 1 encendido). Los antiatrapamientos (E-A9 2.1 / 5.1 / 6.1 / 8.1) y la puerta de servicio SS-B15 (E-A10 4.1) están en la misma situación y la app sigue dibujando IN ↔ +24 V hilo 613.
 - Qué comprobar: Con el elemento activado, soltar y aislar el hilo de campo de la entrada y probar el puente IN n.1 ↔ UT n.2: anotar si se quita la alarma y se enciende el LED sin fallo. Si funciona, pasar esos puentes a UT como en el portón.
 
-## RC-026 · E-A8 · LED 1.1 · borna 1.1 / 1.3 (C-S9 sensor portón) · PENDIENTE
-- Origen: Cotejo croquis del puente ↔ esquema rev. J (folio 68) (2026-12-01)
-- Qué pasa: Según la rev. J el C-S9 (3 hilos) lleva BN +24 V por P-X92.1:1 → E-X68.1:1 → E-X68:6 (hilo 613), BK señal por P-X92.1:2 → E-X68.1:2 → hilo 377 → E-A8 1.1 y BU 0 V por P-X92.2:3 → E-X68.1:3 → hilo 620 → E-A8 1.3. El croquis «En servicio» de la app solo dibuja el hilo 377 en 1.1 (1.2 libre) y no el 620 en 1.3.
-- Qué comprobar: En E-A8 módulo 1: ¿hay hilo en la borna 1.3? Anotar el número (¿620?) y si es el 0 V (BU) del C-S9. Si lo es, se añade al croquis «En servicio»; no se toca al poner el puente 1.1 ↔ 1.2.
-
 ## RC-027 · CAJA BORDE · borna ida / retorno (bucle E-U5 · H-X51:21-22) · PENDIENTE
 - Origen: Foto de campo de la caja de paso de los bordes de ruedas (2026-12-02) (2026-12-02)
 - Qué pasa: Entre el conector de bordes CON-ELEV y el bornero H-X51:21-22 hay una caja de conexiones intermedia (CAJA BORDE) al lado del motor de la rueda derecha, que no sale en el folio 41. Tiene 3 prensaestopas: uno a la izquierda (cable negro) y dos a la derecha (cables grises FACAB EFK 300 P 2×1 mm²). El plano da H-W18 como H07RN-F 3×1,5 BN/BK de H-X51 al conector. En la app: H-X51:21 → H-W18 → CAJA BORDE:1 → CON-ELEV … CON-ELEV → CAJA BORDE:2 → H-W18 → H-X51:22.
@@ -141,3 +117,33 @@ Pendientes: 28 · Hechas: 0
 - Origen: Croquis del agente del bucle de bordes de ruedas (OT PBB 540, folio 41) (2026-12-09)
 - Qué pasa: En el cableado de la PWA (folio 41) el tramo CAJA BORDE → conector de bordes figura como «T-CON10:1», y T-CON10 vuelve a salir entre T-B5 y T-B6 (pines 3 y 2). El resto de la documentación de la app (examen, componentes, simulador) dice CON-ELEV → T-B5 → T-CON10 → T-B6: dos conectores distintos. Puede que el plano llame T-CON10 a los dos o que CON-ELEV sea otra referencia.
 - Qué comprobar: En el tren de ruedas: ¿cómo se rotula el conector al que llega H-W18 desde la CAJA BORDE (CON-ELEV o T-CON10)? ¿Es el mismo conector que une el delantero T-B5 con el trasero T-B6 o son dos? Anotar referencia, nº de pines y qué pin es ida (H-X51:21) y retorno (H-X51:22). Foto del rótulo.
+
+## RC-003 · E-A1 · LED 4.4 · borna 8.2 · HECHA
+- Origen: Cotejo PLC_RCS ↔ esquema rev. J (2026-11-30)
+- Qué pasa: PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: reserva sin hilo (DON28). Se deja reserva.
+- Qué comprobar: ¿Hay hilo en la borna 8.2 de E-A1 (módulo 4)? Si lo hay, número de hilo y a dónde va.
+- Resultado: PBB 564 (17/12/2026): en E-A1 borna 8.2 HAY hilo, nº 678; destino sin identificar. Cuadra con el PLC_RCS («autorización columna»), no con la rev. J (reserva). App: «Autorización columna? · hilo 678 · destino por confirmar».
+
+## RC-005 · E-A10 · LED 4.1 · borna 7.1 · HECHA
+- Origen: Cotejo PLC_RCS (2026-11-30)
+- Qué pasa: PLC_RCS: modo LOCAL/REMOTO APAGADO en reposo (antes la app lo tenía como «cambia»). Se aplica el PLC_RCS.
+- Qué comprobar: LED 1 del módulo 4 de E-A10: apagado en LOCAL y encendido en REMOTO (o al revés).
+- Resultado: PBB 564 (17/12/2026): en REMOTO el LED 1 del módulo 4 de E-A10 (borna 7.1) está ENCENDIDO. Pendiente anotar el estado en LOCAL. App: «Modo LOCAL/REMOTO» encendido en reposo (REMOTO).
+
+## RC-006 · COM · HECHA
+- Origen: Cotejo PLC_RCS (2026-11-30)
+- Qué pasa: Módulo de comunicación con el pupitre P-A0 al final del carril, después de E-A10. En el PLC_RCS está rotulado «E-A5», que ya es la alimentación de seguridades.
+- Qué comprobar: Etiqueta real de ese módulo en el armario (¿E-A11?) y LED de estado en servicio.
+- Resultado: PBB 564 (17/12/2026): el módulo verde al final del carril, después de E-A10, está rotulado E-A11 y tiene su LED (UL) verde encendido en servicio. App y PDF del armario: E-A11 · comunicación con el pupitre.
+
+## RC-015 · P-A6 · LED 2.4 · borna 4.4 · HECHA
+- Origen: Cotejo PLC_RCS ↔ planos PBB 504 (2026-11-30)
+- Qué pasa: PLC_RCS: reserva (apagado); la PWA: bypass AKS E-S7 solo en 504/508 (planos PBB 504), reserva en el resto.
+- Qué comprobar: En 504 o 508: hilo del bypass AKS E-S7 en P-A6 borna 4.4. En otra posición: borna libre.
+- Resultado: PBB 564 (17/12/2026): P-A6 borna 4.4 LIBRE (sin hilo), como se esperaba fuera de 504/508.
+
+## RC-026 · E-A8 · LED 1.1 · borna 1.1 / 1.3 (C-S9 sensor portón) · HECHA
+- Origen: Cotejo croquis del puente ↔ esquema rev. J (folio 68) (2026-12-01)
+- Qué pasa: Según la rev. J el C-S9 (3 hilos) lleva BN +24 V por P-X92.1:1 → E-X68.1:1 → E-X68:6 (hilo 613), BK señal por P-X92.1:2 → E-X68.1:2 → hilo 377 → E-A8 1.1 y BU 0 V por P-X92.2:3 → E-X68.1:3 → hilo 620 → E-A8 1.3. El croquis «En servicio» de la app solo dibuja el hilo 377 en 1.1 (1.2 libre) y no el 620 en 1.3.
+- Qué comprobar: En E-A8 módulo 1: ¿hay hilo en la borna 1.3? Anotar el número (¿620?) y si es el 0 V (BU) del C-S9. Si lo es, se añade al croquis «En servicio»; no se toca al poner el puente 1.1 ↔ 1.2.
+- Resultado: PBB 564 (17/12/2026): en E-A8 borna 1.3 hay hilo 620 BLANCO (0 V del C-S9), como la rev. J. App: el croquis «En servicio» del portón lo indica y no se toca al poner el puente 1.1 ↔ 1.2.
