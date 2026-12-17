@@ -25,6 +25,8 @@ function cadena(txt){const T=String(txt||"");if(!T)return "";
 
 /* ---------- datos de la ficha ---------- */
 function compila(i){const P=[];
+ /* v1322 (Fase 3): primero lo que dicen los PLANOS (mandan sobre la IA) */
+ try{const dg=window.pbbDiagTexto&&window.pbbDiagTexto(i);if(dg)P.push(dg)}catch(_){}
  try{const S=window.alarmasSegregadas?window.alarmasSegregadas(i):{campo:[],ope:[]};
   if(S.campo.length)P.push("Alarmas de la Magelis (campo):\n"+S.campo.map(f=>`- ${f.cod} ${f.texto}${f.estado?" · "+f.estado:""}${f.hora?" · "+f.hora:""}`).join("\n"));
   if(S.ope.length)P.push("Alarmas descartadas (operación, no componente de campo): "+S.ope.map(f=>`${f.cod} ${f.texto}`).join(" · "))}catch(_){}
@@ -316,7 +318,7 @@ setInterval(()=>{let t="";const k=Object.keys(AGT).find(x=>AGT[x]&&AGT[x].on);
 
 const st=document.createElement("style");st.textContent=`
 #rcdat label small{font-weight:600;opacity:.75}#rcdat textarea{font-size:13px;line-height:1.35}
-#rcdat .rcdb{margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:6px}#rcdat .rcdb button{width:100%;margin:0;font-size:13px;padding:10px 6px}#rcdat .rcdb .rcCalc{background:linear-gradient(135deg,#7c3aed,#ea580c)!important;color:#fff!important;border:0!important;font-weight:800;text-transform:none!important;letter-spacing:0!important;font-family:inherit!important;font-size:13px!important}
+#rcdat .rcdb{margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:6px}#rcdat .rcdb button{width:100%;margin:0;font-size:13px;padding:10px 6px}#rcdat .rcdb .rcCalc{background:linear-gradient(135deg,#7c3aed,#ea580c)!important;color:#fff!important;border:0!important;font-weight:800;text-transform:none!important;letter-spacing:0!important;font-family:-apple-system,system-ui,sans-serif!important;font-size:13px!important}
 #rcag .rcagb{margin-top:8px;padding:8px 10px;border:1.5px solid #7c3aed;border-radius:12px;font-size:13px;line-height:1.4;background:color-mix(in srgb,#7c3aed 8%,transparent)}
 #rcag .rcagf{margin-top:4px;color:#f97316}#rcag .rcagok{margin-top:4px;color:#16a34a;font-weight:700}
 html body #app .card.ot details.rcagc{margin:8px 0;padding:8px 10px;border:1.5px solid #7c3aed;border-radius:12px;font-size:13.5px;line-height:1.4}
