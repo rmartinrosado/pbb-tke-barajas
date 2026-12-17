@@ -347,6 +347,14 @@ def main():
             r = pg.evaluate("(()=>{const n=document.getElementById('nav');return [n.scrollHeight,n.clientHeight,n.querySelectorAll(':scope>button').length]})()")
             ok("barra lateral izquierda: todos los botones caben sin desplazar", r[0]<=r[1]+1 and r[2]>=10, r)
             ok("con la barra lateral abierta, la barra inferior se oculta", pg.evaluate("getComputedStyle(document.getElementById('bbar')).display")=="none")
+            pg.evaluate("document.getElementById('navbg')&&document.getElementById('navbg').click();0"); time.sleep(0.6)
+            pg.evaluate("""(()=>{let hk=document.getElementById('hk');if(!hk){hk=document.createElement('div');hk.id='hk';hk.style.display='none';document.body.appendChild(hk)}
+              const sv='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>';
+              hk.innerHTML='<div class="hk2">'+['Técnico','Operador','Turno','Admin','Gestión','Actualizar'].map(t=>'<button class="hki" type="button">'+sv+'<span>'+t+'</span></button>').join('')+'</div>'})();0""")
+            time.sleep(2.5); pg.evaluate("modosAbre();0"); time.sleep(1.2)
+            d = pg.evaluate("(()=>{const n=document.getElementById('navd');const it=[...n.querySelectorAll('.hki')];return {sh:n.scrollHeight,ch:n.clientHeight,n:it.length,cols:getComputedStyle(n).gridTemplateColumns,cort:it.filter(e=>{const s=e.querySelector('span');return s&&s.scrollWidth>e.clientWidth-4}).map(e=>e.textContent.trim()),min:Math.min(...it.map(e=>{const s=e.querySelector('span');return s?parseFloat(getComputedStyle(s).fontSize):99}))}})()")
+            ok("barra derecha en dos columnas con todos los botones a la vista", d["sh"]<=d["ch"]+1 and d["n"]>=12 and len(d["cols"].split())==2, d)
+            ok("barra derecha: ningún texto cortado y letra de 8,5 px o más", not d["cort"] and d["min"]>=8.5, d)
             ok("sin errores de JavaScript en barras laterales", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 
