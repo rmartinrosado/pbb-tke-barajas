@@ -12,7 +12,9 @@
   const num=x=>parseFloat(String(x).replace(",","."));
   function esp(e){const s=String(e||"");const m=s.match(/(\d+(?:[.,]\d+)?)\s*V/);if(!m)return null;const v=num(m[1]);
     return v===0?{v:0,min:-0.5,max:1.5,txt:"0 V"}:{v,min:v*0.85,max:v*1.15,txt:"≈"+m[1]+" V",cond:(s.match(/con .+$/)||[""])[0]}}
-  function rutas(i){let R=[];try{const A=typeof anaOT=="function"?anaOT(i):null;R=(A&&A.rel||[]).filter(r=>r&&r.S&&Array.isArray(r.S.p)&&r.S.p.length)}catch(_){}
+  function rutas(i){/* v1342: línea de seguridades sin elemento → bucle de seguridad completo (bucle-seguridad.js) */
+    try{const B=window.pbbBucleRutas&&window.pbbBucleRutas(i);if(B&&B.length)return B}catch(_){}
+    let R=[];try{const A=typeof anaOT=="function"?anaOT(i):null;R=(A&&A.rel||[]).filter(r=>r&&r.S&&Array.isArray(r.S.p)&&r.S.p.length)}catch(_){}
     let sen=[];try{sen=(window.pbbDiag&&window.pbbDiag(i).senales)||[]}catch(_){}
     const pri=r=>sen.some(s=>r.S.id==s.mod+"-"+s.b1||r.mod==s.mod)?0:1;
     return R.slice().sort((a,b)=>pri(a)-pri(b)).slice(0,6)}
@@ -20,7 +22,10 @@
   const kM=(r,p)=>"ruta:"+r.S.id+":"+(p.nodo||p.p).slice(0,40);
   function estado(i,r){const M=new Map((i.medidas||[]).filter(m=>m&&m.k).map(m=>[m.k,m]));
     return r.S.p.map(p=>{const e=esp(p.e),m=M.get(kM(r,p));let ok=null;if(m&&e){const v=num(m.v);if(!isNaN(v))ok=v>=e.min&&v<=e.max}return {p,e,m,ok}})}
-  function diagnostico(E){let ult=-1;for(let k=0;k<E.length;k++){if(E[k].ok===true)ult=k;else if(E[k].ok===false){
+  function diagnostico(E){/* v1342: lista de comprobación (LED del bucle): cada punto es independiente */
+    if(E.length&&E[0].p.lista){const k=E.findIndex(x=>x.ok===false);if(k<0)return null;const p=E[k].p;
+      return {k,txt:`Fuera de su estado en reposo: «${p.nodo||p.p}».${p.ruta?" Abre la pestaña «"+p.ruta+"» y mide su recorrido.":""}`,que:p.x||""}}
+    let ult=-1;for(let k=0;k<E.length;k++){if(E[k].ok===true)ult=k;else if(E[k].ok===false){
       return {k,txt:ult>=0?`El fallo está entre «${E[ult].p.nodo||E[ult].p.p}» (bien) y «${E[k].p.nodo||E[k].p.p}» (mal).`:`Ya falla en «${E[k].p.nodo||E[k].p.p}»: revisa la alimentación antes de seguir.`,que:E[k].p.x||""}}}
     return null}
   window.pbbMedirRuta=function(id,k){const i=L().find(x=>x.id==id);if(!i)return;const R=rutas(i);const sh=document.getElementById("sheet"),sc=document.getElementById("sheetc");if(!sh||!sc)return;
@@ -47,6 +52,8 @@
         const o=row.querySelector(".mrO");if(o)o.textContent=z.ok===true?"🟢":z.ok===false?"🔴":"⚪"});
       let d=sc.querySelector(".mrD");if(D2){if(!d){d=document.createElement("div");d.className="mrD";const ref=sc.querySelector(".mrP");if(ref)ref.before(d)}
         d.innerHTML=`⚠ ${esc(D2.txt)}${D2.que?`<small>Qué revisar: ${esc(D2.que)}</small>`:""}`}else if(d)d.remove();
+      /* v1342: en la lista de LED del bucle, una entrada en rojo añade la pestaña con su recorrido */
+      if(D2&&E2[D2.k].p.ruta&&rutas(i).length!==R.length)setTimeout(()=>{if(document.activeElement&&document.activeElement.classList.contains("mrV")&&document.activeElement!==inp)return;window.pbbMedirRuta(id,k)},350);
       const sig=sc.querySelector(`.mrV[data-j="${+inp.dataset.j+1}"]`);if(sig&&!sig.value&&document.activeElement!==sig)setTimeout(()=>{try{sig.focus()}catch(_){}},30)});
     sh.style.display="flex"};
   window.pbbRutaEstado=(id,k)=>{const i=L().find(x=>x.id==id);const R=i?rutas(i):[];if(!R.length)return null;const E=estado(i,R[k||0]);return {E:E.map(x=>x.ok),D:diagnostico(E)}};

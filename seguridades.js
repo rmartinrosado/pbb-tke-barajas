@@ -185,6 +185,9 @@ async function abre(){await datos();
 function pinta(){const q=capa.querySelector("input").value;capa.querySelector(".sgd").innerHTML=documento();HITS=[];cur=-1;if(q)busca(q);else capa.querySelector(".sgn").textContent=""}
 function cierra(){if(!capa)return;capa.style.display="none";document.documentElement.style.overflow=""}
 window.abreSafety=abre;window.safetyHTML=()=>{C=window.CABLEADO||{};return documento()};
+/* v1342: recorrido de una entrada / salida safety para «📏 Medir la ruta» (bucle-seguridad.js) */
+window.safetyCadena=(m,b,inv)=>{C=window.CABLEADO||{};const k=Object.keys(C).find(x=>x.startsWith(m+"|"+b+"|"));return k?Object.assign(cadena(k,!!inv),{key:k}):null};
+window.safetyPunto=n=>pto(n);
 /* botón «Safety» en la barra lateral, al lado de «Check» */
 function boton(){const nav=document.getElementById("nav");if(!nav)return;const ck=nav.querySelector("[data-simv]");if(!ck)return;
  const ya=nav.querySelector("[data-sgv]");if(ya){if(ck.nextElementSibling!==ya)ck.after(ya);return}

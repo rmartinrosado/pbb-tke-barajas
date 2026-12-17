@@ -338,6 +338,13 @@ def main():
             ok("pauta en la Resolución IA y en el agente de la OT", r[3] and r[4], r)
             ok("primera actuación de la 011 con la acotación", r[5], r)
             ok("regla SEG-SIN-ELEMENTO en el conocimiento del agente", pg.evaluate("(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SEG-SIN-ELEMENTO')"))
+            t = pg.evaluate("""(()=>{const i=inc[inc.length-1];const R=pbbBucleRutas(i);const pp=R[0].S.p.find(x=>x.p=='E-A8 6.1');
+              i.medidas=[{k:'ruta:BUCLE-LED:'+pp.nodo.slice(0,40),v:'0 V',ok:false}];
+              return [R.map(r=>r.S.t),R[3]&&R[3].S.p.some(x=>/CBTH-X61:9/.test(x.nodo)),pbbRutas(i).map(r=>r.S.t),pbbRutaEstado(i.id,0).D&&pbbRutaEstado(i.id,0).D.txt,
+                pbbBucleRutas({id:'q',pos:'1',alMag:'009 Freno de seguridad cabina activado'}).length]})()""")
+            ok("bucle de seguridad: LED, bobinas, alimentación y setas hasta el CBTH", t[0][:4]==["1 · LED del bucle","2 · Bobinas E-K0 / E-K0.1","3 · Alimentación 24 V","4 · Setas → CBTH"] and t[1], t)
+            ok("bucle: una entrada en rojo abre la pestaña con su recorrido", "E-A8 6.1" in t[2] and "E-A8 6.1" in (t[3] or ""), t)
+            ok("bucle: otras alarmas siguen con su ruta normal", t[4]==0, t)
             ok("sin errores de JavaScript en la pauta", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 
