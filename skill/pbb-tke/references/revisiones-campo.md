@@ -3,22 +3,13 @@
 Dudas entre planos sin confirmar: NO darlas por confirmadas.
 
 ### RC-001 · revisión en campo PENDIENTE · E-A1 3.1
-PENDIENTE DE CONFIRMAR EN CAMPO (2026-11-30). PLC_RCS: «válvula SUBIR elevación»; rev. J: «BAJA 1 ELEVACIÓN» (DON09, hilo 600). Se deja la rev. J. Comprobar: Etiqueta y destino del hilo de E-A1 3.1: ¿válvula de subida o primera válvula de bajada? Mirar qué LED se enciende al subir y al bajar la PBB. Origen: Cotejo PLC_RCS ↔ esquema rev. J.
+PENDIENTE DE CONFIRMAR EN CAMPO (2026-11-30). PLC_RCS: «válvula SUBIR elevación»; rev. J: «BAJA 1 ELEVACIÓN» (DON09, hilo 600). Se deja la rev. J. Comprobar: Etiqueta y destino del hilo de E-A1 3.1: ¿válvula de subida o primera válvula de bajada? Mirar qué LED se enciende al subir y al bajar la PBB. Origen: Cotejo PLC_RCS ↔ esquema rev. J. Lo visto en campo (sin confirmar aún): PBB 564 (17/12/2026, parcial): en E-A1 borna 3.1 hay hilo 600 rojo (como la rev. J). Falta ver qué LED se enciende al subir y al bajar la PBB.
 
 ### RC-002 · revisión en campo PENDIENTE · E-A1 4.1
 PENDIENTE DE CONFIRMAR EN CAMPO (2026-11-30). PLC_RCS: «válvula BAJAR elevación»; rev. J: «BAJA 2 ELEVACIÓN» (DON10, hilo 601). Se deja la rev. J. Comprobar: Junto con RC-001: al BAJAR la PBB, ¿se encienden los LED 1 y 2 del módulo 2 de E-A1, o solo el 2? Origen: Cotejo PLC_RCS ↔ esquema rev. J.
 
-### RC-003 · revisión en campo PENDIENTE · E-A1 8.2
-PENDIENTE DE CONFIRMAR EN CAMPO (2026-11-30). PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: reserva sin hilo (DON28). Se deja reserva. Comprobar: ¿Hay hilo en la borna 8.2 de E-A1 (módulo 4)? Si lo hay, número de hilo y a dónde va. Origen: Cotejo PLC_RCS ↔ esquema rev. J.
-
 ### RC-004 · revisión en campo PENDIENTE · E-A9 1.1
-PENDIENTE DE CONFIRMAR EN CAMPO (2026-11-30). PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: «pulsador luminoso OK retirada PBB H-S11» (DIS01, hilo 680). Se deja la rev. J (no se puentea). Comprobar: Etiqueta del hilo de E-A9 1.1 y si el LED 1 del módulo 1 se enciende al pulsar «OK retirada PBB» en el pupitre. Origen: Cotejo PLC_RCS ↔ esquema rev. J.
-
-### RC-005 · revisión en campo PENDIENTE · E-A10 7.1
-PENDIENTE DE CONFIRMAR EN CAMPO (2026-11-30). PLC_RCS: modo LOCAL/REMOTO APAGADO en reposo (antes la app lo tenía como «cambia»). Se aplica el PLC_RCS. Comprobar: LED 1 del módulo 4 de E-A10: apagado en LOCAL y encendido en REMOTO (o al revés). Origen: Cotejo PLC_RCS.
-
-### RC-006 · revisión en campo PENDIENTE · COM 
-PENDIENTE DE CONFIRMAR EN CAMPO (2026-11-30). Módulo de comunicación con el pupitre P-A0 al final del carril, después de E-A10. En el PLC_RCS está rotulado «E-A5», que ya es la alimentación de seguridades. Comprobar: Etiqueta real de ese módulo en el armario (¿E-A11?) y LED de estado en servicio. Origen: Cotejo PLC_RCS.
+PENDIENTE DE CONFIRMAR EN CAMPO (2026-11-30). PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: «pulsador luminoso OK retirada PBB H-S11» (DIS01, hilo 680). Se deja la rev. J (no se puentea). Comprobar: Etiqueta del hilo de E-A9 1.1 y si el LED 1 del módulo 1 se enciende al pulsar «OK retirada PBB» en el pupitre. Origen: Cotejo PLC_RCS ↔ esquema rev. J. Lo visto en campo (sin confirmar aún): PBB 564 (17/12/2026, parcial): E-A9 borna 1.1 lleva hilo 680; LED 1 del mód. 1 apagado en reposo, LED 2 encendido. Falta pulsar el «OK retirada PBB» (H-S11) y ver si enciende.
 
 ### RC-007 · revisión en campo PENDIENTE · P-A5 1.4
 PENDIENTE DE CONFIRMAR EN CAMPO (2026-11-30). Suelo sube derecha → soltar hilo (folio 85). Sale de la regla del estado en reposo, sin validar en campo. Comprobar: Confirmar con la PBB en servicio el estado del LED y que la actuación saca la pasarela. Origen: Tabla de puentes (actuación sin validar).
@@ -39,13 +30,7 @@ PENDIENTE DE CONFIRMAR EN CAMPO (2026-11-30). Brazo autonivelador arriba 2 → p
 PENDIENTE DE CONFIRMAR EN CAMPO (2026-11-30). Brazo autonivelador arriba 1 → puente 5.4 ↔ 5.5 (+24 V) (folio 86). Sale de la regla del estado en reposo, sin validar en campo. Comprobar: Confirmar con la PBB en servicio el estado del LED y que la actuación saca la pasarela. Origen: Tabla de puentes (actuación sin validar).
 
 ### RC-013 · revisión en campo PENDIENTE · P-A6 7.1
-PENDIENTE DE CONFIRMAR EN CAMPO (2026-11-30). PLC_RCS: «PULSADOR LUMINOSO OK RETIRADA PBB» (apagado); rev. J: láser detector de ala DIG OUT 3 «velocidad lenta» (DIN13). Se deja la rev. J. Va con RC-004 (en el PLC_RCS el OK retirada está aquí y E-A9 1.1 es «autorización columna»). Comprobar: Qué hay cableado en P-A6 borna 7.1: el pulsador OK retirada PBB (H-S11) o la salida del láser de ala. Pulsar «OK retirada PBB» y ver si se enciende P-A6 mód. 4 LED 1 o E-A9 mód. 1 LED 1. Origen: Cotejo PLC_RCS ↔ esquema rev. J (pupitre).
-
-### RC-014 · revisión en campo PENDIENTE · P-A6 8.1
-PENDIENTE DE CONFIRMAR EN CAMPO (2026-11-30). PLC_RCS: reserva (apagado); rev. J: láser detector de ala DIG OUT 1 «paro» (DIN14, encendido = sin ala). Se deja la rev. J. Comprobar: ¿Hay hilo en P-A6 borna 8.1? Si la PBB tiene láser de ala, el LED debe estar encendido sin ala delante. Origen: Cotejo PLC_RCS ↔ esquema rev. J (pupitre).
-
-### RC-015 · revisión en campo PENDIENTE · P-A6 4.4
-PENDIENTE DE CONFIRMAR EN CAMPO (2026-11-30). PLC_RCS: reserva (apagado); la PWA: bypass AKS E-S7 solo en 504/508 (planos PBB 504), reserva en el resto. Comprobar: En 504 o 508: hilo del bypass AKS E-S7 en P-A6 borna 4.4. En otra posición: borna libre. Origen: Cotejo PLC_RCS ↔ planos PBB 504.
+PENDIENTE DE CONFIRMAR EN CAMPO (2026-11-30). PLC_RCS: «PULSADOR LUMINOSO OK RETIRADA PBB» (apagado); rev. J: láser detector de ala DIG OUT 3 «velocidad lenta» (DIN13). Se deja la rev. J. Va con RC-004 (en el PLC_RCS el OK retirada está aquí y E-A9 1.1 es «autorización columna»). Comprobar: Qué hay cableado en P-A6 borna 7.1: el pulsador OK retirada PBB (H-S11) o la salida del láser de ala. Pulsar «OK retirada PBB» y ver si se enciende P-A6 mód. 4 LED 1 o E-A9 mód. 1 LED 1. Origen: Cotejo PLC_RCS ↔ esquema rev. J (pupitre). Lo visto en campo (sin confirmar aún): PBB 564 (17/12/2026, parcial): el pulsador «OK Handling» enciende P-A6 mód. 3 LED 4 (correcto, como la app). Falta: pulsar «OK retirada PBB» y ver qué LED enciende, y si hay hilo en P-A6 borna 7.1.
 
 ### RC-016 · revisión en campo PENDIENTE · ACR 
 PENDIENTE DE CONFIRMAR EN CAMPO (2026-11-30). Caja de bornas de 40 bornas (1-15 + PE 16 · 17-39 + PE 40) en el tren de rodaje, unida al armario AO por la manguera ACRAO-W1. No aparece en el esquema PBB 504/508, ni en el CBTH 504, ni en el AAA (PCA RDX 1520-4UG). Comprobar: Etiqueta de la regleta (código +ACR-X…), a qué va cada manguera que sale (cuántas y su rótulo) y la relación con las señales AO del CBTH (X3:25-43). Origen: Foto de campo · caja Himel en el tren de rodaje (manguera ACRAO-W1 al armario AO).
@@ -76,9 +61,6 @@ PENDIENTE DE CONFIRMAR EN CAMPO (2026-12-01). El bumper lateral izquierdo de cab
 
 ### RC-025 · revisión en campo PENDIENTE · E-A9 IN02S · 5.1 · 6.1 · 8.1 (antiatrapamientos) y E-A10 4.1 (SS-B15)
 PENDIENTE DE CONFIRMAR EN CAMPO (2026-12-01). En el portón C-S9 (E-A8 1.1, sensor de 3 hilos sin hilo en la n.2) el puente a UT funciona (hilo 377 soltado, 1.1 ↔ 1.2: sin 108 y LED 1 encendido). Los antiatrapamientos (E-A9 2.1 / 5.1 / 6.1 / 8.1) y la puerta de servicio SS-B15 (E-A10 4.1) están en la misma situación y la app sigue dibujando IN ↔ +24 V hilo 613. Comprobar: Con el elemento activado, soltar y aislar el hilo de campo de la entrada y probar el puente IN n.1 ↔ UT n.2: anotar si se quita la alarma y se enciende el LED sin fallo. Si funciona, pasar esos puentes a UT como en el portón. Origen: Puente del portón C-S9 a UT validado en campo.
-
-### RC-026 · revisión en campo PENDIENTE · E-A8 1.1 / 1.3 (C-S9 sensor portón)
-PENDIENTE DE CONFIRMAR EN CAMPO (2026-12-01). Según la rev. J el C-S9 (3 hilos) lleva BN +24 V por P-X92.1:1 → E-X68.1:1 → E-X68:6 (hilo 613), BK señal por P-X92.1:2 → E-X68.1:2 → hilo 377 → E-A8 1.1 y BU 0 V por P-X92.2:3 → E-X68.1:3 → hilo 620 → E-A8 1.3. El croquis «En servicio» de la app solo dibuja el hilo 377 en 1.1 (1.2 libre) y no el 620 en 1.3. Comprobar: En E-A8 módulo 1: ¿hay hilo en la borna 1.3? Anotar el número (¿620?) y si es el 0 V (BU) del C-S9. Si lo es, se añade al croquis «En servicio»; no se toca al poner el puente 1.1 ↔ 1.2. Origen: Cotejo croquis del puente ↔ esquema rev. J (folio 68).
 
 ### RC-027 · revisión en campo PENDIENTE · CAJA BORDE ida / retorno (bucle E-U5 · H-X51:21-22)
 PENDIENTE DE CONFIRMAR EN CAMPO (2026-12-02). Entre el conector de bordes CON-ELEV y el bornero H-X51:21-22 hay una caja de conexiones intermedia (CAJA BORDE) al lado del motor de la rueda derecha, que no sale en el folio 41. Tiene 3 prensaestopas: uno a la izquierda (cable negro) y dos a la derecha (cables grises FACAB EFK 300 P 2×1 mm²). El plano da H-W18 como H07RN-F 3×1,5 BN/BK de H-X51 al conector. En la app: H-X51:21 → H-W18 → CAJA BORDE:1 → CON-ELEV … CON-ELEV → CAJA BORDE:2 → H-W18 → H-X51:22. Comprobar: Abrir la CAJA BORDE: ¿qué cable sube a H-X51 (¿el negro, H-W18?) y cuál va a CON-ELEV? ¿Para qué es el segundo cable gris? Anotar la numeración de bornas o empalmes de dentro (ida = H-X51:21, retorno = H-X51:22) y colores. Foto del interior para la ficha. Origen: Foto de campo de la caja de paso de los bordes de ruedas (2026-12-02).

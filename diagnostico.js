@@ -32,18 +32,25 @@
     const certeza=!al.length?0:sen.length?(pts.length?95:85):40;
     let hist={n:0,top:[],pbb:0};try{if(window.pbbCausasDe)hist=window.pbbCausasDe(i)}catch(_){}  /* v1323 (Fase 4) */
     return {alarmas:al,senales:sen,puentes:pts,ia,certeza,hist}};
-  window.pbbDiagTexto=function(i){const D=window.pbbDiag(i);if(!D||!D.senales.length)return "";
+  /* v1341: pauta de la línea de seguridades sin elemento (pauta-seguridades.js) */
+  const pautaOT=i=>{try{if(!window.pbbPautaSeg)return "";const D=window.pbbDiag(i)||{alarmas:[]};
+    const al=(D.alarmas||[]).map(a=>a.cod+" "+a.txt).join("\n")+"\n"+[].concat(i.alCod||[]).join(" ");
+    return window.pbbPautaSeg(al,[i.desc,i.obs,i.com,i.act].filter(Boolean).join("\n"))}catch(_){return ""}};
+  window.pbbPautaOT=pautaOT;
+  window.pbbDiagTexto=function(i){const D=window.pbbDiag(i);const pa=pautaOT(i);if(!D||!D.senales.length)return pa;
     const L=["PLANOS (MANDAN SOBRE LA IA): señales del PLC de las alarmas, según el esquema eléctrico rev. J:"];
     D.senales.forEach(s=>L.push(`- ${s.mod} bornas ${s.b1}${s.b2?" / "+s.b2:""}${s.el?" · elemento "+s.el:""}${s.d?" · "+s.d:""}${s.seg?" (seguridad)":""}`));
     if(D.puentes.length)L.push("Puente / hilo de la guía de campo para sacar la PBB: "+D.puentes.map(p=>`${p.suelta?"soltar y aislar":"puente"} ${p.mod} ${p.b1}${p.b2&&!p.suelta?" → "+p.b2:""}${p.d?" ("+p.d+")":""}`).join(" · "));
     if(D.hist&&D.hist.n)L.push(`HISTORIAL CONFIRMADO EN CAMPO (${D.hist.n} OT cerradas con la misma alarma${D.hist.pbb?", "+D.hist.pbb+" en esta PBB":""}): `+D.hist.top.map(t=>`${t.k} ×${t.n}`).join(" · ")+". Ordena tus hipótesis empezando por lo más repetido.");
     L.push("REGLA: no propongas puentes, hilos sueltos ni elementos de campo fuera de estas señales salvo que los datos de campo lo justifiquen expresamente (y dilo).");
+    if(pa)L.push(pa);
     return L.join("\n")};
   window.pbbDiagHTML=function(i){const D=window.pbbDiag(i);if(!D||(!D.alarmas.length&&!D.senales.length))return "";
     const fila=(n,t,c)=>`<div class="dgf"><span class="dgn">${n}</span><div>${t}</div>${c?`<span class="dgc">${c}</span>`:""}</div>`;
     let h=`<div class="dgt">🧭 Diagnóstico · los planos mandan <span class="dgp">${D.certeza}%</span></div>`;
     h+=fila("1",`<b>Alarma${D.alarmas.length>1?"s":""}</b> ${D.alarmas.map(a=>esc(a.cod+" "+a.txt)).join(" · ")||"—"}`,"datos");
     h+=fila("2",D.senales.length?D.senales.map(s=>`<b>${esc(s.mod)} ${esc(s.b1)}${s.b2?"/"+esc(s.b2):""}</b>${s.el?" · "+esc(s.el):""}${s.d?" · "+esc(s.d):""}`).join("<br>"):"Sin señal de plano para esta alarma","plano");
+    try{const pa=pautaOT(i);if(pa&&/SIN ELEMENTO/.test(pa))h+=fila("🎯","<b>Sin elemento de campo indicado en la Magelis:</b> no se recorren los elementos de campo (ni los bordes de ruedas, que salen como 010 «Bumpers de la traslación»). Acotar en el armario: LED de E-A8 / E-A9 / E-A10 → si uno está apagado, cable o borna de esa entrada; si todos encendidos → E-A6, bobinas y retornos de E-K0 / E-K0.1 (hilos 250 / 741). Puede ser un cable suelto.","pauta")}catch(_){}
     if(D.puentes.length)h+=fila("3",D.puentes.map(p=>`${p.suelta?"✂️ Soltar":"🔌 Puente"} <b>${esc(p.mod)} ${esc(p.b1)}${p.b2&&!p.suelta?" → "+esc(p.b2):""}</b>${p.d?" · "+esc(p.d):""}`).join("<br>"),"guía");
     if(D.hist&&D.hist.n)h+=fila("4",`<b>Otras veces fue:</b> `+D.hist.top.map(t=>`${esc(t.k)} <b>×${t.n}</b>`).join(" · ")+(D.hist.pbb?` <small style="opacity:.7">(${D.hist.pbb} en esta PBB)</small>`:""),"historial");
     if(D.ia.fuera.length)h+=`<div class="dgw">⚠ La IA propone fuera de los planos: ${D.ia.fuera.map(f=>`<b>${esc(f.c)}</b>`).join(", ")}. Para esta alarma manda el plano (${esc(D.senales.map(s=>s.mod+" "+s.b1).join(", "))}). Compruébalo antes de puentear.<small>${esc(D.ia.fuera[0].fr)}</small></div>`;

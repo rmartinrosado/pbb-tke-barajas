@@ -325,6 +325,22 @@ def main():
             ok("sin errores de JavaScript en SOS táctil", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 
+            print("14c · Línea de seguridades sin elemento")
+            pg = nueva(b)
+            r = pg.evaluate("""(()=>{const a=pbbPautaSeg('011 Línea de seguridades activada','no hay ningún elemento accionado'),
+              b=pbbPautaSeg('011 Línea de seguridades activada\\n010 Bumpers de la traslación',''),c=pbbPautaSeg('004 Límite FC','');
+              inc.push({id:'ps1',orden:'992',pos:'564',tipo:'PAS',estado:'abierta',desc:'No mueve',alMag:'011 Línea de seguridades activada',fecha:'2026-12-17'});
+              const d=pbbDiagTexto(inc[inc.length-1]),e=pbbCtxOT(inc[inc.length-1]);
+              return [/SIN ELEMENTO/.test(a)&&/NO mandes a revisar los BORDES DE RUEDAS/.test(a)&&/cable suelto/.test(a), /SÍ indica/.test(b)&&!/SIN ELEMENTO/.test(b), c==='', /SIN ELEMENTO/.test(d), /SIN ELEMENTO/.test(e), /cable suelto/.test((window.RCS_AA||{})['011']||'')]})()""")
+            ok("pauta: 011 sin elemento → acotar en armario, sin bordes de ruedas", r[0], r)
+            ok("pauta: 011 + 010 → actuar en el elemento indicado", r[1], r)
+            ok("pauta: alarma sin línea de seguridades → sin pauta", r[2], r)
+            ok("pauta en la Resolución IA y en el agente de la OT", r[3] and r[4], r)
+            ok("primera actuación de la 011 con la acotación", r[5], r)
+            ok("regla SEG-SIN-ELEMENTO en el conocimiento del agente", pg.evaluate("(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SEG-SIN-ELEMENTO')"))
+            ok("sin errores de JavaScript en la pauta", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
+
             print("15 · Voz manos libres")
             pg = nueva(b)
             r = pg.evaluate("['veinticuatro coma uno','23,9','cero','veintitrés con ocho','no hay tensión','24 voltios','hola'].map(pbbNumeroVoz)")

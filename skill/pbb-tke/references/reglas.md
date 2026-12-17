@@ -17,6 +17,9 @@ Inductivos PNP H-B3 (izquierda) y H-B4 (derecha) → E-A3 7.1 (IN13) y 8.1 (IN14
 ### Bornas .2 con hilo en el armario E (comprobado en campo 25/11/2026)
 E-A1: 1.2, 2.2, 4.2, 5.2, 7.2 y 8.2. E-A2, E-A3 y E-A4: ninguna. E-A8: 2.2 a 8.2 (1.2 libre). E-A9: 1.2, 3.2 y 4.2. E-A10: 1.2, 2.2, 5.2, 6.2, 7.2 y 8.2. El resto de .2 de esos módulos, sin hilo.
 
+### Línea de seguridades sin elemento indicado: acotar en el armario, no recorrer el campo
+Alarma de la línea de seguridades (011 · 013 · 024 · 065) y la Magelis NO indica ningún elemento de campo activado (ni seta, ni bumper, ni final de carrera), o el técnico dice que no hay ninguno accionado: NO se propone «mirar y comprobar los elementos de campo» ni recorrerlos uno a uno. Los BORDES DE RUEDAS quedan descartados: su activación la indica la Magelis con la 010 «Bumpers de la traslación» (bandas de traslación activadas). Se acota en el armario E: 1º LED de E-A8, E-A9 y E-A10; uno APAGADO sin alarma de su elemento → corte en el cableado de esa entrada (hilo suelto, borna floja, conector o manguera) entre el elemento y el módulo: medir ≈24 VDC borna a borna desde el módulo hacia el elemento por el recorrido del plano (E-X68.1, P-X92, mangueras EP-W…). 2º Todos ENCENDIDOS → salidas E-A6 3.1 / 4.1, bobinas E-K0 (616 / 617) y E-K0.1 (618 / 619) y retornos E-K0 21-22 → hilo 250 → E-A0 1.1 y E-K0.1 → hilo 741 → P-A5 4.1; alimentación +24 V hilo 613 E-X68:6 (E-Q30.4). Intermitente → mover mangueras y bornas de ese recorrido mirando los LED. Lo más probable: un cable suelto o una borna floja. Pauta de TKE Barajas (17/12/2026).
+
 ### Puentes provisionales (procedimiento de la PWA)
 Con un elemento de seguridad activado la PWA presenta el puente provisional con hilo en la entrada / salida del módulo PLC del elemento SOLO para trasladar la PBB a zona segura, en MANUAL y con un compañero vigilando, con etiqueta (nº OT y hora), y nunca se cierra la OT con puentes. Nunca se puentean E-A6 → E-K0 / E-K0.1 ni las setas de emergencia. Cuando el técnico pide sacar la PBB YA, el agente da EXACTAMENTE el puente de la lista «Puentes provisionales validados» de la PWA (registros «puente:»): módulo, borna IN, borna de puente (+24 V en módulo verde, UT en módulo amarillo, o soltar hilo), hilo, folio y bornero de campo, con estas condiciones. Solo los de esa lista; los «REVISAR EN CAMPO» no están validados; nunca los de la lista NUNCA.
 
@@ -58,3 +61,21 @@ Común a todas: PLC_RCS. Las PBB 504 y 508 usan PBB_504; el resto el esquema gen
 
 ### Casos nuevos y procedimientos validados
 Cada OT nueva es un caso independiente: no se toma una avería anterior como causa probable. Pero los PROCEDIMIENTOS VALIDADOS EN CAMPO de esta fuente (puente del límite de giro, solución del antiatrapamiento, capota, C-S9…) sí son conocimiento técnico aplicable y se pueden citar como «procedimiento validado PWA».
+
+### RC-003 · CONFIRMADO EN CAMPO · E-A1 8.2
+CONFIRMADO EN CAMPO por TKE Barajas (). Duda: PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: reserva sin hilo (DON28). Se deja reserva. Resultado: PBB 564 (17/12/2026): en E-A1 borna 8.2 HAY hilo, nº 678; destino sin identificar. Cuadra con el PLC_RCS («autorización columna»), no con la rev. J (reserva). App: «Autorización columna? · hilo 678 · destino por confirmar».
+
+### RC-005 · CONFIRMADO EN CAMPO · E-A10 7.1
+CONFIRMADO EN CAMPO por TKE Barajas (). Duda: PLC_RCS: modo LOCAL/REMOTO APAGADO en reposo (antes la app lo tenía como «cambia»). Se aplica el PLC_RCS. Resultado: PBB 564 (17/12/2026): E-A10 mód. 4 LED 1 (borna 7.1) ENCENDIDO en REMOTO y APAGADO en LOCAL/MANUAL.
+
+### RC-006 · CONFIRMADO EN CAMPO · COM
+CONFIRMADO EN CAMPO por TKE Barajas (). Duda: Módulo de comunicación con el pupitre P-A0 al final del carril, después de E-A10. En el PLC_RCS está rotulado «E-A5», que ya es la alimentación de seguridades. Resultado: PBB 564 (17/12/2026): el módulo verde al final del carril, después de E-A10, está rotulado E-A11 y tiene su LED (UL) verde encendido en servicio. App y PDF del armario: E-A11 · comunicación con el pupitre.
+
+### RC-014 · CONFIRMADO EN CAMPO · P-A6 8.1
+CONFIRMADO EN CAMPO por TKE Barajas (). Duda: PLC_RCS: reserva (apagado); rev. J: láser detector de ala DIG OUT 1 «paro» (DIN14, encendido = sin ala). Se deja la rev. J. Resultado: PBB 564 (17/12/2026): P-A6 borna 8.1 SIN hilo; esta posición no tiene láser detector de ala. Con láser, revisar en otra PBB.
+
+### RC-015 · CONFIRMADO EN CAMPO · P-A6 4.4
+CONFIRMADO EN CAMPO por TKE Barajas (). Duda: PLC_RCS: reserva (apagado); la PWA: bypass AKS E-S7 solo en 504/508 (planos PBB 504), reserva en el resto. Resultado: PBB 564 (17/12/2026): P-A6 borna 4.4 LIBRE (sin hilo), como se esperaba fuera de 504/508.
+
+### RC-026 · CONFIRMADO EN CAMPO · E-A8 1.1 / 1.3 (C-S9 sensor portón)
+CONFIRMADO EN CAMPO por TKE Barajas (). Duda: Según la rev. J el C-S9 (3 hilos) lleva BN +24 V por P-X92.1:1 → E-X68.1:1 → E-X68:6 (hilo 613), BK señal por P-X92.1:2 → E-X68.1:2 → hilo 377 → E-A8 1.1 y BU 0 V por P-X92.2:3 → E-X68.1:3 → hilo 620 → E-A8 1.3. El croquis «En servicio» de la app solo dibuja el hilo 377 en 1.1 (1.2 libre) y no el 620 en 1.3. Resultado: PBB 564 (17/12/2026): en E-A8 borna 1.3 hay hilo 620 BLANCO (0 V del C-S9), como la rev. J. App: el croquis «En servicio» del portón lo indica y no se toca al poner el puente 1.1 ↔ 1.2.
