@@ -78,5 +78,5 @@ html.uiCon #app,html.uiCon #sheetc,html.uiCon header{filter:contrast(1.22) satur
     b.querySelectorAll("button[data-k]").forEach(x=>{const on=(x.dataset.k=="panel"&&v=="dash")||(x.dataset.k=="seg"&&v=="track");if(x.classList.contains("on")!==on)x.classList.toggle("on",on)})},400);
   /* «Más» también desde el menú lateral, para volver a poner la barra si se quitó */
   setInterval(()=>{const nav=document.getElementById("nav");if(!nav||nav.querySelector("[data-bbmas]"))return;
-    const x=document.createElement("button");x.type="button";x.className="hki";x.dataset.bbmas="1";x.setAttribute("onclick","pbbMas()");x.innerHTML=sv(I.mas)+"<span>Más y ajustes</span>";nav.appendChild(x)},1500);
+    const x=document.createElement("button");x.type="button";x.dataset.bbmas="1";x.setAttribute("onclick","pbbMas()");x.innerHTML='<span data-tkb="mas">'+sv(I.mas)+"</span>Más";x.title="Más y ajustes";nav.appendChild(x)},1500);
 })();

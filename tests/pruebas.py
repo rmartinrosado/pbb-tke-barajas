@@ -338,7 +338,16 @@ def main():
             ok("sin errores de JavaScript en la barra", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 
-            print("17 · Registro de errores")
+            print("17 · Barras laterales compactas")
+            pg = nueva(b)
+            pg.evaluate("document.getElementById('navtab').click();0"); time.sleep(1.2)
+            r = pg.evaluate("(()=>{const n=document.getElementById('nav');return [n.scrollHeight,n.clientHeight,n.querySelectorAll(':scope>button').length]})()")
+            ok("barra lateral izquierda: todos los botones caben sin desplazar", r[0]<=r[1]+1 and r[2]>=10, r)
+            ok("con la barra lateral abierta, la barra inferior se oculta", pg.evaluate("getComputedStyle(document.getElementById('bbar')).display")=="none")
+            ok("sin errores de JavaScript en barras laterales", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
+
+            print("18 · Registro de errores")
             pg = nueva(b)
             pg.evaluate("setTimeout(()=>{null.prueba},5);0"); time.sleep(0.6)
             ok("un error de JavaScript queda en la cola", any("prueba" in e["mensaje"] for e in errores_js(pg)))
