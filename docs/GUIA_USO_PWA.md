@@ -469,7 +469,7 @@ Una herramienta de diagnóstico en campo para las pasarelas PBB TKE de Barajas (
 # PARTE E · REVISIONES PENDIENTES EN CAMPO
 
 <!-- RC-INICIO -->
-_Revisiones en campo sin confirmar a **13/12/2026**: 28. Fuente: `docs/revisiones-campo.json` (botón **Campo** de la PWA). Cada una se marca **✔ Hecha** en campo con lo encontrado y el administrador la **✅ Confirma**; lo confirmado pasa al agente como «CONFIRMADO EN CAMPO»._
+_Revisiones en campo sin confirmar a **17/12/2026**: 22. Fuente: `docs/revisiones-campo.json` (botón **Campo** de la PWA). Cada una se marca **✔ Hecha** en campo con lo encontrado y el administrador la **✅ Confirma**; lo confirmado pasa al agente como «CONFIRMADO EN CAMPO»._
 
 ## E1. Resumen
 
@@ -477,10 +477,7 @@ _Revisiones en campo sin confirmar a **13/12/2026**: 28. Fuente: `docs/revisione
 |---|---|---|---|---|
 | ☐ | **RC-001** | E-A1 · 3.1 | pendiente | 30/11/2026 |
 | ☐ | **RC-002** | E-A1 · 4.1 | pendiente | 30/11/2026 |
-| ☐ | **RC-003** | E-A1 · 8.2 | pendiente | 30/11/2026 |
 | ☐ | **RC-004** | E-A9 · 1.1 | pendiente | 30/11/2026 |
-| ☐ | **RC-005** | E-A10 · 7.1 | pendiente | 30/11/2026 |
-| ☐ | **RC-006** | COM | pendiente | 30/11/2026 |
 | ☐ | **RC-007** | P-A5 · 1.4 | pendiente | 30/11/2026 |
 | ☐ | **RC-008** | P-A5 · 2.4 | pendiente | 30/11/2026 |
 | ☐ | **RC-009** | P-A5 · 3.1 | pendiente | 30/11/2026 |
@@ -488,8 +485,6 @@ _Revisiones en campo sin confirmar a **13/12/2026**: 28. Fuente: `docs/revisione
 | ☐ | **RC-011** | P-A5 · 6.1 | pendiente | 30/11/2026 |
 | ☐ | **RC-012** | P-A5 · 5.4 | pendiente | 30/11/2026 |
 | ☐ | **RC-013** | P-A6 · 7.1 | pendiente | 30/11/2026 |
-| ☐ | **RC-014** | P-A6 · 8.1 | pendiente | 30/11/2026 |
-| ☐ | **RC-015** | P-A6 · 4.4 | pendiente | 30/11/2026 |
 | ☐ | **RC-016** | ACR | pendiente | 30/11/2026 |
 | ☐ | **RC-017** | CBTH · X2 / X61 | pendiente | 30/11/2026 |
 | ☐ | **RC-018** | AO | pendiente | 30/11/2026 |
@@ -500,7 +495,6 @@ _Revisiones en campo sin confirmar a **13/12/2026**: 28. Fuente: `docs/revisione
 | ☐ | **RC-023** | Borneros de servicio · varios (ver «revisar en campo» en el simulador) | pendiente | 01/12/2026 |
 | ☐ | **RC-024** | E-A10 · IN02S · P-X92.1:14-29-15 | pendiente | 01/12/2026 |
 | ☐ | **RC-025** | E-A9 · IN02S · 5.1 · 6.1 · 8.1 (antiatrapamientos) y E-A10 4.1 (SS-B15) | pendiente | 01/12/2026 |
-| ☐ | **RC-026** | E-A8 · 1.1 / 1.3 (C-S9 sensor portón) | pendiente | 01/12/2026 |
 | ☐ | **RC-027** | CAJA BORDE · ida / retorno (bucle E-U5 · H-X51:21-22) | pendiente | 02/12/2026 |
 | ☐ | **RC-028** | CON-ELEV / T-CON10 · pin 1 (ida del bucle E-U5 · H-X51:21) | pendiente | 09/12/2026 |
 
@@ -515,6 +509,8 @@ _Abierta el 30/11/2026 · estado: **pendiente**_
 **Qué pasa:** PLC_RCS: «válvula SUBIR elevación»; rev. J: «BAJA 1 ELEVACIÓN» (DON09, hilo 600). Se deja la rev. J.
 
 **Qué comprobar en campo:** Etiqueta y destino del hilo de E-A1 3.1: ¿válvula de subida o primera válvula de bajada? Mirar qué LED se enciende al subir y al bajar la PBB.
+
+**Resultado anotado:** PBB 564 (17/12/2026, parcial): en E-A1 borna 3.1 hay hilo 600 rojo (como la rev. J). Falta ver qué LED se enciende al subir y al bajar la PBB.
 
 ☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
 
@@ -544,24 +540,6 @@ Resultado en campo:
 
 <div class="rc" markdown="1">
 
-### RC-003 · E-A1 · 8.2 · LED 4.4
-
-_Abierta el 30/11/2026 · estado: **pendiente**_
-
-**Qué pasa:** PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: reserva sin hilo (DON28). Se deja reserva.
-
-**Qué comprobar en campo:** ¿Hay hilo en la borna 8.2 de E-A1 (módulo 4)? Si lo hay, número de hilo y a dónde va.
-
-☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
-
-Resultado en campo:
-
-<div class="esc"></div>
-
-</div>
-
-<div class="rc" markdown="1">
-
 ### RC-004 · E-A9 · 1.1 · LED 1.1
 
 _Abierta el 30/11/2026 · estado: **pendiente**_
@@ -570,41 +548,7 @@ _Abierta el 30/11/2026 · estado: **pendiente**_
 
 **Qué comprobar en campo:** Etiqueta del hilo de E-A9 1.1 y si el LED 1 del módulo 1 se enciende al pulsar «OK retirada PBB» en el pupitre.
 
-☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
-
-Resultado en campo:
-
-<div class="esc"></div>
-
-</div>
-
-<div class="rc" markdown="1">
-
-### RC-005 · E-A10 · 7.1 · LED 4.1
-
-_Abierta el 30/11/2026 · estado: **pendiente**_
-
-**Qué pasa:** PLC_RCS: modo LOCAL/REMOTO APAGADO en reposo (antes la app lo tenía como «cambia»). Se aplica el PLC_RCS.
-
-**Qué comprobar en campo:** LED 1 del módulo 4 de E-A10: apagado en LOCAL y encendido en REMOTO (o al revés).
-
-☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
-
-Resultado en campo:
-
-<div class="esc"></div>
-
-</div>
-
-<div class="rc" markdown="1">
-
-### RC-006 · COM
-
-_Abierta el 30/11/2026 · estado: **pendiente**_
-
-**Qué pasa:** Módulo de comunicación con el pupitre P-A0 al final del carril, después de E-A10. En el PLC_RCS está rotulado «E-A5», que ya es la alimentación de seguridades.
-
-**Qué comprobar en campo:** Etiqueta real de ese módulo en el armario (¿E-A11?) y LED de estado en servicio.
+**Resultado anotado:** PBB 564 (17/12/2026, parcial): E-A9 borna 1.1 lleva hilo 680; LED 1 del mód. 1 apagado en reposo, LED 2 encendido. Falta pulsar el «OK retirada PBB» (H-S11) y ver si enciende.
 
 ☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
 
@@ -732,41 +676,7 @@ _Abierta el 30/11/2026 · estado: **pendiente**_
 
 **Qué comprobar en campo:** Qué hay cableado en P-A6 borna 7.1: el pulsador OK retirada PBB (H-S11) o la salida del láser de ala. Pulsar «OK retirada PBB» y ver si se enciende P-A6 mód. 4 LED 1 o E-A9 mód. 1 LED 1.
 
-☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
-
-Resultado en campo:
-
-<div class="esc"></div>
-
-</div>
-
-<div class="rc" markdown="1">
-
-### RC-014 · P-A6 · 8.1 · LED 4.2
-
-_Abierta el 30/11/2026 · estado: **pendiente**_
-
-**Qué pasa:** PLC_RCS: reserva (apagado); rev. J: láser detector de ala DIG OUT 1 «paro» (DIN14, encendido = sin ala). Se deja la rev. J.
-
-**Qué comprobar en campo:** ¿Hay hilo en P-A6 borna 8.1? Si la PBB tiene láser de ala, el LED debe estar encendido sin ala delante.
-
-☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
-
-Resultado en campo:
-
-<div class="esc"></div>
-
-</div>
-
-<div class="rc" markdown="1">
-
-### RC-015 · P-A6 · 4.4 · LED 2.4
-
-_Abierta el 30/11/2026 · estado: **pendiente**_
-
-**Qué pasa:** PLC_RCS: reserva (apagado); la PWA: bypass AKS E-S7 solo en 504/508 (planos PBB 504), reserva en el resto.
-
-**Qué comprobar en campo:** En 504 o 508: hilo del bypass AKS E-S7 en P-A6 borna 4.4. En otra posición: borna libre.
+**Resultado anotado:** PBB 564 (17/12/2026, parcial): el pulsador «OK Handling» enciende P-A6 mód. 3 LED 4 (correcto, como la app). Falta: pulsar «OK retirada PBB» y ver qué LED enciende, y si hay hilo en P-A6 borna 7.1.
 
 ☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
 
@@ -947,24 +857,6 @@ _Abierta el 01/12/2026 · estado: **pendiente**_
 **Qué pasa:** En el portón C-S9 (E-A8 1.1, sensor de 3 hilos sin hilo en la n.2) el puente a UT funciona (hilo 377 soltado, 1.1 ↔ 1.2: sin 108 y LED 1 encendido). Los antiatrapamientos (E-A9 2.1 / 5.1 / 6.1 / 8.1) y la puerta de servicio SS-B15 (E-A10 4.1) están en la misma situación y la app sigue dibujando IN ↔ +24 V hilo 613.
 
 **Qué comprobar en campo:** Con el elemento activado, soltar y aislar el hilo de campo de la entrada y probar el puente IN n.1 ↔ UT n.2: anotar si se quita la alarma y se enciende el LED sin fallo. Si funciona, pasar esos puentes a UT como en el portón.
-
-☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
-
-Resultado en campo:
-
-<div class="esc"></div>
-
-</div>
-
-<div class="rc" markdown="1">
-
-### RC-026 · E-A8 · 1.1 / 1.3 (C-S9 sensor portón) · LED 1.1
-
-_Abierta el 01/12/2026 · estado: **pendiente**_
-
-**Qué pasa:** Según la rev. J el C-S9 (3 hilos) lleva BN +24 V por P-X92.1:1 → E-X68.1:1 → E-X68:6 (hilo 613), BK señal por P-X92.1:2 → E-X68.1:2 → hilo 377 → E-A8 1.1 y BU 0 V por P-X92.2:3 → E-X68.1:3 → hilo 620 → E-A8 1.3. El croquis «En servicio» de la app solo dibuja el hilo 377 en 1.1 (1.2 libre) y no el 620 en 1.3.
-
-**Qué comprobar en campo:** En E-A8 módulo 1: ¿hay hilo en la borna 1.3? Anotar el número (¿620?) y si es el 0 V (BU) del C-S9. Si lo es, se añade al croquis «En servicio»; no se toca al poner el puente 1.1 ↔ 1.2.
 
 ☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
 

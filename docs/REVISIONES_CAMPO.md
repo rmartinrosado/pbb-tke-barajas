@@ -115,37 +115,37 @@ Pendientes: 22 · Hechas: 6
 - Qué pasa: En el cableado de la PWA (folio 41) el tramo CAJA BORDE → conector de bordes figura como «T-CON10:1», y T-CON10 vuelve a salir entre T-B5 y T-B6 (pines 3 y 2). El resto de la documentación de la app (examen, componentes, simulador) dice CON-ELEV → T-B5 → T-CON10 → T-B6: dos conectores distintos. Puede que el plano llame T-CON10 a los dos o que CON-ELEV sea otra referencia.
 - Qué comprobar: En el tren de ruedas: ¿cómo se rotula el conector al que llega H-W18 desde la CAJA BORDE (CON-ELEV o T-CON10)? ¿Es el mismo conector que une el delantero T-B5 con el trasero T-B6 o son dos? Anotar referencia, nº de pines y qué pin es ida (H-X51:21) y retorno (H-X51:22). Foto del rótulo.
 
-## RC-003 · E-A1 · LED 4.4 · borna 8.2 · HECHA
+## RC-003 · E-A1 · LED 4.4 · borna 8.2 · CONFIRMADA
 - Origen: Cotejo PLC_RCS ↔ esquema rev. J (2026-11-30)
 - Qué pasa: PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: reserva sin hilo (DON28). Se deja reserva.
 - Qué comprobar: ¿Hay hilo en la borna 8.2 de E-A1 (módulo 4)? Si lo hay, número de hilo y a dónde va.
 - Resultado: PBB 564 (17/12/2026): en E-A1 borna 8.2 HAY hilo, nº 678; destino sin identificar. Cuadra con el PLC_RCS («autorización columna»), no con la rev. J (reserva). App: «Autorización columna? · hilo 678 · destino por confirmar».
 
-## RC-005 · E-A10 · LED 4.1 · borna 7.1 · HECHA
+## RC-005 · E-A10 · LED 4.1 · borna 7.1 · CONFIRMADA
 - Origen: Cotejo PLC_RCS (2026-11-30)
 - Qué pasa: PLC_RCS: modo LOCAL/REMOTO APAGADO en reposo (antes la app lo tenía como «cambia»). Se aplica el PLC_RCS.
 - Qué comprobar: LED 1 del módulo 4 de E-A10: apagado en LOCAL y encendido en REMOTO (o al revés).
 - Resultado: PBB 564 (17/12/2026): E-A10 mód. 4 LED 1 (borna 7.1) ENCENDIDO en REMOTO y APAGADO en LOCAL/MANUAL.
 
-## RC-006 · COM · HECHA
+## RC-006 · COM · CONFIRMADA
 - Origen: Cotejo PLC_RCS (2026-11-30)
 - Qué pasa: Módulo de comunicación con el pupitre P-A0 al final del carril, después de E-A10. En el PLC_RCS está rotulado «E-A5», que ya es la alimentación de seguridades.
 - Qué comprobar: Etiqueta real de ese módulo en el armario (¿E-A11?) y LED de estado en servicio.
 - Resultado: PBB 564 (17/12/2026): el módulo verde al final del carril, después de E-A10, está rotulado E-A11 y tiene su LED (UL) verde encendido en servicio. App y PDF del armario: E-A11 · comunicación con el pupitre.
 
-## RC-014 · P-A6 · LED 4.2 · borna 8.1 · HECHA
+## RC-014 · P-A6 · LED 4.2 · borna 8.1 · CONFIRMADA
 - Origen: Cotejo PLC_RCS ↔ esquema rev. J (pupitre) (2026-11-30)
 - Qué pasa: PLC_RCS: reserva (apagado); rev. J: láser detector de ala DIG OUT 1 «paro» (DIN14, encendido = sin ala). Se deja la rev. J.
 - Qué comprobar: ¿Hay hilo en P-A6 borna 8.1? Si la PBB tiene láser de ala, el LED debe estar encendido sin ala delante.
 - Resultado: PBB 564 (17/12/2026): P-A6 borna 8.1 SIN hilo; esta posición no tiene láser detector de ala. Con láser, revisar en otra PBB.
 
-## RC-015 · P-A6 · LED 2.4 · borna 4.4 · HECHA
+## RC-015 · P-A6 · LED 2.4 · borna 4.4 · CONFIRMADA
 - Origen: Cotejo PLC_RCS ↔ planos PBB 504 (2026-11-30)
 - Qué pasa: PLC_RCS: reserva (apagado); la PWA: bypass AKS E-S7 solo en 504/508 (planos PBB 504), reserva en el resto.
 - Qué comprobar: En 504 o 508: hilo del bypass AKS E-S7 en P-A6 borna 4.4. En otra posición: borna libre.
 - Resultado: PBB 564 (17/12/2026): P-A6 borna 4.4 LIBRE (sin hilo), como se esperaba fuera de 504/508.
 
-## RC-026 · E-A8 · LED 1.1 · borna 1.1 / 1.3 (C-S9 sensor portón) · HECHA
+## RC-026 · E-A8 · LED 1.1 · borna 1.1 / 1.3 (C-S9 sensor portón) · CONFIRMADA
 - Origen: Cotejo croquis del puente ↔ esquema rev. J (folio 68) (2026-12-01)
 - Qué pasa: Según la rev. J el C-S9 (3 hilos) lleva BN +24 V por P-X92.1:1 → E-X68.1:1 → E-X68:6 (hilo 613), BK señal por P-X92.1:2 → E-X68.1:2 → hilo 377 → E-A8 1.1 y BU 0 V por P-X92.2:3 → E-X68.1:3 → hilo 620 → E-A8 1.3. El croquis «En servicio» de la app solo dibuja el hilo 377 en 1.1 (1.2 libre) y no el 620 en 1.3.
 - Qué comprobar: En E-A8 módulo 1: ¿hay hilo en la borna 1.3? Anotar el número (¿620?) y si es el 0 V (BU) del C-S9. Si lo es, se añade al croquis «En servicio»; no se toca al poner el puente 1.1 ↔ 1.2.
