@@ -46,22 +46,27 @@ Deno.serve(async (req) => {
   const d = body?.datos || {};
   const s = (v: unknown, n = 600) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
   const modelos = ["gemini-3.5-flash-lite", ...String(Deno.env.get("GEMINI_RESPALDO") || "gemini-3.5-flash,gemini-2.5-flash").split(",").map((x) => x.trim()).filter(Boolean)];
+  // v1316: 900 tokens de salida se quedaban cortos (los modelos que «piensan» gastan ahí el razonamiento → JSON cortado o vacío →
+  // se probaban los 3 modelos y salía 502 a los ~43 s). Ahora: 4096 tokens, 22 s por modelo, 50 s en total, JSON extraído
+  // aunque venga con texto alrededor y el motivo de cada fallo en el log.
+  const sacaJSON = (t: string) => { const k = t.indexOf("{"), e = t.lastIndexOf("}"); if (k < 0 || e <= k) throw new Error("sin JSON"); return JSON.parse(t.slice(k, e + 1)); };
   const pide = async (sys: string, txt: string) => {
-    let ultimo = "";
+    let ultimo = ""; const t0 = Date.now();
     for (const m of modelos) {
+      if (Date.now() - t0 > 50000) { ultimo = ultimo || "tiempo agotado"; break; }
       try {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-          method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, signal: AbortSignal.timeout(22000),
           body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: txt }] }],
-            generationConfig: { temperature: 0.2, maxOutputTokens: 900, responseMimeType: "application/json" } }),
+            generationConfig: { temperature: 0.2, maxOutputTokens: 4096, responseMimeType: "application/json" } }),
         });
         const j = await r.json().catch(() => ({}));
-        const t = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("").trim() || "";
-        if (!r.ok || !t) { ultimo = j?.error?.message || `HTTP ${r.status}`; continue; }
-        try { return { o: JSON.parse(t.replace(/^```(?:json)?|```$/g, "")), m }; } catch { ultimo = "respuesta no válida"; }
-      } catch (e) { ultimo = String((e as Error)?.message || e); }
+        const t = j?.candidates?.[0]?.content?.parts?.filter((p: any) => !p.thought).map((p: any) => p.text || "").join("").trim() || "";
+        if (!r.ok || !t) { ultimo = `${m}: ` + (j?.error?.message || (r.ok ? "respuesta vacía (" + (j?.candidates?.[0]?.finishReason || "?") + ")" : `HTTP ${r.status}`)); console.warn("agente-datos", ultimo); continue; }
+        try { return { o: sacaJSON(t), m }; } catch { ultimo = `${m}: JSON no válido (${j?.candidates?.[0]?.finishReason || "?"})`; console.warn("agente-datos", ultimo, t.slice(0, 200)); }
+      } catch (e) { ultimo = `${m}: ` + String((e as Error)?.message || e); console.warn("agente-datos", ultimo); }
     }
-    return { err: ultimo };
+    return { err: ultimo.slice(0, 300) };
   };
   // v1256: motor «claude» (solo tras aceptar el coste en la PWA, cuando Gemini ha fallado): misma orden y mismo JSON
   const pideClaude = async (sys: string, txt: string) => {
@@ -75,7 +80,7 @@ Deno.serve(async (req) => {
     try {
       const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
         headers: { "x-api-key": ka, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({ model: m, max_tokens: 900, system: sys + "\nResponde solo con el JSON, sin texto alrededor.", messages: [{ role: "user", content: txt }] }) });
+        body: JSON.stringify({ model: m, max_tokens: 2500, system: sys + "\nResponde solo con el JSON, sin texto alrededor.", messages: [{ role: "user", content: txt }] }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) return { err: j?.error?.message || `Claude HTTP ${r.status}` };
       const t = (j.content || []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("").trim();

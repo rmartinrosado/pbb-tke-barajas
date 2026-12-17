@@ -97,12 +97,15 @@ async function revisa(i,fase,forzar,motor){if(typeof sb=="undefined"||!sb.functi
  AGT[k]={on:true,t:Date.now()};if(fase=="antes")pintaHoja(i);
  const datos={pos:i.pos,desc:i.desc||"",def:(($i("t_def")||{}).value)||i.def||"",com:(($i("t_com")||{}).value)||i.com||"",ficha:(($i("t_dat")||{}).value)||compila(i),
   anterior:cadena(i.resClaude&&i.resClaude.txt),resolucion:fase=="despues"?String(i.resClaude&&i.resClaude.txt||"").slice(0,5000):"",primera:fase=="despues"?(function(){try{return (window.otPrimAct&&window.otPrimAct(i))||""}catch(_){return""}})():"",preguntas:Math.min(MAXPREG,(i.agRc&&i.agRc.nPreg)||0),maxPreguntas:MAXPREG,guia:(function(){try{return (window.agGuiaTexto&&window.agGuiaTexto(i))||""}catch(_){return""}})()};
- try{const {data,error}=await sb.functions.invoke("agente-datos",{body:Object.assign({modo:"recalculo",fase,datos},motor?{motor}:{})});if(error)throw error;if(data&&data.error)throw new Error(data.detail||data.error);
+ try{/* v1316: un reintento automático con Gemini antes de enseñar el error, y el error con su motivo real (no «non-2xx status code») */
+  const llama=async()=>{const {data,error}=await sb.functions.invoke("agente-datos",{body:Object.assign({modo:"recalculo",fase,datos},motor?{motor}:{})});
+   if(error){let dt="";try{const j=await error.context.json();dt=j.detail||j.error||""}catch(_){}throw new Error(dt||error.message)}if(data&&data.error)throw new Error(data.detail||data.error);return data};
+  let data;try{data=await llama()}catch(e1){if(motor=="claude")throw e1;await new Promise(r=>setTimeout(r,2500));data=await llama()}
   AGT[k]={t:Date.now(),decision:String(data.decision||""),faltan:Array.isArray(data.faltan)?data.faltan:[],certeza:data.certeza,prioritaria:String(data.prioritaria||""),primera_ok:data.primera_ok,diagnostico:String(data.diagnostico||""),comprobar:String(data.comprobar||""),reparacion:String(data.reparacion||""),prioridades:Array.isArray(data.prioridades)?data.prioridades:[]};
   try{rcTras(i,fase,AGT[k],data.modelo)}catch(e){console.warn("agRc",e)}
   if(fase=="despues"){const o=L().find(x=>x.id==i.id);if(o){o.agRecalc={ts:Date.now(),decision:AGT[k].decision,faltan:AGT[k].faltan};try{sv("pbb_inc",inc)}catch(_){}try{render()}catch(_){}}}
   }
- catch(e){AGT[k]={t:Date.now(),err:String(e&&e.message||e).slice(0,80)};try{rcErrAgente(i,fase,AGT[k].err,motor)}catch(_){}}
+ catch(e){AGT[k]={t:Date.now(),err:String(e&&e.message||e).slice(0,220)};try{rcErrAgente(i,fase,AGT[k].err,motor)}catch(_){}}
  if(fase=="antes")pintaHoja(i)}
 let tm=0;document.addEventListener("input",e=>{const t=e.target;if(!t||!["t_def","t_com","t_dat"].includes(t.id))return;clearTimeout(tm);tm=setTimeout(()=>{const s=$i("t_sel");const i=s&&L().find(x=>x.id==s.value);if(i)revisa(i,"antes",true)},5000)},true);
 setInterval(()=>{if(!PEND)return;const i=L().find(x=>x.id==PEND.id);if(!i){PEND=null;return}
