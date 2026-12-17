@@ -138,7 +138,7 @@ const C=[
   sig:/abandono|presencia|handling|retirada/i,el:["P-K80","P-K81","P-K82","P-K83","P-K84","P-K85","H-S11","CBTH-X60"],
   t:"Pupitre · señales de handling, «OK retirada PBB» y teléfono con el CBTH",g:[77,88,10,23],
   p:["Señales al CBTH por relés del pupitre: «Abandono operador» P-K80 (P-A2 mód. 1 LED 1), «Presencia desconexión» P-K81 (LED 2), «Presencia conexión» P-K82 (LED 3), «OK handling» P-K83 (LED 4), «OK retirada PBB» P-K84 (P-A2 mód. 2 LED 1) y «Zapata activada» P-K85 (mód. 2 LED 2).",
-   "Pulsadores de handling: P-A6 mód. 3 LED 1-4 (abandono operador, presencia desconexión, presencia conexión, OK handling). Pulsador luminoso «OK retirada PBB» H-S11 → E-A9 mód. 1 LED 1.",
+   "Pulsadores de handling: P-A6 mód. 3 LED 1-4 (abandono operador, presencia desconexión, presencia conexión, OK handling). Pulsador luminoso «OK retirada PBB» H-S11: según la rev. J → E-A9 mód. 1 LED 1 (hilo 680); en campo (PBB 564, 17/12/2026) al pulsarlo se enciende P-A6 mód. 3 LED 4 y E-A9 1.1 no cambia (RC-004/013).",
    "Los contactos de P-K80…P-K85 salen por P-X60 → cable PCBTH-W1 (12×0,5) → CBTH-X60. El CBTH no recibe la señal con el LED del PLC encendido → relé o cable PCBTH-W1.",
    "Timbre de teléfono H-H3 (elevación, en paralelo con la línea telefónica) y señal de reloj por el mismo cable (P-X60:1-4)."],
   r:"folio 10 (comunicaciones cable teléfono) · 77-78 (P-A2) · 88 (P-A6) · 69 (E-A9) · 23 (H-H3)"},

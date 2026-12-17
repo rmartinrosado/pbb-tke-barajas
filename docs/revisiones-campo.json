@@ -41,9 +41,10 @@
   "led": "1.1",
   "borna": "1.1",
   "origen": "Cotejo PLC_RCS ↔ esquema rev. J",
-  "estado": "pendiente",
+  "estado": "hecha",
   "nota": "PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: «pulsador luminoso OK retirada PBB H-S11» (DIS01, hilo 680). Se deja la rev. J (no se puentea).",
-  "comprobar": "Etiqueta del hilo de E-A9 1.1 y si el LED 1 del módulo 1 se enciende al pulsar «OK retirada PBB» en el pupitre."
+  "comprobar": "Etiqueta del hilo de E-A9 1.1 y si el LED 1 del módulo 1 se enciende al pulsar «OK retirada PBB» en el pupitre.",
+  "resultado": "PBB 564 (17/12/2026): E-A9 borna 1.1 lleva hilo 680; su LED (mód. 1 LED 1) está apagado y NO cambia al pulsar «OK retirada PBB». E-A9 mód. 1 LED 2 encendido. Por tanto el pulsador no entra por E-A9 1.1 en esta PBB (PLC_RCS: «autorización columna»)."
  },
  {
   "id": "RC-005",
@@ -55,7 +56,7 @@
   "estado": "hecha",
   "nota": "PLC_RCS: modo LOCAL/REMOTO APAGADO en reposo (antes la app lo tenía como «cambia»). Se aplica el PLC_RCS.",
   "comprobar": "LED 1 del módulo 4 de E-A10: apagado en LOCAL y encendido en REMOTO (o al revés).",
-  "resultado": "PBB 564 (17/12/2026): en REMOTO el LED 1 del módulo 4 de E-A10 (borna 7.1) está ENCENDIDO. Pendiente anotar el estado en LOCAL. App: «Modo LOCAL/REMOTO» encendido en reposo (REMOTO)."
+  "resultado": "PBB 564 (17/12/2026): E-A10 mód. 4 LED 1 (borna 7.1) ENCENDIDO en REMOTO y APAGADO en LOCAL/MANUAL."
  },
  {
   "id": "RC-006",
@@ -142,9 +143,10 @@
   "led": "4.1",
   "borna": "7.1",
   "origen": "Cotejo PLC_RCS ↔ esquema rev. J (pupitre)",
-  "estado": "pendiente",
+  "estado": "hecha",
   "nota": "PLC_RCS: «PULSADOR LUMINOSO OK RETIRADA PBB» (apagado); rev. J: láser detector de ala DIG OUT 3 «velocidad lenta» (DIN13). Se deja la rev. J. Va con RC-004 (en el PLC_RCS el OK retirada está aquí y E-A9 1.1 es «autorización columna»).",
-  "comprobar": "Qué hay cableado en P-A6 borna 7.1: el pulsador OK retirada PBB (H-S11) o la salida del láser de ala. Pulsar «OK retirada PBB» y ver si se enciende P-A6 mód. 4 LED 1 o E-A9 mód. 1 LED 1."
+  "comprobar": "Qué hay cableado en P-A6 borna 7.1: el pulsador OK retirada PBB (H-S11) o la salida del láser de ala. Pulsar «OK retirada PBB» y ver si se enciende P-A6 mód. 4 LED 1 o E-A9 mód. 1 LED 1.",
+  "resultado": "PBB 564 (17/12/2026): al pulsar «OK retirada PBB» se enciende P-A6 mód. 3 LED 4 (la app lo tenía como «OK Handling»). Pendiente: ver si hay algo cableado en P-A6 borna 7.1 (mód. 4 LED 1)."
  },
  {
   "id": "RC-014",
@@ -153,9 +155,10 @@
   "led": "4.2",
   "borna": "8.1",
   "origen": "Cotejo PLC_RCS ↔ esquema rev. J (pupitre)",
-  "estado": "pendiente",
+  "estado": "hecha",
   "nota": "PLC_RCS: reserva (apagado); rev. J: láser detector de ala DIG OUT 1 «paro» (DIN14, encendido = sin ala). Se deja la rev. J.",
-  "comprobar": "¿Hay hilo en P-A6 borna 8.1? Si la PBB tiene láser de ala, el LED debe estar encendido sin ala delante."
+  "comprobar": "¿Hay hilo en P-A6 borna 8.1? Si la PBB tiene láser de ala, el LED debe estar encendido sin ala delante.",
+  "resultado": "PBB 564 (17/12/2026): P-A6 borna 8.1 SIN hilo; esta posición no tiene láser detector de ala. Con láser, revisar en otra PBB."
  },
  {
   "id": "RC-015",
