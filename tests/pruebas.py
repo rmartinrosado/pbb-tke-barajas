@@ -296,7 +296,26 @@ def main():
             ok("sin errores de JavaScript en QR", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 
-            print("15 · Registro de errores")
+            print("15 · Voz manos libres")
+            pg = nueva(b)
+            r = pg.evaluate("['veinticuatro coma uno','23,9','cero','veintitrés con ocho','no hay tensión','24 voltios','hola'].map(pbbNumeroVoz)")
+            ok("voz → número (24,1 · 23,9 · 0 · 23,8 · 0 · 24 · nada)", r==[24.1,23.9,0,23.8,0,24,None], r)
+            pg.evaluate("""inc.push({id:'z1',orden:'995',pos:'586',tipo:'PAS',estado:'abierta',desc:'004 Límite FC de extensión-retracción',alMag:'004 Límite FC de extensión-retracción',fecha:'2026-12-17'});
+              window.__dicho=[];window.pbbHabla=t=>{window.__dicho.push(t);return Promise.resolve()};
+              window.__oye=['veinticuatro coma uno','veintitrés con nueve','cero'];window.pbbEscucha=()=>Promise.resolve(window.__oye.shift()||'para');
+              go('track','todas');pbbMedirRuta('z1');0""")
+            time.sleep(1.2)
+            ok("botón «🎙 Manos libres» en Medir la ruta", pg.evaluate("!!document.querySelector('#sheetc .mrVz')"))
+            pg.evaluate("pbbManosLibres(true);0"); time.sleep(4)
+            E = pg.evaluate("pbbRutaEstado('z1',0)")
+            ok("manos libres: dicta 24,1 · 23,9 · 0 y los anota en orden", E["E"][:3]==[True,True,False], E["E"][:3])
+            d = pg.evaluate("__dicho")
+            ok("manos libres: lee el punto y dice bien / mal", any("Punto 1" in x for x in d) and any("bien" in x for x in d) and any("mal" in x for x in d), d[:4])
+            ok("manos libres: dice el fallo localizado y para", any("Fallo localizado" in x for x in d) and not pg.evaluate("!!document.querySelector('#sheetc .mrVz .on')"), d[-1:])
+            ok("sin errores de JavaScript en Voz", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
+
+            print("16 · Registro de errores")
             pg = nueva(b)
             pg.evaluate("setTimeout(()=>{null.prueba},5);0"); time.sleep(0.6)
             ok("un error de JavaScript queda en la cola", any("prueba" in e["mensaje"] for e in errores_js(pg)))
