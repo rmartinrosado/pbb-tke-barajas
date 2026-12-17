@@ -72,7 +72,12 @@ function motoresIA(i){let g=false,c=false,hay=false;const mot=t=>{t=String(t||""
 .orc.oria .oriG svg{width:.95em;height:.95em;display:block}
 .orc.oria.oriab{cursor:pointer;border-color:#7c3aed!important}.orc.oria .oriR{font-weight:900;color:#a78bfa}`;document.head.appendChild(st)})();
 function chips(i){const out=[];
- {const k=i.estado=="abierta"?puente(i):"";if(k=="pte")out.push(`<span class="orc pte">🔌 Puente puesto</span>`);else if(k=="cor")out.push(`<span class="orc pte">✂️ Soltar hilo</span>`)}
+ /* v1321: con puentes ANOTADOS (Puentes activos) la pastilla es roja con su número y abre la lista; si la guía propone puente
+    pero no hay ninguno anotado, la pastilla invita a anotarlo */
+ {const n=i.estado=="abierta"&&typeof window.ptesAct=="function"?window.ptesAct(i).length:0;const k=i.estado=="abierta"?puente(i):"";const oc=`onclick="event.stopPropagation();ptesHoja('${String(i.id).replace(/'/g,"")}')"`;
+  if(n)out.push(`<span class="orc pte pteon" role="button" ${oc}>🔌 ${n} puesto${n>1?"s":""}</span>`);
+  else if(k=="pte")out.push(`<span class="orc pte" role="button" style="cursor:pointer" ${oc}>🔌 Puente · anotar</span>`);
+  else if(k=="cor")out.push(`<span class="orc pte" role="button" style="cursor:pointer" ${oc}>✂️ Soltar hilo · anotar</span>`)}
  try{if(typeof reincidencias=="function"){const n=reincidencias(i.pos,i.desc,i.id,30).length;if(n)out.push(`<span class="orc rnc">🔁 ${n+1}ª en 30 días</span>`)}}catch(e){}
  const M=Array.isArray(i.medidas)?i.medidas:[];if(M.length){const x=M.filter(m=>m&&m.ok===false).length;out.push(`<span class="orc ${x?"medx":"med"}">📏 ${M.length} medida${M.length>1?"s":""}${x?` · ${x} ✗`:""}</span>`)}
  /* v1247: la pastilla DIAGNÓSTICO IA abre la Resolución IA de esta OT (elegir Gemini o Claude y relanzar el análisis) */

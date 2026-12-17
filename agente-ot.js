@@ -102,7 +102,10 @@ const antes=(a,b)=>{const x=min(a),y=min(b);if(x==null||y==null)return false;ret
 function revisaCierre(id){const i=otDe(id);if(!i)return {bloquea:"",avisos:[]};const q=s=>document.querySelector(s);const ya=(()=>{try{return ahora()}catch(e){return ""}})();
  const ab=i.estado=="abierta";const hi=(q("#r_i")||{}).value||i.hIni,hl=(q("#r_l")||{}).value||(ab?ya:i.hLle),hc=(q("#r_c")||{}).value||(ab?ya:i.hCie);
  const vchk=q("#sheetc .vchk");const ck=k=>{const x=vchk&&vchk.querySelector(`input[data-k="${k}"]`);return x?x.checked:null};
- let bloquea="";if(conPuente(i)&&ck("puentes")!==true)bloquea="Esta OT tuvo puente provisional o soltar hilo. No se cierra con puentes puestos: quítalos y marca «Puentes retirados».";
+ let bloquea="";
+ /* v1321: puentes ANOTADOS sin retirar (Puentes activos) bloquean siempre el cierre */
+ {const A=typeof window.ptesAct=="function"?window.ptesAct(i):[];if(A.length)return {bloquea:`Quedan ${A.length} puente${A.length>1?"s":""} / hilo${A.length>1?"s":""} anotado${A.length>1?"s":""} sin retirar: ${A.map(p=>p.que).join(" · ")}. Retíralos y márcalos «✓ Retirado» en 🔌 antes de cerrar.`,avisos:[]}}
+ if(conPuente(i)&&ck("puentes")!==true)bloquea="Esta OT tuvo puente provisional o soltar hilo. No se cierra con puentes puestos: quítalos y marca «Puentes retirados».";
  const av=[];
  if(!hi)av.push("Falta la hora de inicio.");
  if(antes(hi,hl))av.push(`La llegada (${hl}) es anterior al inicio (${hi}).`);
