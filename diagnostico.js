@@ -47,6 +47,9 @@
     if(D.puentes.length)h+=fila("3",D.puentes.map(p=>`${p.suelta?"✂️ Soltar":"🔌 Puente"} <b>${esc(p.mod)} ${esc(p.b1)}${p.b2&&!p.suelta?" → "+esc(p.b2):""}</b>${p.d?" · "+esc(p.d):""}`).join("<br>"),"guía");
     if(D.hist&&D.hist.n)h+=fila("4",`<b>Otras veces fue:</b> `+D.hist.top.map(t=>`${esc(t.k)} <b>×${t.n}</b>`).join(" · ")+(D.hist.pbb?` <small style="opacity:.7">(${D.hist.pbb} en esta PBB)</small>`:""),"historial");
     if(D.ia.fuera.length)h+=`<div class="dgw">⚠ La IA propone fuera de los planos: ${D.ia.fuera.map(f=>`<b>${esc(f.c)}</b>`).join(", ")}. Para esta alarma manda el plano (${esc(D.senales.map(s=>s.mod+" "+s.b1).join(", "))}). Compruébalo antes de puentear.<small>${esc(D.ia.fuera[0].fr)}</small></div>`;
+    /* v1328: mediciones guiadas por la ruta del hilo (medir-ruta.js) */
+    try{if(window.pbbRutas&&window.pbbRutas(i).length){const ER=window.pbbRutaEstado(i.id,0);const n=ER?ER.E.filter(x=>x!=null).length:0;
+      h+=`<button type="button" class="sec dgm" onclick="pbbMedirRuta('${esc(i.id)}')">📏 Medir la ruta del hilo${n?` · ${n} medida${n>1?"s":""}${ER.D?" · ⚠ fallo localizado":""}`:""}</button>`}}catch(_){}
     return `<div class="pbbdg">${h}</div>`};
   const st=document.createElement("style");
   st.textContent=`.pbbdg{border:2px solid #0ea5e9;border-radius:14px;padding:10px 12px;margin:8px 0 10px;background:linear-gradient(180deg,#0ea5e912,transparent)}

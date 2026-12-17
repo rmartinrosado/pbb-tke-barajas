@@ -26,7 +26,7 @@
 
   /* ---- pastilla de estado ---- */
   const st=document.createElement("style");
-  st.textContent=`#scob{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 6px);z-index:99990;padding:5px 12px;border-radius:999px;
+  st.textContent=`#scob{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 30px);z-index:99990;padding:5px 12px;border-radius:999px;
  font:800 12px/1.2 system-ui,sans-serif;color:#fff;background:#475569;box-shadow:0 4px 14px #0006;pointer-events:none;white-space:nowrap}
 #scob.off{background:#b45309}#scob.env{background:#2563eb}#scob.ok{background:#15803d}`;
   document.head.appendChild(st);
