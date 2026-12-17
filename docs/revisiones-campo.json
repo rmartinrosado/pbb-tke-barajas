@@ -41,10 +41,10 @@
   "led": "1.1",
   "borna": "1.1",
   "origen": "Cotejo PLC_RCS ↔ esquema rev. J",
-  "estado": "hecha",
+  "estado": "pendiente",
   "nota": "PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: «pulsador luminoso OK retirada PBB H-S11» (DIS01, hilo 680). Se deja la rev. J (no se puentea).",
   "comprobar": "Etiqueta del hilo de E-A9 1.1 y si el LED 1 del módulo 1 se enciende al pulsar «OK retirada PBB» en el pupitre.",
-  "resultado": "PBB 564 (17/12/2026): E-A9 borna 1.1 lleva hilo 680; su LED (mód. 1 LED 1) está apagado y NO cambia al pulsar «OK retirada PBB». E-A9 mód. 1 LED 2 encendido. Por tanto el pulsador no entra por E-A9 1.1 en esta PBB (PLC_RCS: «autorización columna»)."
+  "resultado": "PBB 564 (17/12/2026, parcial): E-A9 borna 1.1 lleva hilo 680; LED 1 del mód. 1 apagado en reposo, LED 2 encendido. Falta pulsar el «OK retirada PBB» (H-S11) y ver si enciende."
  },
  {
   "id": "RC-005",
@@ -143,10 +143,10 @@
   "led": "4.1",
   "borna": "7.1",
   "origen": "Cotejo PLC_RCS ↔ esquema rev. J (pupitre)",
-  "estado": "hecha",
+  "estado": "pendiente",
   "nota": "PLC_RCS: «PULSADOR LUMINOSO OK RETIRADA PBB» (apagado); rev. J: láser detector de ala DIG OUT 3 «velocidad lenta» (DIN13). Se deja la rev. J. Va con RC-004 (en el PLC_RCS el OK retirada está aquí y E-A9 1.1 es «autorización columna»).",
   "comprobar": "Qué hay cableado en P-A6 borna 7.1: el pulsador OK retirada PBB (H-S11) o la salida del láser de ala. Pulsar «OK retirada PBB» y ver si se enciende P-A6 mód. 4 LED 1 o E-A9 mód. 1 LED 1.",
-  "resultado": "PBB 564 (17/12/2026): al pulsar «OK retirada PBB» se enciende P-A6 mód. 3 LED 4 (la app lo tenía como «OK Handling»). Pendiente: ver si hay algo cableado en P-A6 borna 7.1 (mód. 4 LED 1)."
+  "resultado": "PBB 564 (17/12/2026, parcial): el pulsador «OK Handling» enciende P-A6 mód. 3 LED 4 (correcto, como la app). Falta: pulsar «OK retirada PBB» y ver qué LED enciende, y si hay hilo en P-A6 borna 7.1."
  },
  {
   "id": "RC-014",

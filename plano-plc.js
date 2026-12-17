@@ -5,10 +5,10 @@
           si la copia de Planos es más antigua se sube la nueva. En Planos solo se ve la copia más nueva; un admin borra las viejas.
    v1042: también «PLC del pupitre · vista de conjunto» (docs/PLC_pupitre_conjunto.pdf, tools/plc-pdf/pdf.py P).
    v1038: también «Revisiones en campo · pendientes» (docs/Revisiones_en_campo_pendientes.pdf, tools/plc-pdf/revisiones.py). ===== */
-(function(){const V="1337",K="pbb_planosApp_"+V;let enCurso=false;
- const DOCS=[{nom:"PLC_armario_electrico_conjunto.pdf",rev:"2026-12-17T18:25:00Z",t:"PLC armario eléctrico · vista de conjunto"},
-             {nom:"Revisiones_en_campo_pendientes.pdf",rev:"2026-12-17T18:25:00Z",t:"Revisiones en campo · pendientes"},
-             {nom:"PLC_pupitre_conjunto.pdf",rev:"2026-12-17T18:25:00Z",t:"PLC del pupitre · vista de conjunto"},
+(function(){const V="1338",K="pbb_planosApp_"+V;let enCurso=false;
+ const DOCS=[{nom:"PLC_armario_electrico_conjunto.pdf",rev:"2026-12-17T18:25:30Z",t:"PLC armario eléctrico · vista de conjunto"},
+             {nom:"Revisiones_en_campo_pendientes.pdf",rev:"2026-12-17T18:25:30Z",t:"Revisiones en campo · pendientes"},
+             {nom:"PLC_pupitre_conjunto.pdf",rev:"2026-12-17T18:25:30Z",t:"PLC del pupitre · vista de conjunto"},
              /* v1154: documento vivo · tools/plc-pdf/tensiones.py */
              {nom:"Tensiones_24V_0V_senales_de_mando.pdf",rev:"2026-12-06T14:53:11Z",t:"Tensiones 24 VDC / 0 VDC · fuente y señales de mando"},
              /* v1181: documento vivo · tools/plc-pdf/magelis_eventos.py (fuente: magelis-eventos.js) */

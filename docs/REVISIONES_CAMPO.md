@@ -1,6 +1,6 @@
 # Revisiones en campo · PWA PBB TKE
 
-Pendientes: 20 · Hechas: 8
+Pendientes: 22 · Hechas: 6
 
 ## RC-001 · E-A1 · LED 2.1 · borna 3.1 · PENDIENTE
 - Origen: Cotejo PLC_RCS ↔ esquema rev. J (2026-11-30)
@@ -12,6 +12,12 @@ Pendientes: 20 · Hechas: 8
 - Origen: Cotejo PLC_RCS ↔ esquema rev. J (2026-11-30)
 - Qué pasa: PLC_RCS: «válvula BAJAR elevación»; rev. J: «BAJA 2 ELEVACIÓN» (DON10, hilo 601). Se deja la rev. J.
 - Qué comprobar: Junto con RC-001: al BAJAR la PBB, ¿se encienden los LED 1 y 2 del módulo 2 de E-A1, o solo el 2?
+
+## RC-004 · E-A9 · LED 1.1 · borna 1.1 · PENDIENTE
+- Origen: Cotejo PLC_RCS ↔ esquema rev. J (2026-11-30)
+- Qué pasa: PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: «pulsador luminoso OK retirada PBB H-S11» (DIS01, hilo 680). Se deja la rev. J (no se puentea).
+- Qué comprobar: Etiqueta del hilo de E-A9 1.1 y si el LED 1 del módulo 1 se enciende al pulsar «OK retirada PBB» en el pupitre.
+- Resultado: PBB 564 (17/12/2026, parcial): E-A9 borna 1.1 lleva hilo 680; LED 1 del mód. 1 apagado en reposo, LED 2 encendido. Falta pulsar el «OK retirada PBB» (H-S11) y ver si enciende.
 
 ## RC-007 · P-A5 · LED 1.3 · borna 1.4 · PENDIENTE
 - Origen: Tabla de puentes (actuación sin validar) (2026-11-30)
@@ -42,6 +48,12 @@ Pendientes: 20 · Hechas: 8
 - Origen: Tabla de puentes (actuación sin validar) (2026-11-30)
 - Qué pasa: Brazo autonivelador arriba 1 → puente 5.4 ↔ 5.5 (+24 V) (folio 86). Sale de la regla del estado en reposo, sin validar en campo.
 - Qué comprobar: Confirmar con la PBB en servicio el estado del LED y que la actuación saca la pasarela.
+
+## RC-013 · P-A6 · LED 4.1 · borna 7.1 · PENDIENTE
+- Origen: Cotejo PLC_RCS ↔ esquema rev. J (pupitre) (2026-11-30)
+- Qué pasa: PLC_RCS: «PULSADOR LUMINOSO OK RETIRADA PBB» (apagado); rev. J: láser detector de ala DIG OUT 3 «velocidad lenta» (DIN13). Se deja la rev. J. Va con RC-004 (en el PLC_RCS el OK retirada está aquí y E-A9 1.1 es «autorización columna»).
+- Qué comprobar: Qué hay cableado en P-A6 borna 7.1: el pulsador OK retirada PBB (H-S11) o la salida del láser de ala. Pulsar «OK retirada PBB» y ver si se enciende P-A6 mód. 4 LED 1 o E-A9 mód. 1 LED 1.
+- Resultado: PBB 564 (17/12/2026, parcial): el pulsador «OK Handling» enciende P-A6 mód. 3 LED 4 (correcto, como la app). Falta: pulsar «OK retirada PBB» y ver qué LED enciende, y si hay hilo en P-A6 borna 7.1.
 
 ## RC-016 · ACR · PENDIENTE
 - Origen: Foto de campo · caja Himel en el tren de rodaje (manguera ACRAO-W1 al armario AO) (2026-11-30)
@@ -109,12 +121,6 @@ Pendientes: 20 · Hechas: 8
 - Qué comprobar: ¿Hay hilo en la borna 8.2 de E-A1 (módulo 4)? Si lo hay, número de hilo y a dónde va.
 - Resultado: PBB 564 (17/12/2026): en E-A1 borna 8.2 HAY hilo, nº 678; destino sin identificar. Cuadra con el PLC_RCS («autorización columna»), no con la rev. J (reserva). App: «Autorización columna? · hilo 678 · destino por confirmar».
 
-## RC-004 · E-A9 · LED 1.1 · borna 1.1 · HECHA
-- Origen: Cotejo PLC_RCS ↔ esquema rev. J (2026-11-30)
-- Qué pasa: PLC_RCS: «AUTORIZACIÓN COLUMNA»; rev. J: «pulsador luminoso OK retirada PBB H-S11» (DIS01, hilo 680). Se deja la rev. J (no se puentea).
-- Qué comprobar: Etiqueta del hilo de E-A9 1.1 y si el LED 1 del módulo 1 se enciende al pulsar «OK retirada PBB» en el pupitre.
-- Resultado: PBB 564 (17/12/2026): E-A9 borna 1.1 lleva hilo 680; su LED (mód. 1 LED 1) está apagado y NO cambia al pulsar «OK retirada PBB». E-A9 mód. 1 LED 2 encendido. Por tanto el pulsador no entra por E-A9 1.1 en esta PBB (PLC_RCS: «autorización columna»).
-
 ## RC-005 · E-A10 · LED 4.1 · borna 7.1 · HECHA
 - Origen: Cotejo PLC_RCS (2026-11-30)
 - Qué pasa: PLC_RCS: modo LOCAL/REMOTO APAGADO en reposo (antes la app lo tenía como «cambia»). Se aplica el PLC_RCS.
@@ -126,12 +132,6 @@ Pendientes: 20 · Hechas: 8
 - Qué pasa: Módulo de comunicación con el pupitre P-A0 al final del carril, después de E-A10. En el PLC_RCS está rotulado «E-A5», que ya es la alimentación de seguridades.
 - Qué comprobar: Etiqueta real de ese módulo en el armario (¿E-A11?) y LED de estado en servicio.
 - Resultado: PBB 564 (17/12/2026): el módulo verde al final del carril, después de E-A10, está rotulado E-A11 y tiene su LED (UL) verde encendido en servicio. App y PDF del armario: E-A11 · comunicación con el pupitre.
-
-## RC-013 · P-A6 · LED 4.1 · borna 7.1 · HECHA
-- Origen: Cotejo PLC_RCS ↔ esquema rev. J (pupitre) (2026-11-30)
-- Qué pasa: PLC_RCS: «PULSADOR LUMINOSO OK RETIRADA PBB» (apagado); rev. J: láser detector de ala DIG OUT 3 «velocidad lenta» (DIN13). Se deja la rev. J. Va con RC-004 (en el PLC_RCS el OK retirada está aquí y E-A9 1.1 es «autorización columna»).
-- Qué comprobar: Qué hay cableado en P-A6 borna 7.1: el pulsador OK retirada PBB (H-S11) o la salida del láser de ala. Pulsar «OK retirada PBB» y ver si se enciende P-A6 mód. 4 LED 1 o E-A9 mód. 1 LED 1.
-- Resultado: PBB 564 (17/12/2026): al pulsar «OK retirada PBB» se enciende P-A6 mód. 3 LED 4 (la app lo tenía como «OK Handling»). Pendiente: ver si hay algo cableado en P-A6 borna 7.1 (mód. 4 LED 1).
 
 ## RC-014 · P-A6 · LED 4.2 · borna 8.1 · HECHA
 - Origen: Cotejo PLC_RCS ↔ esquema rev. J (pupitre) (2026-11-30)
