@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Fase 1b (v1320) · Batería de pruebas automáticas de la PWA PBB TKE.
+
+Abre la PWA en un iPhone simulado (390×844) con Supabase de mentira (tests/stub-supabase.js) y sin internet,
+y recorre los flujos que más se han roto. Sale con código 1 si falla alguna prueba.
+
+Uso:  python3 tests/pruebas.py            (desde la raíz del repositorio)
+Requiere: pip install playwright && playwright install chromium
+En GitHub se ejecuta sola en cada subida (.github/workflows/pruebas.yml).
+"""
+import json, os, subprocess, sys, time
+from playwright.sync_api import sync_playwright
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STUB = os.path.join(RAIZ, "tests", "stub-supabase.js")
+PUERTO = 8765
+RES = []
+
+
+def ok(nombre, cond, detalle=""):
+    RES.append((nombre, bool(cond), detalle))
+    print(("  ✓ " if cond else "  ✗ ") + nombre + ("" if cond else f"  → {detalle}"), flush=True)
+
+
+def nueva(b):
+    pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1)
+    # sin internet: solo el servidor local; Supabase sustituido por el stub
+    pg.route("**/*", lambda r: r.abort() if "localhost" not in r.request.url else r.continue_())
+    pg.route("**/supabase.min.js", lambda r: r.fulfill(path=STUB, content_type="application/javascript"))
+    pg.add_init_script("try{localStorage.setItem('pbbErrCola','[]')}catch(e){}")
+    pg.goto(f"http://localhost:{PUERTO}/index.html", wait_until="domcontentloaded")
+    pg.wait_for_function("typeof go=='function'&&typeof inc!='undefined'", timeout=20000)
+    time.sleep(4)
+    pg.evaluate("document.getElementById('login')&&document.getElementById('login').remove();admin=true;tecnico=true;inc.length=0;go('dash');0")
+    time.sleep(1.2)
+    return pg
+
+
+def errores_js(pg):
+    return [e for e in pg.evaluate("JSON.parse(localStorage.pbbErrCola||'[]')") if e.get("tipo") in ("error", "promesa")]
+
+
+def main():
+    srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PUERTO)], cwd=RAIZ,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch()
+
+            print("1 · Arranque y Panel de control")
+            pg = nueva(b)
+            v = pg.evaluate("window.__APPV")
+            vj = json.load(open(os.path.join(RAIZ, "version.json")))["v"]
+            ok("versión de index.html = version.json", f"v{v}" == vj, f"index {v} · version.json {vj}")
+            ok("arranque sin errores de JavaScript", not errores_js(pg), errores_js(pg)[:3])
+            ok("sin caja de OT abiertas en el Panel", pg.evaluate("document.getElementById('app').classList.contains('pdsolo')"))
+            ok("botón IA oculto en el Panel", pg.evaluate("getComputedStyle(document.getElementById('iafab')).opacity=='0'"))
+            ok("pestaña AGENTE oculta en el Panel", pg.evaluate("(()=>{const a=document.getElementById('pbb-agent-launch');return !a||getComputedStyle(a).visibility=='hidden'})()"))
+            ok("botón «+» flotante quitado", pg.evaluate("(()=>{const f=document.getElementById('fab');return !f||getComputedStyle(f).display=='none'})()"))
+            ok("rótulo «SIN OT ABIERTAS»", "SIN OT ABIERTAS" in pg.evaluate("(document.querySelector('.dstar .segrot')||{}).textContent||''"))
+
+            print("2 · Seguimiento")
+            pg.evaluate("inc.push({id:'t1',orden:'901',pos:'542',tipo:'PAS',estado:'abierta',desc:'Prueba',fecha:'2026-12-17'});go('dash');0")
+            time.sleep(2)
+            ok("rótulo con la posición abierta", "542" in pg.evaluate("(document.querySelector('.dstar .segrot')||{}).textContent||''"))
+            pg.evaluate("go('track','todas');0"); time.sleep(1.5)
+            ok("botón IA visible en Seguimiento", pg.evaluate("getComputedStyle(document.getElementById('iafab')).opacity=='1'"))
+            ok("ficha de la OT pintada", pg.evaluate("!!document.querySelector('.card.ot[data-oid=\"t1\"]')"))
+            ok("sin errores de JavaScript en Seguimiento", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
+
+            print("3 · Actuación SOS")
+            pg = nueva(b)
+            r = json.loads(pg.evaluate("JSON.stringify(document.querySelector('#app .sosk').getBoundingClientRect())"))
+            cx, cy = r["x"] + r["width"] / 2, r["y"] + r["height"] / 2
+            pg.mouse.move(cx, cy); pg.mouse.down(); time.sleep(0.7); pg.mouse.up(); time.sleep(0.5)
+            ok("mantener pulsado SOS → menú OT nueva / Alarma Sigma", pg.evaluate("document.getElementById('fabm').classList.contains('on')"))
+            time.sleep(1.2)  # el clic de soltar se anula 0,9 s
+            pg.evaluate("document.getElementById('fabv').click();0"); time.sleep(0.5)
+            ok("el menú se cierra tocando fuera", not pg.evaluate("document.getElementById('fabm').classList.contains('on')"))
+            pg.mouse.click(cx, cy); time.sleep(1.5)
+            ok("toque corto SOS → cursor en Posición", pg.evaluate("document.activeElement&&document.activeElement.id")=="sr_p",
+               pg.evaluate("document.activeElement&&document.activeElement.id"))
+            pg.keyboard.type("542"); time.sleep(2)
+            ok("tras la posición: lista de alarmas abierta", pg.evaluate("document.querySelectorAll('#rcs_l .rcsit').length")>50)
+            ok("tras la posición: sin teclado en el buscador", pg.evaluate("document.activeElement&&document.activeElement.id")!="rcs_q")
+            if pg.evaluate("document.querySelectorAll('#rcs_l .rcsit').length")<5:
+                print("  (sin lista: se salta el resto del SOS)"); pg.close(); raise SystemExit(fin())
+            pg.click("#rcs_l .rcsit >> nth=4"); time.sleep(1)
+            ok("tras elegir alarma: no salta al Síntoma", pg.evaluate("document.activeElement&&document.activeElement.id")!="sr_ob")
+            pg.evaluate("[...document.querySelectorAll('#sheetc button')].find(b=>b.offsetParent&&/Aceptar \\d+ alarma/i.test(b.innerText)).click();0"); time.sleep(1.2)
+            ok("Síntoma rotulado (opcional)", "opcional" in pg.evaluate("(document.querySelector('label[for=sr_ob]')||{}).textContent||''"))
+            ok("ACEPTAR Y ANALIZAR parpadea sin síntoma", pg.evaluate("document.getElementById('sr_got').classList.contains('srblink')"))
+            pg.evaluate("document.getElementById('sr_got').click();0"); time.sleep(2)
+            ok("OT creada solo con posición y alarma", pg.evaluate("inc.some(i=>i.pos=='542')"))
+            ok("sin errores de JavaScript en el SOS", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
+
+            print("4 · Resolución IA y botón IA")
+            pg = nueva(b)
+            pg.evaluate("inc.push({id:'t2',orden:'902',pos:'586',tipo:'PAS',estado:'abierta',desc:'Prueba',fecha:'2026-12-17',resClaude:{txt:'## x',ts:Date.now(),por:'Gemini'}});go('track','todas');0")
+            time.sleep(1.5)
+            pg.evaluate("resTec('t2');0"); time.sleep(2)
+            ok("hoja Resolución IA con «✨ Recalcular con IA»", pg.evaluate("!!document.querySelector('.rcCalc')"))
+            ok("sin caja de motores repetida", pg.evaluate("!document.getElementById('rcMot')"))
+            pg.evaluate("closeSheet();0"); time.sleep(1.2); pg.evaluate("go('track','todas');0"); time.sleep(1.5)
+            r = json.loads(pg.evaluate("JSON.stringify(document.getElementById('iafab').getBoundingClientRect())"))
+            x, y = r["x"] + 30, r["y"] + 30
+            pg.mouse.move(x, y); pg.mouse.down()
+            for k in range(1, 12): pg.mouse.move(x - k * 25, y - k * 30)
+            pg.mouse.up(); time.sleep(0.6)
+            pos = pg.evaluate("localStorage.iafabPos||''")
+            ok("botón IA arrastrable y posición guardada", '"l":"i"' in pos, pos)
+            ok("arrastrar el botón IA no cambia de pantalla", pg.evaluate("view")=="track", pg.evaluate("view"))
+            pg.close()
+
+            print("5 · Preventivo")
+            pg = nueva(b)
+            pg.evaluate("go('mant');0"); time.sleep(1.5)
+            # avanzar el calendario hasta enero de 2027
+            for _ in range(3):
+                if pg.evaluate("!!document.querySelector('.mdia.mfest')"): break
+                pg.evaluate("typeof mantMes=='function'&&mantMes(1);0"); time.sleep(0.8)
+            ok("6 de enero de 2027 marcado FESTIVO", pg.evaluate("!!document.querySelector('.mdia.mfest')"))
+            pg.close()
+
+            print("6 · Registro de errores")
+            pg = nueva(b)
+            pg.evaluate("setTimeout(()=>{null.prueba},5);0"); time.sleep(0.6)
+            ok("un error de JavaScript queda en la cola", any("prueba" in e["mensaje"] for e in errores_js(pg)))
+            pg.close()
+            b.close()
+    finally:
+        srv.kill()
+    sys.exit(fin())
+
+
+def fin():
+    mal = [r for r in RES if not r[1]]
+    print(f"\n{len(RES) - len(mal)}/{len(RES)} pruebas correctas")
+    return 1 if mal else 0
+
+
+if __name__ == "__main__":
+    main()

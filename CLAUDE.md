@@ -12,3 +12,8 @@
 
 ## Versión
 - Cada cambio de la app sube `window.__APPV` en `index.html`, `version.json` y el `?v=` de los scripts tocados.
+
+## Pruebas (desde v1320)
+- Antes de cada commit: `python3 tests/pruebas.py` (27+ pruebas). No se sube nada en rojo.
+- Cada fallo corregido añade su prueba en `tests/pruebas.py`.
+- Errores reales de los móviles: tabla `pbb_errores` (menú admin → Errores). Revisarla al empezar cada sesión.

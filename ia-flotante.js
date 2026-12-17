@@ -61,7 +61,8 @@ function restaura(){try{const p=JSON.parse(localStorage.getItem(KP)||"null");if(
 restaura();addEventListener("resize",restaura);addEventListener("orientationchange",()=>setTimeout(restaura,300));
 b.style.touchAction="none";
 b.addEventListener("pointerdown",e=>{if(e.button>0)return;const r=b.getBoundingClientRect();arr={x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId};movido=false},{passive:true});
-b.addEventListener("pointermove",e=>{if(!arr||e.pointerId!==arr.id)return;
+/* v1320: se escucha en toda la ventana (un dedo rápido salía del botón antes de capturarlo y no se movía) */
+addEventListener("pointermove",e=>{if(!arr||e.pointerId!==arr.id)return;
  if(!movido&&Math.hypot(e.clientX-arr.x,e.clientY-arr.y)<8)return;
  if(!movido){movido=true;b.classList.add("iadrag");try{b.setPointerCapture(e.pointerId)}catch(_){}}
  const w=b.offsetWidth,h=b.offsetHeight;
@@ -71,8 +72,10 @@ b.addEventListener("pointermove",e=>{if(!arr||e.pointerId!==arr.id)return;
 const suelta=e=>{if(!arr)return;const fue=movido;arr=null;b.classList.remove("iadrag");if(!fue)return;
  sueltoT=Date.now();const r=b.getBoundingClientRect();const l=(r.left+r.width/2)<innerWidth/2?"i":"d";
  coloca(l,r.top);try{localStorage.setItem(KP,JSON.stringify({l,f:+(b.getBoundingClientRect().top/innerHeight).toFixed(4)}))}catch(_){}};
-b.addEventListener("pointerup",suelta);b.addEventListener("pointercancel",suelta);
+addEventListener("pointerup",suelta,true);addEventListener("pointercancel",suelta,true);
 b.addEventListener("click",e=>{if(Date.now()-sueltoT<400){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return}},true);
+/* v1320: el clic que sigue a un arrastre no llega a ningún sitio (antes caía en el fondo y el «toque en zona vacía → Inicio» saltaba al Panel) */
+document.addEventListener("click",e=>{if(Date.now()-sueltoT<400&&!b.contains(e.target)){e.preventDefault();e.stopImmediatePropagation()}},true);
 b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();const A=abiertas();
  if(!A.length){try{msg("No hay OT abiertas para la IA")}catch(_){}return}
  const o=actual();try{resTec(o?o.id:A[0].id)}catch(err){console.warn("iafab",err)}});

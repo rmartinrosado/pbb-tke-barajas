@@ -1,0 +1,22 @@
+# v1320 · Fase 1b: en cada subida a main se pasa la batería de pruebas de la PWA (tests/pruebas.py).
+# Si falla alguna, GitHub marca la subida en rojo y avisa por correo.
+name: Pruebas PWA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar Playwright
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - name: Pasar las pruebas
+        run: python tests/pruebas.py

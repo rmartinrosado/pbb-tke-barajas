@@ -1,0 +1,3 @@
+(function(){const P=()=>{const f=function(){return p};const p=new Proxy(f,{get(t,k){if(k==="then")return (r)=>r({data:null,error:null,count:0});if(k==="auth")return A;return p},apply(){return p}});return p};
+const A=new Proxy({},{get(t,k){return (...a)=>{if(k==="onAuthStateChange"){return {data:{subscription:{unsubscribe(){}}}}}return Promise.resolve({data:k==="getSession"?{session:{user:{id:"u",email:"t@t"}}}:{session:null,user:null},error:null})}}});
+window.supabase={createClient:()=>{const c=P();return new Proxy({},{get(t,k){if(k in t)return t[k];if(k==="auth")return A;if(k==="channel")return ()=>({on(){return this},subscribe(){return this}});if(k==="removeChannel")return ()=>{};return c[k]}})}}})();
