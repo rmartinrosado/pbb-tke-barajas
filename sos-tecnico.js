@@ -91,7 +91,7 @@ function arregla(){const c=$i("sheetc"),ob=$i("sr_ob");if(!c||!ob)return;
    const l2=ol.children[1];if(l2&&!l2.querySelector(".sostfl"))l2.insertAdjacentHTML("beforeend",`<span class="sostfl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg></span>`)}
   const rs=row.querySelector(".srobrst");if(rs&&!rs.dataset.st){rs.dataset.st=1;rs.innerHTML=RECARGA;rs.setAttribute("aria-label","Reiniciar el SOS");rs.title="Reiniciar el SOS"}}
  /* rótulos cortos que caben en su caja */
- if(lo&&lo.textContent!=="Síntoma en campo")lo.textContent="Síntoma en campo";
+ if(lo&&!/opcional/.test(lo.textContent)){lo.innerHTML='Síntoma en campo <small style="font-weight:600;opacity:.65;font-size:.82em">(opcional)</small>'}/* v1315 */
  const lp=c.querySelector(".soscpos label");if(lp&&lp.textContent!=="Posición")lp.textContent="Posición";
  const lcq=c.querySelector('.sostcw>label[for="cmp_q"]');if(lcq&&lcq.textContent!=="Componente de campo")lcq.textContent="Componente de campo";
  pintaChips()}

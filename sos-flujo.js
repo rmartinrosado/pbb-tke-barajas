@@ -30,5 +30,5 @@
   if(t.id==="sr_p"){e.preventDefault();lista()}
   else if(t.id==="rcs_q"&&!String(t.value).trim()){e.preventDefault();sint()}},true);
  /* al elegir una alarma de la lista → Síntoma en campo */
- document.addEventListener("click",e=>{const l=$("rcs_l");if(l&&l.contains(e.target)&&e.target.closest(".rcsit"))setTimeout(sint,300)},true);
+ /* v1315: tras elegir la alarma ya NO se salta al Síntoma (es opcional, un complemento): se puede aceptar directamente */
 })();

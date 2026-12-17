@@ -44,7 +44,8 @@ function filas(D){const o=D.o,F=[];
  F.push(/\d{3}$/.test(String(o.orden||""))?["ok","Nº de orden CGA",String(o.orden)]:["mal","Nº de orden CGA","Falta: ponlo en «Editar OT» de la ficha"]);
  F.push((o.equipos||[]).length?["ok","Equipo",(o.equipos||[]).join(", ")]:["mal","Equipo","Falta: ponlo en «Editar OT»"]);
  const pal=D.sint.split(" ").filter(w=>w.length>1).length;
- F.push(!D.sint?["mal","Síntoma en campo","Vacío: di qué hace o deja de hacer la pasarela","sintoma"]:pal<4?["mal","Síntoma en campo","Muy corto: di en qué movimiento falla y desde dónde (local o remoto)","sintoma"]:["ok","Síntoma en campo",D.sint.length>60?D.sint.slice(0,60)+"…":D.sint]);
+ /* v1315: el síntoma es complemento (opcional): nunca cuenta como fallo */
+ F.push(!D.sint?["info","Síntoma en campo","Opcional: ayuda al análisis (qué hace o deja de hacer la pasarela)","sintoma"]:pal<4?["info","Síntoma en campo","Opcional: más detalle ayuda (en qué movimiento falla, local o remoto)","sintoma"]:["ok","Síntoma en campo",D.sint.length>60?D.sint.slice(0,60)+"…":D.sint]);
  F.push(D.al.length?["ok","Alarmas de la Magelis",D.al.map(x=>x.c).join(" · ")]:D.foto?["ok","Alarmas de la Magelis","Se leen de la foto"]:["mal","Alarmas de la Magelis","Ni alarma ni foto: elige la alarma o haz la foto","alarma"]);
  if(!D.foto)F.push(["info","Foto de la Magelis",D.al.length?"Recomendada: confirma las alarmas y su estado":"Hazla si no sabes el número de la alarma","foto"]);
  F.push(o.hLle?["ok","Llegada",o.hLle]:["info","Llegada","Se anota al pulsar ✅ ACEPTAR Y ANALIZAR"]);

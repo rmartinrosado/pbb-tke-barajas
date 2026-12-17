@@ -90,7 +90,9 @@ try{new MutationObserver(arma0).observe(document.body,{childList:true,subtree:tr
 setInterval(arma0,400);
 /* ===== v1148: «ACEPTAR Y ANALIZAR» es la condición última. Si se sale del SOS con avería sin aceptar → aviso emergente ===== */
 let ACEPT=0,SALIR=0;
-function pendiente(){const ob=$i("sr_ob");return !!(ob&&ob.value.replace(/[·\s]/g,"")&&ob.offsetParent)}
+/* v1315: el síntoma es COMPLEMENTO, no obligatorio: hay avería pendiente de aceptar con síntoma escrito O con alguna alarma elegida */
+function pendiente(){const ob=$i("sr_ob");if(!ob||!ob.offsetParent)return false;if(ob.value.replace(/[·\s]/g,""))return true;
+ try{const sl=$i("sr_a");return alarmasSOS().length>0||!!(sl&&sl.value)}catch(_){return false}}
 let PDT=null,PDt=0;document.addEventListener("pointerdown",e=>{PDT=e.target;PDt=Date.now()},true);
 function avisoSalir(sigue){const v=$i("sosNoAcep");if(v)v.remove();const d=document.createElement("div");d.id="sosNoAcep";
  d.innerHTML=`<div class="snaB"><b>⚠️ Avería sin aceptar</b><p>No has pulsado <b>ACEPTAR Y ANALIZAR</b>. Si sales ahora no se guarda la OT ni se analiza.</p>
