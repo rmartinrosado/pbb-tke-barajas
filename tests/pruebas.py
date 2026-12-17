@@ -340,7 +340,10 @@ def main():
 
             print("17 · Barras laterales compactas")
             pg = nueva(b)
+            time.sleep(1)
+            pg.evaluate("window.__hk=[];const n=document.getElementById('nav');new MutationObserver(()=>__hk.push(n.style.getPropertyValue('--hkS'))).observe(n,{attributes:true,attributeFilter:['style']});0")
             pg.evaluate("document.getElementById('navtab').click();0"); time.sleep(1.2)
+            ok("al abrir la barra lateral no cambia el tamaño (sin temblor)", pg.evaluate("__hk.length")==0, pg.evaluate("__hk"))
             r = pg.evaluate("(()=>{const n=document.getElementById('nav');return [n.scrollHeight,n.clientHeight,n.querySelectorAll(':scope>button').length]})()")
             ok("barra lateral izquierda: todos los botones caben sin desplazar", r[0]<=r[1]+1 and r[2]>=10, r)
             ok("con la barra lateral abierta, la barra inferior se oculta", pg.evaluate("getComputedStyle(document.getElementById('bbar')).display")=="none")

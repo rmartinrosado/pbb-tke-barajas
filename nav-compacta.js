@@ -13,15 +13,24 @@ html.navAb #bbar{display:none!important}`;
   document.head.appendChild(st);
   const abierta=n=>{if(!n)return false;if(n.id=="navd")return n.classList.contains("abre");const bg=document.getElementById("navbg");return !!(bg&&bg.classList.contains("abre"))||n.classList.contains("abre")};
   const items=n=>[...(n.id=="nav"?n.querySelectorAll(":scope>button"):n.querySelectorAll(".hki"))].filter(e=>getComputedStyle(e).display!="none");
-  /* alto disponible fijo: desde la cabecera hasta el pie de la barra (no depende de lo que ya ocupa, que encoge con los botones) */
-  function ajusta(n){const it=items(n);if(!it.length)return;const r=n.getBoundingClientRect();
-    const hd=document.querySelector("header");const top=Math.max(8,(hd?hd.getBoundingClientRect().bottom:0)+8);
-    const cs=getComputedStyle(n);const mx=parseFloat(cs.maxHeight);const maxH=Math.min(Math.min(r.bottom,innerHeight)-top,isFinite(mx)&&mx>0?mx:1e9,n.scrollHeight>n.clientHeight+1?n.clientHeight:1e9);
-    const extra=parseFloat(cs.paddingTop||0)+parseFloat(cs.paddingBottom||0)+[...n.children].filter(c=>!it.includes(c)&&getComputedStyle(c).display!="none"&&getComputedStyle(c).position!="absolute").reduce((a,c)=>a+c.getBoundingClientRect().height,0);
-    let s=Math.max(34,Math.min(61,Math.floor((maxH-extra)/it.length)-4));
-    const pon=v=>{if(n.style.getPropertyValue("--hkS")!==v+"px")n.style.setProperty("--hkS",v+"px");n.classList.add("hkc");n.classList.toggle("hkcs",v<48)};
-    pon(s);for(let k=0;k<12&&n.scrollHeight>maxH+1&&s>34;k++){s=Math.max(34,s-Math.ceil((n.scrollHeight-maxH)/it.length)-1);pon(s)}}
-  setInterval(()=>{let ab=false;["nav","navd"].forEach(id=>{const n=document.getElementById(id);if(abierta(n)){ab=true;ajusta(n)}});
+  /* v1333: el tamaño se calcula SIEMPRE, también con la barra cerrada (está maquetada aunque oculta y desplazada), así al abrirla
+     ya sale con el tamaño final y no se ve el «temblor» del ajuste. Límite = alto máximo de la barra (max-height), que no depende
+     de si está abierta ni de lo que ya ocupa. Cálculo determinista: siempre da el mismo resultado. */
+  function ajusta(n){if(!n||!n.getClientRects().length)return;const it=items(n);if(!it.length)return;
+    const cs=getComputedStyle(n);const mx=parseFloat(cs.maxHeight);const bord=n.offsetHeight-n.clientHeight;
+    const lim=(isFinite(mx)&&mx>0?mx:innerHeight*0.82)-bord;
+    /* separación real entre botones (offsetTop no se ve afectado por el desplazamiento de la animación) */
+    const o=it.length>1?Math.max(0,(it[1].offsetTop-it[0].offsetTop)-it[0].offsetHeight):4;
+    const arriba=Math.max(0,it[0].offsetTop),abajo=parseFloat(cs.paddingBottom||0)+2;
+    const firma=it.length+"|"+Math.round(lim)+"|"+o+"|"+arriba;if(n.dataset.hkf===firma&&n.classList.contains("hkc"))return;
+    const s=Math.max(34,Math.min(61,Math.floor((lim-arriba-abajo-(it.length-1)*o)/it.length)));
+    n.style.setProperty("--hkS",s+"px");n.classList.add("hkc");n.classList.toggle("hkcs",s<48);
+    n.dataset.hkf=firma}
+  const todas=()=>["nav","navd"].forEach(id=>ajusta(document.getElementById(id)));
+  setInterval(todas,500);addEventListener("resize",()=>setTimeout(todas,50));
+  /* justo al tocar la pestaña, antes de que empiece a abrirse */
+  document.addEventListener("pointerdown",e=>{if(e.target&&e.target.closest&&e.target.closest("#navtab,#navdtab"))todas()},true);
+  setInterval(()=>{let ab=false;["nav","navd"].forEach(id=>{const n=document.getElementById(id);if(abierta(n))ab=true});
     const h=document.documentElement;if(h.classList.contains("navAb")!==ab)h.classList.toggle("navAb",ab)},250);
-  window.pbbNavAjusta=()=>["nav","navd"].forEach(id=>{const n=document.getElementById(id);if(n)ajusta(n)});
+  window.pbbNavAjusta=()=>{["nav","navd"].forEach(id=>{const n=document.getElementById(id);if(n)n.dataset.hkf=""});todas()};
 })();
