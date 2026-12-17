@@ -6,7 +6,8 @@
 (function(){
   const st=document.createElement("style");
   st.textContent=`html body #fab#fab{display:none!important}
-#app .sosk,#pmini .pms{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#app .sosk,#app .sosk *,#pmini .pms,#pmini .pms *,#app.pdsolo,#app.pdsolo *,#pfix,#pfix *{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-tap-highlight-color:transparent!important}
+html.smantOn,html.smantOn body,html.smantOn body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 #app .sosk.smant{transform:scale(.95);transition:transform .2s;box-shadow:0 0 0 3px #f97316,0 0 22px #f9731699!important}
 #fabm.smenu button{font-size:15px;padding:13px 18px}
 #hapsw{position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}`;
@@ -31,17 +32,21 @@
 
   /* pulsación larga */
   const SEL="#app .sosk,#pmini .pms";let t=null,el=null,x0=0,y0=0,anula=0;
-  const cancela=()=>{clearTimeout(t);t=null;if(el)el.classList.remove("smant");el=null};
+  const limpiaSel=()=>{try{const g=getSelection&&getSelection();g&&g.rangeCount&&g.removeAllRanges()}catch(_){}};
+  const cancela=()=>{clearTimeout(t);t=null;if(el)el.classList.remove("smant");el=null;setTimeout(()=>document.documentElement.classList.remove("smantOn"),600)};
   document.addEventListener("pointerdown",e=>{const k=e.target&&e.target.closest&&e.target.closest(SEL);if(!k||e.button>0)return;
-    prepara();cancela();el=k;x0=e.clientX;y0=e.clientY;
-    t=setTimeout(()=>{t=null;const k2=el;if(!k2)return;haptica();k2.classList.remove("smant");
+    prepara();cancela();el=k;x0=e.clientX;y0=e.clientY;document.documentElement.classList.add("smantOn");limpiaSel();
+    t=setTimeout(()=>{t=null;const k2=el;if(!k2)return;haptica();limpiaSel();k2.classList.remove("smant");
       if(abreMenu(k2))anula=Date.now();el=null},450);
     setTimeout(()=>{if(t&&el)el.classList.add("smant")},120)},true);
   document.addEventListener("pointermove",e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)cancela()},true);
-  document.addEventListener("pointerup",()=>{if(t)cancela()},true);
+  document.addEventListener("pointerup",()=>{if(t)cancela();else setTimeout(()=>{document.documentElement.classList.remove("smantOn");limpiaSel()},600)},true);
   document.addEventListener("pointercancel",cancela,true);
   /* el clic que llega al soltar después del menú no abre el SOS */
   document.addEventListener("click",e=>{if(Date.now()-anula<900&&e.target&&e.target.closest&&e.target.closest(SEL+",#fabv")){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);
-  document.addEventListener("contextmenu",e=>{if(e.target&&e.target.closest&&e.target.closest(SEL))e.preventDefault()},true);
+  /* v1312: sin selección azul de texto ni menú «Copiar/Consultar/Traducir» de iOS al mantener pulsado en el Panel */
+  document.addEventListener("selectstart",e=>{if(document.documentElement.classList.contains("smantOn")||(e.target&&e.target.closest&&e.target.closest("#pfix,#app.pdsolo,"+SEL)))e.preventDefault()},true);
+  document.addEventListener("touchstart",e=>{const k=e.target&&e.target.closest&&e.target.closest(SEL);if(k){document.documentElement.classList.add("smantOn");limpiaSel()}},{capture:true,passive:true});
+  document.addEventListener("contextmenu",e=>{if(e.target&&e.target.closest&&e.target.closest(SEL+",#pfix"))e.preventDefault()},true);
   if(document.body)prepara();else addEventListener("DOMContentLoaded",prepara);
 })();
