@@ -76,5 +76,7 @@
     const h=window.pbbDiagHTML(i);let c=document.getElementById("pbbdg");
     if(!h){if(c)c.remove();return}
     if(!c){c=document.createElement("div");c.id="pbbdg";box.before(c)}
-    if(c.innerHTML!==h)c.innerHTML=h},1200);
+    /* v1343: se compara con lo último que se pintó, no con el innerHTML: otros módulos dan formato al texto (flechas, listas)
+       y la comparación con innerHTML repintaba la tarjeta cada 1,2 s → la pantalla temblaba */
+    if(c.__h!==h){c.__h=h;c.innerHTML=h}},1200);
 })();
