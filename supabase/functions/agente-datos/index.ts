@@ -130,6 +130,7 @@ ${fase === "antes"
 ${LIM}
 ${GUIA}
 Cada pregunta de menos de 18 palabras, en castellano, para un técnico en campo; nunca repitas una pregunta ya contestada en los datos de la ficha (Observaciones). No inventes bornas ni códigos.${fase === "despues" ? "\nEn «diagnostico» AFIRMA la avería (máx. 35 palabras: qué ha fallado, dónde y por qué) cuando no preguntes nada; si aún preguntas, déjalo vacío. En «comprobar» di la comprobación de campo que confirma ese diagnóstico (máx. 30 palabras: punto, instrumento y valor esperado). En «reparacion» di la REPARACIÓN FINAL (máx. 35 palabras: qué reparar, ajustar o sustituir, con el código del componente o la borna, y la prueba funcional para dar la PBB en servicio)." : ""}
+NEUTRALIDAD: redacta «decision», «diagnostico», «comprobar», «reparacion», «prioritaria» y «prioridades» SOLO para esta OT. No menciones otras pasarelas (números de PBB distintos del de esta OT) ni OT, órdenes o fechas de casos anteriores, ni «validado en la PBB …»: aplica lo aprendido sin nombrar de dónde viene.
 Responde SOLO JSON: ${fase === "antes" ? '{"decision":"...","faltan":[{"campo":"otro","pregunta":"..."}]}' : '{"decision":"...","faltan":[{"campo":"otro","pregunta":"..."}],"certeza":0,"prioritaria":"...","primera_ok":true,"prioridades":["..."],"diagnostico":"...","comprobar":"...","reparacion":"..."}'}`;
     const r: any = body?.motor === "claude" ? await pideClaude(SYS, txt) : await pide(SYS, txt);
     if (r.err) return json({ error: "El agente no ha podido revisar el recálculo", detail: r.err }, 502);
