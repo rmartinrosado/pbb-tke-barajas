@@ -50,8 +50,13 @@ if(typeof go=="function"){const og=go;go=function(v){if(v!=="tec")plegados.clear
    En su lugar, ÍNDICE DE LA GUÍA bajo la cabecera: todos los apartados VISIBLES de la OT, numerados en el orden de pantalla,
    con un toque se abre el apartado y se salta a él (menos scroll para buscar). Se rehace solo cuando cambia lo visible. */
 const st=document.createElement("style");st.textContent=`.gniv{display:none!important}
-#gidx{display:flex;flex-direction:column;gap:6px;margin-top:10px} /* v1226: un apartado por línea, texto completo */
+#gidx{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--bd)} /* v1226: un apartado por línea, texto completo · v1356: separado de las cajas */
 #gidx .gidt{flex:1 1 100%;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--mu)}
+/* v1356: número de cada caja de campo (referencia al índice), en la esquina superior izquierda, sin mover el texto */
+#app [data-gidn]{position:relative}
+#app [data-gidn]::before{content:attr(data-gidn);position:absolute;top:-11px;left:12px;z-index:5;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#1e88e5;color:#fff;font:800 12px/16px var(--tkmo,ui-monospace,monospace);text-align:center;border:2px solid var(--bg);box-shadow:0 1px 2px #0004;pointer-events:none}
+#app [data-gidt="k"]::before{background:#ef6c00}
+#app [data-gidt="op"]::before{background:#607d8b}
 #gidx button{display:flex;align-items:flex-start;gap:8px;width:100%!important;max-width:100%;text-align:left;padding:7px 12px!important;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:600 12.5px/1.2 inherit;margin:0!important;-webkit-tap-highlight-color:transparent}
 #gidx button b{flex:none;min-width:18px;height:18px;border-radius:50%;background:#1e88e5;color:#fff;font:800 11px/18px var(--tkmo,ui-monospace,monospace);text-align:center}
 #gidx button span{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding-top:1px}
@@ -67,6 +72,12 @@ function titDe(el){if(el.id=="anag")return "🚩 Actuación prioritaria en campo
  const b=sm.querySelector(":scope>b")||sm;const c=b.cloneNode(true);c.querySelectorAll(".gefb,.aipor,.mu,.ggn,.g80p,.g80efb").forEach(x=>x.remove());/* v1236: sin títulos pegados («trasladarRescate», «400HzManguera») */c.querySelectorAll("div,p,br,small,span[class],img").forEach(x=>x.after(" "));
  let t=corto(c.textContent);if(el.classList&&el.classList.contains("gef"))t="📘 Estado operativo · "+t;return t}
 const visible=el=>!el.classList.contains("aiox")&&getComputedStyle(el).display!="none"&&el.offsetHeight>0;
+/* v1356: pone en cada caja su número del índice (data-gidn) y el color según el tipo (data-gidt) */
+function numera(L){
+ document.querySelectorAll("#app [data-gidn]").forEach(e=>{if(!L.some(x=>x.el===e)){e.removeAttribute("data-gidn");e.removeAttribute("data-gidt")}});
+ L.forEach((x,n)=>{const v=String(n+1);if(x.el.getAttribute("data-gidn")!==v)x.el.setAttribute("data-gidn",v);
+  const t=x.el.id=="anag"?"k":x.el.classList.contains("gef")?"op":"";
+  if((x.el.getAttribute("data-gidt")||"")!==t){if(t)x.el.setAttribute("data-gidt",t);else x.el.removeAttribute("data-gidt")}})}
 let IDX="";
 function indice(){const cab=cabG();const app=document.getElementById("app");if(!cab||!app)return;
  let w=document.getElementById("gidx");
@@ -76,13 +87,18 @@ function indice(){const cab=cabG();const app=document.getElementById("app");if(!
  const rw=document.querySelector("#app .rcsw");
  if(rw&&(rw.parentElement!==cab||rw.nextElementSibling!==w))w.before(rw);
  const L=[...app.children].filter(el=>el!==cab&&el.id!="aiguia"&&el.id!="gidx"&&visible(el)).map(el=>({el,t:titDe(el)})).filter(x=>x.t);
+ /* v1356: «Seguridad antes de intervenir» SIEMPRE en la posición 1 del índice */
+ const iSeg=L.findIndex(x=>x.el.matches&&x.el.matches('details.gd[data-k="SEG"]'));
+ if(iSeg>0)L.unshift(L.splice(iSeg,1)[0]);
+ if(L.length<4){document.querySelectorAll("#app [data-gidn]").forEach(e=>{e.removeAttribute("data-gidn");e.removeAttribute("data-gidt")});w.innerHTML="";IDX="";return}
+ numera(L); /* v1356: cada caja lleva su número del índice en la esquina */
  const sig=L.map(x=>x.t).join("|");
  if(sig===IDX)return;IDX=sig;
- if(L.length<4){w.innerHTML="";return}
  w.innerHTML=`<div class="gidt">Índice de la guía · ${L.length} apartados</div>`+L.map((x,n)=>`<button type="button" data-n="${n}" class="${x.el.id=="anag"?"gidk":x.el.classList.contains("gef")?"gidop":""}" title="${x.t.replace(/"/g,"&quot;")}"><b>${n+1}</b><span>${x.t.replace(/</g,"&lt;")}</span></button>`).join("");
  w.onclick=e=>{const b=e.target.closest("button[data-n]");if(!b)return;e.preventDefault();e.stopPropagation();const x=L[+b.dataset.n];if(!x||!x.el.isConnected)return;
   const d=x.el.matches("details")?x.el:x.el.querySelector(":scope>details");if(d&&!d.open)d.open=true;
   const hd=document.querySelector("header");const off=(hd?hd.getBoundingClientRect().bottom:0)+8;
   scrollTo({top:scrollY+x.el.getBoundingClientRect().top-off,behavior:"smooth"})}}
 setInterval(()=>{try{if(typeof view!="undefined"&&view=="tec")indice()}catch(e){}},700);
+try{window.pbbIndice=indice}catch(_){}
 })();

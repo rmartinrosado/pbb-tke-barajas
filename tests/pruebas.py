@@ -468,6 +468,35 @@ def main():
             pg.evaluate("setTimeout(()=>{null.prueba},5);0"); time.sleep(0.6)
             ok("un error de JavaScript queda en la cola", any("prueba" in e["mensaje"] for e in errores_js(pg)))
             pg.close()
+
+            print("19 · Índice numerado, Seguridad la 1 y LMRA")
+            pg = nueva(b)
+            r = pg.evaluate("""(()=>{
+              const app=document.getElementById('app');app.className='';app.innerHTML='';
+              const cab=document.createElement('div');cab.className='card';cab.style.display='block';cab.innerHTML='<h3>Guía de campo</h3>';app.appendChild(cab);
+              function box(k,tit){const d=document.createElement('details');d.className='card gd';d.setAttribute('data-k',k);d.open=true;d.style.display='block';d.innerHTML='<summary><b>'+tit+'</b></summary><div style=\"min-height:20px\">x</div>';app.appendChild(d);return d}
+              box('AAA','Caja uno');
+              const seg=box('SEG','⚠️ Seguridad antes de intervenir');
+              box('BBB','Caja tres');box('CCC','Caja cuatro');box('DDD','Caja cinco');
+              const prev=view;view='tec';
+              window.pbbIndice&&window.pbbIndice();
+              window.pbbLMRA&&window.pbbLMRA();
+              const r={seg:seg.getAttribute('data-gidn'),
+                btns:[...document.querySelectorAll('#gidx button b')].map(b=>b.textContent),
+                first:((document.querySelector('#gidx button span')||{}).textContent||''),
+                gidxEnCab:!!cab.querySelector(':scope>#gidx'),
+                todos:[...app.querySelectorAll('[data-gidn]')].length,
+                lmra:!!seg.querySelector(':scope>.lmra'),
+                lmrac:seg.querySelectorAll(':scope>.lmra .lmrac').length,
+                lmrah:((seg.querySelector('.lmrah')||{}).textContent||''),
+                lmraPrimero:seg.querySelector(':scope>summary')&&seg.querySelector(':scope>summary').nextElementSibling&&seg.querySelector(':scope>summary').nextElementSibling.classList.contains('lmra')};
+              view=prev;return r})()""")
+            ok("«Seguridad antes de intervenir» es la nº 1 del índice", r["seg"] == "1" and r["first"].startswith("Seguridad"), r)
+            ok("cada caja de campo lleva su número del índice (1..N correlativos)", r["btns"] == ["1", "2", "3", "4", "5"] and r["todos"] == 5, r)
+            ok("el índice va en la cabecera de la guía, separado de las cajas", r["gidxEnCab"], r)
+            ok("la caja de Seguridad lleva el LMRA (7 puntos) como primer contenido", r["lmra"] and r["lmrac"] == 7 and "LMRA" in r["lmrah"] and r["lmraPrimero"], r)
+            ok("sin errores de JavaScript en índice/LMRA", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
             b.close()
     finally:
         srv.kill()

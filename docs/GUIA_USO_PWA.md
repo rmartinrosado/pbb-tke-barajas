@@ -12,7 +12,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1355 · 18/12/2026**
+Última actualización: **v1356 · 18/12/2026**
 
 ---
 
@@ -137,6 +137,7 @@ _Izquierda (v1215): OT abierta con la primera actuación y la IA consultando. De
 | Procedimiento de comunicaciones · v1353 | En **Planos y documentación** se añade el documento **«Flujo de comunicación de incidencias (TKE-AENA)»**: el circuito de aviso y cierre de OT (detección → Coordinación de Pasarelas → CGA/SGC → Mantenimiento TKE → cierre) y el protocolo de caída de la sala RCS. Es un procedimiento **organizativo**: no cambia el diagnóstico técnico ni las decisiones del agente, y **no se indexa al RAG** del agente (el admin decidiría indexarlo si alguna vez quisiera) |
 | Descripción junto al código del bornero · v1354 | En el **bornero numerado** (ficha de borneros, al tocar un bornero en un croquis o en 📏 Medir la ruta), cada **chip de código de componente** (CP-S5, CP-H1…) lleva **al lado, en pequeño, la descripción del componente** (CP-S5 → «Seta pupitre», CP-H1 → «Piloto estado»). El chip sigue abriendo la ficha del componente |
 | Código del manual RCS antes del índice · v1355 | En la guía de campo, el recuadro **«📘 Código del manual RCS»** pasa a la **cabecera de la guía**, justo **antes del «Índice de la guía»** (antes salía después, bajo el índice). Así se lee primero el código y luego el índice de apartados |
+| Índice numerado, Seguridad la 1 y LMRA · v1356 | **Tres cosas:** (1) el **«Índice de la guía»** queda **separado** de las cajas con una línea, dentro de la cabecera; (2) **cada caja de campo lleva su número del índice** en un círculo en la **esquina superior izquierda** (azul; naranja en la «Actuación prioritaria», gris en «Estado operativo»), sin mover el texto, para localizarla desde el índice; (3) **«⚠️ Seguridad antes de intervenir» es siempre la nº 1**, y dentro estrena un **🦺 LMRA (Evaluación de Riesgos del Último Minuto)**: 7 puntos de chequeo del entorno (entorno, movimiento, energía, atrapamiento/altura, EPI, entorno físico, comunicación) que el técnico marca antes de tocar nada. Montaje previo, a perfeccionar |
 | Agente y Resolución IA neutros · v1350 | El **agente supervisor** y la **Resolución IA** redactan el diagnóstico, las actuaciones y el chat **solo para la OT en curso**: ya **no nombran otras pasarelas ni OT anteriores** («validado en la PBB 586», «caso de la OT …»). Siguen aprendiendo de todo lo que se registra en la PWA (causas reales, resoluciones, actuaciones finales) para diagnosticar mejor, pero sin citar de dónde viene. Solo comparan con otra avería si el técnico lo pide |
 | Alarma Magelis sin teclado · v1313 | En la **Actuación (SOS)**, al escribir la posición (3 cifras o Intro) se pasa a **2 · Alarma Magelis** con la **lista desplegada y sin teclado**: la caja sube arriba con su título y se elige la alarma tocándola. Para escribir el número o el texto en el buscador, **tocar otra vez la caja** con la lista abierta y sale el teclado. Igual desde el enlace «alarma» de la OT |
 | Síntoma en campo opcional · v1315 | En la **Actuación (SOS)** el **Síntoma en campo** es un **complemento** para el análisis, no obligatorio: el rótulo pone «(opcional)». Al elegir la alarma ya **no salta el cursor al síntoma**. Con posición y alarma basta para **✅ ACEPTAR Y ANALIZAR**, que parpadea en cuanto hay una alarma aceptada (antes solo con síntoma escrito). En la caja «📋 Datos de la OT» el síntoma vacío sale como información, no como fallo. La descripción de la OT, si no hay síntoma, es la alarma |
@@ -201,9 +202,9 @@ _Captura v1217, antes de la reorganización (v1218-v1222): «Medidas analógicas
 
 | # | Caja | Para qué |
 |---|---|---|
-| — | Cabecera + **Índice de la guía** | Tipo de incidencia y plano. El índice numera los apartados visibles, uno por línea y con el título completo; un toque salta al apartado |
+| — | Cabecera + **Índice de la guía** | Tipo de incidencia y plano. El índice (separado con una línea) numera los apartados visibles, uno por línea y con el título completo; un toque salta al apartado. **El mismo número sale en la esquina superior izquierda de cada caja** (v1356) |
 | — | **🔋 CT de SAI** (caja verde de la cabecera) | CT (cuarto de baja tensión) y automático de la UPS de la PBB. Botón **Traslación con SAI**: abre la guía «Traslación con alimentación de SAI (retorno autónomo)» y salta a ella. Se ve siempre, aunque la guía esté cerrada hasta el análisis o no llegue al 90 % (v1249) |
-| 1 | ⚠️ Seguridad antes de intervenir | Siempre la primera (detrás, el puente provisional si lo hay) |
+| 1 | ⚠️ Seguridad antes de intervenir | **Siempre la nº 1 del índice.** Arriba, el **🦺 LMRA** (Evaluación de Riesgos del Último Minuto): 7 puntos de chequeo del entorno que se marcan antes de tocar nada (v1356); debajo, los pasos de seguridad de siempre |
 | 2 | Cotejo entre planos | Si hay planos que cotejar |
 | 3 | 🚩 **ACTUACIÓN PRIORITARIA EN CAMPO** · Análisis de la OT | Lo primero que hay que hacer (naranja en el índice). Dentro, al final y plegada, la **🔌 Inspección completa cable a cable · origen → destino** de cada señal implicada (v1237: se ve siempre; «🔄 Recalcular con IA» pide los tramos del lado de los equipos) |
 | 4 | 🔍 LEDs del PLC en reposo · foto y cotejo | Foto del PLC, lectura de LEDs con IA y cotejo con el estado en reposo (solo si la avería pasa por el PLC) |
@@ -365,6 +366,8 @@ _Acciones independientes de la ruta de una OT._
 | Grupos, cámaras y sin duplicados | `guia-grupos.js` | Agrupa casos, mete Cámaras RCS en su grupo, reparte las comprobaciones de cada sistema y coloca los grupos detrás de las cajas de trabajo |
 | Filtro por OT | `ana-ia.js` | Oculta lo que no tiene que ver con la OT (por IA o por descripción) |
 | Orden, plegado e índice | `guia-niveles.js` | Seguridad → Actuación prioritaria (Análisis con la inspección completa dentro, `ins-completa.js`) → … → Estado operativo antes de Componentes y Cierre; pliega y pinta el índice |
+| Número de cada caja = índice · v1356 | `guia-niveles.js` (`indice()` fuerza «Seguridad» (`data-k="SEG"`) a la posición 1 de la lista `L`; `numera(L)` pone `data-gidn` con el nº y `data-gidt` con el color en cada caja; CSS `#app [data-gidn]::before` dibuja el círculo en la esquina sin mover el texto; el `#gidx` se separa con `border-top`) |
+| LMRA en la caja de Seguridad · v1356 | `lmra.js` (`pon()` inserta el bloque `.lmra` tras el `<summary>` de `details.gd[data-k="SEG"]`, antes de los pasos; 7 ítems con checkbox; sobrevive a `SEG_HZ`/`SEG_REM` porque esas solo reescriben la `<ol class="gol">`; expuesto como `window.pbbLMRA`) |
 | Archivo en el cambio de turno | `supabase/migrations/20261208060000_archiva_cambio_turno.sql` | Tarea programada a las 07:01, 15:01 y 23:01 (hora de Madrid): borra de `incidencias` las OT cerradas; el disparador las guarda antes en `ot_historico` |
 | Filtro de Seguimiento | `seg-kpi.js` | Contadores como filtro y «solo abiertas» mientras se actúa sobre una OT con IA |
 | Formato inicial (v1265) | `estilo-plano.js` | Registrar OT, Actuación (SOS), Histórico de actuaciones y Alarma Sigma con el aspecto de «Campo» e «Importar»: letra del sistema, sin mayúsculas forzadas ni letras espaciadas, sin cuadrícula de fondo, títulos sin degradado y botones principales azules. Mismas cajas, datos y lógica |
