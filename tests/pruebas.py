@@ -249,9 +249,9 @@ def main():
 
             print("12 · Parte de relevo")
             pg = nueva(b)
-            pg.evaluate("""const hoy=new Date().toISOString().slice(0,10);const hh=d=>new Date(Date.now()-d*36e5).toTimeString().slice(0,5);
-              inc.push({id:'v1',orden:'971',pos:'586',tipo:'PAS',estado:'abierta',desc:'x',alMag:'004 Límite FC de extensión-retracción',fecha:hoy,hIni:hh(1),agDiag:{paso:'Medir 24 V en E-X54:1'},ptes:[{id:'pp',que:'E-A8 6.1 → 6.2',tipo:'puente',por:'Ramón',t:Date.now()-3600e3}]});
-              inc.push({id:'v2',orden:'972',pos:'540',tipo:'PAS',estado:'cerrada',desc:'x',alMag:'015 Bumper del ala activado',fecha:hoy,hIni:hh(3),hCie:hh(2),causa:{donde:'Otro',que:'Ajuste / reglaje',alarmas:['015']}});
+            pg.evaluate("""const hoy=new Date().toLocaleDateString('sv-SE');const hh=d=>new Date(Date.now()-d*36e5).toTimeString().slice(0,5);const dd=d=>new Date(Date.now()-d*36e5).toLocaleDateString('sv-SE');
+              inc.push({id:'v1',orden:'971',pos:'586',tipo:'PAS',estado:'abierta',desc:'x',alMag:'004 Límite FC de extensión-retracción',fecha:dd(1),hIni:hh(1),agDiag:{paso:'Medir 24 V en E-X54:1'},ptes:[{id:'pp',que:'E-A8 6.1 → 6.2',tipo:'puente',por:'Ramón',t:Date.now()-3600e3}]});
+              inc.push({id:'v2',orden:'972',pos:'540',tipo:'PAS',estado:'cerrada',desc:'x',alMag:'015 Bumper del ala activado',fecha:dd(3),hIni:hh(3),hCie:hh(2),causa:{donde:'Otro',que:'Ajuste / reglaje',alarmas:['015']}});
               inc.push({id:'v3',orden:'973',pos:'552',tipo:'PAS',estado:'cerrada',desc:'Antigua',fecha:'2026-11-01',hIni:'10:00',hCie:'11:00'});go('track','todas');0""")
             time.sleep(1.5)
             t = pg.evaluate("pbbRelevoTexto(12)")
@@ -349,6 +349,12 @@ def main():
             ok("bucle de seguridad: LED, bobinas, alimentación y setas hasta el CBTH", t[0][:4]==["1 · LED del bucle","2 · Bobinas E-K0 / E-K0.1","3 · Alimentación 24 V","4 · Setas → CBTH"] and t[1], t)
             ok("bucle: una entrada en rojo abre la pestaña con su recorrido", "E-A8 6.1" in t[2] and "E-A8 6.1" in (t[3] or ""), t)
             ok("bucle: otras alarmas siguen con su ruta normal", t[4]==0, t)
+            pg.evaluate("pbbMedirRuta(inc[inc.length-1].id,3);0"); time.sleep(0.6)
+            nb = pg.evaluate("document.querySelectorAll('#sheetc .mrB').length")
+            pg.evaluate("[...document.querySelectorAll('#sheetc .mrB')].find(b=>b.dataset.bor=='CBTH-X61').click();0"); time.sleep(0.8)
+            bc = pg.evaluate("(()=>{const o=document.getElementById('borCapa');if(!o)return null;const r=o.getBoundingClientRect();return [o.innerText.slice(0,60),!!o.querySelector('.bcon'),o.querySelectorAll('.bcr').length,getComputedStyle(o).zIndex,r.width>0]})()")
+            ok("medir la ruta: los borneros abren su ficha con todas las bornas y la medida marcada", nb >= 8 and bc and "CBTH-X61" in bc[0] and bc[1] and bc[2] >= 2 and bc[4], [nb, bc])
+            pg.evaluate("(document.querySelector('#borCapa .bcx')||{click(){}}).click();closeSheet();0"); time.sleep(0.4)
             ok("sin errores de JavaScript en la pauta", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 

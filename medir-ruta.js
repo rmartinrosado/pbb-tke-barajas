@@ -28,6 +28,15 @@
     let ult=-1;for(let k=0;k<E.length;k++){if(E[k].ok===true)ult=k;else if(E[k].ok===false){
       return {k,txt:ult>=0?`El fallo está entre «${E[ult].p.nodo||E[ult].p.p}» (bien) y «${E[k].p.nodo||E[k].p.p}» (mal).`:`Ya falla en «${E[k].p.nodo||E[k].p.p}»: revisa la alimentación antes de seguir.`,que:E[k].p.x||""}}}
     return null}
+  /* v1344: si el punto es una borna de un bornero (E-X61:9, CBTH-X61:9, P-X92.1:5…), el nombre es un botón que abre la ficha del
+     bornero (comp-salto.js · verBornero): foto del componente de campo, ubicación y TODAS sus bornas con su denominación, la medida marcada */
+  const RXB=/^\+?((?:[A-Z][A-Z0-9]*-)?X\d+(?:\.\d+)?|CAJA BORDE|T-CON\d+|CLEMA):([A-Za-z0-9.]+)/;
+  const borDe=t=>{const m=String(t||"").trim().match(RXB);if(!m||!/-X|CAJA|CON|CLEMA/.test(m[1]))return null;return {bor:m[1],b:m[2]}};
+  window.pbbBorDePunto=borDe;
+  function borB(t){const B=borDe(t);if(!B||typeof window.verBornero!="function")return `<b>${esc(t)}</b>`;
+    return `<button type="button" class="mrB" data-bor="${esc(B.bor)}" data-mk="${esc(B.bor+":"+B.b)}" title="Ver el bornero ${esc(B.bor)}"><b>${esc(t)}</b><span class="mrBi">🔢 ver bornero</span></button>`}
+  document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("#sheetc .mrB");if(!b)return;e.preventDefault();e.stopPropagation();
+    try{window.verBornero(b.dataset.bor,b.dataset.mk);const o=document.getElementById("borCapa");if(o)o.style.zIndex="10070"}catch(_){}},true);
   window.pbbMedirRuta=function(id,k){const i=L().find(x=>x.id==id);if(!i)return;const R=rutas(i);const sh=document.getElementById("sheet"),sc=document.getElementById("sheetc");if(!sh||!sc)return;
     if(!R.length){try{msg("Esta alarma no tiene ruta de medida trazada en el plano")}catch(_){}return}
     k=Math.min(k||0,R.length-1);const r=R[k],E=estado(i,r),D=diagnostico(E);
@@ -37,7 +46,7 @@
       <div class="mrI">Mide con el polímetro entre cada punto y el <b>0 V</b> del armario, en orden. Escribe el valor en voltios.</div>
       ${D?`<div class="mrD">⚠ ${esc(D.txt)}${D.que?`<small>Qué revisar: ${esc(D.que)}</small>`:""}</div>`:""}
       ${E.map((x,j)=>`<div class="mrP ${x.ok===true?"ok":x.ok===false?"ko":""}${D&&D.k==j?" foco":""}"><span class="mrN">${j+1}</span>
-        <div class="mrX"><b>${esc(x.p.nodo||x.p.p)}</b><small>Esperado ${x.e?esc(x.e.txt):esc(x.p.e)}${x.e&&x.e.cond?" · "+esc(x.e.cond):""}${x.p.f?` · folio ${esc(x.p.f)}`:""}</small></div>
+        <div class="mrX">${borB(x.p.nodo||x.p.p)}<small>Esperado ${x.e?esc(x.e.txt):esc(x.p.e)}${x.e&&x.e.cond?" · "+esc(x.e.cond):""}${x.p.f?` · folio ${esc(x.p.f)}`:""}</small></div>
         <input type="text" inputmode="decimal" class="mrV" data-j="${j}" value="${esc(x.m?String(x.m.v).replace(/\s*V$/,""):"")}" placeholder="V" aria-label="Voltios en ${esc(x.p.nodo||x.p.p)}">
         <span class="mrO">${x.ok===true?"🟢":x.ok===false?"🔴":"⚪"}</span></div>`).join("")}
       <div class="mrF">Las medidas quedan en la OT y las ven la IA y el agente.</div></div>`;
@@ -63,7 +72,9 @@
 .mrD{border:2px solid #dc2626;background:#dc262614;border-radius:10px;padding:8px 10px;margin:8px 0;font-weight:800;font-size:13.5px}.mrD small{display:block;font-weight:600;margin-top:4px}
 .mrP{display:flex;align-items:center;gap:8px;border:1px solid #8885;border-radius:10px;padding:7px 8px;margin:5px 0}.mrP.ok{border-color:#16a34a;background:#16a34a12}.mrP.ko{border-color:#dc2626;background:#dc262612}.mrP.foco{box-shadow:0 0 0 2px #dc2626}
 .mrN{flex:0 0 22px;height:22px;border-radius:50%;background:#64748b;color:#fff;font:800 12px/22px system-ui;text-align:center}.mrP.ok .mrN{background:#16a34a}.mrP.ko .mrN{background:#dc2626}
-.mrX{flex:1;min-width:0;font-size:13px;line-height:1.3;overflow-wrap:anywhere}.mrX small{display:block;opacity:.7}
+.mrX{flex:1;min-width:0;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.mrB{all:unset;display:block;cursor:pointer;color:inherit;text-align:left;-webkit-tap-highlight-color:transparent}.mrB b{text-decoration:underline dotted #f97316 2px;text-underline-offset:3px}
+.mrBi{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;border:1px solid #f9731688;color:#f97316;font-size:11px;font-weight:800;vertical-align:1px}.mrX small{display:block;opacity:.7}
 .mrV{flex:0 0 62px;width:62px!important;font-size:16px;padding:7px;border-radius:8px;text-align:center}.mrO{flex:0 0 20px;font-size:16px}.mrF{font-size:12px;opacity:.7;margin-top:8px}
 .pbbdg .dgm{width:100%;margin:8px 0 0!important;padding:9px!important;font-weight:800}`;
   document.head.appendChild(st);
