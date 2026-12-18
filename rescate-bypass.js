@@ -60,7 +60,7 @@ function guiaTop(){const app=document.getElementById("app");if(!app)return false
  if(!head||esCap||!cajas.some(c=>RX.test(c.textContent||""))){if(top)top.remove();return !!head}
  if(!top){const w=document.createElement("div");w.innerHTML=HTML;top=w.firstElementChild;top.classList.add("rbtop")}
  /* tras la caja azul de la guía filtrada por la IA si la hay (esa va siempre pegada a la cabecera) */
- const ai=document.getElementById("aiguia"),pc=document.getElementById("gpcot"),ref=pc&&pc.parentNode===app?pc:head;/* v1094: la caja azul ya va delante de la cabecera */ /* v1086: tras el cotejo entre planos */if(ref.nextElementSibling!==top)ref.after(top);return true}
+ const ai=document.getElementById("aiguia"),pc=document.getElementById("gpcot"),seg=document.querySelector('#app>details.gd[data-k="SEG"]'),ref=(seg&&seg.parentNode===app)?seg:(pc&&pc.parentNode===app?pc:head);/* v1359: el 🔑 bypass va SIEMPRE tras «Seguridad antes de intervenir» (la 1ª); así coincide con guia-niveles y no se pelean (sin parpadeo) */if(ref.nextElementSibling!==top)ref.after(top);return true}
 function pinta(){try{
  if(!guiaTop())["gsegl","gpte"].forEach(id=>pone(document.getElementById(id)));
  const u=document.querySelector("#sr_res .ubb1");if(u&&/puente|bypass|recuperar/i.test(u.textContent||""))pone(u);

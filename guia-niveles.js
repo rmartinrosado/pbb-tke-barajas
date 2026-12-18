@@ -27,10 +27,12 @@ function ordena(){if(ocupado||typeof view=="undefined"||view!="tec"||Date.now()<
   /* v1357: «Seguridad antes de intervenir» SIEMPRE la primera (justo tras la cabecera), aunque haya puente/línea de
      seguridad. Detrás van la línea/puente, el Cotejo y los niveles, en orden ascendente que coincide con el índice. */
   const segPrim=!!(seg&&seg.isConnected);
-  if(top&&top.isConnected&&!segPrim)ref=top;
-  if(segPrim){if(mueve(pon(cab,seg)))return;ref=seg}
-  if(red&&red.isConnected){if(mueve(pon(ref,red)))return;ref=red}
-  if(pc&&pc.isConnected){if(mueve(pon(ref,pc)))return;ref=pc}
+  const av=$("#app>#g80av"); /* el aviso «Guía al 90 %» va pegado a la cabecera y NO es un apartado */
+  if(av&&av.isConnected)ref=av;
+  if(segPrim){if(mueve(pon(ref,seg)))return;ref=seg}       /* Seguridad SIEMPRE la 1ª (tras la cabecera / aviso) */
+  if(top&&top.isConnected){if(mueve(pon(ref,top)))return;ref=top}   /* 🔑 bypass, tras Seguridad */
+  if(red&&red.isConnected){if(mueve(pon(ref,red)))return;ref=red}   /* línea de seguridad / puente */
+  if(pc&&pc.isConnected){if(mueve(pon(ref,pc)))return;ref=pc}       /* Cotejo entre planos */
   let ult=ref;
   /* v1237: Análisis de la OT = ACTUACIÓN PRIORITARIA EN CAMPO (lleva dentro la inspección completa cable a cable) y la caja
      «ACTUACIÓN EN ESTADO OPERATIVO (Descripción)» (antes «más eficaz») va al final, plegada, antes de Componentes y Cierre */
@@ -64,11 +66,12 @@ if(typeof go=="function"){const og=go;go=function(v){if(v!=="tec")plegados.clear
 const st=document.createElement("style");st.textContent=`.gniv{display:none!important}
 #gidx{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--bd)} /* v1226: un apartado por línea, texto completo · v1356: separado de las cajas */
 #gidx .gidt{flex:1 1 100%;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--mu)}
-/* v1356: número de cada caja de campo (referencia al índice), en la esquina superior izquierda, sin mover el texto */
+/* v1356/v1359: número de cada caja (referencia al índice) en la esquina superior izquierda, sin mover el texto.
+   v1359: es un ELEMENTO real (.gnum), no ::before, porque el tema usa el ::before de .card como veladura y tapaba el número. */
 #app [data-gidn]{position:relative}
-#app [data-gidn]::before{content:attr(data-gidn);position:absolute;top:-11px;left:12px;z-index:5;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#1e88e5;color:#fff;font:800 12px/16px var(--tkmo,ui-monospace,monospace);text-align:center;border:2px solid var(--bg);box-shadow:0 1px 2px #0004;pointer-events:none}
-#app [data-gidt="k"]::before{background:#ef6c00}
-#app [data-gidt="op"]::before{background:#607d8b}
+#app .gnum{position:absolute;top:-11px;left:12px;z-index:6;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#1e88e5;color:#fff;font:800 12px/16px var(--tkmo,ui-monospace,monospace);text-align:center;border:2px solid var(--bg);box-shadow:0 1px 2px #0004;pointer-events:none}
+#app .gnum[data-t="k"]{background:#ef6c00}
+#app .gnum[data-t="op"]{background:#607d8b}
 #gidx button{display:flex;align-items:flex-start;gap:8px;width:100%!important;max-width:100%;text-align:left;padding:7px 12px!important;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:600 12.5px/1.2 inherit;margin:0!important;-webkit-tap-highlight-color:transparent}
 #gidx button b{flex:none;min-width:18px;height:18px;border-radius:50%;background:#1e88e5;color:#fff;font:800 11px/18px var(--tkmo,ui-monospace,monospace);text-align:center}
 #gidx button span{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding-top:1px}
@@ -86,12 +89,21 @@ function titDe(el){if(el.id=="anag")return "🚩 Actuación prioritaria en campo
 /* v1358: NO se exige offsetHeight>0: durante una recomposición una caja puede quedar un instante con altura 0
    y, si la quitábamos de la lista, su número desaparecía y volvía (parpadeo). Basta con que no esté oculta. */
 const visible=el=>el.isConnected&&!el.classList.contains("aiox")&&!el.hasAttribute("hidden")&&getComputedStyle(el).display!="none";
-/* v1356: pone en cada caja su número del índice (data-gidn) y el color según el tipo (data-gidt) */
+/* v1359: pone en cada caja su número del índice como ELEMENTO real .gnum (en el summary si es details, o de primer hijo).
+   data-gidn se mantiene en la caja para el position:relative y para las pruebas. El color va en .gnum[data-t]. */
+const hostDe=el=>(el.matches&&el.matches("details"))?(el.querySelector(":scope>summary")||el):el;
 function numera(L){
- document.querySelectorAll("#app [data-gidn]").forEach(e=>{if(!L.some(x=>x.el===e)){e.removeAttribute("data-gidn");e.removeAttribute("data-gidt")}});
- L.forEach((x,n)=>{const v=String(n+1);if(x.el.getAttribute("data-gidn")!==v)x.el.setAttribute("data-gidn",v);
-  const t=x.el.id=="anag"?"k":x.el.classList.contains("gef")?"op":"";
-  if((x.el.getAttribute("data-gidt")||"")!==t){if(t)x.el.setAttribute("data-gidt",t);else x.el.removeAttribute("data-gidt")}})}
+ const vivos=new Set(L.map(x=>x.el));
+ document.querySelectorAll("#app [data-gidn]").forEach(e=>{if(!vivos.has(e))e.removeAttribute("data-gidn")});
+ document.querySelectorAll("#app .gnum").forEach(s=>{const box=s.closest("#app [data-gidn]");if(!box||!vivos.has(box))s.remove()});
+ L.forEach((x,n)=>{const el=x.el,v=String(n+1);
+  if(el.getAttribute("data-gidn")!==v)el.setAttribute("data-gidn",v);
+  const t=el.id=="anag"?"k":el.classList.contains("gef")?"op":"";
+  const host=hostDe(el);let s=host.querySelector(":scope>.gnum");
+  if(!s){s=document.createElement("span");s.className="gnum";host.insertBefore(s,host.firstChild)}
+  else if(host.firstElementChild!==s)host.insertBefore(s,host.firstChild);
+  if(s.textContent!==v)s.textContent=v;
+  if((s.dataset.t||"")!==t){if(t)s.dataset.t=t;else delete s.dataset.t}})}
 let IDX="";let pocos=0;
 function indice(){const cab=cabG();const app=document.getElementById("app");if(!cab||!app)return;
  let w=document.getElementById("gidx");
