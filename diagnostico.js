@@ -37,7 +37,7 @@
     const al=(D.alarmas||[]).map(a=>a.cod+" "+a.txt).join("\n")+"\n"+[].concat(i.alCod||[]).join(" ");
     return window.pbbPautaSeg(al,[i.desc,i.obs,i.com,i.act].filter(Boolean).join("\n"))}catch(_){return ""}};
   window.pbbPautaOT=pautaOT;
-  window.pbbDiagTexto=function(i){const D=window.pbbDiag(i);const pa=pautaOT(i);if(!D||!D.senales.length)return pa;
+  window.pbbDiagTexto=function(i){const D=window.pbbDiag(i);const pa0=pautaOT(i);const pa=[pa0,window.PBB_SOLO_ESTA_OT||""].filter(Boolean).join("\n");if(!D||!D.senales.length)return pa;
     const L=["PLANOS (MANDAN SOBRE LA IA): señales del PLC de las alarmas, según el esquema eléctrico rev. J:"];
     D.senales.forEach(s=>L.push(`- ${s.mod} bornas ${s.b1}${s.b2?" / "+s.b2:""}${s.el?" · elemento "+s.el:""}${s.d?" · "+s.d:""}${s.seg?" (seguridad)":""}`));
     if(D.puentes.length)L.push("Puente / hilo de la guía de campo para sacar la PBB: "+D.puentes.map(p=>`${p.suelta?"soltar y aislar":"puente"} ${p.mod} ${p.b1}${p.b2&&!p.suelta?" → "+p.b2:""}${p.d?" ("+p.d+")":""}`).join(" · "));

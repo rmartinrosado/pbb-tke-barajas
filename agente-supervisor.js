@@ -343,7 +343,7 @@
     if(cods.length)L.push("Alarmas RCS: "+cods.map(al).join(" | "));
     if(i.alMag)L.push("Alarma Magelis: "+i.alMag);
     /* v1341: pauta de la línea de seguridades sin elemento indicado */
-    try{const pa=window.pbbPautaOT?window.pbbPautaOT(i):"";if(pa)L.push(pa)}catch(_){}
+    try{const pa=window.pbbPautaOT?window.pbbPautaOT(i):"";if(pa)L.push(pa);if(window.PBB_SOLO_ESTA_OT)L.push(window.PBB_SOLO_ESTA_OT)}catch(_){}
     try{const cs=typeof window.instrComps==="function"?window.instrComps(i.id):[];if(cs&&cs.length)L.push("Componentes señalados en la PWA: "+cs.slice(0,15).join(", "));}catch(_){}
     if(i.act)L.push("Actuación anotada: "+String(i.act).slice(0,800));
     try{const dg=window.agDiagCtx?window.agDiagCtx(i):"";if(dg)L.push(dg.slice(0,1900));}catch(_){}

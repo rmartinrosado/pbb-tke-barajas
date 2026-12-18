@@ -23,12 +23,14 @@
     const dicho=DICHO.test(String(sin||""));
     return {aplica:linea.length>0,linea,elementos,sinElemento:linea.length>0&&!elementos.length,dicho}}
   window.pbbPautaSegInfo=info;
+  /* v1348: cada actuación es NUEVA: sin referencias a otras pasarelas ni a OT anteriores */
+  window.PBB_SOLO_ESTA_OT="REDACCIÓN: escribe la actuación SOLO para ESTA OT y ESTA pasarela. No cites otras pasarelas (números de PBB distintos), ni OT, órdenes o fechas de casos anteriores, ni «caso real / validado en la PBB …»: usa lo aprendido sin nombrar de dónde viene.";
   window.pbbPautaSeg=function(al,sin){const I=info(al,sin);if(!I.aplica)return "";
     if(I.elementos.length)return `PAUTA LÍNEA DE SEGURIDADES: la Magelis SÍ indica el elemento activado (${I.elementos.map(c=>c+" "+ELEM[c]).join(" · ")}). La ${I.linea.join("/")} es la consecuencia: actúa en ESE elemento y en su señal; no propongas revisar otros elementos de campo.`;
-    return ["PAUTA OBLIGATORIA · LÍNEA DE SEGURIDADES SIN ELEMENTO INDICADO (manda sobre cualquier otra propuesta; validada en campo, PBB 586, 18/12/2026):",
+    return ["PAUTA OBLIGATORIA · LÍNEA DE SEGURIDADES SIN ELEMENTO INDICADO (manda sobre cualquier otra propuesta; validada en campo):",
       `- La Magelis NO indica ningún componente accionado${I.dicho?" y el técnico confirma que no hay ninguno":""}: el bucle NO se abre por accionamiento de seguridades, sino por la DESCONEXIÓN DE UN CABLE (vena suelta o borna con mal contacto) que corta los 24 V del bucle.`,
       "- NO propongas revisar componentes de campo ni del armario (setas, bumpers, bordes de ruedas, finales de carrera, módulos, contactores, bobinas). No hagas referencia a componentes: la actuación es el CABLE.",
-      "- ACTUACIÓN MÁS EFICAZ Y RESOLUTIVA (1ª): TIMBRADO de la manguera que une el CBTH con la PASARELA (ECBTH-W): vena 9 E-X61:9 ↔ CBTH-X61:9 y vena 8 CBTH-X61:8 ↔ E-X61:8 (continuidad ≈0 Ω), tirando suavemente de cada hilo y reapretando las bornas. Caso real: vena 9 (hilo 181) suelta en CBTH-X61:9.",
+      "- ACTUACIÓN MÁS EFICAZ Y RESOLUTIVA (1ª): TIMBRADO de la manguera que une el CBTH con la PASARELA (ECBTH-W): vena 9 E-X61:9 ↔ CBTH-X61:9 y vena 8 CBTH-X61:8 ↔ E-X61:8 (continuidad ≈0 Ω), tirando suavemente de cada hilo y reapretando las bornas (el punto más probable: vena 9, hilo 181, en CBTH-X61:9).",
       "- INSPECCIÓN CABLE A CABLE, BORNA A BORNA (2ª), con tensión, midiendo ≈24 V contra el 0 V del armario E (E-X68:2) en la trayectoria de la señal de ORIGEN a DESTINO: E-A8 UT2 (origen) → hilo 181 → E-X61:9 → manguera ECBTH-W vena 9 → CBTH-X61:9 → paso interno del CBTH → CBTH-X61:8 → ECBTH-W vena 8 → E-X61:8 → E-X59:13 → hilo 258 → P-X51:13 (EP-W1) → P-X53:8 → P-X53:7 → hilo 356 → P-X51:12 → E-X59:12 → E-X55:20 → H-X51:20 (EH-W1) → H-X51:29 → H-X51:14 → E-X55:14 → hilo 624 → E-A8 4.1 (destino). El corte está entre la última borna con 24 V y la primera sin tensión.",
       "- Si es INTERMITENTE: mover suavemente las mangueras (ECBTH-W en el CBTH, EP-W1, EH-W1) mirando si vuelve la 011.",
       "- Presenta la resolución con esa trayectoria de 24 V de origen a destino. No inventes componentes accionados."].join("\n")};

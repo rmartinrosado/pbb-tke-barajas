@@ -352,6 +352,10 @@ def main():
             ok("pauta en la Resolución IA y en el agente de la OT", r[3] and r[4], r)
             ok("primera actuación de la 011 con la acotación", r[5], r)
             ok("regla SEG-SIN-ELEMENTO en el conocimiento del agente", pg.evaluate("(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SEG-SIN-ELEMENTO')"))
+            q = pg.evaluate("""(()=>{const i=inc[inc.length-1];const T=[JSON.stringify(window.RCS_AA),pbbPautaSeg('011 Línea',''),JSON.stringify(pbbBucleRutas(i)),JSON.stringify(PLC)].join(' ');
+              return [(T.match(/PBB (586|564|542|546|528|579)|OT 6\\d{5}|orden 6\\d{5}/g)||[]),/SOLO para ESTA OT/.test(pbbDiagTexto(i))&&/SOLO para ESTA OT/.test(pbbCtxOT(i)),(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SOLO-ESTA-OT')]})()""")
+            ok("actuaciones sin referencias a otras pasarelas ni OT antiguas", q[0]==[], q)
+            ok("la IA y el agente reciben «solo esta OT»", q[1] and q[2], q)
             t = pg.evaluate("""(()=>{const i=inc[inc.length-1];const R=pbbBucleRutas(i);
               i.medidas=[{k:'ruta:BUCLE-TIMBRE:'+R[0].S.p[0].nodo.slice(0,40),v:'OL',ok:null},{k:'ruta:BUCLE-TIMBRE:'+R[0].S.p[0].nodo.slice(0,40),v:'250 Ω',ok:false}];
               return [R.map(r=>r.S.t),R[1]&&R[1].S.p.some(x=>/CBTH-X61:9/.test(x.nodo))&&/E-A8:UT2/.test(R[1].S.p[0].nodo)&&/E-A8:4\.1/.test(R[1].S.p[R[1].S.p.length-1].nodo),pbbRutas(i).map(r=>r.S.t),pbbRutaEstado(i.id,0).E,

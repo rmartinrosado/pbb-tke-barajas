@@ -28,7 +28,7 @@
     const kOf=(r,pp)=>"ruta:"+r.S.id+":"+(pp.nodo||pp.p).slice(0,40);
     /* v1346 (validado en campo, PBB 586, 18/12/2026): sin componente accionado = CABLE desconectado. 1º timbrado de la manguera
        CBTH ↔ pasarela (ECBTH-W); 2º 24 V borna a borna de origen a destino. No se revisan componentes. */
-    R.push({mod:"ECBTH-W",S:{id:"BUCLE-TIMBRE",t:"1 · Timbrado CBTH ↔ pasarela",r:"Sin tensión y con la PBB segura: continuidad de cada vena de la manguera ECBTH-W de borna a borna (≈0 Ω). Tira suavemente de cada hilo y reaprieta. Caso real PBB 586: vena 9 (hilo 181) suelta en CBTH-X61:9.",p:[
+    R.push({mod:"ECBTH-W",S:{id:"BUCLE-TIMBRE",t:"1 · Timbrado CBTH ↔ pasarela",r:"Sin tensión y con la PBB segura: continuidad de cada vena de la manguera ECBTH-W de borna a borna (≈0 Ω). Tira suavemente de cada hilo y reaprieta (punto más probable: vena 9, hilo 181, en CBTH-X61:9).",p:[
       {p:"E-X61:9",nodo:"E-X61:9 ↔ CBTH-X61:9 · vena 9 (hilo 181)",e:"≈0 Ω",x:"Sin continuidad o con mal contacto: vena 9 suelta o borna floja en E-X61:9 o CBTH-X61:9. Reconectar y apretar."},
       {p:"CBTH-X61:8",nodo:"CBTH-X61:8 ↔ E-X61:8 · vena 8",e:"≈0 Ω",x:"Sin continuidad o con mal contacto: vena 8 suelta o borna floja en CBTH-X61:8 o E-X61:8. Reconectar y apretar."}]}});
     const s=rutaEntrada("E-A8","4.1","Trayectoria 24 V");
