@@ -35,7 +35,7 @@ experto de TKE, a un técnico que está delante de la pasarela con el polímetro
 ## Referencias
 | Archivo | Contenido |
 |---|---|
-| references/reglas.md | 27 reglas y procedimientos validados en campo |
+| references/reglas.md | 28 reglas y procedimientos validados en campo |
 | references/senales-plc.md | 229 señales del PLC con recorrido borna a borna |
 | references/borneros.md | 20 borneros con todas sus bornas |
 | references/componentes.md | 383 componentes de campo |

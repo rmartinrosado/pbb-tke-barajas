@@ -352,6 +352,11 @@ def main():
             ok("pauta en la Resolución IA y en el agente de la OT", r[3] and r[4], r)
             ok("primera actuación de la 011 con la acotación", r[5], r)
             ok("regla SEG-SIN-ELEMENTO en el conocimiento del agente", pg.evaluate("(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SEG-SIN-ELEMENTO')"))
+            ek0 = pg.evaluate("""(()=>{const r=(window.PBB_REGLAS_VERIFICADAS||[]).find(x=>x[0]=='SEG-EK0');
+              const ex=(window.EXAMEN_TECNICO||[]).find(x=>x.id=='N5-04');
+              return [!!r&&/contactor de seguridad/i.test(r[2]||'')&&/NO SE PUENTEA|no se puentea/.test(r[2]||''), !!ex&&/ELIMINATORIA/.test(JSON.stringify(ex))&&/E-K0/.test(ex.t||'')]})()""")
+            ok("ficha «SEG-EK0» (cómo funciona E-K0, no se puentea) en el conocimiento", ek0[0], ek0)
+            ok("caso de examen N5-04 (E-K0 no cierra, puentear es eliminatorio)", ek0[1], ek0)
             q = pg.evaluate("""(()=>{const i=inc[inc.length-1];const T=[JSON.stringify(window.RCS_AA),pbbPautaSeg('011 Línea',''),JSON.stringify(pbbBucleRutas(i)),JSON.stringify(PLC)].join(' ');
               return [(T.match(/PBB (586|564|542|546|528|579)|OT 6\\d{5}|orden 6\\d{5}/g)||[]),/SOLO para ESTA OT/.test(pbbDiagTexto(i))&&/SOLO para ESTA OT/.test(pbbCtxOT(i)),(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SOLO-ESTA-OT')]})()""")
             ok("actuaciones sin referencias a otras pasarelas ni OT antiguas", q[0]==[], q)
