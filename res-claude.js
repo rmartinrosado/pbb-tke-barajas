@@ -229,6 +229,7 @@ AJUSTA LA RESOLUCIÓN con estos datos: descarta lo que ya queda comprobado, conc
   catch(e){J.esperando=false;J.fin=Date.now();J.err=e&&e.name=="AbortError"?"Consulta cancelada.":String((e&&e.message)||e);pbar()}
   finally{clearInterval(tic);try{wl&&wl.release()}catch(e){}}}
  window.rcConsulta=rcConsulta;
+ window.rcEnMarcha=()=>!!(JOB&&!JOB.fin&&!JOB.err); /* v1361: ¿hay una consulta IA en curso? (para el supervisor) */
  /* v1256: el recálculo automático desde el chat del agente fija el motor y sigue la consulta en curso */
  window.rcMotorSet=m=>{MOT=m;MOTt=Date.now()};window.rcJob=()=>JOB;
  /* ===== v384: si se edita la descripción de la OT, la resolución se rehace sola con la descripción nueva =====
@@ -238,10 +239,12 @@ AJUSTA LA RESOLUCIÓN con estos datos: descarta lo que ya queda comprobado, conc
  const baseDe=i=>[i.desc,i.def,i.com].map(x=>String(x||"").trim()).join(" | ");
  /* v597: si la actuación guiada ya está copiada en el Comentario, no se envía dos veces */
  const prDe=i=>{const gu=i.guiada&&!/^Contexto: pasarela de embarque/.test(i.guiada)&&!String(i.com||"").includes(String(i.guiada).trim())?`\nActuación guiada (guía de campo):\n${i.guiada}`:"";
+  /* v1361: las observaciones de campo del técnico también van al recálculo (el supervisor relanza al cambiar la ficha) */
+  const ob=(typeof __oc=="function"?__oc(i.obs):i.obs)||"";const obT=String(ob).trim()&&!String(i.com||"").includes(String(ob).trim())?`\nObservaciones de campo: ${String(ob).trim()}`:"";
   return `Contexto: pasarela de embarque PBB ${i.pos}${typeof pbbModeloTxt=="function"?pbbModeloTxt(i.pos):""} del Aeropuerto de Madrid Barajas. Tipo de aviso: ${i.tipo}. Nº de orden: ${i.orden}.
 Descripción del aviso: ${i.desc||"(sin descripción)"}
 Definición de la avería: ${i.def||i.desc||"(sin definir)"}
-Comentario: ${i.com||"(sin comentario)"}${gu}
+Comentario: ${i.com||"(sin comentario)"}${gu}${obT}
 Analiza todo lo descrito con la documentación del proyecto PBB TKE (planos, guía de averías y procedimientos). Ajusta el diagnóstico EXACTAMENTE a lo que dice la descripción (sentido superior / inferior, izquierda / derecha, elemento concreto). Necesito diagnóstico y pasos a seguir de comprobaciones en campo. Empieza la respuesta con un apartado titulado "Primera actuación en campo" con pasos numerados, breves y claros.`};
  window.rcPrDe=prDe;
  window.rcActualiza=id=>{const i=inc.find(x=>x.id==id);if(!i)return;ab.add(id);setTimeout(()=>{try{render()}catch(e){}},60);rcConsulta(id,prDe(i))};

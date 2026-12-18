@@ -527,6 +527,27 @@ def main():
             ok("sin OT asignada (guía completa) el LMRA no aparece", r["lmraSinOT"], r)
             ok("sin errores de JavaScript en índice/LMRA", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
+
+            print("20 · Supervisor activo · recálculo automático al cambiar la OT")
+            pg = nueva(b)
+            pg.evaluate("""(()=>{
+              window.__vig=[];window.rcActualiza=id=>{window.__vig.push(id)};window.rcEnMarcha=()=>false;
+              inc.length=0;
+              inc.push({id:'sv1',orden:'993',pos:'542',tipo:'PAS',estado:'abierta',desc:'011 Línea de seguridades activada',alMag:'011',alCod:['011'],obs:'',act:'',resClaude:{txt:'RESOLUCIÓN ANTERIOR de prueba. '.repeat(12),ts:Date.now()}});
+              gOT='sv1';try{gSyncOT='sv1'}catch(e){}
+              if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();})()""")
+            time.sleep(3)  # el supervisor toma la línea base
+            base = pg.evaluate("window.__vig.length")
+            pg.evaluate("(()=>{const i=inc.find(x=>x.id=='sv1');i.obs='Medido 0 V en E-X61:9';window.pbbVigila&&window.pbbVigila();})()")
+            time.sleep(7)  # rebote de 5 s + margen
+            tras = pg.evaluate("window.__vig.slice()")
+            ok("sin cambios no recalcula; al cambiar la ficha el supervisor relanza el recálculo solo", base == 0 and tras == ["sv1"], [base, tras])
+            pg.evaluate("(()=>{const i=inc.find(x=>x.id=='sv1');window.__vig.length=0;i.act='\\n\\nRESOLUCIÓN:\\nDiagnóstico final: X';window.pbbVigila&&window.pbbVigila();})()")
+            time.sleep(7)
+            solo = pg.evaluate("window.__vig.length")
+            ok("el texto que escribe la propia IA (RESOLUCIÓN) no provoca un recálculo en bucle", solo == 0, solo)
+            ok("sin errores de JavaScript en el supervisor", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
             b.close()
     finally:
         srv.kill()
