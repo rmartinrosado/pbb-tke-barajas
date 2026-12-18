@@ -341,21 +341,21 @@ def main():
               b=pbbPautaSeg('011 Línea de seguridades activada\\n010 Bumpers de la traslación',''),c=pbbPautaSeg('004 Límite FC','');
               inc.push({id:'ps1',orden:'992',pos:'564',tipo:'PAS',estado:'abierta',desc:'No mueve',alMag:'011 Línea de seguridades activada',fecha:'2026-12-17'});
               const d=pbbDiagTexto(inc[inc.length-1]),e=pbbCtxOT(inc[inc.length-1]);
-              return [/SIN ELEMENTO/.test(a)&&/NO mandes a revisar los BORDES DE RUEDAS/.test(a)&&/cable suelto/.test(a), /SÍ indica/.test(b)&&!/SIN ELEMENTO/.test(b), c==='', /SIN ELEMENTO/.test(d), /SIN ELEMENTO/.test(e), /cable suelto/.test((window.RCS_AA||{})['011']||'')]})()""")
-            ok("pauta: 011 sin elemento → acotar en armario, sin bordes de ruedas", r[0], r)
+              return [/SIN ELEMENTO/.test(a)&&/TIMBRADO de la manguera que une el CBTH con la PASARELA/.test(a)&&/E-A8 UT2 \(origen\).*E-A8 4\.1 \(destino\)/.test(a)&&!/E-A6|bobina[s]? de E-K0/.test(a.replace(/\(setas[^)]*\)/,'')), /SÍ indica/.test(b)&&!/SIN ELEMENTO/.test(b), c==='', /SIN ELEMENTO/.test(d), /SIN ELEMENTO/.test(e), /timbrar la manguera CBTH ↔ pasarela/.test((window.RCS_AA||{})['011']||'')]})()""")
+            ok("pauta: 011 sin componente → cable: timbrado CBTH ↔ pasarela y 24 V de origen a destino, sin componentes", r[0], r)
             ok("pauta: 011 + 010 → actuar en el elemento indicado", r[1], r)
             ok("pauta: alarma sin línea de seguridades → sin pauta", r[2], r)
             ok("pauta en la Resolución IA y en el agente de la OT", r[3] and r[4], r)
             ok("primera actuación de la 011 con la acotación", r[5], r)
             ok("regla SEG-SIN-ELEMENTO en el conocimiento del agente", pg.evaluate("(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SEG-SIN-ELEMENTO')"))
-            t = pg.evaluate("""(()=>{const i=inc[inc.length-1];const R=pbbBucleRutas(i);const pp=R[0].S.p.find(x=>x.p=='E-A8 6.1');
-              i.medidas=[{k:'ruta:BUCLE-LED:'+pp.nodo.slice(0,40),v:'0 V',ok:false}];
-              return [R.map(r=>r.S.t),R[3]&&R[3].S.p.some(x=>/CBTH-X61:9/.test(x.nodo)),pbbRutas(i).map(r=>r.S.t),pbbRutaEstado(i.id,0).D&&pbbRutaEstado(i.id,0).D.txt,
+            t = pg.evaluate("""(()=>{const i=inc[inc.length-1];const R=pbbBucleRutas(i);
+              i.medidas=[{k:'ruta:BUCLE-TIMBRE:'+R[0].S.p[0].nodo.slice(0,40),v:'OL',ok:null},{k:'ruta:BUCLE-TIMBRE:'+R[0].S.p[0].nodo.slice(0,40),v:'250 Ω',ok:false}];
+              return [R.map(r=>r.S.t),R[1]&&R[1].S.p.some(x=>/CBTH-X61:9/.test(x.nodo))&&/E-A8:UT2/.test(R[1].S.p[0].nodo)&&/E-A8:4\.1/.test(R[1].S.p[R[1].S.p.length-1].nodo),pbbRutas(i).map(r=>r.S.t),pbbRutaEstado(i.id,0).E,
                 pbbBucleRutas({id:'q',pos:'1',alMag:'009 Freno de seguridad cabina activado'}).length]})()""")
-            ok("bucle de seguridad: LED, bobinas, alimentación y setas hasta el CBTH", t[0][:4]==["1 · LED del bucle","2 · Bobinas E-K0 / E-K0.1","3 · Alimentación 24 V","4 · Setas → CBTH"] and t[1], t)
-            ok("bucle: una entrada en rojo abre la pestaña con su recorrido", "E-A8 6.1" in t[2] and "E-A8 6.1" in (t[3] or ""), t)
+            ok("bucle de seguridad: timbrado CBTH ↔ pasarela, 24 V de origen a destino y alimentación", t[0]==["1 · Timbrado CBTH ↔ pasarela","2 · 24 V origen → destino","3 · Alimentación 24 V"] and t[1], t)
+            ok("timbrado en ohmios: 250 Ω en la vena 9 → fuera (≈0 Ω)", t[3][:1]==[False], t)
             ok("bucle: otras alarmas siguen con su ruta normal", t[4]==0, t)
-            pg.evaluate("pbbMedirRuta(inc[inc.length-1].id,3);0"); time.sleep(0.6)
+            pg.evaluate("pbbMedirRuta(inc[inc.length-1].id,1);0"); time.sleep(0.6)
             nb = pg.evaluate("document.querySelectorAll('#sheetc .mrB').length")
             pg.evaluate("[...document.querySelectorAll('#sheetc .mrB')].find(b=>b.dataset.bor=='CBTH-X61').click();0"); time.sleep(0.8)
             bc = pg.evaluate("(()=>{const o=document.getElementById('borCapa');if(!o)return null;const r=o.getBoundingClientRect();return [o.innerText.slice(0,60),!!o.querySelector('.bcon'),o.querySelectorAll('.bcr').length,getComputedStyle(o).zIndex,r.width>0]})()")

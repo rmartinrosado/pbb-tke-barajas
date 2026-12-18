@@ -10,7 +10,9 @@
   const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const L=()=>{try{return Array.isArray(inc)?inc:[]}catch(_){return []}};
   const num=x=>parseFloat(String(x).replace(",","."));
-  function esp(e){const s=String(e||"");const m=s.match(/(\d+(?:[.,]\d+)?)\s*V/);if(!m)return null;const v=num(m[1]);
+  function esp(e){const s=String(e||"");/* v1346: timbrado (continuidad en Ω): «≈0 Ω» → 0 a 2 Ω */
+    const o=s.match(/(\d+(?:[.,]\d+)?)\s*Ω/);if(o){const v=num(o[1]);return {v,min:v?v*0.85:-0.1,max:v?v*1.15:2,txt:"≈"+o[1]+" Ω",u:"Ω"}}
+    const m=s.match(/(\d+(?:[.,]\d+)?)\s*V/);if(!m)return null;const v=num(m[1]);
     return v===0?{v:0,min:-0.5,max:1.5,txt:"0 V"}:{v,min:v*0.85,max:v*1.15,txt:"≈"+m[1]+" V",cond:(s.match(/con .+$/)||[""])[0]}}
   function rutas(i){/* v1342: línea de seguridades sin elemento → bucle de seguridad completo (bucle-seguridad.js) */
     try{const B=window.pbbBucleRutas&&window.pbbBucleRutas(i);if(B&&B.length)return B}catch(_){}
@@ -43,17 +45,17 @@
     sc.innerHTML=`<div class="mrH"><div style="display:flex;justify-content:space-between;align-items:center"><h2>📏 Medir la ruta · PBB ${esc(i.pos)}</h2><button type="button" class="sec" style="padding:6px 12px" onclick="closeSheet()">✕</button></div>
       ${R.length>1?`<div class="mrT">${R.map((x,j)=>`<button type="button" class="${j==k?"pri":"sec"}" onclick="pbbMedirRuta('${esc(id)}',${j})">${esc(x.S.t||x.S.id)}</button>`).join("")}</div>`:""}
       <div class="mrS"><b>${esc(r.S.t||"")}</b> · ${esc(r.S.id)}${r.S.led?` · LED ${esc(r.S.led)}`:""}<small>${esc(String(r.S.r||"").slice(0,160))}</small></div>
-      <div class="mrI">Mide con el polímetro entre cada punto y el <b>0 V</b> del armario, en orden. Escribe el valor en voltios.</div>
+      <div class="mrI">${r.S.p.some(p=>/Ω/.test(p.e||""))?"Timbra con el polímetro en continuidad (sin tensión) cada vena de borna a borna. Escribe el valor en ohmios.":"Mide con el polímetro entre cada punto y el <b>0 V</b> del armario, en orden. Escribe el valor en voltios."}</div>
       ${D?`<div class="mrD">⚠ ${esc(D.txt)}${D.que?`<small>Qué revisar: ${esc(D.que)}</small>`:""}</div>`:""}
       ${E.map((x,j)=>`<div class="mrP ${x.ok===true?"ok":x.ok===false?"ko":""}${D&&D.k==j?" foco":""}"><span class="mrN">${j+1}</span>
         <div class="mrX">${borB(x.p.nodo||x.p.p)}<small>Esperado ${x.e?esc(x.e.txt):esc(x.p.e)}${x.e&&x.e.cond?" · "+esc(x.e.cond):""}${x.p.f?` · folio ${esc(x.p.f)}`:""}</small></div>
-        <input type="text" inputmode="decimal" class="mrV" data-j="${j}" value="${esc(x.m?String(x.m.v).replace(/\s*V$/,""):"")}" placeholder="V" aria-label="Voltios en ${esc(x.p.nodo||x.p.p)}">
+        <input type="text" inputmode="decimal" class="mrV" data-j="${j}" value="${esc(x.m?String(x.m.v).replace(/\s*[VΩ]$/,""):"")}" placeholder="${x.e&&x.e.u=="Ω"?"Ω":"V"}" aria-label="Voltios en ${esc(x.p.nodo||x.p.p)}">
         <span class="mrO">${x.ok===true?"🟢":x.ok===false?"🔴":"⚪"}</span></div>`).join("")}
       <div class="mrF">Las medidas quedan en la OT y las ven la IA y el agente.</div></div>`;
     sc.querySelectorAll(".mrV").forEach(inp=>inp.onchange=()=>{/* la OT se busca cada vez: un refresco del servidor cambia el objeto */
       const i=L().find(x=>x.id==id);if(!i)return;const x=E[+inp.dataset.j];const v=inp.value.trim();i.medidas=(i.medidas||[]).filter(m=>m.k!==kM(r,x.p));
       if(v!==""){const e=x.e;const n=num(v);const ok=e&&!isNaN(n)?(n>=e.min&&n<=e.max):undefined;
-        i.medidas.push({k:kM(r,x.p),paso:(x.p.nodo||x.p.p).slice(0,160),v:v+" V",esp:x.e?x.e.txt:x.p.e,ok,t:Date.now()})}
+        i.medidas.push({k:kM(r,x.p),paso:(x.p.nodo||x.p.p).slice(0,160),v:v+(x.e&&x.e.u=="Ω"?" Ω":" V"),esp:x.e?x.e.txt:x.p.e,ok,t:Date.now()})}
       try{sv("pbb_inc",inc)}catch(_){}
       /* v1328: se actualiza en el sitio (rehacer la hoja mientras el campo pierde el foco rompía el guardado de la siguiente medida) */
       const E2=estado(i,r),D2=diagnostico(E2);
