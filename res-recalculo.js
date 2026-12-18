@@ -61,13 +61,18 @@ function rellena(){const s=$i("t_sel");if(!s)return;const i=L().find(x=>x.id==s.
  const n=(i.recalc||0)+(i.resClaude?1:0);
  box.innerHTML=`<label>📋 Datos de la ficha para el recálculo <small>(editable · ${i.resClaude?"recálculo nº "+n:"primer cálculo"})</small></label>
  <textarea id="t_dat" rows="8">${E(compila(i))}</textarea>
- <div class="rcdb"><button type="button" class="sec" onclick="recalculoRecarga()">↻ Volver a cargar de la ficha</button><button type="button" class="pri rcCalc" onclick="rcCalcula()">✨ ${i.resClaude?"Recalcular":"Calcular"} con IA</button></div>
+ <div class="rcdb rcdb1"><button type="button" class="pri rcCalc" onclick="rcCalcula()">✨ ${i.resClaude?"Recalcular":"Calcular"} con IA</button></div>
  <div id="rcag"></div>`;
  revisa(i,"antes")}
 /* v1306: único botón para lanzar la Resolución IA desde la hoja (sustituye a la caja de motores): Gemini primero; si falla, el agente ofrece «Seguir con Claude» */
 window.rcCalcula=()=>{const J=window.rcJob&&window.rcJob();if(J&&!J.fin&&!J.err){msg&&msg("Ya hay una consulta a la IA en marcha");return}
  window.rcMotorSet&&window.rcMotorSet("gemini");if(typeof window.guardaTec=="function")window.guardaTec()};
 window.recalculoRecarga=()=>{const s=$i("t_sel"),t=$i("t_dat");const i=s&&L().find(x=>x.id==s.value);if(i&&t){t.value=compila(i);revisa(i,"antes",true)}};
+/* v1345: sin botón «↻ Volver a cargar de la ficha». La caja se pone al día SOLA cuando cambia la OT (medidas de «Medir la ruta»,
+   respuestas al agente, comentario…), salvo que el técnico la haya editado a mano: entonces se respetan sus cambios. */
+setInterval(()=>{const s=$i("t_sel"),t=$i("t_dat");if(!s||!t||!t.offsetParent||document.activeElement===t)return;
+  const i=L().find(x=>x.id==s.value);if(!i)return;if(t.__auto==null)t.__auto=t.value;if(t.value!==t.__auto)return;
+  const n=compila(i);if(n===t.__auto)return;const y=t.scrollTop;t.value=n;t.__auto=n;t.scrollTop=y;try{revisa(i,"antes",true)}catch(_){}},1500);
 new MutationObserver(()=>{if($i("t_sel")&&$i("t_def"))rellena();else HOJA=null}).observe(document.documentElement,{childList:true,subtree:true});
 
 /* ---------- 2 · la consulta lleva los datos y la orden de recálculo ---------- */
@@ -318,7 +323,7 @@ setInterval(()=>{let t="";const k=Object.keys(AGT).find(x=>AGT[x]&&AGT[x].on);
 
 const st=document.createElement("style");st.textContent=`
 #rcdat label small{font-weight:600;opacity:.75}#rcdat textarea{font-size:13px;line-height:1.35}
-#rcdat .rcdb{margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:6px}#rcdat .rcdb button{width:100%;margin:0;font-size:13px;padding:10px 6px}#rcdat .rcdb .rcCalc{background:linear-gradient(135deg,#7c3aed,#ea580c)!important;color:#fff!important;border:0!important;font-weight:800;text-transform:none!important;letter-spacing:0!important;font-family:-apple-system,system-ui,sans-serif!important;font-size:13px!important}
+#rcdat .rcdb{margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:6px}#rcdat .rcdb.rcdb1{grid-template-columns:1fr}#rcdat .rcdb button{width:100%;margin:0;font-size:13px;padding:10px 6px}#rcdat .rcdb .rcCalc{background:linear-gradient(135deg,#7c3aed,#ea580c)!important;color:#fff!important;border:0!important;font-weight:800;text-transform:none!important;letter-spacing:0!important;font-family:-apple-system,system-ui,sans-serif!important;font-size:13px!important}
 #rcag .rcagb{margin-top:8px;padding:8px 10px;border:1.5px solid #7c3aed;border-radius:12px;font-size:13px;line-height:1.4;background:color-mix(in srgb,#7c3aed 8%,transparent)}
 #rcag .rcagf{margin-top:4px;color:#f97316}#rcag .rcagok{margin-top:4px;color:#16a34a;font-weight:700}
 html body #app .card.ot details.rcagc{margin:8px 0;padding:8px 10px;border:1.5px solid #7c3aed;border-radius:12px;font-size:13.5px;line-height:1.4}
