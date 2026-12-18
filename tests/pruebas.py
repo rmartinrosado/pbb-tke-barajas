@@ -390,6 +390,10 @@ def main():
             pg.evaluate("[...document.querySelectorAll('#sheetc .mrB')].find(b=>b.dataset.bor=='CBTH-X61').click();0"); time.sleep(0.8)
             bc = pg.evaluate("(()=>{const o=document.getElementById('borCapa');if(!o)return null;const r=o.getBoundingClientRect();return [o.innerText.slice(0,60),!!o.querySelector('.bcon'),o.querySelectorAll('.bcr').length,getComputedStyle(o).zIndex,r.width>0]})()")
             ok("medir la ruta: los borneros abren su ficha con todas las bornas y la medida marcada", nb >= 8 and bc and "CBTH-X61" in bc[0] and bc[1] and bc[2] >= 2 and bc[4], [nb, bc])
+            etq = pg.evaluate("""(()=>{const h=window.regleteroHTML?regleteroHTML('P-X53',''):'';const d=document.createElement('div');d.innerHTML=h;
+              const g=d.querySelector('.cicg');const chip=d.querySelector('.cict'),lab=d.querySelector('.cicd');
+              return [!!g, chip?chip.textContent:'', lab?lab.textContent:'', d.querySelectorAll('.cicg .cicd').length]})()""")
+            ok("en el bornero numerado, cada código lleva al lado la descripción del componente en pequeño", bool(etq[0]) and len(etq[2])>0 and etq[3]>=1, etq)
             pg.evaluate("(document.querySelector('#borCapa .bcx')||{click(){}}).click();closeSheet();0"); time.sleep(0.4)
             ok("sin errores de JavaScript en la pauta", not errores_js(pg), errores_js(pg)[:3])
             pg.close()

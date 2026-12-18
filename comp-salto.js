@@ -49,11 +49,13 @@ let _bd=null;window.bornerosDoc=function(){if(_bd)return _bd;const S=new Set();e
  return _bd=[...S].sort((a,b)=>a.localeCompare(b,"es",{numeric:true}))};
 const ZN={CBTH:"Armario CBTH (alimentación BT / SAI)",E:"Armario eléctrico (AE)",P:"Armario del pupitre",CP:"Panel del pupitre",C:"Cabina",C4:"Suelo de cabina",IT:"Túnel interior A",MT:"Túnel medio B",ET:"Túnel exterior C",CO:"Columna / rotonda",CO3:"Columna / rotonda",H:"Elevación",T:"Bogie / tren de rodaje",R:"Rotonda",SS:"Escalera de servicio"};
 const zonaB=t=>{if(/^CAJA BORDE$/.test(String(t)))return "Bogie / tren de rodaje";const m=String(t).match(/^([A-Z]+\d*)-/);if(!m)return "Otros";return ZN[m[1]]||ZN[m[1].replace(/\d+$/,"")]||"Otros"};
+/* v1354: descripción corta del componente (CP-S5 → «Seta pupitre») para la etiqueta junto a su chip en el bornero numerado */
+const descComp=c=>{try{if(typeof window.nombreElemento!="function")return "";let d=String(window.nombreElemento(nt(c))||"").trim();if(!d||d.toUpperCase()==String(c).toUpperCase())return "";return d.length>34?d.slice(0,33)+"…":d}catch(_){return ""}};
 window.regleteroHTML=function(bor,marca){const B=nt(bor),M=new Set(String(marca||"").split(",").map(x=>x.trim().toUpperCase()).filter(Boolean));const L=indice(B);
  if(!L.length)return `<div class="cimu" style="padding:10px">El bornero ${E(B)} no aparece en la documentación cargada. Consulta su folio en el esquema.</div>`;
  return L.map(r=>{if(r.hueco)return `<div class="bcr bchu"><div class="bcn">${E(r.p)}</div><div class="bcd">no figura en el esquema cargado</div></div>`;
   const on=M.has(B+":"+String(r.p).toUpperCase());
-  return `<div class="bcr${on?" bcon":""}" data-p="${E(r.p)}"><div class="bcn">${E(r.p)}</div><div class="bcd">${r.con.size?`<div class="bcc">${[...r.con].map(x=>`<button type="button" class="cict" data-ct="${E(x)}" data-mk="${E(B+":"+r.p)}">${E(x)}</button>`).join("")}</div>`:""}
+  return `<div class="bcr${on?" bcon":""}" data-p="${E(r.p)}"><div class="bcn">${E(r.p)}</div><div class="bcd">${r.con.size?`<div class="bcc">${[...r.con].map(x=>`<span class="cicg"><button type="button" class="cict" data-ct="${E(x)}" data-mk="${E(B+":"+r.p)}">${E(x)}</button>${(d=>d?`<span class="cicd">${E(d)}</span>`:"")(descComp(x))}</span>`).join("")}</div>`:""}
    ${r.cond.size?`<div class="bcw">${[...r.cond].map(E).join(" · ")}</div>`:""}
    ${r.ady.size?`<div class="bcw">↔ ${[...r.ady].map(x=>ESB(x.split(":")[0])&&x.includes(":")?`<button type="button" class="bcb" data-bor="${E(x.split(":")[0])}" data-mk="${E(x)}">${E(x)}</button>`:E(x)).join(" ")}</div>`:""}
    ${r.ali.map(s=>`<div class="bcal">⚡ ${E(s[4])}${s[5]?` · <b>${E(s[5])}</b>`:""}${s[6]?` · folio ${E(s[6])}`:""}</div>`).join("")}
@@ -153,6 +155,9 @@ svg.svsersvg g.svtap{cursor:pointer}svg.svsersvg g.svtap:active rect{stroke-widt
 .cibor{cursor:pointer;position:relative}.cibver{float:right;font-size:11px;font-weight:800;color:#64b5f6;margin-top:2px}
 .cicon{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px;font-size:11.5px}.cicon>span{font-weight:800;opacity:.7;text-transform:uppercase;font-size:10.5px}
 .cict{all:unset;cursor:pointer;display:inline-block;padding:3px 9px;border-radius:7px;border:2px solid #ff7a1a;background:rgba(255,122,26,.16);color:#ff9a4d;font:800 12.5px/1.2 system-ui,sans-serif}
+/* v1354: cada chip de código lleva al lado, en pequeño, la descripción del componente */
+.cicg{display:inline-flex;align-items:center;gap:5px;max-width:100%}
+.cicd{font:600 10.5px/1.2 system-ui,sans-serif;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cimark{outline:3px solid #ffd400!important;outline-offset:2px;box-shadow:0 0 0 6px #ffd40033!important;animation:cimk 1s ease-in-out 3}
 @keyframes cimk{50%{outline-color:#ffd40044}}
 #borCapa{position:fixed;inset:0;z-index:70;background:var(--bg,#0e1014);color:var(--tx,#e9ecf1);display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 12px 0}
