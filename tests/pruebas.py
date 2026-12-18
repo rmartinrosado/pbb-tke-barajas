@@ -475,15 +475,17 @@ def main():
               const app=document.getElementById('app');app.className='';app.innerHTML='';
               const cab=document.createElement('div');cab.className='card';cab.style.display='block';cab.innerHTML='<h3>Guía de campo</h3>';app.appendChild(cab);
               function box(k,tit){const d=document.createElement('details');d.className='card gd';d.setAttribute('data-k',k);d.open=true;d.style.display='block';d.innerHTML='<summary><b>'+tit+'</b></summary><div style=\"min-height:20px\">x</div>';app.appendChild(d);return d}
-              box('AAA','Caja uno');
+              /* estado ADVERSARIO (como al asignar una OT): el aviso «Guía 90%» y el 🔑 bypass van ANTES de Seguridad */
+              const av=document.createElement('div');av.id='g80av';av.style.display='block';av.innerHTML='aviso';app.appendChild(av);
+              const rb=document.createElement('details');rb.className='rbyp rbtop';rb.open=true;rb.style.display='block';rb.innerHTML='<summary><b>🔑 bypass</b></summary><div>x</div>';app.appendChild(rb);
               const seg=box('SEG','⚠️ Seguridad antes de intervenir');  /* a propósito NO la primera */
               box('BBB','Caja tres');box('CCC','Caja cuatro');box('DDD','Caja cinco');
-              const prev=view,pt=(typeof gTipo!='undefined'?gTipo:'');view='tec';gTipo='HZ';
+              const prev=view,pt=(typeof gTipo!='undefined'?gTipo:''),po=(typeof gOT!='undefined'?gOT:'');view='tec';gTipo='HZ';gOT='d1';
               window.pbbOrdena&&window.pbbOrdena();   /* coloca Seguridad la primera, físicamente */
               window.pbbIndice&&window.pbbIndice();    /* numera en orden de pantalla */
               window.pbbLMRA&&window.pbbLMRA();        /* LMRA del tipo HZ */
-              const hijos=[...app.children];
-              const r={segPrimera:hijos.indexOf(seg)===1,              /* justo tras la cabecera */
+              const r={segPrimera:(seg.previousElementSibling&&seg.previousElementSibling.id)==='g80av',  /* solo el aviso (no numerado) delante */
+                colorBlanco:(()=>{const s=seg.querySelector(':scope>summary>.gnum');return !!s&&getComputedStyle(s).color==='rgb(255, 255, 255)'})(),
                 seg:seg.getAttribute('data-gidn'),
                 btns:[...document.querySelectorAll('#gidx button b')].map(b=>b.textContent),
                 first:((document.querySelector('#gidx button span')||{}).textContent||''),
@@ -508,9 +510,13 @@ def main():
               r.numeradasTodas=[...app.children].filter(e=>e!==cab&&e.id!='gidx'&&e.matches&&e.matches('details.gd')).every(e=>!!e.getAttribute('data-gidn'));
               /* el número es un ELEMENTO real visible (.gnum), no un ::before que el tema taparía */
               r.gnumVisibles=[...app.children].filter(e=>e!==cab&&e.id!='gidx'&&e.matches&&e.matches('details.gd')).every(e=>{const h=e.querySelector(':scope>summary')||e;const s=h.querySelector(':scope>.gnum');return !!(s&&s.textContent&&s.offsetWidth>0)});
-              view=prev;gTipo=pt;return r})()""")
-            ok("ordena() coloca «Seguridad» la primera (tras la cabecera), aunque no lo estuviera", r["segPrimera"], r)
+              /* sin OT asignada (guía completa): el LMRA NO debe aparecer */
+              gOT='';window.pbbLMRA&&window.pbbLMRA();
+              r.lmraSinOT=!seg.querySelector(':scope>.lmra');
+              view=prev;gTipo=pt;gOT=po;return r})()""")
+            ok("Seguridad es la nº 1 aunque el aviso 90% y el 🔑 bypass vayan delante al asignar la OT", r["segPrimera"] and r["seg"] == "1", r)
             ok("índice ascendente: Seguridad es la nº 1 y los números van 1..N", r["seg"] == "1" and r["btns"] == ["1", "2", "3", "4", "5"] and r["first"].startswith("Seguridad"), r)
+            ok("el número del círculo de la caja se ve en blanco", r["colorBlanco"], r)
             ok("el índice va en la cabecera, separado de las cajas", r["gidxEnCab"], r)
             ok("LMRA por tipo: en una avería HZ sale el punto del convertidor 400 Hz", r["lmra"] and r["tipoHZ"] and r["filas"] >= 8 and r["lmraPrimero"], r)
             ok("cada punto del LMRA tiene dos check (Sí/No)", r["sino"], r)
@@ -518,6 +524,7 @@ def main():
             ok("«Parar el trabajo» cierra el STOP y marca trabajo detenido", r["stopCerrada"] and r["detenido"], r)
             ok("guía estable: recomponer no cambia el índice y todas las cajas quedan numeradas", r["estable"] and r["numeradasTodas"], r)
             ok("el número de cada caja es un elemento real visible (.gnum), no tapado por el tema", r["gnumVisibles"], r)
+            ok("sin OT asignada (guía completa) el LMRA no aparece", r["lmraSinOT"], r)
             ok("sin errores de JavaScript en índice/LMRA", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
             b.close()

@@ -101,8 +101,10 @@ document.addEventListener("click",e=>{
 function pon(){
  if(typeof view=="undefined"||view!="tec")return;
  const seg=document.querySelector('#app details.gd[data-k="SEG"]');if(!seg)return;
- const tipo=(typeof gTipo!="undefined"&&gTipo)||"PAS";
  const ex=seg.querySelector(":scope>.lmra");
+ /* v1360: sin OT asignada (guía completa) NO hay LMRA */
+ if(typeof gOT=="undefined"||!gOT){if(ex)ex.remove();return}
+ const tipo=(typeof gTipo!="undefined"&&gTipo)||"PAS";
  if(ex&&ex.dataset.tipo===tipo)return; /* ya está y es del mismo tipo */
  const wrap=document.createElement("div");wrap.innerHTML=buildLMRA(tipo);const el=wrap.firstElementChild;if(!el)return;
  if(ex){ex.replaceWith(el);return}

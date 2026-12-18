@@ -28,7 +28,10 @@ function ordena(){if(ocupado||typeof view=="undefined"||view!="tec"||Date.now()<
      seguridad. Detrás van la línea/puente, el Cotejo y los niveles, en orden ascendente que coincide con el índice. */
   const segPrim=!!(seg&&seg.isConnected);
   const av=$("#app>#g80av"); /* el aviso «Guía al 90 %» va pegado a la cabecera y NO es un apartado */
-  if(av&&av.isConnected)ref=av;
+  /* v1360: fijar el bloque de cabecera: cab → aviso 90 % → Seguridad → bypass. Antes, si el bypass quedaba
+     entre la cabecera y el aviso, Seguridad (anclada tras el aviso) salía como la 2. Ahora el aviso se pega
+     a la cabecera (antes del bypass) y Seguridad va tras el aviso, así Seguridad es SIEMPRE la nº 1. */
+  if(av&&av.isConnected){if(mueve(pon(cab,av)))return;ref=av}
   if(segPrim){if(mueve(pon(ref,seg)))return;ref=seg}       /* Seguridad SIEMPRE la 1ª (tras la cabecera / aviso) */
   if(top&&top.isConnected){if(mueve(pon(ref,top)))return;ref=top}   /* 🔑 bypass, tras Seguridad */
   if(red&&red.isConnected){if(mueve(pon(ref,red)))return;ref=red}   /* línea de seguridad / puente */
@@ -69,9 +72,9 @@ const st=document.createElement("style");st.textContent=`.gniv{display:none!impo
 /* v1356/v1359: número de cada caja (referencia al índice) en la esquina superior izquierda, sin mover el texto.
    v1359: es un ELEMENTO real (.gnum), no ::before, porque el tema usa el ::before de .card como veladura y tapaba el número. */
 #app [data-gidn]{position:relative}
-#app .gnum{position:absolute;top:-11px;left:12px;z-index:6;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#1e88e5;color:#fff;font:800 12px/16px var(--tkmo,ui-monospace,monospace);text-align:center;border:2px solid var(--bg);box-shadow:0 1px 2px #0004;pointer-events:none}
-#app .gnum[data-t="k"]{background:#ef6c00}
-#app .gnum[data-t="op"]{background:#607d8b}
+#app .gnum{position:absolute;top:-11px;left:12px;z-index:6;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#1e88e5!important;color:#fff!important;font:800 12px/16px var(--tkmo,ui-monospace,monospace)!important;text-align:center;border:2px solid var(--bg);box-shadow:0 1px 2px #0004;pointer-events:none;-webkit-text-fill-color:#fff}
+#app .gnum[data-t="k"]{background:#ef6c00!important}
+#app .gnum[data-t="op"]{background:#607d8b!important}
 #gidx button{display:flex;align-items:flex-start;gap:8px;width:100%!important;max-width:100%;text-align:left;padding:7px 12px!important;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:600 12.5px/1.2 inherit;margin:0!important;-webkit-tap-highlight-color:transparent}
 #gidx button b{flex:none;min-width:18px;height:18px;border-radius:50%;background:#1e88e5;color:#fff;font:800 11px/18px var(--tkmo,ui-monospace,monospace);text-align:center}
 #gidx button span{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding-top:1px}
@@ -100,7 +103,10 @@ function numera(L){
   if(el.getAttribute("data-gidn")!==v)el.setAttribute("data-gidn",v);
   const t=el.id=="anag"?"k":el.classList.contains("gef")?"op":"";
   const host=hostDe(el);let s=host.querySelector(":scope>.gnum");
-  if(!s){s=document.createElement("span");s.className="gnum";host.insertBefore(s,host.firstChild)}
+  if(!s){s=document.createElement("span");s.className="gnum";
+   /* v1360: color en línea con !important para que el tema no oscurezca el número (debe verse BLANCO) */
+   s.style.setProperty("color","#fff","important");s.style.setProperty("-webkit-text-fill-color","#fff","important");
+   host.insertBefore(s,host.firstChild)}
   else if(host.firstElementChild!==s)host.insertBefore(s,host.firstChild);
   if(s.textContent!==v)s.textContent=v;
   if((s.dataset.t||"")!==t){if(t)s.dataset.t=t;else delete s.dataset.t}})}
