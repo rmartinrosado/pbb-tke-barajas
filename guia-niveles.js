@@ -44,11 +44,18 @@ function ordena(){if(ocupado||typeof view=="undefined"||view!="tec"||Date.now()<
   resto.forEach(d=>{const k=ot+"|"+(d.id||d.dataset.k||"");if(plegados.has(k))return;plegados.add(k);
    if(d.open){d.open=false;try{if(d.dataset.k&&typeof gAbierto!="undefined")gAbierto.delete(d.dataset.k)}catch(_){}}})}
  catch(e){console.warn("guia-niveles",e)}finally{ocupado=false}}
-/* v966: el orden se corrige en el mismo momento del cambio (antes de pintar): sin saltos visibles */
-const pide=()=>{if(!ocupado)ordena()};
-if(typeof vTec=="function"){const o=vTec;vTec=function(){const r=o.apply(this,arguments);try{ordena()}catch(e){}return r};try{window.vTec=vTec}catch(_){}}
+/* v1358: un ÚNICO recomponedor (ordenar + numerar) para que la guía no parpadee:
+   · tras cada render de la guía (vTec) se ordena y numera YA, antes de pintar → los números salen a la primera.
+   · los cambios asíncronos de otros scripts se juntan con un rebote (no se recompone en cada micro-cambio),
+     así cada repintado muestra un estado estable y no se aprecian los saltos mientras se recomponen las cajas. */
+function recompose(){if(typeof view=="undefined"||view!="tec")return;try{ordena()}catch(e){}try{indice()}catch(e){}}
+if(typeof vTec=="function"){const o=vTec;vTec=function(){const r=o.apply(this,arguments);recompose();return r};try{window.vTec=vTec}catch(_){}}
+let plan=0,ult=0;
+function pide(){if(typeof view=="undefined"||view!="tec")return;const t=Date.now();if(plan)clearTimeout(plan);
+ const esp=(t-ult>350)?0:140; /* si hace rato que no se recompone, ya; si hay ráfaga, espera a que se calme */
+ plan=setTimeout(()=>{plan=0;ult=Date.now();recompose()},esp)}
 const ini=()=>{const a=document.getElementById("app");if(!a)return setTimeout(ini,300);new MutationObserver(pide).observe(a,{childList:true})};ini();
-setInterval(()=>{if(typeof view!="undefined"&&view=="tec")ordena()},1500);
+setInterval(pide,1500);
 /* al salir de la guía y volver a entrar en la OT, el resto vuelve a salir plegado */
 if(typeof go=="function"){const og=go;go=function(v){if(v!=="tec")plegados.clear();return og.apply(this,arguments)};try{window.go=go}catch(_){}}
 /* v1221: sin «NIVEL 1/2/3» sueltos en las cajas (no se entendía por qué unas llevaban número y otras no).
@@ -76,14 +83,16 @@ function titDe(el){if(el.id=="anag")return "🚩 Actuación prioritaria en campo
  const d=el.matches("details")?el:el.querySelector(":scope>details");if(!d)return "";const sm=d.querySelector(":scope>summary");if(!sm)return "";
  const b=sm.querySelector(":scope>b")||sm;const c=b.cloneNode(true);c.querySelectorAll(".gefb,.aipor,.mu,.ggn,.g80p,.g80efb").forEach(x=>x.remove());/* v1236: sin títulos pegados («trasladarRescate», «400HzManguera») */c.querySelectorAll("div,p,br,small,span[class],img").forEach(x=>x.after(" "));
  let t=corto(c.textContent);if(el.classList&&el.classList.contains("gef"))t="📘 Estado operativo · "+t;return t}
-const visible=el=>!el.classList.contains("aiox")&&getComputedStyle(el).display!="none"&&el.offsetHeight>0;
+/* v1358: NO se exige offsetHeight>0: durante una recomposición una caja puede quedar un instante con altura 0
+   y, si la quitábamos de la lista, su número desaparecía y volvía (parpadeo). Basta con que no esté oculta. */
+const visible=el=>el.isConnected&&!el.classList.contains("aiox")&&!el.hasAttribute("hidden")&&getComputedStyle(el).display!="none";
 /* v1356: pone en cada caja su número del índice (data-gidn) y el color según el tipo (data-gidt) */
 function numera(L){
  document.querySelectorAll("#app [data-gidn]").forEach(e=>{if(!L.some(x=>x.el===e)){e.removeAttribute("data-gidn");e.removeAttribute("data-gidt")}});
  L.forEach((x,n)=>{const v=String(n+1);if(x.el.getAttribute("data-gidn")!==v)x.el.setAttribute("data-gidn",v);
   const t=x.el.id=="anag"?"k":x.el.classList.contains("gef")?"op":"";
   if((x.el.getAttribute("data-gidt")||"")!==t){if(t)x.el.setAttribute("data-gidt",t);else x.el.removeAttribute("data-gidt")}})}
-let IDX="";
+let IDX="";let pocos=0;
 function indice(){const cab=cabG();const app=document.getElementById("app");if(!cab||!app)return;
  let w=document.getElementById("gidx");
  if(!w){w=document.createElement("div");w.id="gidx"}
@@ -94,7 +103,9 @@ function indice(){const cab=cabG();const app=document.getElementById("app");if(!
  /* v1357: el índice numera en el MISMO orden en que se ven las cajas (ascendente). «Seguridad» ya va la 1ª
     porque ordena() la coloca justo tras la cabecera, así que el número de cada caja coincide con su posición */
  const L=[...app.children].filter(el=>el!==cab&&el.id!="aiguia"&&el.id!="gidx"&&visible(el)).map(el=>({el,t:titDe(el)})).filter(x=>x.t);
- if(L.length<4){document.querySelectorAll("#app [data-gidn]").forEach(e=>{e.removeAttribute("data-gidn");e.removeAttribute("data-gidt")});w.innerHTML="";IDX="";return}
+ /* v1358: si de golpe hay menos de 4, puede ser un instante de la recomposición: no se vacía a la primera (evita parpadeo) */
+ if(L.length<4){if(IDX&&++pocos<3)return;document.querySelectorAll("#app [data-gidn]").forEach(e=>{e.removeAttribute("data-gidn");e.removeAttribute("data-gidt")});w.innerHTML="";IDX="";return}
+ pocos=0;
  numera(L); /* v1356: cada caja lleva su número del índice en la esquina */
  const sig=L.map(x=>x.t).join("|");
  if(sig===IDX)return;IDX=sig;
@@ -103,6 +114,5 @@ function indice(){const cab=cabG();const app=document.getElementById("app");if(!
   const d=x.el.matches("details")?x.el:x.el.querySelector(":scope>details");if(d&&!d.open)d.open=true;
   const hd=document.querySelector("header");const off=(hd?hd.getBoundingClientRect().bottom:0)+8;
   scrollTo({top:scrollY+x.el.getBoundingClientRect().top-off,behavior:"smooth"})}}
-setInterval(()=>{try{if(typeof view!="undefined"&&view=="tec")indice()}catch(e){}},700);
-try{window.pbbIndice=indice;window.pbbOrdena=ordena}catch(_){}
+try{window.pbbIndice=indice;window.pbbOrdena=ordena;window.pbbRecompone=recompose}catch(_){}
 })();

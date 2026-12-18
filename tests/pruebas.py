@@ -501,6 +501,11 @@ def main():
               document.querySelector('.lmrastopp').click();
               r.stopCerrada=!document.getElementById('lmrastop').classList.contains('on');
               r.detenido=seg.querySelector(':scope>.lmra').classList.contains('lmrapar');
+              /* estabilidad: recomponer dos veces no cambia el índice y todas siguen numeradas */
+              const h1=document.getElementById('gidx').innerHTML;
+              window.pbbRecompone&&window.pbbRecompone();window.pbbRecompone&&window.pbbRecompone();
+              r.estable=(document.getElementById('gidx').innerHTML===h1);
+              r.numeradasTodas=[...app.children].filter(e=>e!==cab&&e.id!='gidx'&&e.matches&&e.matches('details.gd')).every(e=>!!e.getAttribute('data-gidn'));
               view=prev;gTipo=pt;return r})()""")
             ok("ordena() coloca «Seguridad» la primera (tras la cabecera), aunque no lo estuviera", r["segPrimera"], r)
             ok("índice ascendente: Seguridad es la nº 1 y los números van 1..N", r["seg"] == "1" and r["btns"] == ["1", "2", "3", "4", "5"] and r["first"].startswith("Seguridad"), r)
@@ -509,6 +514,7 @@ def main():
             ok("cada punto del LMRA tiene dos check (Sí/No)", r["sino"], r)
             ok("marcar «No» abre la ventana STOP parpadeante", r["stopVisible"] and r["filaNo"], r)
             ok("«Parar el trabajo» cierra el STOP y marca trabajo detenido", r["stopCerrada"] and r["detenido"], r)
+            ok("guía estable: recomponer no cambia el índice y todas las cajas quedan numeradas", r["estable"] and r["numeradasTodas"], r)
             ok("sin errores de JavaScript en índice/LMRA", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
             b.close()

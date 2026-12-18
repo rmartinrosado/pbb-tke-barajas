@@ -109,10 +109,12 @@ function pon(){
  const sm=seg.querySelector(":scope>summary");
  if(sm)sm.after(el);else seg.prepend(el);
 }
+/* v1358: rebote para no reinsertar el LMRA en cada micro-cambio del DOM (menos parpadeo) */
+let plan=0;const pide=()=>{if(plan)return;plan=setTimeout(()=>{plan=0;try{pon()}catch(e){}},120)};
 const ini=()=>{const ap=document.getElementById("app");if(!ap)return setTimeout(ini,300);
- new MutationObserver(()=>{try{pon()}catch(e){}}).observe(ap,{childList:true,subtree:true});
+ new MutationObserver(pide).observe(ap,{childList:true});
  try{pon()}catch(e){}};
 ini();
-setInterval(()=>{try{pon()}catch(e){}},1200);
+setInterval(()=>{try{pon()}catch(e){}},1500);
 try{window.pbbLMRA=pon}catch(_){}
 })();
