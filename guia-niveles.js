@@ -69,10 +69,15 @@ function titDe(el){if(el.id=="anag")return "🚩 Actuación prioritaria en campo
 const visible=el=>!el.classList.contains("aiox")&&getComputedStyle(el).display!="none"&&el.offsetHeight>0;
 let IDX="";
 function indice(){const cab=cabG();const app=document.getElementById("app");if(!cab||!app)return;
+ let w=document.getElementById("gidx");
+ if(!w){w=document.createElement("div");w.id="gidx"}
+ if(w.parentElement!==cab||cab.lastElementChild!==w)cab.appendChild(w);/* el índice siempre al final de la cabecera */
+ /* v1355: el «Código del manual RCS» (.rcsw) va EN LA CABECERA, justo ANTES del índice de la guía */
+ const rw=document.querySelector("#app .rcsw");
+ if(rw&&(rw.parentElement!==cab||rw.nextElementSibling!==w))w.before(rw);
  const L=[...app.children].filter(el=>el!==cab&&el.id!="aiguia"&&el.id!="gidx"&&visible(el)).map(el=>({el,t:titDe(el)})).filter(x=>x.t);
- const sig=L.map(x=>x.t).join("|");let w=document.getElementById("gidx");
- if(w&&w.parentElement===cab&&sig===IDX)return;IDX=sig;
- if(!w){w=document.createElement("div");w.id="gidx"}if(w.parentElement!==cab)cab.appendChild(w);
+ const sig=L.map(x=>x.t).join("|");
+ if(sig===IDX)return;IDX=sig;
  if(L.length<4){w.innerHTML="";return}
  w.innerHTML=`<div class="gidt">Índice de la guía · ${L.length} apartados</div>`+L.map((x,n)=>`<button type="button" data-n="${n}" class="${x.el.id=="anag"?"gidk":x.el.classList.contains("gef")?"gidop":""}" title="${x.t.replace(/"/g,"&quot;")}"><b>${n+1}</b><span>${x.t.replace(/</g,"&lt;")}</span></button>`).join("");
  w.onclick=e=>{const b=e.target.closest("button[data-n]");if(!b)return;e.preventDefault();e.stopPropagation();const x=L[+b.dataset.n];if(!x||!x.el.isConnected)return;

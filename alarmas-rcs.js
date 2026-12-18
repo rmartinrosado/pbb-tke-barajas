@@ -414,7 +414,11 @@ if(typeof vTec=="function"){const o=vTec;vTec=function(){
  try{const app=document.getElementById("app");if(i&&L.length&&app&&!app.querySelector(".rcsw")){
   const w=document.createElement("div");w.className="card rcsw";
   w.innerHTML=`<div class="rcst">📘 Código del manual RCS</div>${L.map(z=>caja(z)).join("")}`;
-  const ref=document.getElementById("anag");if(ref)ref.before(w);else{const c=app.querySelector("select[onchange^='gOT=']");const cd=c&&c.closest(".card");cd?cd.after(w):app.prepend(w)}}}catch(e){}
+  /* v1355: el código del manual RCS va EN LA CABECERA de la guía, antes del «Índice de la guía» (#gidx); guia-niveles lo mantiene ahí */
+  const cab=[...app.querySelectorAll(".card")].find(x=>/Guía de campo/.test((x.querySelector("h3")||{}).textContent||""));
+  const gx=cab&&cab.querySelector("#gidx");
+  if(gx)gx.before(w);else if(cab)cab.appendChild(w);
+  else{const ref=document.getElementById("anag");if(ref)ref.before(w);else{const c=app.querySelector("select[onchange^='gOT=']");const cd=c&&c.closest(".card");cd?cd.after(w):app.prepend(w)}}}}catch(e){}
  return r}}
 /* ---------- 2) SOS: buscador de códigos ---------- */
 const busca=q=>{q=nrm(q).trim();if(!q)return[];const n=q.replace(/^r?0*/,"");
@@ -778,7 +782,9 @@ if(typeof cerrar=="function"){const oc=cerrar;cerrar=function(id){try{const v=le
  return oc.apply(this,arguments)}}
 let tm=0;new MutationObserver(()=>{if(tm)return;tm=setTimeout(()=>{tm=0;try{sosPon()}catch(e){}try{ciePon()}catch(e){}try{otPon()}catch(e){}},60)}).observe(document.body,{childList:true,subtree:true});
 const st=document.createElement("style");st.textContent=`
-.rcsw{border:2px solid #1565c0}.rcst,.rcsct{font:800 12px/1.3 var(--tkmo,monospace);letter-spacing:.8px;color:#42a5f5;margin-bottom:6px}
+.rcsw{border:2px solid #1565c0}
+/* v1355: cuando el código del manual va dentro de la cabecera de la guía, separado del título y antes del índice */
+#app .card .rcsw{margin:12px 0 2px}.rcst,.rcsct{font:800 12px/1.3 var(--tkmo,monospace);letter-spacing:.8px;color:#42a5f5;margin-bottom:6px}
 .rcsb{border-left:5px solid #888;border-radius:6px;padding:6px 8px;margin:6px 0;background:color-mix(in srgb,var(--card,#171a20) 92%,#888)}
 .rcsb.rcsA{border-left-color:#d32f2f}.rcsb.rcsW{border-left-color:#f9a825}.rcsb.rcsR{border-left-color:#1e88e5}
 .rcsh{font-size:14.5px;line-height:1.3}.rcsf{display:inline-block;font:800 10.5px/1.6 var(--tkmo,monospace);letter-spacing:.6px;padding:0 6px;border-radius:4px;margin-right:4px;background:#0003}
