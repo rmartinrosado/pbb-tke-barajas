@@ -469,32 +469,46 @@ def main():
             ok("un error de JavaScript queda en la cola", any("prueba" in e["mensaje"] for e in errores_js(pg)))
             pg.close()
 
-            print("19 · Índice numerado, Seguridad la 1 y LMRA")
+            print("19 · Índice ascendente, Seguridad la 1 y LMRA por tipo con Sí/No")
             pg = nueva(b)
             r = pg.evaluate("""(()=>{
               const app=document.getElementById('app');app.className='';app.innerHTML='';
               const cab=document.createElement('div');cab.className='card';cab.style.display='block';cab.innerHTML='<h3>Guía de campo</h3>';app.appendChild(cab);
               function box(k,tit){const d=document.createElement('details');d.className='card gd';d.setAttribute('data-k',k);d.open=true;d.style.display='block';d.innerHTML='<summary><b>'+tit+'</b></summary><div style=\"min-height:20px\">x</div>';app.appendChild(d);return d}
               box('AAA','Caja uno');
-              const seg=box('SEG','⚠️ Seguridad antes de intervenir');
+              const seg=box('SEG','⚠️ Seguridad antes de intervenir');  /* a propósito NO la primera */
               box('BBB','Caja tres');box('CCC','Caja cuatro');box('DDD','Caja cinco');
-              const prev=view;view='tec';
-              window.pbbIndice&&window.pbbIndice();
-              window.pbbLMRA&&window.pbbLMRA();
-              const r={seg:seg.getAttribute('data-gidn'),
+              const prev=view,pt=(typeof gTipo!='undefined'?gTipo:'');view='tec';gTipo='HZ';
+              window.pbbOrdena&&window.pbbOrdena();   /* coloca Seguridad la primera, físicamente */
+              window.pbbIndice&&window.pbbIndice();    /* numera en orden de pantalla */
+              window.pbbLMRA&&window.pbbLMRA();        /* LMRA del tipo HZ */
+              const hijos=[...app.children];
+              const r={segPrimera:hijos.indexOf(seg)===1,              /* justo tras la cabecera */
+                seg:seg.getAttribute('data-gidn'),
                 btns:[...document.querySelectorAll('#gidx button b')].map(b=>b.textContent),
                 first:((document.querySelector('#gidx button span')||{}).textContent||''),
                 gidxEnCab:!!cab.querySelector(':scope>#gidx'),
-                todos:[...app.querySelectorAll('[data-gidn]')].length,
                 lmra:!!seg.querySelector(':scope>.lmra'),
-                lmrac:seg.querySelectorAll(':scope>.lmra .lmrac').length,
-                lmrah:((seg.querySelector('.lmrah')||{}).textContent||''),
-                lmraPrimero:seg.querySelector(':scope>summary')&&seg.querySelector(':scope>summary').nextElementSibling&&seg.querySelector(':scope>summary').nextElementSibling.classList.contains('lmra')};
-              view=prev;return r})()""")
-            ok("«Seguridad antes de intervenir» es la nº 1 del índice", r["seg"] == "1" and r["first"].startswith("Seguridad"), r)
-            ok("cada caja de campo lleva su número del índice (1..N correlativos)", r["btns"] == ["1", "2", "3", "4", "5"] and r["todos"] == 5, r)
-            ok("el índice va en la cabecera de la guía, separado de las cajas", r["gidxEnCab"], r)
-            ok("la caja de Seguridad lleva el LMRA (7 puntos) como primer contenido", r["lmra"] and r["lmrac"] == 7 and "LMRA" in r["lmrah"] and r["lmraPrimero"], r)
+                filas:seg.querySelectorAll(':scope>.lmra .lmrac').length,
+                sino:[...seg.querySelectorAll(':scope>.lmra .lmrac')].every(f=>f.querySelectorAll('.lmrasn button').length===2),
+                tipoHZ:/Convertidor 400 Hz/.test(seg.querySelector(':scope>.lmra').textContent),
+                lmraPrimero:seg.querySelector(':scope>summary').nextElementSibling.classList.contains('lmra')};
+              /* marca un NO → debe saltar la ventana STOP parpadeante */
+              const no=seg.querySelector(':scope>.lmra .lmrasn button[data-v=\"no\"]');no.click();
+              r.stopVisible=document.getElementById('lmrastop').classList.contains('on');
+              r.filaNo=no.closest('.lmrac').classList.contains('lmno');
+              /* «Parar el trabajo» → cierra y marca trabajo detenido */
+              document.querySelector('.lmrastopp').click();
+              r.stopCerrada=!document.getElementById('lmrastop').classList.contains('on');
+              r.detenido=seg.querySelector(':scope>.lmra').classList.contains('lmrapar');
+              view=prev;gTipo=pt;return r})()""")
+            ok("ordena() coloca «Seguridad» la primera (tras la cabecera), aunque no lo estuviera", r["segPrimera"], r)
+            ok("índice ascendente: Seguridad es la nº 1 y los números van 1..N", r["seg"] == "1" and r["btns"] == ["1", "2", "3", "4", "5"] and r["first"].startswith("Seguridad"), r)
+            ok("el índice va en la cabecera, separado de las cajas", r["gidxEnCab"], r)
+            ok("LMRA por tipo: en una avería HZ sale el punto del convertidor 400 Hz", r["lmra"] and r["tipoHZ"] and r["filas"] >= 8 and r["lmraPrimero"], r)
+            ok("cada punto del LMRA tiene dos check (Sí/No)", r["sino"], r)
+            ok("marcar «No» abre la ventana STOP parpadeante", r["stopVisible"] and r["filaNo"], r)
+            ok("«Parar el trabajo» cierra el STOP y marca trabajo detenido", r["stopCerrada"] and r["detenido"], r)
             ok("sin errores de JavaScript en índice/LMRA", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
             b.close()

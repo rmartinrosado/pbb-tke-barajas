@@ -24,9 +24,14 @@ function ordena(){if(ocupado||typeof view=="undefined"||view!="tec"||Date.now()<
   /* v1140: SIN puente provisional, el orden de la guía (gSegPrimero) deja «Seguridad» justo tras la cabecera; si aquí se ponía el
      Cotejo en ese mismo sitio, las dos se peleaban sin fin y la PWA se BLOQUEABA (OT «139 Acceso por rotonda no autorizado»).
      Ahora, sin puente, el Cotejo va tras «Seguridad» y los niveles tras el Cotejo. Con puente, como antes. */
-  const segPrim=!!(seg&&seg.isConnected&&!(red&&red.isConnected));
-  if(pc&&pc.isConnected){if(mueve(pon(segPrim?seg:ref,pc)))return;ref=pc}if(top&&top.isConnected&&!segPrim)ref=top;
-  let ult=(red&&red.isConnected?red:null)||(segPrim?(pc&&pc.isConnected?pc:seg):null)||(seg&&seg.isConnected?seg:null)||ref;
+  /* v1357: «Seguridad antes de intervenir» SIEMPRE la primera (justo tras la cabecera), aunque haya puente/línea de
+     seguridad. Detrás van la línea/puente, el Cotejo y los niveles, en orden ascendente que coincide con el índice. */
+  const segPrim=!!(seg&&seg.isConnected);
+  if(top&&top.isConnected&&!segPrim)ref=top;
+  if(segPrim){if(mueve(pon(cab,seg)))return;ref=seg}
+  if(red&&red.isConnected){if(mueve(pon(ref,red)))return;ref=red}
+  if(pc&&pc.isConnected){if(mueve(pon(ref,pc)))return;ref=pc}
+  let ult=ref;
   /* v1237: Análisis de la OT = ACTUACIÓN PRIORITARIA EN CAMPO (lleva dentro la inspección completa cable a cable) y la caja
      «ACTUACIÓN EN ESTADO OPERATIVO (Descripción)» (antes «más eficaz») va al final, plegada, antes de Componentes y Cierre */
   for(const x of [an,ic]){if(x&&x.isConnected&&x.parentElement===app){if(mueve(pon(ult,x)))return;ult=x}}
@@ -86,10 +91,9 @@ function indice(){const cab=cabG();const app=document.getElementById("app");if(!
  /* v1355: el «Código del manual RCS» (.rcsw) va EN LA CABECERA, justo ANTES del índice de la guía */
  const rw=document.querySelector("#app .rcsw");
  if(rw&&(rw.parentElement!==cab||rw.nextElementSibling!==w))w.before(rw);
+ /* v1357: el índice numera en el MISMO orden en que se ven las cajas (ascendente). «Seguridad» ya va la 1ª
+    porque ordena() la coloca justo tras la cabecera, así que el número de cada caja coincide con su posición */
  const L=[...app.children].filter(el=>el!==cab&&el.id!="aiguia"&&el.id!="gidx"&&visible(el)).map(el=>({el,t:titDe(el)})).filter(x=>x.t);
- /* v1356: «Seguridad antes de intervenir» SIEMPRE en la posición 1 del índice */
- const iSeg=L.findIndex(x=>x.el.matches&&x.el.matches('details.gd[data-k="SEG"]'));
- if(iSeg>0)L.unshift(L.splice(iSeg,1)[0]);
  if(L.length<4){document.querySelectorAll("#app [data-gidn]").forEach(e=>{e.removeAttribute("data-gidn");e.removeAttribute("data-gidt")});w.innerHTML="";IDX="";return}
  numera(L); /* v1356: cada caja lleva su número del índice en la esquina */
  const sig=L.map(x=>x.t).join("|");
@@ -100,5 +104,5 @@ function indice(){const cab=cabG();const app=document.getElementById("app");if(!
   const hd=document.querySelector("header");const off=(hd?hd.getBoundingClientRect().bottom:0)+8;
   scrollTo({top:scrollY+x.el.getBoundingClientRect().top-off,behavior:"smooth"})}}
 setInterval(()=>{try{if(typeof view!="undefined"&&view=="tec")indice()}catch(e){}},700);
-try{window.pbbIndice=indice}catch(_){}
+try{window.pbbIndice=indice;window.pbbOrdena=ordena}catch(_){}
 })();
