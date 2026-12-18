@@ -149,6 +149,18 @@ const OT=id=>L().find(x=>x.id==id);
 const rcDe=i=>i.agRc||(i.agRc={preg:[],auto:0});
 const ahora=()=>hm(Date.now());
 const anotaObs=(i,t)=>{i.obs=(String(i.obs||"").trim()?String(i.obs).trim()+"\n":"")+t};
+/* v1347: quita de Observaciones las líneas «Agente: DIAGNÓSTICO FINAL…» anteriores (largas o cortas): su texto ya está en «Actuación» */
+const RXFIN=/^\[\d\d:\d\d\] Agente: DIAGN[ÓO]STICO FINAL.*$/;
+const quitaFinalesObs=i=>{const L=String(i.obs||"").split("\n");const N=L.filter(l=>!RXFIN.test(l.trim()));if(N.length!==L.length)i.obs=N.join("\n").trim()};
+window.pbbLimpiaObsAgente=i=>{const o=String(i.obs||"");quitaFinalesObs(i);return o!==i.obs};
+/* v1347: OT ya guardadas con el diagnóstico copiado entero en Observaciones (y repetido en cada recálculo): si «Actuación» ya tiene
+   la RESOLUCIÓN, esas líneas largas se cambian por UNA línea corta (la última). Se hace una vez por OT y se guarda. */
+const RXLARGA=/^\[(\d\d:\d\d)\] Agente: DIAGN[ÓO]STICO FINAL([^(]*)\(certeza ([^)]*)\)\s*:/;
+window.pbbObsSinRepetir=i=>{if(!i||!/RESOLUCI[ÓO]N:/.test(String(i.act||"")))return false;const L=String(i.obs||"").split("\n");
+  const largas=L.filter(l=>RXLARGA.test(l.trim()));if(!largas.length)return false;const m=largas[largas.length-1].trim().match(RXLARGA);
+  i.obs=L.filter(l=>!RXFIN.test(l.trim())).join("\n").trim();
+  anotaObs(i,`[${m[1]}] Agente: DIAGNÓSTICO FINAL${m[2].trimEnd()} (certeza ${m[3]}) → anotado en «Actuación» (RESOLUCIÓN).`);return true};
+setInterval(()=>{try{const A=L();let n=0;A.forEach(i=>{if(i.estado!="cerrada"&&window.pbbObsSinRepetir(i))n++});if(n)sv("pbb_inc",inc)}catch(_){}},5000);
 function prioritariaDe(i){const r=i.agRc||{};if(r.prioritaria)return r.prioritaria;
  const T=String(i.resClaude&&i.resClaude.txt||"");const m=/(?:actuaci[oó]n prioritaria en campo|primera actuaci[oó]n en campo)[^\n]*\n([\s\S]{0,900})/i.exec(T);
  return m?m[1].split("\n").map(l=>l.replace(/[#*|`]/g,"").trim()).filter(Boolean).slice(0,6).join(" · "):"Ver la Resolución IA de la OT."}
@@ -176,7 +188,9 @@ function rcTras(i,fase,a,modelo){const o=OT(i.id)||i;if(o.agRc&&o.agRc.fin)retur
  const habia=(r.preg||[]).length;r.preg=[];
  if(fase=="antes"){if(habia)guarda();return}
  if(certOK(o,+r.certeza||0)||(+r.certeza||0)>=99||(r.nPreg||0)>=MAXPREG){r.fin=true;r.finTs=Date.now();r.finPor=(r.nPreg||0)>=MAXPREG&&(+r.certeza||0)<99?"agente5":"agente";
-  anotaObs(o,`[${ahora()}] Agente: DIAGNÓSTICO FINAL${(r.nPreg||0)?" tras "+r.nPreg+" pregunta"+(r.nPreg>1?"s":""):""} (certeza ${r.certeza!=null?r.certeza:"—"} %): ${r.diagnostico||r.decision||""}${r.comprobar?" · Comprobar para confirmar: "+r.comprobar:""}${r.reparacion?" · REPARACIÓN FINAL: "+r.reparacion:""} · Actuación prioritaria en campo: ${prioritariaDe(o)}`);ponResolucion(o);guarda();avisa(o);return}
+  /* v1347: el diagnóstico completo va SOLO en «Actuación» (RESOLUCIÓN:); en Observaciones una línea corta, y sustituye a la anterior
+     del mismo tipo (antes se copiaba entero en las dos cajas y se repetía en cada recálculo) */
+  quitaFinalesObs(o);anotaObs(o,`[${ahora()}] Agente: DIAGNÓSTICO FINAL${(r.nPreg||0)?" tras "+r.nPreg+" pregunta"+(r.nPreg>1?"s":""):""} (certeza ${r.certeza!=null?r.certeza:"—"} %) → anotado en «Actuación» (RESOLUCIÓN).`);ponResolucion(o);guarda();avisa(o);return}
  guarda();avisa(o)}
 function rcErrAgente(i,fase,err,motor){const o=OT(i.id)||i,r=rcDe(o);if(r.fin)return;
  r.err={que:"agente",fase,mot:motor||"gemini",msg:err};guarda();avisa(o)}

@@ -169,6 +169,10 @@ def main():
             pg.evaluate("const t=document.getElementById('t_dat');t.value+='\\nNOTA MANUAL';inc.find(x=>x.id=='t5b').obs='OTRA MEDIDA';0"); time.sleep(2.2)
             v = pg.evaluate("document.getElementById('t_dat').value")
             ok("si se edita a mano, no se pisa", "NOTA MANUAL" in v and "OTRA MEDIDA" not in v)
+            r = pg.evaluate("""(()=>{const L='[08:32] Agente: DIAGNÓSTICO FINAL (certeza 99 %): Corte físico por cable suelto · Comprobar para confirmar: X · REPARACIÓN FINAL: Y · Actuación prioritaria en campo: Z';
+              const i={id:'dup1',estado:'abierta',act:'RESOLUCIÓN:\\nDiagnóstico final: Corte físico por cable suelto',obs:'Síntomas en campo: alarma\\n[01:00] Agente: DIAGNÓSTICO FINAL (certeza 99 %): A · Comprobar para confirmar: B\\n'+L};
+              const c=pbbObsSinRepetir(i);return [c,i.obs,pbbObsSinRepetir(i)]})()""")
+            ok("Observaciones sin el diagnóstico repetido (queda una línea corta)", r[0] and r[1].count("DIAGNÓSTICO FINAL")==1 and "Corte físico" not in r[1] and "Síntomas en campo" in r[1] and "[08:32]" in r[1] and r[2] is False, r)
             pg.evaluate("closeSheet();0"); time.sleep(0.5)
             pg.evaluate("inc.find(i=>i.id=='t5').resClaude.txt='Poner puente en E-A8 6.1 → 6.2 (ET-S1) para sacar la PBB.';0")
             ok("sin aviso cuando la IA coincide con el plano", not pg.evaluate("pbbDiag(inc.find(i=>i.id=='t5')).ia.fuera.length"))
