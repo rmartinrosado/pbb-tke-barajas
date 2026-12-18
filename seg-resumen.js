@@ -49,10 +49,15 @@ function lleva(i){let pte=false,cor=false;
    porque solo se buscaba la palabra «puente». Ahora se quitan antes las negaciones (sin / ni / no se pone / no puentear / nunca…)
    y los verbos «puentear, puentean…», y las SETAS DE EMERGENCIA nunca llevan «Puente puesto»: no se puentean nunca. */
 function puente(i){let a=nrm(i.act||"");
+ /* v1351: la línea de seguridades sin componente indicado es una AVERÍA de cable (timbrado), no una actuación de soltar hilo:
+    aunque la resolución diga «cable suelto», no sale el botón «Soltar hilo» (lo decide pbbPautaSegInfo, pauta-seguridades.js) */
+ try{if(window.pbbPautaSegInfo){const al=[i.alMag].concat(i.alCod||[]).filter(Boolean).join(" ");if(window.pbbPautaSegInfo(al,"").sinElemento)return ""}}catch(e){}
  a=a.replace(/\b(sin|ni|no (se )?(pone|ponen|coloca|colocan|lleva|hace|hay)|nunca|prohibido)\s+(un |el |los |ningun |ningún )?puentes?( provisional(es)?)?/g," ")
   .replace(/\bpuente(a|an|ar|o|ado|ados|ada|adas|amos)\b/g," ").replace(/\b(sin|no|nunca|ni)\s+(soltar|aislar)\b/g," ");
  const seta=/\bsetas?\b|parada de emergencia|paro de emergencia/.test(nrm([i.desc,i.def,i.com,__oc(i.obs),__ac(i.act)].filter(Boolean).join(" ")));
- if(/\bpuente\b|soltad|suelt|aislad|aisla/.test(a)){const k=Math.max(a.lastIndexOf("puente"),a.lastIndexOf("hilo"));const tras=a.slice(Math.max(0,k));
+ /* v1351: «soltar hilo» es una acción DELIBERADA (soltar/soltado/aislar); «cable suelto / vena suelta» (adjetivo) es la avería y NO
+    debe sacar el botón: por eso ya no dispara el adjetivo «suelt(o/a)», solo el verbo «soltar/soltad» o «aislar» */
+ if(/\bpuente\b|soltad|soltar|aislad|aisla/.test(a)){const k=Math.max(a.lastIndexOf("puente"),a.lastIndexOf("hilo"));const tras=a.slice(Math.max(0,k));
   if(/(retir|quit|elimin|desmont|repuest|reconect|vuelto a conectar)/.test(tras))return "";const r=/\bpuente\b/.test(a)?"pte":"cor";return seta&&r=="pte"?"":r}
  const r=lleva(i);return seta&&r=="pte"?"":r}
 /* v1097: chip «IA» en cuanto la OT ha pasado por un motor IA (pedido 01/12/2026), con el logotipo de cada motor usado:
@@ -61,6 +66,7 @@ function puente(i){let a=nrm(i.act||"");
    · análisis IA del SOS aceptado para la OT (i.iaAct) */
 const GEMI=`<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="oriGg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285f4"/><stop offset=".45" stop-color="#9b72cb"/><stop offset=".75" stop-color="#d96570"/><stop offset="1" stop-color="#f2a93b"/></linearGradient></defs><path fill="url(#oriGg)" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z"/></svg>`;
 window.motoresIA=i=>motoresIA(i);
+window.pbbTipoActuacion=i=>puente(i);/* v1351: "pte" (puente), "cor" (soltar hilo) o "" — para pruebas y otros módulos */
 function motoresIA(i){let g=false,c=false,hay=false;const mot=t=>{t=String(t||"");if(/gemini/i.test(t))g=true;else if(/claude|anthropic/i.test(t))c=true};
  const rc=i.resClaude;if(rc&&String(rc.txt||"").trim()){hay=true;mot(rc.por)}
  const u=i.iaUso||{};if(u.gemini){hay=true;g=true}if(u.claude){hay=true;c=true}

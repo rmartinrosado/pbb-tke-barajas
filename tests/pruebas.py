@@ -360,6 +360,15 @@ def main():
             q = pg.evaluate("""(()=>{const i=inc[inc.length-1];const T=[JSON.stringify(window.RCS_AA),pbbPautaSeg('011 Línea',''),JSON.stringify(pbbBucleRutas(i)),JSON.stringify(PLC)].join(' ');
               return [(T.match(/PBB (586|564|542|546|528|579)|OT 6\\d{5}|orden 6\\d{5}/g)||[]),/SOLO para ESTA OT/.test(pbbDiagTexto(i))&&/SOLO para ESTA OT/.test(pbbCtxOT(i)),(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SOLO-ESTA-OT')]})()""")
             ok("actuaciones sin referencias a otras pasarelas ni OT antiguas", q[0]==[], q)
+            sol = pg.evaluate("""(()=>{
+              const a={id:'sol1',estado:'abierta',pos:'586',alMag:'011 Línea de seguridades activada',alCod:['011'],desc:'Alarma',act:'RESOLUCIÓN: cable suelto o mal contacto en el bucle (hilos 181, 258). Timbrar la manguera.'};
+              const b={id:'sol2',estado:'abierta',pos:'540',desc:'Límite giro traslación izquierda',act:'Soltar el hilo 678 de E-A1 1.1 y anotar'};
+              const c={id:'sol3',estado:'abierta',pos:'541',desc:'FC extensión',act:'Puente provisional 6.1 a UT 6.2'};
+              return [pbbTipoActuacion(a),pbbTipoActuacion(b),pbbTipoActuacion(c)]})()""")
+            ok("«cable suelto» de la 011 NO saca «Soltar hilo»", sol[0]=="", sol)
+            ok("una actuación de soltar hilo de verdad sí la marca", sol[1]=="cor", sol)
+            ok("un puente de verdad se marca como puente", sol[2]=="pte", sol)
+
             ok("la IA y el agente reciben «solo esta OT»", q[1] and q[2], q)
             t = pg.evaluate("""(()=>{const i=inc[inc.length-1];const R=pbbBucleRutas(i);
               i.medidas=[{k:'ruta:BUCLE-TIMBRE:'+R[0].S.p[0].nodo.slice(0,40),v:'OL',ok:null},{k:'ruta:BUCLE-TIMBRE:'+R[0].S.p[0].nodo.slice(0,40),v:'250 Ω',ok:false}];
