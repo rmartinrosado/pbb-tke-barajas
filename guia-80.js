@@ -28,6 +28,17 @@ const L=()=>typeof inc!="undefined"&&Array.isArray(inc)?inc:[];
 const otG=()=>{try{return typeof gOT!="undefined"&&gOT?L().find(x=>x.id==gOT)||null:null}catch(_){return null}};
 const enGuia=()=>{try{return typeof view!="undefined"&&view=="tec"}catch(_){return false}};
 const UMBRAL=0.9;/* v1250: 90 % (antes 80 %) para acotar mejor la avería */
+/* v1352: compuerta de sistemas AUXILIARES independientes: una caja de estos dominios solo se muestra si la OT menciona su dominio
+   (titN = título normalizado sin acentos, dataK = data-k de la caja, otTxt = texto de la OT normalizado). Evita, p. ej., que una
+   avería de seguridades saque la caja de «Cámaras RCS» por una coincidencia suelta de componente. */
+const AUX_DOM=[
+ {k:/^CAM$/,t:/c[aá]maras? rcs|c[aá]mara|v[ií]deo|cctv/,need:/camara|video|cctv|\bip\b|direccion web|\bweb\b|\bred\b|\bping\b|switch|encoder|anticolision|imagen|graba|visor|monitor/},
+ {t:/^iluminaci|^se[nñ]alizaci|\bluces\b/,need:/ilumina|\bluz\b|luces|lampara|\bfoco|baliza|se[nñ]aliza|piloto|rotativo/},
+ {t:/^climatizaci|\bcaldeo|calefacc/,need:/climatiza|caldeo|calefacc|aire acond|termostato|resistencia de caldeo/},
+ {t:/megafon|interfon|altavoz/,need:/megafon|interfon|altavoz|aviso sonoro|comunicaci/},
+ {t:/\benchufes?\b|toma de corriente/,need:/enchufe|toma de corriente|schuko/}];
+function auxGate(titN,dataK,otTxt){for(const a of AUX_DOM){if((a.k&&a.k.test(String(dataK||"")))||(a.t&&a.t.test(titN)))return a.need.test(otTxt||"")}return true}
+window.g80AuxGate=auxGate;
 const OV=new Set();/* OT con «Ver toda la guía» */
 try{JSON.parse(sessionStorage.getItem("g80ov")||"[]").forEach(x=>OV.add(x))}catch(_){}
 const guardaOV=()=>{try{sessionStorage.setItem("g80ov",JSON.stringify([...OV]))}catch(_){}};
@@ -112,14 +123,19 @@ function aplica(){if(!enGuia())return;const app=$i("app");const cab=cabG();if(!a
  /* frecuencia de cada componente de la IA en la guía */
  const tx=cands.map(el=>U(el.textContent));X.C.forEach(c=>{const r=new RegExp("(^|[^A-Z0-9-])\\+?"+reE(c)+"(?![0-9A-Z])");X.freq.set(c,tx.filter(t=>r.test(t)).length)});
  const R=cands.map(el=>({el,tit:titDe(el),...prob(titDe(el),el.textContent,X)}));
- let vis=R.filter(r=>r.p>=UMBRAL);
+ /* v1352: COMPUERTA de sistemas AUXILIARES independientes (cámaras RCS, iluminación, climatización, megafonía, enchufes):
+    aunque una caja así puntúe ≥90 % por una coincidencia suelta de componente, solo se muestra si la OT menciona SU dominio.
+    Así una avería de seguridades/traslación/hidráulica no saca la caja de cámaras ni datos de sistemas que no intervienen. */
+ const otTxt=N([X.i.desc,X.i.def,X.i.com,X.i.alMag,X.i.sint,iaTxt(X.i)].filter(Boolean).join(" ")+" "+X.A.map(a=>a.t).join(" "));
+ const auxOK=(tit,el)=>auxGate(N(tit),el&&el.dataset?String(el.dataset.k||""):"",otTxt);
+ let vis=R.filter(r=>r.p>=UMBRAL&&auxOK(r.tit,r.el));
  /* actuación más eficaz */
  const ef=app.querySelector(":scope>details.gd.gef");let pEf=ef?prob(titDe(ef),ef.textContent,X):{p:0,por:[]};
  const sigPLC=X.S.length>0;
  const insBox=app.querySelector(':scope>details.gd[data-k="INS"]')||$i("ginsc");
  const efIns=sigPLC&&pEf.p<UMBRAL&&!vis.some(r=>r.por.some(x=>X.S.some(s=>s.el.includes(x)||x==s.m+" "+s.ch)));
  /* sin nada ≥90 % ni señal del PLC: la mejor, si llega al 50 % */
- if(!vis.length&&!sigPLC&&pEf.p<UMBRAL){const best=R.slice().sort((a,b)=>b.p-a.p)[0];if(best&&best.p>=.5)vis=[best]}
+ if(!vis.length&&!sigPLC&&pEf.p<UMBRAL){const best=R.filter(r=>auxOK(r.tit,r.el)).sort((a,b)=>b.p-a.p)[0];if(best&&best.p>=.5)vis=[best]}
  const VIS=new Set(vis.map(r=>r.el));
  R.forEach(r=>{if(VIS.has(r.el)){r.el.classList.add("g80on");chip(r.el,r.p)}else r.el.classList.add("g80ox","g80cand")});
  /* grupos y comprobaciones por sistema: se ven si tienen algo visible */

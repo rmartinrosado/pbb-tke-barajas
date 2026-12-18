@@ -365,6 +365,14 @@ def main():
               const b={id:'sol2',estado:'abierta',pos:'540',desc:'Límite giro traslación izquierda',act:'Soltar el hilo 678 de E-A1 1.1 y anotar'};
               const c={id:'sol3',estado:'abierta',pos:'541',desc:'FC extensión',act:'Puente provisional 6.1 a UT 6.2'};
               return [pbbTipoActuacion(a),pbbTipoActuacion(b),pbbTipoActuacion(c)]})()""")
+            gate = pg.evaluate("""(()=>{const g=window.g80AuxGate;
+              const ot011='linea de seguridades activada no indica componente cable suelto en el bucle timbrar la manguera e-a8 e-x61';
+              const otCam='no se ve la camara de ruedas et-p2 imagen en negro revisar ip y switch';
+              return [g('camaras rcs',' CAM ',ot011), g('camaras rcs','CAM',otCam), g('iluminacion de cabina','',ot011), g('hidraulica no sube','',ot011), g('climatizacion de cabina','',otCam)]})()""")
+            ok("compuerta: una avería de seguridades NO saca «Cámaras RCS»", gate[0] is False, gate)
+            ok("compuerta: una avería de cámaras SÍ saca «Cámaras RCS»", gate[1] is True, gate)
+            ok("compuerta: «Iluminación» no sale en una avería de seguridades", gate[2] is False, gate)
+            ok("compuerta: una caja no auxiliar (hidráulica) no se filtra", gate[3] is True, gate)
             ok("«cable suelto» de la 011 NO saca «Soltar hilo»", sol[0]=="", sol)
             ok("una actuación de soltar hilo de verdad sí la marca", sol[1]=="cor", sol)
             ok("un puente de verdad se marca como puente", sol[2]=="pte", sol)
