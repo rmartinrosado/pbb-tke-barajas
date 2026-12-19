@@ -548,6 +548,38 @@ def main():
             ok("el texto que escribe la propia IA (RESOLUCIÓN) no provoca un recálculo en bucle", solo == 0, solo)
             ok("sin errores de JavaScript en el supervisor", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
+
+            print("21 · Geofencing · distancia, entrar/salir con histéresis, presencia y cierre")
+            pg = nueva(b)
+            r = pg.evaluate("""(()=>{
+              const G=window.pbbGeo;if(!G)return {noGeo:true};
+              const ev=[];
+              addEventListener('pbbgeo:enter',e=>ev.push('IN:'+e.detail.pos));
+              addEventListener('pbbgeo:exit',e=>ev.push('OUT:'+e.detail.pos));
+              G._set('542',40.47000,-3.56000,15,35);         /* radio 15 entrar / 35 salir */
+              const d0=Math.round(G.dist(40.47,-3.56,40.47,-3.56));
+              G._gps(40.50,-3.56);        const lejos=G.presente('542').ok;   /* ~3 km → fuera */
+              G._gps(40.47000,-3.56000);  const dentro=G.presente('542');      /* mismo punto → dentro */
+              G._gps(40.47000+0.000225,-3.56000); const sigue=G.actual;        /* ~25 m: entre 15 y 35 → sigue dentro */
+              G._gps(40.47000+0.00045,-3.56000);  const fuera=G.actual;        /* ~50 m → sale */
+              G._gps(40.50,-3.56);G.marcaQR('542'); const porQR=G.presente('542'); /* QR vale aunque el GPS esté lejos */
+              /* puerta de cierre: OT abierta lejos de su PBB pide confirmación y NO cierra si se cancela */
+              G._set('99',40.47,-3.56,15,35);G._gps(40.50,-3.56);
+              inc.length=0;inc.push({id:'g1',pos:'99',estado:'abierta',desc:'x'});
+              let asked='';window.confirm=m=>{asked=m;return false};
+              const envuelta=!!(window.cerrar&&window.cerrar.__geo);
+              try{window.cerrar('g1')}catch(e){}
+              const sigueAbierta=(inc.find(x=>x.id=='g1')||{}).estado=='abierta';
+              return {d0,lejos,dentro:dentro.ok,via:dentro.via,sigue,fuera,porOk:porQR.ok,porVia:porQR.via,ev,envuelta,asked,sigueAbierta}})()""")
+            ok("hay módulo de geofencing (window.pbbGeo)", not r.get("noGeo"), r)
+            ok("distancia haversine = 0 m en el mismo punto", r.get("d0") == 0, r)
+            ok("lejos no hay presencia; en el mismo punto sí (vía GPS)", r.get("lejos") is False and r.get("dentro") is True and r.get("via") == "GPS", r)
+            ok("histéresis: a ~25 m sigue dentro; a ~50 m sale", r.get("sigue") == "542" and r.get("fuera") is None, r)
+            ok("entrar/salir emiten evento una vez cada uno", r.get("ev") == ["IN:542", "OUT:542"], r)
+            ok("el QR cuenta como presencia aunque el GPS esté lejos", r.get("porOk") is True and r.get("porVia") == "QR", r)
+            ok("la puerta de cierre avisa y no cierra la OT si estás lejos y cancelas", r.get("envuelta") and "No pareces estar" in (r.get("asked") or "") and r.get("sigueAbierta") is True, r)
+            ok("sin errores de JavaScript en geofencing", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
             b.close()
     finally:
         srv.kill()
