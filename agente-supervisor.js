@@ -197,6 +197,12 @@
        se lee la respuesta. Si no has escrito nada, en el inicio de la última respuesta del agente. Si estás leyendo más arriba
        (te has movido), no se te mueve el chat. */
     let agMov=0;log.addEventListener("touchmove",()=>{agMov=Date.now()},{passive:true});log.addEventListener("wheel",()=>{agMov=Date.now()},{passive:true});
+    /* v1370: las cabeceras de los apartados (y «📎 Fuentes») son <summary> con display:flex. iOS Safari tiene un fallo por el
+       que un <summary> en flex no se abre al primer toque (pedía dos). Se controla la apertura por JavaScript: un toque alterna
+       una sola vez en todos los navegadores. Solo actúa sobre la cabecera; tocar el cuerpo del apartado no la cierra. */
+    log.addEventListener("click",e=>{const s=e.target.closest&&e.target.closest("summary");
+      if(!s||!log.contains(s))return;const d=s.parentElement;if(!d||d.tagName!=="DETAILS")return;
+      e.preventDefault();d.open=!d.open;},true);
     /* v1290: al ENTRAR en el agente (abrir la lengüeta o volver a una OT con conversación) el chat se coloca AL FINAL de la conversación, para seguir actuando; durante 3 s lo que se pinte después (estado, guía) no lo mueve de ahí */
     let finHasta=0;
     window.__agFinal=()=>{finHasta=Date.now()+3000;const f=()=>{if(Date.now()-agMov<1500&&Date.now()>finHasta-2600)return;log.scrollTop=log.scrollHeight};f();[150,600,1300,2500].forEach(t=>setTimeout(f,t))};

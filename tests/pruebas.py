@@ -627,6 +627,37 @@ def main():
                 ok("al soltar sobre el botón, se pulsa ese botón", clics == [r["k"]], clics)
                 ok("sin errores de JavaScript en la barra", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
+
+            print("23 · Chat del agente · abrir un apartado con un solo toque (v1370: iOS necesitaba dos)")
+            pg = nueva(b, tactil=True)
+            tiene = pg.evaluate("typeof window.agFormatea=='function' && typeof window.__agAbre=='function' && typeof window.__agLog=='function'")
+            ok("el chat del agente expone agFormatea/__agAbre/__agLog", tiene)
+            if tiene:
+                pg.evaluate("window.__agAbre()")
+                time.sleep(0.4)
+                pg.evaluate("(()=>{const log=window.__agLog();const d=document.createElement('div');d.className='pbb-agent-msg pbb-agent-ai agf-on';d.append(window.agFormatea('## HECHOS DE CAMPO\\nTexto del cuerpo.\\n\\n## ACTUACION\\nHacer esto.'));log.appendChild(d)})()")
+                time.sleep(0.2)
+                n = pg.evaluate("document.querySelectorAll('#pbb-agent-log details.agf-s').length")
+                ok("la respuesta se parte en apartados plegables", n >= 2, n)
+                # un apartado cerrado se abre con UN solo toque
+                pg.evaluate("[...document.querySelectorAll('#pbb-agent-log details.agf-s')].forEach(x=>x.open=false)")
+                pg.locator("#pbb-agent-log details.agf-s").first.locator("summary").tap()
+                time.sleep(0.3)
+                abierto = pg.evaluate("[...document.querySelectorAll('#pbb-agent-log details.agf-s')][0].open")
+                ok("un toque en la cabecera abre el apartado", abierto)
+                # un 2º toque lo cierra
+                pg.locator("#pbb-agent-log details.agf-s").first.locator("summary").tap()
+                time.sleep(0.3)
+                cerrado = pg.evaluate("![...document.querySelectorAll('#pbb-agent-log details.agf-s')][0].open")
+                ok("un 2º toque en la cabecera lo cierra", cerrado)
+                # tocar el cuerpo no cierra el apartado
+                pg.evaluate("[...document.querySelectorAll('#pbb-agent-log details.agf-s')].forEach(x=>x.open=true)")
+                pg.locator("#pbb-agent-log details.agf-s").first.locator(".agf-b p").first.tap()
+                time.sleep(0.3)
+                sigue = pg.evaluate("[...document.querySelectorAll('#pbb-agent-log details.agf-s')][0].open")
+                ok("tocar el cuerpo no cierra el apartado", sigue)
+                ok("sin errores de JavaScript en el chat del agente", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
             b.close()
     finally:
         srv.kill()
