@@ -19,6 +19,10 @@
    const f=document.createElement("iframe");f.src="simulador.html?v=1072&en=pwa"+(typeof window.es507Act=="function"&&window.es507Act()?"&pbb=507":"");f.title="Análisis";
    f.style.cssText="border:0;width:100%;height:100%;display:block;background:transparent";capa.appendChild(f);
    const x=document.createElement("button");x.type="button";x.setAttribute("aria-label","Cerrar Check");x.style.display="none";x.onclick=()=>cierra(false);capa.appendChild(x);
+   /* v1373: lanzador de la Red de seguridades (seguimiento) desde el Check, que es el simulador eléctrico */
+   if(window.pbbRedVista){const r=document.createElement("button");r.type="button";r.id="simRed";r.textContent="🛡️ Red seguridades";
+    r.style.cssText="position:absolute;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:61;border:1px solid #334155;border-radius:999px;padding:9px 13px;font:800 12px/1 system-ui,sans-serif;background:#0f172acc;color:#e2e8f0;box-shadow:0 4px 14px #0007;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)";
+    r.onclick=()=>{try{window.pbbRedVista()}catch(e){}};capa.appendChild(r)}
    document.body.appendChild(capa)}
   capa.style.display="block";document.documentElement.style.overflow="hidden";
   /* v976: en el iPhone sin entrada de historial: así no hay gesto de «volver» que arrastre el Check hacia la derecha */
