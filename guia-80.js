@@ -100,7 +100,8 @@ function limpia(app){app.querySelectorAll(".g80ox,.g80on").forEach(e=>e.classLis
  app.querySelectorAll(".g80ef").forEach(e=>{e.classList.remove("g80ef");const b=e.querySelector(".g80efb");if(b)b.remove()})}
 function aviso(app,cab,h){let av=$i("g80av");if(!h){if(av)av.remove();return}
  if(!av){av=document.createElement("div");av.id="g80av"}if(cab&&av.previousElementSibling!==cab)cab.after(av);if(av.innerHTML!==h)av.innerHTML=h}
-function aplica(){if(!enGuia())return;const app=$i("app");const cab=cabG();if(!app||!cab)return;const i=otG();
+function aplica(){if(!enGuia())return;if(window.pbbIABusy&&window.pbbIABusy())return; /* v1365: congelado mientras la IA trabaja (sin parpadeo de cajas) */
+ const app=$i("app");const cab=cabG();if(!app||!cab)return;const i=otG();
  if(!i){limpia(app);aviso(app,cab,"");app.classList.remove("g80lk");return}
  if(OV.has(i.id)){limpia(app);app.classList.remove("g80lk");aviso(app,cab,`<div class="g80t">📖 Se ve toda la guía de la OT. <a href="#" data-g80="solo">Ver solo lo de la OT (≥90 %)</a></div>`);return}
  const hijos=[...app.children].filter(el=>el!==cab&&el.id!="g80av"&&/^(DETAILS|DIV|SECTION)$/.test(el.tagName));

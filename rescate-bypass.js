@@ -61,7 +61,7 @@ function guiaTop(){const app=document.getElementById("app");if(!app)return false
  if(!top){const w=document.createElement("div");w.innerHTML=HTML;top=w.firstElementChild;top.classList.add("rbtop")}
  /* tras la caja azul de la guía filtrada por la IA si la hay (esa va siempre pegada a la cabecera) */
  const ai=document.getElementById("aiguia"),pc=document.getElementById("gpcot"),seg=document.querySelector('#app>details.gd[data-k="SEG"]'),ref=(seg&&seg.parentNode===app)?seg:(pc&&pc.parentNode===app?pc:head);/* v1359: el 🔑 bypass va SIEMPRE tras «Seguridad antes de intervenir» (la 1ª); así coincide con guia-niveles y no se pelean (sin parpadeo) */if(ref.nextElementSibling!==top)ref.after(top);return true}
-function pinta(){try{
+function pinta(){try{if(window.pbbIABusy&&window.pbbIABusy())return; /* v1365: no recolocar mientras la IA trabaja (sin parpadeo) */
  if(!guiaTop())["gsegl","gpte"].forEach(id=>pone(document.getElementById(id)));
  const u=document.querySelector("#sr_res .ubb1");if(u&&/puente|bypass|recuperar/i.test(u.textContent||""))pone(u);
  /* v635: si la caja lleva «BAJAR PORTÓN de CABINA», va justo ANTES de ese recuadro amarillo; si no, lo último de la caja */

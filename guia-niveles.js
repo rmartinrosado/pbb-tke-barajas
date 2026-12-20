@@ -56,10 +56,8 @@ function ordena(){if(ocupado||typeof view=="undefined"||view!="tec"||Date.now()<
 /* v1364: mientras la IA/el agente trabajan (o el panel del agente está abierto, con la guía oculta) NO se recompone:
    así no se aprecian saltos ni parpadeos de las cajas mientras la IA redacta. Al terminar, una mutación/intervalo recompone. */
 function iaOcupada(){try{
-  if(typeof rcEnMarcha=="function"&&rcEnMarcha())return true;           /* resolución IA en curso */
-  if(typeof rcAgenteOcupado=="function"&&rcAgenteOcupado())return true;  /* agente del recálculo */
-  if(window.__agBusy===true)return true;                                 /* chat del agente */
-  if(document.documentElement.classList.contains("pbbAgOpen"))return true; /* panel del agente abierto */
+  if(typeof window.pbbIABusy=="function"&&window.pbbIABusy())return true;   /* resolución / recálculo / chat del agente */
+  if(document.documentElement.classList.contains("pbbAgOpen"))return true;  /* panel del agente abierto (guía oculta) */
  }catch(e){}return false}
 function recompose(){if(typeof view=="undefined"||view!="tec")return;if(iaOcupada())return;try{ordena()}catch(e){}try{indice()}catch(e){}}
 if(typeof vTec=="function"){const o=vTec;vTec=function(){const r=o.apply(this,arguments);recompose();return r};try{window.vTec=vTec}catch(_){}}
@@ -83,6 +81,8 @@ const st=document.createElement("style");st.textContent=`.gniv{display:none!impo
 #app .gnum{position:absolute;top:-11px;left:12px;z-index:6;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#1e88e5!important;color:#fff!important;font:800 12px/16px var(--tkmo,ui-monospace,monospace)!important;text-align:center;border:2px solid var(--bg);box-shadow:0 1px 2px #0004;pointer-events:none;-webkit-text-fill-color:#fff}
 #app .gnum[data-t="k"]{background:#ef6c00!important}
 #app .gnum[data-t="op"]{background:#607d8b!important}
+/* v1365: respuesta táctil inmediata al pulsar cajas y botones de la guía */
+#app details>summary,#app .card,#app .card *{touch-action:manipulation}
 #gidx button{display:flex;align-items:flex-start;gap:8px;width:100%!important;max-width:100%;text-align:left;padding:7px 12px!important;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:600 12.5px/1.2 inherit;margin:0!important;-webkit-tap-highlight-color:transparent}
 #gidx button b{flex:none;min-width:18px;height:18px;border-radius:50%;background:#1e88e5;color:#fff;font:800 11px/18px var(--tkmo,ui-monospace,monospace);text-align:center}
 #gidx button span{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding-top:1px}

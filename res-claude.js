@@ -174,6 +174,8 @@ AJUSTA LA RESOLUCIÓN con estos datos: descarta lo que ya queda comprobado, conc
     aparece en la ficha de la OT, en «Resolución Claude AI», desplegada en la «Primera actuación en campo». ===== */
  let JOB=null;const J_viejo=()=>!!JOB&&!!JOB.fin&&Date.now()-JOB.fin>60000&&!document.getElementById("rc_prog"); /* v362: un error o resultado de hace más de 1 min no se vuelve a enseñar al abrir la hoja */
  const pbar=()=>{const c=document.getElementById("rc_prog");if(!c||!JOB)return;const j=JOB,pc=Math.round(j.pct||0),sg=Math.round(((j.fin||Date.now())-j.ini)/1000);
+  /* v1365: no reescribir la barra si no ha cambiado nada relevante (menos mutaciones → menos parpadeo de la app mientras la IA trabaja) */
+  const sig=(j.err||"")+"|"+(j.fase||"")+"|"+pc+"|"+(j.vista||"")+"|"+(j.fin?sg:"");if(c.__sig===sig)return;c.__sig=sig;
   c.innerHTML=`<div class="rcPg${j.err?" err":""}"><div class="rcPgB"><i style="width:${j.err?100:pc}%"></i></div>
   <div class="rcPgM"><span>${E(j.err?"No se ha podido completar la consulta":j.fase||"")}</span><b>${j.err?"":pc+"% · "}${sg} s</b></div>
   ${j.err?`<div class="rcPgE">${E(j.err)}</div><div class="grid" style="margin-top:6px"><button class="sec" onclick="rcReintenta()">Reintentar</button><button class="sec" onclick="rcEnGemini()">Gemini AI Studio</button></div>`
@@ -214,7 +216,9 @@ AJUSTA LA RESOLUCIÓN con estos datos: descarta lo que ya queda comprobado, conc
    J.motor=(r.headers.get("x-motor")||"Claude").replace(" - "," · ");J.esperando=false;av((/Gemini/.test(J.motor)?"Gemini":"Claude")+" está redactando la resolución…",25);
    const rd=r.body.getReader(),dec=new TextDecoder();let txt="";
    for(;;){const {done,value}=await rd.read();if(done)break;txt+=dec.decode(value,{stream:true});
-    J.pct=Math.max(J.pct,25+70*(1-Math.exp(-txt.length/6000)));J.vista=txt.split("\n").filter(l=>l.trim()).slice(-2).join("\n").replace(/[#*|`]/g,"").slice(-160);J.fase=`Recibiendo respuesta · ${txt.length} caracteres`;pbar()}
+    J.pct=Math.max(J.pct,25+70*(1-Math.exp(-txt.length/6000)));
+    /* v1365: refrescar la barra como mucho ~2 veces por segundo (antes, en cada trozo → parpadeo) */
+    {const now=Date.now();if(now-(J.vTs||0)>450){J.vTs=now;J.vista=txt.split("\n").filter(l=>l.trim()).slice(-2).join("\n").replace(/[#*|`]/g,"").slice(-160);J.fase=`Recibiendo respuesta · ${txt.length} caracteres`;pbar()}}}
    txt=txt.trim();if(txt.length<200)throw new Error("Respuesta vacía o incompleta. Vuelve a intentarlo.");
    const o=inc.find(x=>x.id==id);if(!o)throw new Error("La OT ya no existe");
    o.resClaude={txt,ts:Date.now(),por:J.motor||"Claude",base:[o.desc,o.def,o.com].map(x=>String(x||"").trim()).join(" | ")};sv("pbb_inc",inc);
@@ -230,6 +234,10 @@ AJUSTA LA RESOLUCIÓN con estos datos: descarta lo que ya queda comprobado, conc
   finally{clearInterval(tic);try{wl&&wl.release()}catch(e){}}}
  window.rcConsulta=rcConsulta;
  window.rcEnMarcha=()=>!!(JOB&&!JOB.fin&&!JOB.err); /* v1361: ¿hay una consulta IA en curso? (para el supervisor) */
+ /* v1365: ¿trabaja algún motor de IA o el agente? (para congelar repintados de toda la app mientras la IA trabaja) */
+ window.pbbIABusy=()=>{try{if(JOB&&!JOB.fin&&!JOB.err)return true;
+   if(typeof rcAgenteOcupado=="function"&&rcAgenteOcupado())return true;
+   if(window.__agBusy===true)return true;}catch(e){}return false};
  /* v1256: el recálculo automático desde el chat del agente fija el motor y sigue la consulta en curso */
  window.rcMotorSet=m=>{MOT=m;MOTt=Date.now()};window.rcJob=()=>JOB;
  /* ===== v384: si se edita la descripción de la OT, la resolución se rehace sola con la descripción nueva =====
