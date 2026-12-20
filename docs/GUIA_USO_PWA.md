@@ -6,13 +6,13 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 - **Parte A** sigue la ruta de una OT, de principio a fin.
 - **Parte B** recoge los complementos del proyecto PBB Maintenance. Son botones con acciones independientes de la ruta de una OT: importación de hojas, mantenimiento preventivo, SOS, planos, componentes, gestión…
 - **Parte C** recoge la lógica interna, para mantenimiento de la app.
-- **Parte D** resume la lógica completa de la PWA, las fases del desarrollo y el objetivo final.
+- **Parte D** resume la lógica completa de la PWA, su **arquitectura funcional** (simulador, netlist enriquecido, indexación de planos y grafo eléctrico semántico · D4), el **estado del desarrollo** (D5), las fases y el objetivo final.
 - **Parte E** lista las revisiones pendientes en campo (RC) a la fecha de la guía, con hueco para anotar el resultado.
 
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1374 · 20/12/2026**
+Última actualización: **v1375 · 20/12/2026**
 
 ---
 
@@ -139,6 +139,7 @@ _Izquierda (v1215): OT abierta con la primera actuación y la IA consultando. De
 | Código del manual RCS antes del índice · v1355 | En la guía de campo, el recuadro **«📘 Código del manual RCS»** pasa a la **cabecera de la guía**, justo **antes del «Índice de la guía»** (antes salía después, bajo el índice). Así se lee primero el código y luego el índice de apartados |
 | Índice numerado, Seguridad la 1 y LMRA · v1356 | **Tres cosas:** (1) el **«Índice de la guía»** queda **separado** de las cajas con una línea, dentro de la cabecera; (2) **cada caja de campo lleva su número del índice** en un círculo en la **esquina superior izquierda** (azul; naranja en la «Actuación prioritaria», gris en «Estado operativo»), sin mover el texto, para localizarla desde el índice; (3) **«⚠️ Seguridad antes de intervenir» es siempre la nº 1**, y dentro estrena un **🦺 LMRA (Evaluación de Riesgos del Último Minuto)**: puntos de chequeo del entorno que el técnico marca antes de tocar nada. Montaje previo, a perfeccionar |
 | Planos sin error con almacenamiento vacío · v1372 | Al abrir **Planos**, si el almacenamiento devuelve una lista nula (sin planos aún), la app ya **no lanza un error** de JavaScript (`allPdf` protege el caso `data` nula). |
+| Grafo semántico (niveles y recorrido) + arquitectura en la guía · v1375 | El grafo pasa a ser **semántico**: cada nodo tiene **nivel físico / funcional / lógico**, y el recorrido es **bidireccional y multipágina** (salta de folio a folio por las bornas compartidas, `pbbGrafoCamino`). Se documenta toda la **arquitectura funcional** en la guía (Parte **D4**: capas de la PWA, netlist enriquecido, indexación de planos, simulador de tensiones, grafo semántico y motor de propagación) y el **estado del desarrollo** (Parte **D5**). |
 | Grafo eléctrico unificado + motor que localiza el corte · v1374 | Se **enlazan todos los borneros y componentes** del netlist (CABLEADO) en **un solo grafo** (entradas del PLC, bornas y componentes como nodos; hilos como aristas). Nuevo **motor de propagación**: en la vista Red, cada cadena tiene **🔎 Localizar el corte con medidas**; marcas 24 V / 0 V en los puntos que mides y el motor **señala el tramo roto** (entre el último 24 V y el primer 0 V) y **propone la siguiente medida** (bisección), con nivel de confianza. Cobertura honesta: el grafo cubre las cadenas de E/S del PLC; para el 99% de toda la máquina faltan por incorporar al netlist los circuitos de servicio y la potencia. |
 | Red de seguridades · seguimiento y apoyo al agente (prototipo) · v1373 | Primer paso del **simulador eléctrico ejecutable**: desde el **Check** (botón **🛡️ Red seguridades**, abajo a la izquierda) se abre el **seguimiento de la línea de seguridades**. Cada cadena (línea general, alimentación, bordes/bumpers, finales de carrera, antiatrapamientos, setas, portón, zapata) se recorre **nodo a nodo** con la **medida que la confirma** (punto, 24 V vs 0 V, valor esperado) y una **marca de confianza**: validado en campo / en revisión / según esquema. El **agente** recibe esa secuencia de confirmación para las alarmas de la línea de seguridades. Es ayuda, **no sustituye el timbrado en campo**. |
 | Navidad festivo en el preventivo · v1372 | El **25 de diciembre de 2026 (Navidad)** sale en el calendario de Mantenimiento preventivo como **FESTIVO · No se hacen revisiones**: no se puede programar nada ese día y la importación se lo salta (igual que Reyes). |
@@ -453,6 +454,7 @@ _Acciones independientes de la ruta de una OT._
 | Geofencing (v1362) | `geofence.js` · tablas `pbb_geo` (pos, lat, lng, radio, radio_sal — alta/edición solo admin) y `pbb_presencia` (entrada/salida/seg). `dist()` haversine; `watchPosition` (alta precisión, solo con la app a la vista: `visibilitychange` para/arranca); `evalua()` con histéresis (entra ≤ `radio`, sale ≥ `radio_sal`); eventos `pbbgeo:enter`/`pbbgeo:exit`; `presente(pos)` = GPS dentro del radio **o** QR < 10 min. Envuelve `window.cerrar` (pide confirmación si no hay presencia) y `window.pbbEscanear` (el QR marca presencia). Indicador `#pbbGeoInd`. API `window.pbbGeo` (`habilita`, `admin`/`window.pbbGeoFijar`, `actual`, `presente`, `marcaQR`). Entrada admin en `nav-derecha.js` |
 | Red de seguridades (v1373) | `red-seguridad.js`: construye desde `window.CABLEADO` (netlist del esquema rev. J) las cadenas de la línea de seguridades (módulos safety E-A8 y de seguridad de E-A9/E-A10, línea E-A0, alimentación E-A5), las recorre nodo a nodo con la medida de 24 V vs 0 V (hilo 205) y marca de confianza (reglas validadas / revisiones pendientes / esquema). API: `pbbRedSeg`, `pbbRedChain`, `pbbRedPasos`, `pbbRedCobertura`, `pbbRedCtx`, `pbbRedVista`/`pbbRedCierra`. Lanzador en `simulador.js` (capa del Check, `#simRed`). El agente lo usa vía `pbbRedCtx` en `ctxOT` de `agente-supervisor.js`. Prueba: sección 27. No inventa recorridos: todo sale de CABLEADO. |
 | Grafo eléctrico + motor de propagación (v1374) | `grafo-electrico.js`: construye desde `window.CABLEADO` un grafo único (nodos: entradas PLC, bornas de bornero, componentes; aristas: hilos con nº/color/folio). API: `pbbGrafo`, `pbbGrafoNodo`, `pbbGrafoCadena`, `pbbGrafoCobertura` y `pbbCorte(clave,medidas)` (localizador: corte entre el último 24 V y el primer 0 V, siguiente medida por bisección, confianza). OJO: la función se llama `pbbCorte`, no `pbbDiag` (ese es el diagnóstico de `diagnostico.js`). Interfaz en `red-seguridad.js` (botón «🔎 Localizar el corte», `pbbRedLoc`/`pbbRedMide`). Grafo ~700 nodos · 229 cadenas · 300 borneros · 177 componentes. Prueba: sección 28. |
+| Grafo semántico: niveles y recorrido (v1375) | `grafo-electrico.js`: cada nodo lleva `nivel` (fisico = bornas, funcional = componentes, logico = E/S PLC). Nuevo `pbbGrafoCamino(a,b)`: camino más corto por hilos, **bidireccional** y **multipágina** (cruza folios por bornas compartidas); devuelve nodos, niveles y folios atravesados. `pbbGrafo().niveles` da el recuento por nivel. Prueba: sección 28. |
 | Barra lateral sin listeners permanentes · v1369 | `nav-dedo.js` (`engancha()` / `suelta()`): los `touchmove` y `touchend` **no pasivos** solo se registran durante un arrastre sobre `#nav`/`#navd`. Antes estaban siempre en `document`, y cada listener no pasivo ahí obliga al navegador a esperar al JavaScript en cada toque y desplazamiento. Pendientes de revisar (sin cambiar): `sos-mantener.js` (touchstart no pasivo, necesario para que iOS no seleccione el SOS), `planos-orden.js`, `visor-zoom.js`, `croquis-zoom.js`, `pdf-pellizco.js` y `sin-gesto.js`. Prueba: sección 22 de `tests/pruebas.py`. |
 | Apartados del chat a un toque · v1370 | `agente-supervisor.js`: escucha delegada de `click` (captura) en `#pbb-agent-log` que, al tocar un `summary` de un `<details>` del chat, hace `preventDefault()` y alterna `details.open` por código. Evita el fallo de iOS Safari con `<summary>` en `display:flex` (`agente-formato.js`, `.agf-s>summary`), sin romper el resto de navegadores (una sola alternancia por toque). Prueba: sección 23 de `tests/pruebas.py`. |
 | OT nueva en el chat y barra de progreso estática · v1371 | `agente-supervisor.js`: al abrir la lengüeta, si `gOT` (OT abierta) es una OT abierta distinta de `caseOT`, se resetea (`newCaseButton`) y se llama a `pbbAgenteOT(gOT)`. `res-claude.js` `pbar()`: el bloque `#rc_prog` se construye una vez (`__forma`) y después solo se parchean anchura y textos (fase, %, segundos, vista); `.rcPgV` pasa a alto fijo. Evita reconstruir todo el bloque en cada tic (antes la firma cambiaba cada segundo). Pruebas: sección 24. |
@@ -525,6 +527,62 @@ Una herramienta de diagnóstico en campo para las pasarelas PBB TKE de Barajas (
 - [ ] Puentes provisionales de la lista revisados uno a uno con su croquis.
 - [ ] Al menos un caso práctico completo documentado con capturas (A8).
 - [ ] Accesos, permisos de IA y modo solo lectura para la plantilla activados.
+
+
+## D4. Arquitectura funcional del simulador y de la PWA
+
+La PWA está pensada por **capas**: cada una se apoya en la de abajo y no duplica sus datos.
+
+| Capa | Qué es | Dónde vive |
+|---|---|---|
+| 1 · Datos | OT, históricos, causas, revisiones, mantenimientos, errores, geo, presencia | Supabase (+ espejo local para trabajar sin cobertura) |
+| 2 · Netlist enriquecido | El cableado del esquema trazado como datos (E/S del PLC borna a borna) | `cableado.js` + `cableado-revj.js` + `cableado-fix.js` + `cableado507.js` |
+| 3 · Índice de planos | Borneros, mangueras, componentes y folios derivados del netlist y del texto del esquema; PDFs de los planos | `borneros.js`, `borneros-doc.js`, `componentes.js`, visor de PDF (`allPdf`) |
+| 4 · Simulador de tensiones (Check) | «Ejecuta» una cadena: propaga 24 V / 0 V, contactos conmutables, potencia y analógicas | `simulador.html` (`simulate()`) |
+| 5 · Grafo eléctrico semántico | Une todo el netlist en un grafo único con niveles y recorrido | `grafo-electrico.js` |
+| 6 · Análisis por OT | De la alarma al recorrido borna a borna con valor esperado | `anaOT`, `analisis-canal.js`, `medir-ruta.js`, `diagnostico.js` |
+| 7 · Localización de averías | Línea de seguridades, motor de propagación (tramo roto desde medidas) | `red-seguridad.js`, `pbbCorte` |
+| 8 · Agente / IA | Diagnóstico oficial (caja IA) y agente supervisor con las herramientas de la PWA | `res-claude.js`, `agente-*.js`, edge functions |
+| 9 · Interfaz | Guía de campo, Panel, Seguimiento, Check, vistas y gestos | el resto de scripts |
+
+### D4.1 · Netlist enriquecido
+`window.CABLEADO` es el cableado **trazado automáticamente del esquema general rev. J** (base rev. D, entradas E-A9 a rev. J, parches de campo), con la variante propia de la **PBB 507** (`cableado507.js`). Cada clave es `módulo|borna|folio` (p. ej. `E-A8|5.1|68`) y su recorrido `n` es la **cadena de nodos** desde la entrada del PLC hasta el elemento de campo. Cada nodo lleva **componente/bornero, pin, nº de hilo, color, sección y folio** — por eso es «enriquecido»: no es una lista de hilos, es el recorrido con su significado eléctrico. Cubre las **E/S del armario (E-A0…E-A10) y del pupitre (P-A1…P-A6)**, unas **225 entradas** en **43 folios**.
+
+### D4.2 · Indexación de planos
+El índice **no se teclea a mano**: se **deriva del netlist**. `borneros.js` arma cada bornero (qué hilo llega, qué manguera/conductor sale y hacia dónde) desde CABLEADO más los regleteros de alimentación; `borneros-doc.js` añade las bornas que el esquema solo cita en notas (circuitos de servicio); `componentes.js` guarda la ficha de cada elemento de campo. Se distingue **folio del esquema** de **página del PDF**, y cada PBB usa su juego de planos (general rev. J; 504/508; 507). Los PDF de los planos se guardan y se listan con `allPdf`, y el análisis de cada OT trae su contexto de planos (`planosCtx`).
+
+### D4.3 · Simulador de tensiones (Check)
+`simulate()` **ejecuta una cadena**: parte del origen de +24 V y va propagando la tensión nodo a nodo hasta la entrada del PLC; si un **contacto está abierto**, de ahí hacia el PLC cae a 0 V. Tiene **fase 1** (24 V de E/S), **fase 2** (potencia: red 400 V y SAI 230 V desde el CBTH, con enlace a las protecciones: si la protección que alimenta un común está abierta, toda la cadena queda a 0 V), y tratamientos de **analógicas** y **masas (GND)**. Los contactos son **conmutables** (what-if): se abre uno y se ve cómo cambian las tensiones.
+
+### D4.4 · Grafo eléctrico semántico
+`grafo-electrico.js` une **todo** el netlist en **un solo grafo**: los **nodos** son entradas del PLC, bornas de bornero y componentes de campo; las **aristas** son los **hilos** (con nº, color y folio). Tiene **tres niveles semánticos**:
+
+- **Físico** — bornas y hilos (el cable real): las bornas de los borneros.
+- **Funcional** — los componentes de campo que **actúan** (contactos, finales de carrera, relés, sensores).
+- **Lógico** — las **E/S del PLC** y su canal / alarma.
+
+El grafo es **bidireccional** (cada hilo se puede recorrer en los dos sentidos) y **multipágina** (una borna compartida enlaza cadenas y **folios distintos**, así que el recorrido salta de página a página siguiendo el cobre). `pbbGrafoCamino(a,b)` da el camino eléctrico entre dos nodos cruzando folios; `pbbGrafoCadena`, `pbbGrafoNodo`, `pbbGrafo` y `pbbGrafoCobertura` dan la estructura y la cobertura. Tamaño actual: **~700 nodos · 644 aristas · 229 cadenas · 300 borneros · 177 componentes · 43 folios**.
+
+### D4.5 · Motor de propagación (localización del corte)
+`pbbCorte(clave, medidas)` es el **localizador de averías**: una cadena de seguridad es una **serie** (con todo cerrado, 24 V en cada punto hasta el PLC). Dadas las **medidas** del técnico (24 V / 0 V en los puntos que haya medido), el motor **sitúa el corte entre el último 24 V y el primer 0 V**, propone la **siguiente medida por bisección** para acotarlo y da un **nivel de confianza**. En la vista **Red de seguridades** cada cadena tiene **🔎 Localizar el corte con medidas**; el **agente** recibe la secuencia de confirmación (`pbbRedCtx`). *(Ojo: el localizador es `pbbCorte`; `pbbDiag` es el diagnóstico oficial de `diagnostico.js`, son cosas distintas.)*
+
+## D5. Estado del desarrollo del grafo y el motor (a 20/12/2026)
+
+| Pieza | Estado | Detalle |
+|---|---|---|
+| Netlist enriquecido de E/S del PLC | ✅ | 225 entradas · 43 folios · armario y pupitre · con variante 507 |
+| Índice de borneros / componentes | ✅ | Derivado del netlist + notas del esquema + fichas de componente |
+| Simulador de tensiones (Check) | ✅ | Fase 1 (24 V), fase 2 (potencia), analógicas y GND; contactos conmutables |
+| Grafo semántico unificado | ✅ | ~700 nodos; niveles físico/funcional/lógico; bidireccional; multipágina |
+| Recorrido eléctrico entre nodos | ✅ | `pbbGrafoCamino` cruza cadenas y folios |
+| Motor de propagación / tramo roto | ✅ (prototipo) | `pbbCorte`: localiza el corte desde medidas y propone la siguiente, con confianza |
+| Localizador en la vista Red + apoyo al agente | ✅ | Botón 🔎 por cadena; `pbbRedCtx` al agente |
+| Cobertura de la línea de seguridades validada en campo | 🔄 | ~24 % de cadenas «validadas»; el resto «según esquema» o «en revisión» |
+| Netlist de **circuitos de servicio** (iluminación, enchufes, focos, gálibos) | ⏳ | Parcial en `borneros-doc.js`; falta llevarlos al grafo como cadenas |
+| Netlist de **potencia** (distribución 400 V / SAI) como datos del grafo | ⏳ | Hoy vive en la lógica del Check, no como nodos/aristas del grafo |
+| Objetivo **99 % de toda la máquina** | ⏳ | Se alcanza **completando el netlist** (servicio + potencia) y **validando cadenas en campo**; no es cuestión de código, el motor ya está listo para ese dato |
+
+**En una frase:** la columna vertebral (netlist enriquecido + simulador de tensiones + grafo semántico bidireccional y multipágina + motor que localiza el corte) **ya existe y funciona** sobre las E/S del PLC; para llegar al 99 % de toda la máquina falta **digitalizar al grafo los circuitos de servicio y la potencia** e **ir validando cadenas en campo** (eso es lo que mide la Parte E).
 
 
 ---

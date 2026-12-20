@@ -25,7 +25,10 @@
   Object.keys(c).forEach(key=>{const e=c[key];const n=(e.n||[]).filter(x=>x&&x.t);
    const seq=[{__plc:1}].concat(n);const ids=[];
    seq.forEach((x,i)=>{const id=i===0?nodoId(null,e,0):nodoId(x,e,i);ids.push(id);
-    let nd=nodos.get(id);if(!nd){nd={id,tipo:i===0?"plc":tipoNodo(x,i),label:i===0?lab(null,e,0):lab(x,e,i),
+    let nd=nodos.get(id);if(!nd){const tp=i===0?"plc":tipoNodo(x,i);
+     /* nivel semántico: físico (bornas/hilos), funcional (componentes de campo que actúan), lógico (E/S del PLC y su canal/alarma) */
+     const nivel=tp==="plc"?"logico":tp==="componente"?"funcional":"fisico";
+     nd={id,tipo:tp,nivel,label:i===0?lab(null,e,0):lab(x,e,i),
       comp:i===0?e.m:((x.t||"").replace(/^\+/,"")),borna:i===0?e.b:(x.k==="B"?x.p:""),folios:new Set(),cadenas:new Set(),adj:new Map()};nodos.set(id,nd)}
     if(i===0&&e.f)nd.folios.add(e.f);else if(x&&x.f)nd.folios.add(x.f);
     nd.cadenas.add(key);
@@ -38,12 +41,20 @@
  window.pbbGrafoRecarga=()=>{G=null;return grafo().nodos.size};
 
  /* ---- API de grafo ---- */
- window.pbbGrafo=()=>{const g=grafo();let aristas=0,comp=0,born=0,plc=0;const fol=new Set();
-  g.nodos.forEach(n=>{aristas+=n.adj.size;n.folios.forEach(f=>fol.add(f));if(n.tipo=="componente")comp++;else if(n.tipo=="bornero")born++;else if(n.tipo=="plc")plc++});
-  return {nodos:g.nodos.size,aristas:Math.round(aristas/2),cadenas:g.cadenas.size,componentes:comp,borneros:born,entradasPLC:plc,folios:fol.size}};
+ window.pbbGrafo=()=>{const g=grafo();let aristas=0,comp=0,born=0,plc=0;const fol=new Set();const niv={fisico:0,funcional:0,logico:0};
+  g.nodos.forEach(n=>{aristas+=n.adj.size;n.folios.forEach(f=>fol.add(f));if(n.tipo=="componente")comp++;else if(n.tipo=="bornero")born++;else if(n.tipo=="plc")plc++;if(niv[n.nivel]!=null)niv[n.nivel]++});
+  return {nodos:g.nodos.size,aristas:Math.round(aristas/2),cadenas:g.cadenas.size,componentes:comp,borneros:born,entradasPLC:plc,folios:fol.size,niveles:niv}};
  window.pbbGrafoNodo=id=>{const g=grafo();const n=g.nodos.get(id);if(!n)return null;
-  return {id:n.id,tipo:n.tipo,label:n.label,folios:[...n.folios].sort((a,b)=>a-b),cadenas:[...n.cadenas],
+  return {id:n.id,tipo:n.tipo,nivel:n.nivel,label:n.label,folios:[...n.folios].sort((a,b)=>a-b),cadenas:[...n.cadenas],
    vecinos:[...n.adj].map(([k,v])=>({id:k,hilos:[...v.hilos],folio:v.folio}))}};
+ /* RECORRIDO SEMÁNTICO BIDIRECCIONAL Y MULTIPÁGINA: camino más corto entre dos nodos por las aristas (hilos),
+    cruzando cadenas y folios (una borna compartida enlaza páginas distintas). Devuelve la secuencia de nodos y los folios que atraviesa. */
+ window.pbbGrafoCamino=(aId,bId)=>{const g=grafo();if(!g.nodos.has(aId)||!g.nodos.has(bId))return null;
+  const prev=new Map([[aId,null]]),q=[aId];while(q.length){const u=q.shift();if(u===bId)break;
+   const nu=g.nodos.get(u);nu.adj.forEach((ar,v)=>{if(!prev.has(v)){prev.set(v,u);q.push(v)}})}
+  if(!prev.has(bId))return null;const path=[];for(let x=bId;x!=null;x=prev.get(x))path.unshift(x);
+  const fol=new Set();path.forEach(id=>g.nodos.get(id).folios.forEach(f=>fol.add(f)));
+  return {nodos:path.map(id=>{const n=g.nodos.get(id);return {id,label:n.label,nivel:n.nivel,folios:[...n.folios]}}),folios:[...fol].sort((a,b)=>a-b),saltos:path.length-1}};
  /* nodos ordenados (PLC → elemento) de una cadena, con etiqueta */
  window.pbbGrafoCadena=key=>{const g=grafo();const ids=g.cadenas.get(key);if(!ids)return null;
   return ids.map((id,i)=>{const n=g.nodos.get(id);const prev=i>0?g.nodos.get(ids[i-1]):null;

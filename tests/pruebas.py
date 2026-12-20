@@ -736,6 +736,10 @@ def main():
               window.pbbRedMide('E-A8|5.1|68',1,'v');window.pbbRedMide('E-A8|5.1|68',2,'v');window.pbbRedMide('E-A8|5.1|68',3,'v');window.pbbRedMide('E-A8|5.1|68',4,'0');
               const t=box.querySelector('.rsLocR').textContent;try{pbbRedCierra()}catch(e){};return {t}})()""")
             ok("el localizador interactivo de la vista Red marca el corte", "H-S1" in (loc.get("t") or "") and "Corte" in (loc.get("t") or ""), (loc.get("t") or "")[:80])
+            niv = pg.evaluate("window.pbbGrafo().niveles")
+            ok("grafo semántico con niveles físico/funcional/lógico", niv.get("fisico",0)>0 and niv.get("funcional",0)>0 and niv.get("logico",0)>0, niv)
+            cam = pg.evaluate("(()=>{const c=window.pbbGrafoCadena('E-A8|5.1|68');const a=window.pbbGrafoCamino(c[0].id,c[c.length-1].id);const r=window.pbbGrafoCamino(c[c.length-1].id,c[0].id);return a&&r?{saltos:a.saltos,inv:r.saltos,folios:a.folios.length}:null})()")
+            ok("recorrido bidireccional y multipágina entre nodos del grafo", bool(cam) and cam["saltos"]>=1 and cam["inv"]==cam["saltos"] and cam["folios"]>=2, cam)
             ok("sin errores de JavaScript en el grafo/motor", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
             b.close()
