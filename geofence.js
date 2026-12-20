@@ -32,7 +32,7 @@ const geoDe=pos=>GEO.get(P(pos));
 
 /* ---------- coordenadas (Supabase) ---------- */
 async function carga(){const s=sbCli();if(!s)return;try{const r=await s.from("pbb_geo").select("*");
- GEO.clear();(r.data||[]).forEach(x=>GEO.set(P(x.pos),{lat:+x.lat,lng:+x.lng,radio:+x.radio||15,radio_sal:+x.radio_sal||35}));
+ GEO.clear();(r.data||[]).forEach(x=>GEO.set(P(x.pos),{lat:+x.lat,lng:+x.lng,radio:+x.radio||10,radio_sal:+x.radio_sal||20}));
  pintaInd()}catch(e){}}
 
 /* ---------- presencia ---------- */
@@ -137,8 +137,8 @@ function admin(){
    <div class="mu" style="font-size:12.5px;margin-bottom:10px">Ponte <b>físicamente en la pasarela</b> y pulsa «Fijar con mi GPS». Solo admin.</div>
    <label>Posición</label><input id="geoPos" value="${sug}" style="text-transform:uppercase">
    <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-     <div><label>Radio entrar (m)</label><input id="geoR" type="number" value="15"></div>
-     <div><label>Radio salir (m)</label><input id="geoRs" type="number" value="35"></div></div>
+     <div><label>Radio entrar (m)</label><input id="geoR" type="number" value="10"></div>
+     <div><label>Radio salir (m)</label><input id="geoRs" type="number" value="20"></div></div>
    <button type="button" class="pri" id="geoFix" style="width:100%;margin-top:12px">📍 Fijar con mi GPS ahora</button>
    <div id="geoMsg" class="mu" style="font-size:12px;margin-top:8px"></div>
    <h4 style="margin:14px 0 2px">Fijadas (${GEO.size})</h4>
@@ -151,7 +151,7 @@ function admin(){
    try{await s.from("pbb_geo").delete().eq("pos",p);GEO.delete(p);admin();pintaInd()}catch(e){ov.querySelector("#geoMsg").textContent="No se pudo borrar"}});
  ov.querySelector("#geoFix").onclick=()=>{const m=ov.querySelector("#geoMsg");const pos=P(ov.querySelector("#geoPos").value);
    if(!pos){m.textContent="Pon la posición";return}
-   const radio=+ov.querySelector("#geoR").value||15,radio_sal=+ov.querySelector("#geoRs").value||35;
+   const radio=+ov.querySelector("#geoR").value||10,radio_sal=+ov.querySelector("#geoRs").value||20;
    m.textContent="Leyendo GPS…";
    navigator.geolocation.getCurrentPosition(async p=>{const lat=p.coords.latitude,lng=p.coords.longitude,s=sbCli();
      if(!s){m.textContent="Sin conexión";return}
@@ -180,7 +180,7 @@ window.pbbGeo={
  dist, presente, marcaQR, habilita, admin, recarga:carga,
  get actual(){return ACTUAL}, get activo(){return activo},
  /* para pruebas */
- _set:(pos,lat,lng,radio,radio_sal)=>{GEO.set(P(pos),{lat:+lat,lng:+lng,radio:+radio||15,radio_sal:+radio_sal||35})},
+ _set:(pos,lat,lng,radio,radio_sal)=>{GEO.set(P(pos),{lat:+lat,lng:+lng,radio:+radio||10,radio_sal:+radio_sal||20})},
  _gps:(lat,lng)=>{MP={lat:+lat,lng:+lng,acc:5,ts:Date.now()};evalua();pintaInd()},
  _estado:()=>({actual:ACTUAL,mp:MP,geos:GEO.size})
 };
