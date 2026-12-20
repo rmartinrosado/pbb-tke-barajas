@@ -1,0 +1,86 @@
+/* ===== v1374 · GRAFO ELÉCTRICO + MOTOR DE PROPAGACIÓN =====
+   Unifica todo el netlist de la PWA (window.CABLEADO · trazado del esquema rev. J, con correcciones y la variante 507)
+   en UN SOLO GRAFO: los nodos son entradas del PLC, bornas de bornero y componentes de campo; las aristas son los HILOS
+   que los unen (con nº de hilo, color y folio). Así quedan ENLAZADOS todos los borneros y componentes que aparecen en el
+   cableado, y las cadenas que comparten una borna quedan conectadas entre sí.
+
+   MOTOR DE PROPAGACIÓN / LOCALIZADOR DE CORTE (window.pbbCorte):
+   Una cadena de seguridad es una SERIE: con todo cerrado hay 24 V en cada punto hasta la entrada del PLC. Si un contacto
+   abre, del corte hacia la entrada del PLC se pierden los 24 V. Dadas las MEDIDAS del técnico (24 V / 0 V en los puntos
+   que haya medido), el motor localiza el CORTE entre el último punto con 24 V y el primero con 0 V, y propone la SIGUIENTE
+   medida (bisección) para acotarlo. Es un modelo de ayuda sobre el esquema: lo que no esté en el netlist, lo dice.
+   Cobertura honesta en window.pbbGrafoCobertura: llegar al 99% de toda la máquina exige seguir completando el netlist
+   (circuitos de servicio y potencia que aún no están como datos); el motor ya está listo para consumir ese dato cuando entre. */
+(function(){"use strict";
+ const C=()=>(typeof window.CABLEADO=="object"&&window.CABLEADO)||null;
+ const cond=v=>(v&&v.h?("hilo "+v.h+(v.c?" "+v.c:"")):"");
+ /* etiqueta de un nodo del recorrido */
+ function lab(x,e,i){if(i===0)return "PLC "+e.m+" "+e.b;
+  const t=(x.t||"").replace(/^\+/,"");return t+(x.p?":"+x.p:"")+(x.d?" · "+x.d:"")}
+ function tipoNodo(x,i){if(i===0)return "plc";if(x.k==="B")return "bornero";return "componente"}
+
+ let G=null; /* {nodos:Map(id→{id,tipo,label,folios:Set,comp,borna,cadenas:Set,adj:Map(id→{hilos:Set,folio})}), cadenas:Map(key→[nodeIds])} */
+ function nodoId(x,e,i){if(i===0)return "PLC|"+e.m+"|"+e.b;const t=(x.t||"").replace(/^\+/,"");return t+(x.k==="B"&&x.p?(":"+x.p):"")}
+ function construye(){const c=C();const nodos=new Map(),cadenas=new Map();if(!c){G={nodos,cadenas};return G}
+  Object.keys(c).forEach(key=>{const e=c[key];const n=(e.n||[]).filter(x=>x&&x.t);
+   const seq=[{__plc:1}].concat(n);const ids=[];
+   seq.forEach((x,i)=>{const id=i===0?nodoId(null,e,0):nodoId(x,e,i);ids.push(id);
+    let nd=nodos.get(id);if(!nd){nd={id,tipo:i===0?"plc":tipoNodo(x,i),label:i===0?lab(null,e,0):lab(x,e,i),
+      comp:i===0?e.m:((x.t||"").replace(/^\+/,"")),borna:i===0?e.b:(x.k==="B"?x.p:""),folios:new Set(),cadenas:new Set(),adj:new Map()};nodos.set(id,nd)}
+    if(i===0&&e.f)nd.folios.add(e.f);else if(x&&x.f)nd.folios.add(x.f);
+    nd.cadenas.add(key);
+    if(i>0){const prev=ids[i-1],hil=(x.v||[]).map(cond).filter(Boolean);
+     link(nodos,prev,id,hil,x.f||e.f);link(nodos,id,prev,hil,x.f||e.f)}});
+   cadenas.set(key,ids)});
+  G={nodos,cadenas};return G}
+ function link(nodos,a,b,hilos,folio){const na=nodos.get(a);if(!na)return;let ar=na.adj.get(b);if(!ar){ar={hilos:new Set(),folio};na.adj.set(b,ar)}hilos.forEach(h=>ar.hilos.add(h))}
+ function grafo(){if(!G)construye();return G}
+ window.pbbGrafoRecarga=()=>{G=null;return grafo().nodos.size};
+
+ /* ---- API de grafo ---- */
+ window.pbbGrafo=()=>{const g=grafo();let aristas=0,comp=0,born=0,plc=0;const fol=new Set();
+  g.nodos.forEach(n=>{aristas+=n.adj.size;n.folios.forEach(f=>fol.add(f));if(n.tipo=="componente")comp++;else if(n.tipo=="bornero")born++;else if(n.tipo=="plc")plc++});
+  return {nodos:g.nodos.size,aristas:Math.round(aristas/2),cadenas:g.cadenas.size,componentes:comp,borneros:born,entradasPLC:plc,folios:fol.size}};
+ window.pbbGrafoNodo=id=>{const g=grafo();const n=g.nodos.get(id);if(!n)return null;
+  return {id:n.id,tipo:n.tipo,label:n.label,folios:[...n.folios].sort((a,b)=>a-b),cadenas:[...n.cadenas],
+   vecinos:[...n.adj].map(([k,v])=>({id:k,hilos:[...v.hilos],folio:v.folio}))}};
+ /* nodos ordenados (PLC → elemento) de una cadena, con etiqueta */
+ window.pbbGrafoCadena=key=>{const g=grafo();const ids=g.cadenas.get(key);if(!ids)return null;
+  return ids.map((id,i)=>{const n=g.nodos.get(id);const prev=i>0?g.nodos.get(ids[i-1]):null;
+   const hil=prev?[...(prev.adj.get(id)||{hilos:new Set()}).hilos]:[];
+   return {i,id,label:n?n.label:id,tipo:n?n.tipo:"",hilo:hil.join(" + ")}})};
+
+ /* ---- MOTOR DE PROPAGACIÓN / LOCALIZADOR DE CORTE ----
+    medidas: objeto {i: "v"|"0"} por índice de nodo (0 = entrada del PLC), o {label:"v"} ; "v"=24V, "0"=0V, ausente=no medido.
+    Devuelve el tramo del corte, la siguiente medida que lo acota y el estado por nodo. */
+ window.pbbCorte=function(key,medidas){const cad=window.pbbGrafoCadena(key);if(!cad)return {error:"cadena no encontrada en el netlist"};
+  medidas=medidas||{};
+  const m=cad.map((nd,i)=>{let v=medidas[i];if(v==null)v=medidas[nd.label];return v==null?null:(/^v|24/i.test(String(v))?"v":"0")});
+  const V=[],Z=[];m.forEach((x,i)=>{if(x=="v")V.push(i);else if(x=="0")Z.push(i)});
+  const mid=(a,bb)=>{for(let i=Math.min(a,bb)+1;i<Math.max(a,bb);i++)if(m[i]==null)return i;return -1};
+  const sugiere=i=>i<0||m[i]!=null?null:{i,label:cad[i].label,medir:"Medir 24 V entre "+cad[i].label+" y 0 V (hilo 205) · esperado ≈24 V si el tramo está sano"};
+  let corte=null,siguiente=null,confianza="baja";
+  if(V.length&&Z.length){
+   /* pareja 24V/0V más cercana: el corte (contacto o hilo abierto) está en el tramo entre ambas */
+   let bv=V[0],bz=Z[0],best=1e9;V.forEach(v=>Z.forEach(z=>{if(Math.abs(v-z)<best){best=Math.abs(v-z);bv=v;bz=z}}));
+   const a=Math.min(bv,bz),bb=Math.max(bv,bz);
+   if(best==1){corte={a:cad[bv],b:cad[bz],hilo:cad[bb].hilo};confianza="alta"}
+   else{corte={a:cad[bv],b:cad[bz],hilo:cad[bb].hilo,nota:"tramo acotado; afinar con la siguiente medida"};confianza="media";siguiente=sugiere(mid(a,bb))}
+  }else if(Z.length&&!V.length){
+   corte={a:null,b:cad[Z[0]],hilo:cad[0].hilo,nota:"sin 24 V en ningún punto medido: el corte está aguas arriba (alimentación de seguridades · hilo 613 → E-X68:6 → E-A5, o el retorno de la cadena)"};
+   confianza="media";const far=cad.length-1;siguiente=sugiere(m[far]==null?far:mid(Z[0],far))
+  }else if(V.length&&!Z.length){
+   /* hay 24V pero la entrada del PLC no ve tensión (alarma): el corte está más allá de lo medido */
+   const far=V.indexOf(cad.length-1)>=0?0:cad.length-1;siguiente=sugiere(m[far]==null?far:mid(V[V.length-1],0))
+  }else{siguiente=sugiere(Math.floor((cad.length-1)/2))}
+  const medidos=m.filter(x=>x!=null).length;
+  return {cadena:key,nodos:cad.length,medidos,
+   corte:corte?{entre:[corte.a?corte.a.label:"(alimentación)",corte.b.label],hilo:corte.hilo||"",nota:corte.nota||""}:null,
+   siguiente,confianza,
+   estado:cad.map((nd,i)=>({i,label:nd.label,hilo:nd.hilo,medida:m[i]==null?"—":(m[i]=="v"?"24 V":"0 V"),esperado:"24 V (cerrado)"}))}};
+
+ /* cobertura honesta del grafo (qué hay y qué falta para el 99%) */
+ window.pbbGrafoCobertura=()=>{const g=window.pbbGrafo();
+  return Object.assign({},g,{
+   nota:"El grafo cubre las cadenas de E/S del PLC trazadas del esquema rev. J (armario y pupitre). Para acercarse al 99% de toda la máquina faltan por incorporar al netlist los circuitos de servicio y la potencia que aún no están como datos (iluminación, enchufes, focos, gálibos, distribución 400 V/SAI). El motor ya los recorrería en cuanto entren."})};
+})();

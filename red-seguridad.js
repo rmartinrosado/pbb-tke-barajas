@@ -132,8 +132,38 @@
 .rsP li{margin:7px 0;font-size:13px;line-height:1.4}
 .rsP .rsM{display:block;opacity:.82;font-size:12px}.rsP .rsV{color:#fde047;font-weight:700}
 #rsCapa .rsX{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:2px solid #fff6;background:#0008;color:#fff;font-size:22px;z-index:63}
-.rsFoot{opacity:.7;font-size:11.5px;margin-top:16px;border-top:1px solid #334155;padding-top:8px}`;
+.rsFoot{opacity:.7;font-size:11.5px;margin-top:16px;border-top:1px solid #334155;padding-top:8px}
+.rsLoc{margin:2px 12px 10px}.rsLocB{border:1px solid #475569;border-radius:8px;background:#1e293b;color:#e2e8f0;font:800 12px/1 system-ui;padding:8px 11px}
+.rsLocP{margin-top:8px}.rsLocR{border:1px solid #334155;border-radius:8px;background:#0b1220;padding:8px 10px;margin-bottom:8px;font-size:12.5px}
+.rsLocR.alta{border-color:#166534}.rsLocR.media{border-color:#92610a}.rsLocR.baja{border-color:#475569}
+.rsN{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:12px}
+.rsN .rsNl{flex:1;min-width:0;overflow-wrap:anywhere}
+.rsN button{border:1px solid #475569;border-radius:6px;background:#0f172a;color:#cbd5e1;font:700 11px/1 system-ui;padding:6px 8px}
+.rsN button.on24{background:#06351f;color:#4ade80;border-color:#166534}.rsN button.on0{background:#3a1212;color:#f87171;border-color:#7f1d1d}
+.rsCorte{font-weight:800}.rsCorte.alta{color:#4ade80}.rsCorte.media{color:#fbbf24}.rsCorte.baja{color:#cbd5e1}
+.rsSig{color:#93c5fd;margin-top:4px}`;
   document.head.appendChild(s)}
+
+ /* ---- Localizador de corte interactivo (usa el motor window.pbbCorte del grafo) ---- */
+ const MED={};
+ window.pbbRedMide=function(k,i,val){const M=(MED[k]=MED[k]||{});if(M[i]===val)delete M[i];else M[i]=val;
+  const box=[...document.querySelectorAll(".rsLoc")].find(x=>x.getAttribute("data-k")===k);
+  if(box)pintaLoc(box,true)};
+ window.pbbRedLoc=function(box){const p=box.querySelector(".rsLocP");if(p.dataset.ab=="1"){p.dataset.ab="0";p.innerHTML="";return}p.dataset.ab="1";pintaLoc(box,false)};
+ function pintaLoc(box,soloR){const k=box.getAttribute("data-k");const p=box.querySelector(".rsLocP");
+  const cad=window.pbbGrafoCadena&&window.pbbGrafoCadena(k);if(!cad){p.innerHTML='<div class="rsLocR">No hay recorrido en el netlist para esta cadena.</div>';return}
+  const M=MED[k]||{};const d=window.pbbCorte(k,M);
+  const res=`<div class="rsLocR ${d.confianza}">`+(d.corte
+    ?`<div class="rsCorte ${d.confianza}">⚡ Corte probable entre <u>${esc(d.corte.entre[0])}</u> y <u>${esc(d.corte.entre[1])}</u>${d.corte.hilo?" ("+esc(d.corte.hilo)+")":""}</div>`+(d.corte.nota?`<div style="opacity:.8">${esc(d.corte.nota)}</div>`:"")+`<div style="opacity:.7;font-size:11px;margin-top:3px">Confianza ${d.confianza} · ${d.medidos}/${d.nodos} puntos medidos</div>`
+    :`<div>Marca 24 V / 0 V en los puntos que midas; el corte se acota entre el último 24 V y el primer 0 V.</div>`)
+    +(d.siguiente?`<div class="rsSig">➡️ Siguiente: ${esc(d.siguiente.medir)}</div>`:"")+`</div>`;
+  if(soloR){const r=p.querySelector(".rsLocR");if(r){r.outerHTML=res;marca(p,k);return}}
+  const filas=cad.map(nd=>{const v=(MED[k]||{})[nd.i];
+   return `<div class="rsN"><span class="rsNl">${esc(nd.label)}${nd.hilo?' · '+esc(nd.hilo):''}</span>
+    <button type="button" class="${v=='v'?'on24':''}" onclick="pbbRedMide('${esc(k).replace(/'/g,"\\'")}',${nd.i},'v')">24 V</button>
+    <button type="button" class="${v=='0'?'on0':''}" onclick="pbbRedMide('${esc(k).replace(/'/g,"\\'")}',${nd.i},'0')">0 V</button></div>`}).join("");
+  p.innerHTML=res+'<div style="opacity:.7;font-size:11px;margin:6px 0 2px">¿Hay 24 V en cada punto? (toca para marcar; vuelve a tocar para borrar)</div>'+filas;}
+ function marca(p,k){const M=MED[k]||{};p.querySelectorAll(".rsN").forEach((row,idx)=>{const bs=row.querySelectorAll("button");const v=M[idx];bs[0].classList.toggle("on24",v=='v');bs[1].classList.toggle("on0",v=='0')})}
 
  window.pbbRedVista=function(){css();const L=red();const cob=window.pbbRedCobertura();
   let capa=document.getElementById("rsCapa");
@@ -143,7 +173,8 @@
   const barra=`<div class="rsBar"><i class="v" style="width:${100*cob.validado/tot}%"></i><i class="p" style="width:${100*cob.pendiente/tot}%"></i><i class="e" style="width:${100*cob.esquema/tot}%"></i></div>`;
   const kpi=`<div class="rsKpi"><span>${cob.cadenas} cadenas</span><span>${cob.nodos} nodos</span><span style="color:#4ade80">${cob.validado} validadas</span><span style="color:#fbbf24">${cob.pendiente} en revisión</span><span style="color:#cbd5e1">${cob.esquema} según esquema</span></div>`;
   const chain=c=>`<details class="rsC"><summary><span class="rsEl">${esc(c.elem)}</span>${CHIP[c.conf]}<span style="opacity:.6;font-size:11px">${esc(c.clave)}</span></summary>
-   <div class="rsP"><ol>${c.pasos.map(p=>`<li>${esc(p.punto)}<span class="rsM">${esc(p.medir)} <span class="rsV">${esc(p.esperado)}</span></span></li>`).join("")}</ol></div></details>`;
+   <div class="rsP"><ol>${c.pasos.map(p=>`<li>${esc(p.punto)}<span class="rsM">${esc(p.medir)} <span class="rsV">${esc(p.esperado)}</span></span></li>`).join("")}</ol>
+   ${window.pbbCorte?`<div class="rsLoc" data-k="${esc(c.clave)}"><button type="button" class="rsLocB" onclick="pbbRedLoc(this.parentNode)">🔎 Localizar el corte con medidas</button><div class="rsLocP"></div></div>`:""}</div></details>`;
   const cuerpo=Object.keys(grupos).map(g=>`<div class="rsG">${esc(g)}</div>${grupos[g].map(chain).join("")}`).join("");
   capa.innerHTML=`<button type="button" class="rsX" aria-label="Cerrar" onclick="pbbRedCierra()">✕</button>
    <div class="rsIn"><h2>🛡️ Red de seguridades · seguimiento</h2>
