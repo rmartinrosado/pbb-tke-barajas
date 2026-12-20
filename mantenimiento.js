@@ -76,7 +76,7 @@ window.mantTrab=async id=>{const v=(id in mBorr?mBorr[id]:"").trim();const x=MAN
  if(r.error||!r.data||!r.data.length){msg("No se pudo guardar (sin permiso)");return}const k=MANT.findIndex(z=>z.id==id);if(k>=0)MANT[k]=r.data[0];
  delete mBorr[id];mAb.delete(id);mCerr.add(id);msg("Trabajos guardados ✔");vMant()};
 /* v1305: FESTIVOS del preventivo: ese día no se hacen revisiones (no hay). Se marca en el calendario y no se puede programar nada. */
-const FESTIVOS={"2027-01-06":"Reyes"};window.MANT_FESTIVOS=FESTIVOS;
+const FESTIVOS={"2026-12-25":"Navidad","2027-01-06":"Reyes"};window.MANT_FESTIVOS=FESTIVOS;
 const fest=s=>FESTIVOS[s]||"";
 function calHTML(){const[y,m]=mMes;const pri=new Date(y,m,1);const off=(pri.getDay()+6)%7;const nd=new Date(y,m+1,0).getDate();const h=hoy();
  let c=DIAS.map(d=>`<div class="mcab">${d}</div>`).join("");for(let k=0;k<off;k++)c+=`<div></div>`;

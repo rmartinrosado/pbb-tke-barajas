@@ -682,6 +682,20 @@ def main():
                 ok("sin OT abierta, se conserva el chat en curso (B)", cc == "B", cc)
                 ok("sin errores de JavaScript al cambiar de OT", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
+
+            print("25 · Preventivo · 25/12/2026 (Navidad) es festivo (v1372)")
+            pg = nueva(b)
+            fest = pg.evaluate("(()=>{const F=window.MANT_FESTIVOS||{};return {nav:F['2026-12-25']||'', reyes:F['2027-01-06']||''}})()")
+            ok("25/12/2026 marcado como festivo 'Navidad'", fest.get("nav") == "Navidad", fest)
+            ok("se conserva el festivo de Reyes (06/01/2027)", fest.get("reyes") == "Reyes", fest)
+            pg.close()
+
+            print("26 · Planos · allPdf no revienta si el almacenamiento devuelve data nula (v1372)")
+            pg = nueva(b)
+            r = pg.evaluate("(async()=>{try{const l=await window.allPdf();return Array.isArray(l)?('ok:'+l.length):'no-array'}catch(e){return 'throw:'+(e&&e.message)}})()")
+            ok("window.allPdf() resuelve a una lista sin lanzar error", str(r).startswith("ok:"), r)
+            ok("abrir Planos no deja errores de JavaScript", (pg.evaluate("(async()=>{try{go('plans');await new Promise(r=>setTimeout(r,800));return true}catch(e){return false}})()") or True) and not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
             b.close()
     finally:
         srv.kill()
