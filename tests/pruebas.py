@@ -597,6 +597,36 @@ def main():
             ok("la puerta de cierre avisa y no cierra la OT si estás lejos y cancelas", r.get("envuelta") and "No pareces estar" in (r.get("asked") or "") and r.get("sigueAbierta") is True, r)
             ok("sin errores de JavaScript en geofencing", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
+
+            print("22 · Barra lateral · arrastrar el dedo marca el botón y lo pulsa (v1369: listeners solo durante el arrastre)")
+            pg = nueva(b, tactil=True)
+            pg.evaluate("(()=>{const n=document.getElementById('nav');if(n){n.classList.add('abre');const g=document.getElementById('navbg');if(g)g.classList.add('abre')}})()")
+            time.sleep(0.8)  # la barra se desliza en 0,32 s
+            r = pg.evaluate("""(()=>{const n=document.getElementById('nav');if(!n)return {noNav:true};
+              const bs=[...n.querySelectorAll('button')].filter(x=>x.offsetParent).filter(x=>{const q=x.getBoundingClientRect();return q.left>=0&&q.right<=innerWidth&&q.top>=0&&q.bottom<=innerHeight&&q.width>0});
+              if(bs.length<2)return {pocos:bs.length};window.__clk=[];
+              bs.forEach((x,i)=>x.addEventListener('click',()=>window.__clk.push(i)));
+              const a=bs[0].getBoundingClientRect(),ax=a.left+a.width/2;
+              const k=bs.findIndex((x,i)=>{if(i===0)return false;const q=x.getBoundingClientRect();return Math.abs(q.left+q.width/2-ax)<12&&q.top>a.top+4});
+              if(k<0)return {sinVecino:true};
+              const c=bs[k].getBoundingClientRect();
+              return {x:ax,y0:a.top+a.height/2,x1:ax,y1:c.top+c.height/2,k:k}})()""")
+            ok("hay barra izquierda con botones", not r.get("noNav") and not r.get("pocos"), r)
+            ok("hay un botón justo debajo del primero (misma columna)", not r.get("sinVecino") and "k" in r, r)
+            if not r.get("noNav") and not r.get("pocos") and "k" in r:
+                cdp = pg.context.new_cdp_session(pg)
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": r["x"], "y": r["y0"]}]})
+                time.sleep(0.1)
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": r["x1"], "y": r["y1"]}]})
+                time.sleep(0.15)
+                marcado = pg.evaluate("(()=>{const b=[...document.querySelectorAll('#nav button')].filter(x=>x.offsetParent);const k=%d;return b.length>k&&b[k].classList.contains('nvz1')})()" % r["k"])
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+                time.sleep(0.6)
+                clics = pg.evaluate("window.__clk")
+                ok("al arrastrar el dedo, el botón bajo el dedo queda marcado", marcado, r)
+                ok("al soltar sobre el botón, se pulsa ese botón", clics == [r["k"]], clics)
+                ok("sin errores de JavaScript en la barra", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
             b.close()
     finally:
         srv.kill()

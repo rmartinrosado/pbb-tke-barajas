@@ -34,17 +34,23 @@ function marca(b){if(b===act)return;act=b;limpia();if(!b)return;const L=botones(
  [L[k-1],L[k+1]].forEach(v=>{if(v)v.classList.add("nvz2")});clic();haptico();}
 function bajo(x,y){const e=document.elementFromPoint(x,y);const b=e&&e.closest&&e.closest("button");return b&&N&&N.contains(b)?b:null}
 function auto(){raf=0;if(!N||!dy)return;N.scrollTop+=dy;raf=requestAnimationFrame(auto)}
-document.addEventListener("touchstart",e=>{if(e.touches.length!==1){N=null;return}const n=barra(e.target);if(!n){N=null;return}
- N=n;audioOn();const t=e.touches[0];x0=t.clientX;y0=t.clientY;mov=false;act=null;marca(bajo(x0,y0))},{passive:true,capture:true});
-document.addEventListener("touchmove",e=>{if(!N)return;const t=e.touches[0];if(!t)return;
+/* v1369: los listeners que pueden anular el desplazamiento (touchmove/touchend no pasivos) solo se registran
+   mientras dura un arrastre sobre la barra abierta. Antes estaban siempre en document y frenaban cada toque y cada
+   desplazamiento de la app (cajas, chat del agente…) hasta que el JavaScript respondía. */
+const MV=e=>{if(!N)return;const t=e.touches[0];if(!t)return;
  if(!mov&&Math.hypot(t.clientX-x0,t.clientY-y0)<8)return;mov=true;
  if(e.cancelable)e.preventDefault();
  const r=N.getBoundingClientRect();const dentro=t.clientX>=r.left-30&&t.clientX<=r.right+30&&t.clientY>=r.top&&t.clientY<=r.bottom;
  marca(dentro?bajo(Math.min(Math.max(t.clientX,r.left+r.width/2-20),r.left+r.width/2+20),t.clientY):null);
- const z=40;dy=N.scrollHeight>N.clientHeight+4?(t.clientY<r.top+z?-6:t.clientY>r.bottom-z?6:0):0;if(dy&&!raf)raf=requestAnimationFrame(auto)},{passive:false,capture:true});
-function fin(e,pulsa){if(!N)return;const b=act;dy=0;
+ const z=40;dy=N.scrollHeight>N.clientHeight+4?(t.clientY<r.top+z?-6:t.clientY>r.bottom-z?6:0):0;if(dy&&!raf)raf=requestAnimationFrame(auto)};
+const FIN=e=>fin(e,true),CAN=e=>fin(e,false);
+function engancha(){document.addEventListener("touchmove",MV,{passive:false,capture:true});
+ document.addEventListener("touchend",FIN,{passive:false,capture:true});document.addEventListener("touchcancel",CAN,{passive:true,capture:true})}
+function suelta(){document.removeEventListener("touchmove",MV,{capture:true});
+ document.removeEventListener("touchend",FIN,{capture:true});document.removeEventListener("touchcancel",CAN,{capture:true})}
+document.addEventListener("touchstart",e=>{if(e.touches.length!==1){N=null;suelta();return}const n=barra(e.target);if(!n){N=null;return}
+ N=n;engancha();audioOn();const t=e.touches[0];x0=t.clientX;y0=t.clientY;mov=false;act=null;marca(bajo(x0,y0))},{passive:true,capture:true});
+function fin(e,pulsa){if(!N){suelta();return}const b=act;dy=0;
  if(mov&&pulsa&&b){if(e.cancelable)e.preventDefault();haptico();setTimeout(()=>{limpia();b.click()},90)}else setTimeout(limpia,mov?0:160);
- N=null;act=null;mov=false}
-document.addEventListener("touchend",e=>fin(e,true),{passive:false,capture:true});
-document.addEventListener("touchcancel",e=>fin(e,false),{passive:true,capture:true});
+ N=null;act=null;mov=false;suelta()}
 })();
