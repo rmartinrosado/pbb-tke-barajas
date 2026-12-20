@@ -959,6 +959,24 @@ Resultado en campo:
 
 </div>
 
+<div class="rc" markdown="1">
+
+### RC-029 · 013 Alarma de seguridad principal · CBTH-X61:9 / manguera ECBTH-W
+
+_Abierta el 20/12/2026 · estado: **pendiente**_
+
+**Qué pasa:** En una OT de la PBB 537 con alarma **013 «Alarma de seguridad principal»**, el diagnóstico guardado (la resolución de la caja IA, hecha por Gemini de reserva, y la «RESOLUCIÓN» anotada en la Actuación, al 99 %) sitúa la avería en una **vena floja en CBTH-X61:9** de la **manguera ECBTH-W**, tratada como bucle de seguridades de 24 V. En los **datos verificados de la PWA no aparece ese recorrido**: la línea de seguridades va por el **hilo 613 → E-X68:6 → E-A5** (24 V), y la manguera **ECBTH-W es la acometida de potencia** (400 V / SAI, borneros CBTH-X11 / CBTH-X12), no un bucle de 24 V. El bornero **CBTH-X61 no está documentado** en la PWA. El «99 %» cita, por tanto, un recorrido que no cuadra con los planos indexados.
+
+**Qué comprobar en campo:** (1) Timbrar la línea de seguridades de la 013 desde **E-A5 / E-X68:6 (hilo 613)** hasta el elemento activado, identificándolo en el estado de alarmas de la Magelis. (2) Confirmar si existe el bornero **CBTH-X61** y, en su caso, qué son las bornas **8 y 9** y a qué manguera pertenecen. (3) Verificar si la manguera **ECBTH-W** lleva algún 24 V de seguridades o solo potencia. Anotar referencia real, bornas, hilos y foto del rótulo. Hasta confirmarlo, el diagnóstico CBTH-X61:9 **no se da por bueno**.
+
+☐ Hecha &nbsp; ☐ Confirmada &nbsp;· Fecha: <span class="lin c"></span> · Técnico: <span class="lin l"></span>
+
+Resultado en campo:
+
+<div class="esc"></div>
+
+</div>
+
 ## E3. Otras comprobaciones abiertas (no RC)
 
 | ☐ | Qué | Qué comprobar |
