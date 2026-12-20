@@ -12,7 +12,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1377 · 20/12/2026**
+Última actualización: **v1378 · 20/12/2026**
 
 ---
 
@@ -139,6 +139,7 @@ _Izquierda (v1215): OT abierta con la primera actuación y la IA consultando. De
 | Código del manual RCS antes del índice · v1355 | En la guía de campo, el recuadro **«📘 Código del manual RCS»** pasa a la **cabecera de la guía**, justo **antes del «Índice de la guía»** (antes salía después, bajo el índice). Así se lee primero el código y luego el índice de apartados |
 | Índice numerado, Seguridad la 1 y LMRA · v1356 | **Tres cosas:** (1) el **«Índice de la guía»** queda **separado** de las cajas con una línea, dentro de la cabecera; (2) **cada caja de campo lleva su número del índice** en un círculo en la **esquina superior izquierda** (azul; naranja en la «Actuación prioritaria», gris en «Estado operativo»), sin mover el texto, para localizarla desde el índice; (3) **«⚠️ Seguridad antes de intervenir» es siempre la nº 1**, y dentro estrena un **🦺 LMRA (Evaluación de Riesgos del Último Minuto)**: puntos de chequeo del entorno que el técnico marca antes de tocar nada. Montaje previo, a perfeccionar |
 | Planos sin error con almacenamiento vacío · v1372 | Al abrir **Planos**, si el almacenamiento devuelve una lista nula (sin planos aún), la app ya **no lanza un error** de JavaScript (`allPdf` protege el caso `data` nula). |
+| Fuente soldada al grafo (folios 36-37) · v1378 | Se transcriben los folios **36-37 «Alimentación 24VDC E»**: el reparto **E-Q30.3 → E-X68:1** (hilo 189, común +24 V) y **E-Q30.4 → E-X68:6** (hilo 613, seguridades → E-A5). Como E-X68:1 y E-X68:6 ya estaban en el grafo, la **isla de la fuente queda soldada** al resto: ahora hay camino eléctrico **E-V3 → … → E-X68:1 → E-K0** (la fuente llega a la línea de seguridades). |
 | Pantalla de revisión del grafo eléctrico · v1377 | Nueva vista (Check → **🔌 Grafo eléctrico**) para revisar en el móvil lo que antes era interno: **resumen** (nodos/niveles), **cobertura de folios** (verde = ya en el grafo, rojo = por transcribir; con el folio 29 ya en verde), **explorador de nodo** (busca E-V3, E-K0, un bornero… y ve sus vecinos con hilo y folio) y **camino** eléctrico entre dos nodos (bidireccional y multipágina). |
 | Empieza la digitalización de planos al grafo · fuente de 24 V · v1376 | Se arranca a **llevar al grafo los planos que faltaban** (CABLEADO solo cubría los folios 52–88, las E/S del PLC). Primer folio transcrito: **folio 29 «Fuente de alimentación 24 VDC»** (E-V3 → magnetotérmicos E-Q22/E-Q30 → +24 V/0 V), el **origen** del que depende toda la línea de seguridades. Mecanismo `RED_EXTRA`: cada folio nuevo se añade como aristas con su hilo y folio y se fusiona en el grafo. Es «según esquema» hasta timbrar en campo. |
 | Grafo semántico (niveles y recorrido) + arquitectura en la guía · v1375 | El grafo pasa a ser **semántico**: cada nodo tiene **nivel físico / funcional / lógico**, y el recorrido es **bidireccional y multipágina** (salta de folio a folio por las bornas compartidas, `pbbGrafoCamino`). Se documenta toda la **arquitectura funcional** en la guía (Parte **D4**: capas de la PWA, netlist enriquecido, indexación de planos, simulador de tensiones, grafo semántico y motor de propagación) y el **estado del desarrollo** (Parte **D5**). |
@@ -590,7 +591,7 @@ El grafo es **bidireccional** (cada hilo se puede recorrer en los dos sentidos) 
 
 El esquema rev. J tiene **95 folios**; el netlist `CABLEADO` cubre **33** (folios **52–88**, las E/S del PLC). Faltan **62 folios**, que son los que hay que ir transcribiendo al grafo para acercarse al 99 %:
 
-- **Potencia / fuente 24 V**: folios de la fuente y la distribución (E-V3, E-Q30, repartos a armario y pupitre). **Iniciado**: folio **29** (fuente 24 V) ya está en el grafo.
+- **Potencia / fuente 24 V**: folios de la fuente y la distribución (E-V3, E-Q30, repartos a armario y pupitre). **Hecho**: folios **29, 36 y 37** (fuente 24 V y su reparto) en el grafo y **soldados** a la línea de seguridades (E-V3 → … → E-X68:1 → E-K0).
 - **Potencia 400 V / SAI**: acometida y protecciones (CBTH, variadores, frenos).
 - **Servicio**: iluminación, enchufes, focos, gálibos (varios folios &lt; 52).
 
