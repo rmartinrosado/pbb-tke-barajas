@@ -39,6 +39,7 @@ const jobOn=()=>{try{return typeof rcEnMarcha=="function"&&rcEnMarcha()}catch(e)
 let plan=0,pend=null;
 
 function vigila(){
+ if(document.documentElement.classList.contains("pbbAgOpen"))return; /* v1367: pausado con el chat del agente abierto (mejor táctil) */
  const i=otActual();
  if(!i||i.estado=="cerrada"||!i.resClaude||!String(i.resClaude.txt||"").trim())return;
  const f=firma(i),prev=SEEN.get(i.id);

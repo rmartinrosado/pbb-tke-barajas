@@ -19,6 +19,9 @@
   #pbb-agent-new-case{border:1px solid #ffffff99;border-radius:9px;background:#ffffff20;color:#fff;padding:6px 9px;font-size:12px;font-weight:700;white-space:nowrap}
   @media(max-width:390px){#pbb-agent-head{padding:9px 7px;font-size:12px}#pbb-agent-head-actions{gap:3px}#pbb-agent-new-case{padding:6px;font-size:11px}#pbb-rag-open{padding:6px;font-size:11px}}
   #pbb-agent-log{padding:12px;overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;-webkit-overflow-scrolling:touch}
+  /* v1367: respuesta táctil inmediata en el chat del agente (quita el retardo de doble toque; el log sigue desplazándose) */
+  #pbb-agent-log{touch-action:pan-y}
+  #pbb-agent-panel button,#pbb-agent-panel a,#pbb-agent-panel label,#pbb-agent-log .pbb-agent-msg,#pbb-agent-log .pbb-agent-msg *{touch-action:manipulation}
   .pbb-agent-dif{margin-top:10px;padding:9px 10px;border-radius:10px;border:1.5px solid #f59e0b;background:#f59e0b1f;display:flex;flex-direction:column;gap:6px;white-space:normal}
   .pbb-agent-dif b{color:#b45309;font-size:13.5px}.pbb-agent-dif span{font-size:13px;line-height:1.35}
   .pbb-agent-dif button{align-self:flex-start;margin:0!important;width:auto!important;padding:8px 12px!important;border-radius:999px!important;border:0!important;background:#d97706!important;color:#fff!important;font-weight:800!important;font-size:13px!important}

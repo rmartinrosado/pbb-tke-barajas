@@ -235,6 +235,7 @@
   try { const orender = render; render = function () { const r = orender.apply(this, arguments); snapshot(); marca(); return r; }; } catch (_) {}
   function marca() {
     const l = document.getElementById("pbb-agent-launch"); if (!l) return;
+    if (document.documentElement.classList.contains("pbbAgOpen")) return; /* v1367: con el chat del agente abierto no trabaja (libera el táctil) */
     const n = L().filter((i) => i.estado === "abierta" || (dia(i.fecha) != null && hoy() - dia(i.fecha) <= 2)).reduce((s, i) => s + evalOT(i).filter((a) => a.n === "err").length, 0);
     l.dataset.sup = String(n);
     const p = document.getElementById("pbb-agent-head-actions");

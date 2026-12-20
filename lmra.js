@@ -100,6 +100,7 @@ document.addEventListener("click",e=>{
 
 function pon(){
  if(typeof view=="undefined"||view!="tec")return;
+ if(document.documentElement.classList.contains("pbbAgOpen"))return; /* v1367: pausado con el chat del agente abierto */
  const seg=document.querySelector('#app details.gd[data-k="SEG"]');if(!seg)return;
  const ex=seg.querySelector(":scope>.lmra");
  /* v1360: sin OT asignada (guía completa) NO hay LMRA */
