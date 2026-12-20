@@ -174,12 +174,22 @@ AJUSTA LA RESOLUCIÓN con estos datos: descarta lo que ya queda comprobado, conc
     aparece en la ficha de la OT, en «Resolución Claude AI», desplegada en la «Primera actuación en campo». ===== */
  let JOB=null;const J_viejo=()=>!!JOB&&!!JOB.fin&&Date.now()-JOB.fin>60000&&!document.getElementById("rc_prog"); /* v362: un error o resultado de hace más de 1 min no se vuelve a enseñar al abrir la hoja */
  const pbar=()=>{const c=document.getElementById("rc_prog");if(!c||!JOB)return;const j=JOB,pc=Math.round(j.pct||0),sg=Math.round(((j.fin||Date.now())-j.ini)/1000);
-  /* v1365: no reescribir la barra si no ha cambiado nada relevante (menos mutaciones → menos parpadeo de la app mientras la IA trabaja) */
-  const sig=(j.err||"")+"|"+(j.fase||"")+"|"+pc+"|"+(j.vista||"")+"|"+(j.fin?sg:"");if(c.__sig===sig)return;c.__sig=sig;
-  c.innerHTML=`<div class="rcPg${j.err?" err":""}"><div class="rcPgB"><i style="width:${j.err?100:pc}%"></i></div>
-  <div class="rcPgM"><span>${E(j.err?"No se ha podido completar la consulta":j.fase||"")}</span><b>${j.err?"":pc+"% · "}${sg} s</b></div>
-  ${j.err?`<div class="rcPgE">${E(j.err)}</div><div class="grid" style="margin-top:6px"><button class="sec" onclick="rcReintenta()">Reintentar</button><button class="sec" onclick="rcEnGemini()">Gemini AI Studio</button></div>`
-  :`${j.vista?`<div class="rcPgV">${E(j.vista)}</div>`:""}<button class="sec" style="width:100%;margin-top:6px" onclick="rcCancela()">Cancelar</button>`}</div>`};
+  /* v1371: la barra de progreso se construye UNA vez y luego solo se parchean los textos y la anchura (no se reescribe el
+     bloque entero en cada tic). Antes el contador de segundos cambiaba la firma cada segundo y se reconstruía todo el bloque,
+     y la caja de texto que fluye cambiaba de alto: eso movía el contenido de la hoja («vibración») mientras consultaba la IA.
+     Solo se reconstruye cuando cambia la ESTRUCTURA (aparece/desaparece el error o la caja de texto). */
+  const forma=(j.err?"E":"")+(j.vista?"V":"");
+  if(c.__forma!==forma){c.__forma=forma;
+   c.innerHTML=`<div class="rcPg${j.err?" err":""}"><div class="rcPgB"><i></i></div>
+   <div class="rcPgM"><span></span><b></b></div>
+   ${j.err?`<div class="rcPgE"></div><div class="grid" style="margin-top:6px"><button class="sec" onclick="rcReintenta()">Reintentar</button><button class="sec" onclick="rcEnGemini()">Gemini AI Studio</button></div>`
+   :`${j.vista?`<div class="rcPgV"></div>`:""}<button class="sec" style="width:100%;margin-top:6px" onclick="rcCancela()">Cancelar</button>`}</div>`;
+   c.__i=c.querySelector(".rcPgB>i");c.__f=c.querySelector(".rcPgM>span");c.__b=c.querySelector(".rcPgM>b");c.__v=c.querySelector(".rcPgV");c.__e=c.querySelector(".rcPgE")}
+  const w=(j.err?100:pc)+"%";if(c.__i&&c.__i.style.width!==w)c.__i.style.width=w;
+  const fase=j.err?"No se ha podido completar la consulta":(j.fase||"");if(c.__f&&c.__f.textContent!==fase)c.__f.textContent=fase;
+  const bt=(j.err?"":pc+"% · ")+sg+" s";if(c.__b&&c.__b.textContent!==bt)c.__b.textContent=bt;
+  if(c.__v&&j.vista!=null&&c.__v.textContent!==j.vista)c.__v.textContent=j.vista;
+  if(c.__e&&j.err&&c.__e.textContent!==j.err)c.__e.textContent=j.err};
  const ponBarra=()=>{if(!JOB)return;if(J_viejo())return;const s=$("#t_sel");if(!s||s.value!=JOB.id)return;if(!document.getElementById("rc_prog")){
   const cl=document.querySelector('#sheetc button[aria-label="Instrucciones IA"]');const d=document.createElement("div");d.id="rc_prog";
   cl?cl.insertAdjacentElement("afterend",d):$("#sheetc").appendChild(d)}pbar()};
@@ -443,7 +453,7 @@ html body #sheet #sheetc button.rcMotB.on i{border-color:var(--tkor,#ff7a1a)!imp
 .rcPgB>i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#5b2a86,#d97757);transition:width .4s ease}
 .rcPg.err{border-color:#c62828}.rcPg.err .rcPgB>i{background:#c62828}
 .rcPgM{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-top:5px}
-.rcPgV{font-size:12px;margin-top:4px;white-space:pre-wrap;max-height:3.4em;overflow:hidden;opacity:.7}.rcPgE{font-size:13px;margin-top:6px;color:#c62828}.rcOk{color:#2e7d32;font-size:12px;margin-left:6px}`;
+.rcPgV{font-size:12px;margin-top:4px;white-space:pre-wrap;height:3.4em;overflow:hidden;opacity:.7}/* v1371: alto fijo: el texto que fluye no mueve la hoja */.rcPgE{font-size:13px;margin-top:6px;color:#c62828}.rcOk{color:#2e7d32;font-size:12px;margin-left:6px}`;
  document.head.appendChild(st);
  try{render()}catch(e){}
 })();

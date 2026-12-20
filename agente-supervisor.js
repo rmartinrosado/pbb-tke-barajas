@@ -149,7 +149,13 @@
         /* v1216: VISUALIZACIÓN INICIAL. Al abrir desde la lengüeta (tras el pitido del agente o sin chat en curso) se muestra
            la conversación de la OT: la que acaba de preparar el agente en segundo plano o, si no, la de la OT abierta más
            reciente que tenga chat. Ya no hace falta entrar por la caja de la IA de la ficha para verla. */
-        const lst=window.__agListoOT;if(lst||!threadId)abreInicial(lst);}
+        /* v1371: la OT abierta ahora (gOT) manda. Si es otra distinta de la del chat en pantalla, se resetea el chat anterior
+           y el agente analiza la nueva OT. Sin OT abierta, se conserva el chat en curso o se abre la última OT con chat. */
+        let destino=null;try{if(typeof gOT!=="undefined"&&gOT){const L=(typeof inc!=="undefined"&&Array.isArray(inc))?inc:[];
+          const g=L.find(x=>x.id==gOT);if(g&&g.estado=="abierta"&&!g.espera)destino=g;}}catch(_){}
+        const lst=window.__agListoOT;
+        if(destino){if(caseOT!=destino.id){window.__agListoOT=null;abreInicial(destino.id);}}
+        else if(lst||!threadId)abreInicial(lst);}
     };
     const abreInicial=(lst)=>{try{window.__agListoOT=null;const L=(typeof inc!=="undefined"&&Array.isArray(inc))?inc:[];
       const act=x=>x&&x.estado=="abierta"&&!x.espera;
