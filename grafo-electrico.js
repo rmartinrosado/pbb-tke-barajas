@@ -35,6 +35,16 @@
     if(i>0){const prev=ids[i-1],hil=(x.v||[]).map(cond).filter(Boolean);
      link(nodos,prev,id,hil,x.f||e.f);link(nodos,id,prev,hil,x.f||e.f)}});
    cadenas.set(key,ids)});
+  /* v1376: aristas transcritas de los planos que NO están en CABLEADO (fuente de 24 V, potencia, servicio…) · red-fuente.js y futuros.
+     Cada entrada {from,to,hilo,color,f,desc} añade nodos (si faltan) y una arista bidireccional con su hilo y folio. */
+  const EX=Array.isArray(window.RED_EXTRA)?window.RED_EXTRA:[];
+  EX.forEach(e=>{if(!e||!e.from||!e.to)return;[e.from,e.to].forEach(id=>{if(!nodos.has(id)){
+    const niv=/^[A-Z]+-X/.test(id)?"fisico":/^[A-Z]+-(K|Q|V|S|U|F|R)/.test(id)?"funcional":"fisico";
+    const tp=niv=="funcional"?"componente":"bornero";
+    nodos.set(id,{id,tipo:tp,nivel:niv,label:id,comp:id.split(":")[0],borna:id.split(":")[1]||"",folios:new Set(),cadenas:new Set(),adj:new Map()})}});
+   const a=nodos.get(e.from),b=nodos.get(e.to);if(e.f){a.folios.add(e.f);b.folios.add(e.f)}
+   const h=e.hilo?["hilo "+e.hilo+(e.color?" "+e.color:"")]:[];
+   link(nodos,e.from,e.to,h,e.f);link(nodos,e.to,e.from,h,e.f)});
   G={nodos,cadenas};return G}
  function link(nodos,a,b,hilos,folio){const na=nodos.get(a);if(!na)return;let ar=na.adj.get(b);if(!ar){ar={hilos:new Set(),folio};na.adj.set(b,ar)}hilos.forEach(h=>ar.hilos.add(h))}
  function grafo(){if(!G)construye();return G}
