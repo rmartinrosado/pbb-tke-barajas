@@ -745,6 +745,25 @@ def main():
             ok("la fuente llega al común E-X68:2 (enlace con el resto del netlist)", bool(pg.evaluate("window.pbbGrafoCamino('E-V3','E-X68:2')")), None)
             ok("sin errores de JavaScript en el grafo/motor", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
+
+            print("30 · Vista de revisión del grafo (cobertura, explorador, camino) (v1377)")
+            pg = nueva(b)
+            api = pg.evaluate("['pbbGrafoVista','pbbGrafoFolios','pbbGrafoBuscar','pbbGvBuscar','pbbGvNodo','pbbGvCamino'].every(f=>typeof window[f]=='function')")
+            ok("la vista del grafo y sus ayudas están disponibles", api)
+            v = pg.evaluate("""(()=>{window.pbbGrafoVista();const c=document.getElementById('gvCapa');
+              const ab=!!c&&c.style.display=='block';const cards=c.querySelectorAll('.gvCard').length;
+              const inp=c.querySelector('input');inp.value='E-V3';pbbGvBuscar(inp);const res=document.getElementById('gvRes').querySelectorAll('.gvN').length;
+              pbbGvNodo('E-V3');const det=document.getElementById('gvDet').textContent.indexOf('E-Q22')>=0;
+              pbbGvFija('A','E-V3');pbbGvFija('B','E-X68:2');pbbGvCamino();const cam=document.getElementById('gvCamR').textContent;
+              const si=c.querySelectorAll('.gvF b.si').length,no=c.querySelectorAll('.gvF b.no').length;
+              try{pbbGrafoVistaCierra()}catch(e){};return {ab,cards,res,det,cam:(cam.indexOf('E-X68:2')>=0&&cam.indexOf('saltos')>=0),si,no,cerr:c.style.display=='none'}})()""")
+            ok("la vista abre con sus tarjetas y busca nodos", v.get("ab") and v.get("cards",0)>=4 and v.get("res",0)>=1, v)
+            ok("el explorador muestra los vecinos de un nodo (E-V3 → E-Q22)", v.get("det") is True, v)
+            ok("traza el camino eléctrico entre dos nodos (E-V3 → E-X68:2)", v.get("cam") is True, v)
+            ok("la cobertura de folios distingue presentes y ausentes", v.get("si",0)>=30 and v.get("no",0)>=1 and (v["si"]+v["no"])==97, {"si":v.get("si"),"no":v.get("no")})
+            ok("la vista del grafo cierra", v.get("cerr") is True, v)
+            ok("sin errores de JavaScript en la vista del grafo", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
             b.close()
     finally:
         srv.kill()

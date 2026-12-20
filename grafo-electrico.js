@@ -57,6 +57,13 @@
  window.pbbGrafoNodo=id=>{const g=grafo();const n=g.nodos.get(id);if(!n)return null;
   return {id:n.id,tipo:n.tipo,nivel:n.nivel,label:n.label,folios:[...n.folios].sort((a,b)=>a-b),cadenas:[...n.cadenas],
    vecinos:[...n.adj].map(([k,v])=>({id:k,hilos:[...v.hilos],folio:v.folio}))}};
+ /* folios presentes en el grafo (para la cobertura) */
+ window.pbbGrafoFolios=()=>{const g=grafo();const f=new Set();g.nodos.forEach(n=>n.folios.forEach(x=>f.add(x)));return [...f].sort((a,b)=>a-b)};
+ /* buscar nodos por id o etiqueta (para el explorador) */
+ window.pbbGrafoBuscar=(q,lim)=>{const g=grafo();const s=String(q||"").toUpperCase().trim();if(!s)return [];const out=[];
+  for(const n of g.nodos.values()){if(n.id.toUpperCase().includes(s)||(n.label||"").toUpperCase().includes(s)){
+   out.push({id:n.id,label:n.label,tipo:n.tipo,nivel:n.nivel,folios:[...n.folios].sort((a,b)=>a-b),vecinos:n.adj.size});if(out.length>=(lim||40))break}}
+  return out};
  /* RECORRIDO SEMÁNTICO BIDIRECCIONAL Y MULTIPÁGINA: camino más corto entre dos nodos por las aristas (hilos),
     cruzando cadenas y folios (una borna compartida enlaza páginas distintas). Devuelve la secuencia de nodos y los folios que atraviesa. */
  window.pbbGrafoCamino=(aId,bId)=>{const g=grafo();if(!g.nodos.has(aId)||!g.nodos.has(bId))return null;
