@@ -546,6 +546,10 @@ def main():
             time.sleep(7)
             solo = pg.evaluate("window.__vig.length")
             ok("el texto que escribe la propia IA (RESOLUCIÓN) no provoca un recálculo en bucle", solo == 0, solo)
+            pg.evaluate("(()=>{const i=inc.find(x=>x.id=='sv1');window.__vig.length=0;i.fotosMag=['historico:fotos-actuaciones/x.jpg'];i.fotoMagT=new Date().toISOString();window.pbbVigila&&window.pbbVigila();})()")
+            time.sleep(7)
+            foto = pg.evaluate("window.__vig.slice()")
+            ok("una foto nueva de la Magelis / alarmas relanza el recálculo", foto == ["sv1"], foto)
             ok("sin errores de JavaScript en el supervisor", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 

@@ -28,7 +28,9 @@ function otActual(){
  return null}
 
 const firma=i=>{try{return [i.desc,i.def,i.com,limpiaObs(i.obs),limpiaAct(i.act),i.alMag,
-  (i.alCod||[]).join(","),(i.medidas||[]).map(m=>(m.k||"")+"="+(m.v||"")).join("|")]
+  (i.alCod||[]).join(","),(i.medidas||[]).map(m=>(m.k||"")+"="+(m.v||"")).join("|"),
+  /* v1363: una foto nueva de la Magelis / alarmas relanza el recálculo (NO las fotos de componentes) */
+  i.fotoMagT,(i.fotosMag||[]).length]
   .map(x=>String(x==null?"":x).trim()).join("¦")}catch(e){return ""}};
 
 const SEEN=new Map(),AUTO=new Map();const MAX=8;
