@@ -53,7 +53,15 @@ function ordena(){if(ocupado||typeof view=="undefined"||view!="tec"||Date.now()<
    · tras cada render de la guía (vTec) se ordena y numera YA, antes de pintar → los números salen a la primera.
    · los cambios asíncronos de otros scripts se juntan con un rebote (no se recompone en cada micro-cambio),
      así cada repintado muestra un estado estable y no se aprecian los saltos mientras se recomponen las cajas. */
-function recompose(){if(typeof view=="undefined"||view!="tec")return;try{ordena()}catch(e){}try{indice()}catch(e){}}
+/* v1364: mientras la IA/el agente trabajan (o el panel del agente está abierto, con la guía oculta) NO se recompone:
+   así no se aprecian saltos ni parpadeos de las cajas mientras la IA redacta. Al terminar, una mutación/intervalo recompone. */
+function iaOcupada(){try{
+  if(typeof rcEnMarcha=="function"&&rcEnMarcha())return true;           /* resolución IA en curso */
+  if(typeof rcAgenteOcupado=="function"&&rcAgenteOcupado())return true;  /* agente del recálculo */
+  if(window.__agBusy===true)return true;                                 /* chat del agente */
+  if(document.documentElement.classList.contains("pbbAgOpen"))return true; /* panel del agente abierto */
+ }catch(e){}return false}
+function recompose(){if(typeof view=="undefined"||view!="tec")return;if(iaOcupada())return;try{ordena()}catch(e){}try{indice()}catch(e){}}
 if(typeof vTec=="function"){const o=vTec;vTec=function(){const r=o.apply(this,arguments);recompose();return r};try{window.vTec=vTec}catch(_){}}
 let plan=0,ult=0;
 function pide(){if(typeof view=="undefined"||view!="tec")return;const t=Date.now();if(plan)clearTimeout(plan);

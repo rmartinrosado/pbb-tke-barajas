@@ -297,6 +297,7 @@
       finally{send.disabled=false;syncViewport();ultimo()}};
     const enviar=async(message,reintento,adj)=>{send.disabled=true;send.textContent="…";refresca(message,reintento);
       const wait=add(reintento?"Reintentando…":"Analizando…","assistant");
+      try{window.__agBusy=true;}catch(_){}
       try{
         const {data,error}=await sb.functions.invoke("agente-supervisor",{body:{message,thread_id:threadId,context:libre?undefined:(caseCtx||undefined),modo:libre?"libre":undefined,reintento:!!reintento,adjuntos:(adj||[]).map(a=>({mime:a.mime,data:a.data,nombre:a.nombre}))}});
         if(error)throw error;
@@ -307,7 +308,7 @@
         /* v1300: «📄 PDF» debajo de cada respuesta; si la pregunta pide un PDF se genera solo (agente-pdf.js) */
         try{window.agPdfPon&&window.agPdfPon(wait,message,data?.answer||"",data?.modelo||"")}catch(_){}
       }catch(err){await errAgente(wait,err,message,adj)}
-      finally{send.disabled=false;send.textContent="Enviar";syncViewport();ultimo()}};
+      finally{try{window.__agBusy=false;}catch(_){}send.disabled=false;send.textContent="Enviar";syncViewport();ultimo()}};
     form.addEventListener("submit",async e=>{
       e.preventDefault();let message=input.value.trim();if((!message&&!ADJ.length)||send.disabled)return;
       let adj=ADJ;ADJ=[];pintaAdj();

@@ -91,6 +91,8 @@ const of=window.fetch;if(of&&!of.__rrc){const f=function(u,init){try{const url=S
 
 /* ---------- 3 · el agente en segundo plano ---------- */
 let PEND=null;const AGT={};
+/* v1364: ¿el agente del recálculo está trabajando? (para congelar el repintado de la guía mientras la IA trabaja) */
+try{window.rcAgenteOcupado=()=>{try{return Object.keys(AGT).some(k=>AGT[k]&&AGT[k].on)}catch(e){return false}}}catch(_){}
 let AC=null;const pita=()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!AC&&C)AC=new C();if(AC&&AC.state==="suspended")AC.resume();
  if(AC)[0,.2].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,AC.currentTime+t);
   g.gain.exponentialRampToValueAtTime(.3,AC.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t+.15);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.17)})}catch(_){}

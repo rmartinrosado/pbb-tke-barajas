@@ -525,6 +525,19 @@ def main():
             ok("guía estable: recomponer no cambia el índice y todas las cajas quedan numeradas", r["estable"] and r["numeradasTodas"], r)
             ok("el número de cada caja es un elemento real visible (.gnum), no tapado por el tema", r["gnumVisibles"], r)
             ok("sin OT asignada (guía completa) el LMRA no aparece", r["lmraSinOT"], r)
+            rb = pg.evaluate("""(()=>{
+              const app=document.getElementById('app');const prev=view;view='tec';
+              window.pbbRecompone&&window.pbbRecompone();
+              const antes=(document.getElementById('gidx')||{}).childElementCount||0;
+              window.__agBusy=true;  /* IA/agente trabajando */
+              const d=document.createElement('details');d.className='card gd';d.setAttribute('data-k','ZZZ');d.open=true;d.style.display='block';d.innerHTML='<summary><b>Caja extra</b></summary><div style=\"min-height:20px\">x</div>';app.appendChild(d);
+              window.pbbRecompone&&window.pbbRecompone();window.pbbRecompone&&window.pbbRecompone();
+              const durante=(document.getElementById('gidx')||{}).childElementCount||0;
+              window.__agBusy=false;
+              window.pbbRecompone&&window.pbbRecompone();
+              const despues=(document.getElementById('gidx')||{}).childElementCount||0;
+              view=prev;return {antes,durante,despues}})()""")
+            ok("mientras la IA trabaja la guía no se recompone (sin saltos); al terminar, sí", rb["durante"] == rb["antes"] and rb["despues"] > rb["antes"], rb)
             ok("sin errores de JavaScript en índice/LMRA", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 
