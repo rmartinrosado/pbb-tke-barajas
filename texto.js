@@ -55,7 +55,9 @@ function vacia(){prog=false;const l=[...cola];cola.clear();obs.disconnect();try{
 function mira(){obs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["open","hidden","style"]})}
 const obs=new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")cola.add(m.target);else if(m.type==="attributes"){const e=m.target;if(!oculto(e))cola.add(e)}else m.addedNodes.forEach(n=>cola.add(n))}
  if(!prog){prog=true;requestAnimationFrame(vacia)}});
-function arranca(){procesa(document.body);mira();
- document.addEventListener("toggle",e=>{if(e.target.open)procesa(e.target)},true)}
+function arranca(){procesa(document.body);mira()}
+ /* v1368: el abrir una caja lo procesa ya el observador (attributeFilter "open") de forma diferida (rAF);
+    se quita el listener de "toggle" síncrono, que reajustaba el texto con getComputedStyle en el mismo toque
+    (forzaba reflow y el táctil tardaba en responder al pulsar las cajas). */
 if(document.body)arranca();else document.addEventListener("DOMContentLoaded",arranca);
 })();

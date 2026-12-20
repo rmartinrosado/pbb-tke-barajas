@@ -78,8 +78,10 @@ function pinta(){if(typeof view!="undefined"&&view!="tec")return;const app=docum
   b.querySelectorAll(".anat").forEach(x=>{x.textContent="";x.classList.add("anadot")});
   b.insertAdjacentHTML("afterbegin",zic(k));b.classList.add("gzi");sm.dataset.zic=1})}
 const oV=vTec;vTec=function(){const r=oV.apply(this,arguments);try{pinta()}catch(e){console.warn("iconos",e)}return r};
-/* cajas que se insertan después (puente, análisis…): repintar al abrir/cerrar */
-document.addEventListener("toggle",()=>{try{pinta()}catch(e){}},true);
+/* cajas que se insertan después (puente, análisis…): repintar al abrir/cerrar.
+   v1368: DIFERIDO y agrupado: al pulsar una caja, abre al instante (nativo) y el repintado de iconos ocurre
+   justo después, fuera del toque (antes era síncrono y recorría todas las cajas → el táctil tardaba en responder). */
+let _tIco=0;document.addEventListener("toggle",()=>{if(_tIco)return;_tIco=setTimeout(()=>{_tIco=0;try{pinta()}catch(e){}},90)},true);
 const st=document.createElement("style");st.textContent=`.zic{display:inline-flex;align-items:center;vertical-align:middle;margin:0 8px 0 0;line-height:1;flex:none}
 .zic img,.zic svg{display:block;width:32px;height:32px;border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,.18)}
 .anat.anadot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef6c00;margin-right:6px;vertical-align:middle}`;document.head.appendChild(st);
