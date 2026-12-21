@@ -32,5 +32,19 @@ window.RED_EXTRA=(window.RED_EXTRA||[]).concat([
  {f:31,from:"E-Q25",    to:"E-Q26",    hilo:"1/10",  color:"",  desc:"SAI (E-Q25, folio 29) → magnetotérmico E-Q26 (2P 16A)"},
  {f:31,from:"E-Q26",    to:"E-K26",    hilo:"122/124",color:"", desc:"E-Q26 → contactor E-K26"},
  {f:31,from:"E-K26",    to:"E-U1",     hilo:"110/121",color:"", desc:"E-K26 → alimentación de control de los variadores E-U1/E-U2"},
- {f:31,from:"E-K26",    to:"E-U2",     hilo:"110/121",color:"", desc:"E-K26 → alimentación de control de los variadores E-U2"}
+ {f:31,from:"E-K26",    to:"E-U2",     hilo:"110/121",color:"", desc:"E-K26 → alimentación de control de los variadores E-U2"},
+ /* --- folio 14 · distriblock E-X72: reparto a las cargas de potencia --- */
+ {f:14,from:"E-X72",    to:"E-Q40",    hilo:"30/31/32",color:"",desc:"distriblock E-X72 → E-Q40 (motores trifásicos de cabina, folio 34)"},
+ {f:14,from:"E-X72",    to:"E-Q3",     hilo:"30/31/32",color:"",desc:"distriblock E-X72 → E-Q3 (bomba hidráulica, folio 34)"},
+ /* --- folio 15 · barra de tierras E-X90 (punto estrella de PE) --- */
+ {f:15,from:"E-X90",    to:"E-U1",     hilo:"PE",    color:"GNYE",desc:"barra de tierras E-X90 → PE del variador izdo E-U1"},
+ {f:15,from:"E-X90",    to:"E-U2",     hilo:"PE",    color:"GNYE",desc:"barra de tierras E-X90 → PE del variador dcho E-U2"},
+ {f:15,from:"E-X90",    to:"E-X91",    hilo:"PE",    color:"GNYE",desc:"barra de tierras E-X90 → E-X91 (reparto de tierras, folio 16)"},
+ {f:15,from:"E-X90",    to:"E-X1",     hilo:"PE",    color:"GNYE",desc:"barra de tierras E-X90 → PE de enchufes E-X1"},
+ {f:15,from:"E-X90",    to:"E-F19",    hilo:"PE",    color:"GNYE",desc:"barra de tierras E-X90 → PE del protector de sobretensiones E-F19"},
+ /* --- folio 18 · alimentación monofásica (E-X60 → E-Q150 → automáticos / E-K0.1 → motores cabina) --- */
+ {f:18,from:"E-X60",    to:"E-Q150",   hilo:"34/7",  color:"",  desc:"230 V monofásica (de E-X60, folio 17) → magnetotérmico E-Q150 (2P 16A)"},
+ {f:18,from:"E-Q150",   to:"E-Q10",    hilo:"39/40", color:"",  desc:"E-Q150 → hacia automáticos (E-Q10, folio 19)"},
+ {f:18,from:"E-Q150",   to:"E-K0.1",   hilo:"39/40", color:"",  desc:"E-Q150 → polos de potencia del contactor de seguridad secundario E-K0.1"},
+ {f:18,from:"E-K0.1",   to:"E-Q4",     hilo:"51/52", color:"",  desc:"E-K0.1 → hacia motores de cabina (E-Q4, folio 26)"}
 ]);
