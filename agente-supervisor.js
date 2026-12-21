@@ -360,6 +360,7 @@
     if(i.alMag)L.push("Alarma Magelis: "+i.alMag);
     /* v1373: red de seguridades · secuencia de confirmación (según esquema) para alarmas de la línea de seguridades */
     try{if(window.pbbRedCtx){const rc=window.pbbRedCtx([i.alMag,i.desc,cods.map(al).join(" ")].filter(Boolean).join(" "));if(rc)L.push(rc)}}catch(_){}
+    try{if(window.pbbTimbradoCtx){const tc=window.pbbTimbradoCtx();if(tc)L.push(tc)}}catch(_){}
     /* v1341: pauta de la línea de seguridades sin elemento indicado */
     try{const pa=window.pbbPautaOT?window.pbbPautaOT(i):"";if(pa)L.push(pa);if(window.PBB_SOLO_ESTA_OT)L.push(window.PBB_SOLO_ESTA_OT)}catch(_){}
     try{const cs=typeof window.instrComps==="function"?window.instrComps(i.id):[];if(cs&&cs.length)L.push("Componentes señalados en la PWA: "+cs.slice(0,15).join(", "));}catch(_){}

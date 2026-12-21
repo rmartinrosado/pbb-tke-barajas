@@ -29,6 +29,9 @@
    const g=document.createElement("button");g.type="button";g.id="simGraf";g.textContent="🔌 Grafo eléctrico";
    g.style.cssText=pill+";bottom:calc(54px + env(safe-area-inset-bottom))";
    g.onclick=()=>{if(window.pbbGrafoVista)try{window.pbbGrafoVista()}catch(e){}else alert("Cargando… vuelve a pulsar en un momento.")};capa.appendChild(g);
+   const t=document.createElement("button");t.type="button";t.id="simTimb";t.textContent="🔧 Plan de timbrado";
+   t.style.cssText=pill+";bottom:calc(98px + env(safe-area-inset-bottom))";
+   t.onclick=()=>{if(window.pbbTimbradoVista)try{window.pbbTimbradoVista()}catch(e){}else alert("Cargando… vuelve a pulsar en un momento.")};capa.appendChild(t);
    document.body.appendChild(capa)}
   capa.style.display="block";document.documentElement.style.overflow="hidden";
   /* v976: en el iPhone sin entrada de historial: así no hay gesto de «volver» que arrastre el Check hacia la derecha */

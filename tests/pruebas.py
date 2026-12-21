@@ -771,6 +771,33 @@ def main():
             ok("la vista del grafo cierra", v.get("cerr") is True, v)
             ok("sin errores de JavaScript en la vista del grafo", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
+
+            print("31 · Plan de timbrado en campo (v1388)")
+            pg = nueva(b)
+            api = pg.evaluate("['pbbTimbrado','pbbTimbradoCobertura','pbbTimbradoMarca','pbbTimbradoVista','pbbTimbradoCarga','pbbTimbradoCtx'].every(f=>typeof window[f]=='function')")
+            ok("el plan de timbrado y su API están disponibles", api)
+            pg.evaluate("window.pbbTimbradoCarga()")
+            t = pg.evaluate("""(()=>{const P=window.pbbTimbrado();const c0=window.pbbTimbradoCobertura();
+              const grupos=P.map(g=>g.id).join(',');
+              const seg=P.find(g=>g.id=='seg');const nCad=seg.items.filter(i=>i.origen=='cadena').length;const nRC=seg.items.filter(i=>i.origen=='RC').length;
+              const rcTot=P.reduce((a,g)=>a+g.items.filter(i=>i.origen=='RC').length,0);
+              const id=seg.items.find(i=>i.origen=='cadena').id;
+              window.pbbTimbradoMarca(id,'ok','');const c1=window.pbbTimbradoCobertura();
+              const rid=P.flatMap(g=>g.items).find(i=>i.origen=='RC').id;window.pbbTimbradoMarca(rid,'disc','prueba');
+              const c2=window.pbbTimbradoCobertura();
+              return {grupos,nCad,nRC,rcTot,ok0:c0.confirmados,ok1:c1.confirmados,disc:c2.discrepancias,tot:c0.total}})()""")
+            ok("el plan tiene los 6 grupos de prioridad (seguridades primero)", t.get("grupos","").startswith("seg,man,pot,mot,srv,doc"), t.get("grupos"))
+            ok("las 29 cadenas de seguridad entran en el grupo de seguridades", t.get("nCad")==29, t.get("nCad"))
+            ok("las RC pendientes se incorporan al plan (no se obvian)", t.get("rcTot",0)>=20, t.get("rcTot"))
+            ok("arranca con las cadenas ya validadas en campo como confirmadas", t.get("ok0",0)>=5, t.get("ok0"))
+            ok("marcar una comprobación sube la cobertura", t.get("ok1",0)==t.get("ok0",0)+1, t)
+            ok("marcar una discrepancia la contabiliza", t.get("disc",0)==1, t)
+            vis = pg.evaluate("""(()=>{window.pbbTimbradoVista();const c=document.getElementById('tbCapa');
+              const ab=!!c&&c.style.display=='block';const g=c.querySelectorAll('.tbG').length;const btn=c.querySelectorAll('.tbB').length;
+              try{window.pbbTimbradoCierra()}catch(e){};return {ab,g,btn,cerr:c.style.display=='none'}})()""")
+            ok("la vista del plan abre con sus grupos y botones y cierra", vis.get("ab") and vis.get("g",0)==6 and vis.get("btn",0)>50 and vis.get("cerr") is True, vis)
+            ok("sin errores de JavaScript en el plan de timbrado", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
             b.close()
     finally:
         srv.kill()
