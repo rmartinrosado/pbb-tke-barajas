@@ -745,6 +745,7 @@ def main():
             ok("la fuente de 24 V (folio 29 transcrito del plano) está en el grafo", bool(fv) and 29 in fv.get("folios",[]) and any("E-Q30" in v["id"] for v in fv.get("vecinos",[])), fv and {"folios":fv.get("folios"),"vec":[v["id"] for v in fv.get("vecinos",[])]})
             ok("la fuente llega al común E-X68:2 (enlace con el resto del netlist)", bool(pg.evaluate("window.pbbGrafoCamino('E-V3','E-X68:2')")), None)
             ok("la fuente queda SOLDADA a la línea de seguridades (camino E-V3 → E-K0 por folios 29/36/37)", bool(pg.evaluate("window.pbbGrafoCamino('E-V3','E-K0')")), None)
+            ok("la potencia (folios 9/13/31) queda soldada: camino CBTH → E-S0 → E-K0 → E-X72 → E-K1 → variador E-U1", bool(pg.evaluate("window.pbbGrafoCamino('CBTH','E-U1')")) and bool(pg.evaluate("window.pbbGrafoCamino('E-S0','E-X72')")), None)
             ok("sin errores de JavaScript en el grafo/motor", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 

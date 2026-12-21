@@ -12,7 +12,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1382 · 21/12/2026**
+Última actualización: **v1383 · 21/12/2026**
 
 ---
 
@@ -139,6 +139,7 @@ _Izquierda (v1215): OT abierta con la primera actuación y la IA consultando. De
 | Código del manual RCS antes del índice · v1355 | En la guía de campo, el recuadro **«📘 Código del manual RCS»** pasa a la **cabecera de la guía**, justo **antes del «Índice de la guía»** (antes salía después, bajo el índice). Así se lee primero el código y luego el índice de apartados |
 | Índice numerado, Seguridad la 1 y LMRA · v1356 | **Tres cosas:** (1) el **«Índice de la guía»** queda **separado** de las cajas con una línea, dentro de la cabecera; (2) **cada caja de campo lleva su número del índice** en un círculo en la **esquina superior izquierda** (azul; naranja en la «Actuación prioritaria», gris en «Estado operativo»), sin mover el texto, para localizarla desde el índice; (3) **«⚠️ Seguridad antes de intervenir» es siempre la nº 1**, y dentro estrena un **🦺 LMRA (Evaluación de Riesgos del Último Minuto)**: puntos de chequeo del entorno que el técnico marca antes de tocar nada. Montaje previo, a perfeccionar |
 | Planos sin error con almacenamiento vacío · v1372 | Al abrir **Planos**, si el almacenamiento devuelve una lista nula (sin planos aún), la app ya **no lanza un error** de JavaScript (`allPdf` protege el caso `data` nula). |
+| Potencia 400 V soldada al grafo (folios 9, 13, 31) · v1383 | Se transcriben los tres folios de la **espina de potencia** (`red-potencia.js`): folio **9** «Alimentación pasarela desde CBTH» (acometida 400 V 3F: CBTH → filtro Z0 → CBTH-X11 → interruptor general **E-S0**; y SAI 220 V: CBTH-X12 → **E-S0.1 / E-X66**, que ya estaban → **suelda con la fuente**), folio **13** «Distribuidor de tensión 1» (E-S0 → polos de potencia del contactor de seguridad **E-K0** → distriblock **E-X72**) y folio **31** «Alimentación variadores» (E-X72 → guardamotor E-Q1 → contactor **E-K1** → variadores E-U1/E-U2). Como E-K0 y E-K1 ya estaban en el grafo, ahora hay **camino eléctrico completo CBTH → E-S0 → E-K0 → E-X72 → E-K1 → variador**. El diagnóstico ya razona que **si E-K0 no cierra, no hay potencia** aguas abajo. «Según esquema rev. J» hasta timbrar. |
 | El grafo llega al agente Y a la IA · v1382 | Ahora la **resolución de la IA** (caja IA, `res-claude`) también recibe el contexto del grafo (`pbbRedCtx`), no solo el agente. Y `pbbRedCtx` añade la **alimentación 24 V aguas arriba tomada del grafo** (E-X68:6 ← … ← fuente E-V3), que **incluye los folios ya soldados y crece sola** al transcribir más. Así cada folio nuevo que se suelda cuenta en el diagnóstico del agente y de la IA, sin tocar más código: es la vía al 99 %. |
 | Vistas Grafo/Red legibles en tema claro · v1381 | En las vistas **🔌 Grafo eléctrico** y **🛡️ Red seguridades** los chips de fondo oscuro (nodos, aristas, folios, cadenas…) tenían el texto en oscuro y no se veían con el tema claro. Ahora esas vistas van en **fondo oscuro fijo** (están diseñadas así) con el **texto en claro**, y el buscador queda legible. |
 | Indicador de ubicación centrado · v1380 | El botón/indicador de ubicación (**📍 Activar ubicación** / «En PBB X» / «Fuera de pasarela») pasa de la esquina inferior izquierda a estar **centrado horizontalmente** en la pantalla (misma altura inferior). |
@@ -593,9 +594,9 @@ El grafo es **bidireccional** (cada hilo se puede recorrer en los dos sentidos) 
 
 ### D5.1 · Estado de la digitalización de planos al grafo
 
-El esquema rev. J tiene **95 folios**; el netlist `CABLEADO` cubre **33** (folios **52–88**, las E/S del PLC). Faltan **62 folios**, que son los que hay que ir transcribiendo al grafo para acercarse al 99 %:
+El esquema rev. J tiene **97 folios**; el netlist `CABLEADO` cubre las E/S del PLC (folios **52–88**). Con lo transcrito a mano, el grafo toca ya **49 folios**. Lo que falta hay que irlo transcribiendo para acercarse al 99 %:
 
-- **Potencia / fuente 24 V**: folios de la fuente y la distribución (E-V3, E-Q30, repartos a armario y pupitre). **Hecho**: folios **29, 36 y 37** (fuente 24 V y su reparto) en el grafo y **soldados** a la línea de seguridades (E-V3 → … → E-X68:1 → E-K0).
+- **Potencia / fuente 24 V**: **Hecho**: folios **29, 36 y 37** (fuente 24 VDC y su reparto, `red-fuente.js`) soldados a la línea de seguridades (E-V3 → … → E-X68:1 → E-K0); y folios **9, 13 y 31** (acometida 400 V + SAI + distribución + variadores, `red-potencia.js`), con camino completo **CBTH → E-S0 → E-K0 → E-X72 → E-K1 → variador**. Los folios 6, 7 y 8 son páginas de **símbolos** (no se transcriben). **Pendiente** de potencia: distribución y tierras (14, 15, 18), motores (26, 27, 32-35).
 - **Potencia 400 V / SAI**: acometida y protecciones (CBTH, variadores, frenos).
 - **Servicio**: iluminación, enchufes, focos, gálibos (varios folios &lt; 52).
 
