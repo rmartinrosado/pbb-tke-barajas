@@ -103,9 +103,17 @@
   if(!sel.length&&/SEGURID|L[IÍ]NEA/.test(t))sel=L.filter(c=>c.mod=="E-A0");
   if(!sel.length)return "";sel=sel.slice(0,3);
   const nom={validado:"validado en campo",pendiente:"en revisión de campo",esquema:"según esquema rev. J, sin confirmar en campo"};
-  return "RED DE SEGURIDADES (modelo de la PWA · comprobar en campo):\n"+sel.map(c=>
+  let txt="RED DE SEGURIDADES (modelo de la PWA · comprobar en campo):\n"+sel.map(c=>
    "· "+c.elem+" ["+nom[c.conf]+"]\n"+c.pasos.map((p,i)=>"   "+(i+1)+") "+p.punto+" → "+p.esperado).join("\n")
-  ).join("\n")};
+  ).join("\n");
+  /* v1382: alimentación 24 V aguas arriba, tomada del GRAFO. Incluye los folios ya soldados (fuente, reparto…) y crece
+     sola al transcribir más, así el agente y la IA la tienen en cuenta sin tocar este código. */
+  try{if(window.pbbGrafoCamino){const cam=window.pbbGrafoCamino("E-X68:6","E-V3");
+   if(cam&&cam.nodos&&cam.nodos.length>1)
+    txt+="\nALIMENTACIÓN 24 V DE SEGURIDADES (según grafo · folios "+cam.folios.join(", ")+"):\n   "+
+     cam.nodos.map(n=>n.label).join(" ← ")+
+     "\n   Si no hay 24 V a lo largo de la cadena, comprobar esta alimentación aguas arriba hasta la fuente E-V3.";}}catch(_){}
+  return txt;};
 
  /* ---- Vista de seguimiento (admin) ---- */
  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));

@@ -709,6 +709,7 @@ def main():
             ok("pbbRedPasos devuelve pasos con medida y valor esperado", bool(pasos) and len(pasos.get("pasos", [])) >= 2 and "24" in (pasos["pasos"][1]["esperado"]), pasos and pasos.get("conf"))
             ctx = pg.evaluate("window.pbbRedCtx('011 Línea de seguridades activada')")
             ok("pbbRedCtx da la secuencia de confirmación para el agente", isinstance(ctx, str) and "RED DE SEGURIDADES" in ctx, (ctx or "")[:60])
+            ok("pbbRedCtx incluye la alimentación soldada del grafo (hasta E-V3) para el agente y la IA", isinstance(ctx, str) and "ALIMENTACIÓN 24 V" in ctx and "E-V3" in ctx, (ctx or "")[-120:])
             vis = pg.evaluate("(()=>{window.pbbRedVista();const c=document.getElementById('rsCapa');const n=c?c.querySelectorAll('details.rsC').length:0;window.pbbRedCierra();return {ab:!!c&&n>0,cerr:c&&c.style.display=='none'}})()")
             ok("la vista de seguimiento abre con cadenas y cierra", vis.get("ab") and vis.get("cerr"), vis)
             lan = pg.evaluate("(()=>{try{abreAnalisis();const r=document.getElementById('simRed');if(!r)return {no:1};r.click();const c=document.getElementById('rsCapa');const ab=!!c&&c.style.display=='block';try{pbbRedCierra()}catch(e){};try{cierraAnalisis()}catch(e){};return {ab}}catch(e){return {err:String(e)}}})()")

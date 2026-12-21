@@ -215,7 +215,10 @@ AJUSTA LA RESOLUCIÓN con estos datos: descarta lo que ya queda comprobado, conc
    av("Buscando casos parecidos…",7);const ca=X.casosCtx?await X.casosCtx(busca):"";
    av("Cotejando planos…",9);const pl=X.planosCtx?await X.planosCtx(String(i.pos),tipo,busca,(f,x)=>av(f,9+9*(x||0))):{txt:""};
    if(J.ac.signal.aborted)throw new DOMException("x","AbortError");
-   const contexto=[g,pa,ca,pl.txt].filter(Boolean).join("\n\n");
+   /* v1382: contexto del GRAFO eléctrico (cadenas de seguridad + alimentación soldada). Crece solo al transcribir folios,
+      así la resolución de la IA tiene en cuenta el netlist actualizado (igual que el agente). */
+   let rc="";try{if(window.pbbRedCtx)rc=window.pbbRedCtx(busca+" "+[i.alMag,i.alCod].filter(Boolean).join(" "))||"";}catch(e){}
+   const contexto=[g,pa,ca,pl.txt,rc].filter(Boolean).join("\n\n");
    av("Enviando a la IA · "+(J.mot=="claude"?"Claude":J.mot=="gemini"?"Gemini":"Gemini primero")+" ("+Math.round(contexto.length/1024)+" KB de documentación)…",19);
    const ses=await sb.auth.getSession(),tok=ses&&ses.data&&ses.data.session&&ses.data.session.access_token;
    if(!tok)throw new Error("Inicia sesión en la app para consultar a Claude.");
