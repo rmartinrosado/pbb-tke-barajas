@@ -21,7 +21,7 @@ const pon=(k,h)=>{EST[k]=h;const d=document.querySelector(`.cfts[data-k="${CSS.e
 
 window.compFichaTec=function(c){if(!c)return"";const k=key(c),fs=fichaDe(c),on=!CER.has(k),adm=esAdm();
  return `<div class="cft"><button type="button" class="cftb" data-cft="${E(k)}">📄 Ficha técnica${fs.length?` · ${fs.length} foto${fs.length>1?"s":""}`:""} <span>${on?"▲":"▼"}</span></button>`+
- (on?`<div class="cftp">${fs.length?`<div class="cftg">${fs.map((f,i)=>`<img src="${E(f.src)}" alt="Ficha técnica ${i+1}" data-cfv="${E(k)}" data-i="${i}" loading="lazy">`).join("")}</div>`
+ (on?`<div class="cftp">${fs.length?`<div class="cftg">${fs.map((f,i)=>`<div class="cftgi"><img src="${E(f.src)}" alt="Ficha técnica ${i+1}" data-cfv="${E(k)}" data-i="${i}" loading="lazy">${adm?`<button type="button" class="cftx" data-cfx="${E(k)}" data-i="${i}" aria-label="Quitar de la ficha" title="Quitar de la ficha">✕</button>`:""}</div>`).join("")}</div>`
    :`<div class="cftv">Sin fotos de ficha técnica. Haz fotos del repuesto <b>sin montar</b>: placa de características, caja, etiqueta u hoja de datos, que se lean bien.</div>`}
   ${adm?`<details class="cftgest"${SELP[k]?" open":""}><summary>⚙️ Gestionar fotos de la ficha técnica</summary>${pasables(c).length?`<button type="button" class="cftr cftpa" data-cfp="${E(k)}">📥 Pasar fotos ya importadas a ficha técnica</button>${SELP[k]?selHTML(c,k):""}`:""}<label class="cfta">📷 Añadir fotos de la ficha<input type="file" accept="image/*" multiple hidden data-cfa="${E(k)}"></label>${fs.length?`<button type="button" class="cftr" data-cfr="${E(k)}">🔍 Volver a leer las fotos y actualizar especificaciones</button>`:""}</details>`
    :`<div class="cftv">🔒 Solo el modo Administrador añade fotos de ficha técnica.</div>`}
@@ -91,8 +91,26 @@ async function proceso(k,nuevas,copia){const c=busca(k);if(!c)return;
   await guarda(c,ficha,M);CER.delete(k);EST[k]=res||"✅ Fotos de ficha técnica guardadas (sin leer con IA).";repinta();if(typeof msg=="function")msg("Ficha técnica de "+c.id+" actualizada")}
  catch(e){pon(k,`<span style="color:#c62828">${E(String((e&&e.message)||e))}</span>`)}}
 
+/* v1393: quitar UNA foto de la ficha técnica (la X de cada foto). No usa guarda(), que solo AÑADE (re-fusiona la ficha
+   del servidor); aquí se re-lee la ficha del servidor, se quita la foto por su src y se guarda la lista ya sin ella. */
+async function borraFoto(k,i){const c=busca(k);if(!c)return;
+ const cur=fichaDe(c);const f=cur[i];if(!f)return;const src=f.src;
+ pon(k,"⏳ Quitando la foto de la ficha técnica…");
+ try{
+  if(c.db){const {data:sv}=await sb.from("componentes_campo").select("ficha").eq("id",c.db).single();
+   const base=Array.isArray(sv&&sv.ficha)?sv.ficha:cur;const nueva=base.filter(x=>!(x&&x.src===src));
+   const r=await sb.from("componentes_campo").update({ficha:nueva}).eq("id",c.db).select().single();
+   if(r.error)throw r.error;if(!r.data)throw new Error("Sin permiso para guardar");}
+  else{if(c.raw)c.raw.ficha=cur.filter(x=>!(x&&x.src===src));}
+  if(typeof compRecarga=="function")await compRecarga();
+  EST[k]="";repinta();if(typeof msg=="function")msg("Foto quitada de la ficha técnica");
+ }catch(e){pon(k,`<span style="color:#c62828">${E(String((e&&e.message)||e))}</span>`)}}
+
 /* ---- eventos (delegados) ---- */
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cft]");
+document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest("[data-cfx]");
+ if(x){e.preventDefault();e.stopPropagation();if(!esAdm()){msg("🔒 Solo el modo Administrador");return}
+  if(confirm("¿Quitar esta foto de la ficha técnica?"))borraFoto(x.dataset.cfx,+x.dataset.i);return}
+ const b=e.target.closest&&e.target.closest("[data-cft]");
  if(b){e.preventDefault();e.stopPropagation();const k=b.dataset.cft;CER.has(k)?CER.delete(k):CER.add(k);repinta();return}
  const v=e.target.closest&&e.target.closest("[data-cfv]");
  if(v){const c=busca(v.dataset.cfv);const fs=fichaDe(c).map(f=>f.src);if(typeof compVer=="function")compVer(fs[+v.dataset.i],fs,+v.dataset.i);return}
@@ -117,6 +135,9 @@ const st=document.createElement("style");st.textContent=`
 .cftp{margin-top:8px}
 .cftg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .cftg img{width:100%;height:120px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid #0002;cursor:zoom-in}
+.cftgi{position:relative}
+.cftx{position:absolute;top:5px;right:5px;width:27px;height:27px;padding:0;margin:0;border:0;border-radius:50%;background:#d32f2f;color:#fff;font:800 15px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px #0006;cursor:pointer;z-index:2}
+.cftx:active{transform:scale(.9)}
 .cftv{font-size:13px;opacity:.85;margin:6px 0;line-height:1.4}
 .cfta{display:flex!important;align-items:center;justify-content:center;gap:8px;margin:8px 0 0!important;padding:12px!important;border-radius:10px;background:var(--ac,#ff7a1a);color:#111!important;font:800 14px/1.2 inherit!important;font-family:inherit!important;letter-spacing:.3px!important;opacity:1!important;cursor:pointer}
 .cftgest{margin:8px 0 0}.cftgest>summary{cursor:pointer;list-style:none;padding:9px 12px;border-radius:10px;border:1.5px dashed #b0bec5;font-weight:800;font-size:13px;color:#455a64;background:#eceff1}
