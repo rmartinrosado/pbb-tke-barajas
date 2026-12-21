@@ -71,7 +71,7 @@ async function sale(pos,d){
 
 /* ---------- indicador flotante ---------- */
 function css(){if(document.getElementById("pbbGeoCss"))return;const st=document.createElement("style");st.id="pbbGeoCss";
- st.textContent=`#pbbGeoInd{position:fixed;left:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:9000;display:none;align-items:center;gap:7px;
+ st.textContent=`#pbbGeoInd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));z-index:9000;display:none;align-items:center;gap:7px;
   max-width:62vw;padding:7px 11px;border-radius:999px;background:var(--card);border:1px solid var(--bd);box-shadow:0 2px 10px #0005;
   font:800 12.5px/1.15 inherit;color:var(--tx);-webkit-tap-highlight-color:transparent}
  #pbbGeoInd.on{display:inline-flex}
