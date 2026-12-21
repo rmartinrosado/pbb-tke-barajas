@@ -111,14 +111,14 @@
  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
  const CHIP={validado:'<span class="rsch v">validado en campo</span>',pendiente:'<span class="rsch p">en revisión</span>',esquema:'<span class="rsch e">según esquema</span>'};
  function css(){if(document.getElementById("rsCss"))return;const s=document.createElement("style");s.id="rsCss";s.textContent=`
-#rsCapa{position:fixed;inset:0;z-index:62;background:var(--bg,#11161b);color:var(--tx,#e8eef3);display:none;overflow:auto;-webkit-overflow-scrolling:touch}
+#rsCapa{position:fixed;inset:0;z-index:62;background:#11161b;color:#e8eef3;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
 #rsCapa .rsIn{max-width:720px;margin:0 auto;padding:14px 14px 60px}
 #rsCapa h2{font-size:18px;margin:6px 0 2px}
 .rsSub{opacity:.75;font-size:12.5px;margin-bottom:12px}
 .rsBar{display:flex;height:14px;border-radius:7px;overflow:hidden;border:1px solid #334155;margin:8px 0}
 .rsBar i{display:block;height:100%}.rsBar .v{background:#22c55e}.rsBar .p{background:#f59e0b}.rsBar .e{background:#64748b}
 .rsKpi{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;margin-bottom:10px}
-.rsKpi span{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:4px 8px}
+.rsKpi span{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:4px 8px;color:#e2e8f0}
 .rsG{font-weight:800;margin:14px 0 4px;font-size:14px;color:#93c5fd}
 .rsC{border:1px solid #334155;border-radius:10px;margin:7px 0;background:#0f172a66}
 .rsC>summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}

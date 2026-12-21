@@ -11,17 +11,17 @@
  const NIV={fisico:"físico",funcional:"funcional",logico:"lógico"};
  let A="",B="";
  function css(){if(document.getElementById("gvCss"))return;const s=document.createElement("style");s.id="gvCss";s.textContent=`
-#gvCapa{position:fixed;inset:0;z-index:62;background:var(--bg,#11161b);color:var(--tx,#e8eef3);display:none;overflow:auto;-webkit-overflow-scrolling:touch}
+#gvCapa{position:fixed;inset:0;z-index:62;background:#11161b;color:#e8eef3;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
 #gvCapa .gvIn{max-width:720px;margin:0 auto;padding:14px 14px 70px}
 #gvCapa h2{font-size:18px;margin:6px 0 2px}.gvSub{opacity:.75;font-size:12.5px;margin-bottom:12px}
 #gvCapa .gvX{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:2px solid #fff6;background:#0008;color:#fff;font-size:22px;z-index:63}
 .gvCard{border:1px solid #334155;border-radius:10px;background:#0f172a66;padding:11px 12px;margin:10px 0}
 .gvCard h3{margin:0 0 7px;font-size:14px;color:#93c5fd}
-.gvKpi{display:flex;gap:7px;flex-wrap:wrap;font-size:12px}.gvKpi span{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:4px 8px}
+.gvKpi{display:flex;gap:7px;flex-wrap:wrap;font-size:12px}.gvKpi span{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:4px 8px;color:#e2e8f0}
 .gvF{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .gvF b{font:700 11px/1 ui-monospace,monospace;border-radius:5px;padding:4px 6px}
 .gvF b.si{background:#06351f;color:#4ade80;border:1px solid #166534}.gvF b.no{background:#2a1212;color:#f87171;border:1px solid #7f1d1d}
-#gvCapa input{width:100%;box-sizing:border-box;background:#0b1220;border:1px solid #475569;border-radius:8px;color:#e8eef3;padding:10px 11px;font-size:15px}
+#gvCapa input{width:100%;box-sizing:border-box;background:#0b1220!important;border:1px solid #475569;border-radius:8px;color:#e8eef3!important;padding:10px 11px;font-size:15px}#gvCapa input::placeholder{color:#94a3b8}
 .gvRes{margin-top:8px}.gvN{display:flex;align-items:center;gap:8px;padding:8px 6px;border-top:1px solid #1f2937;cursor:pointer}
 .gvN .gvNl{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px}
 .gvTag{font:700 10px/1 system-ui;border-radius:5px;padding:4px 6px;white-space:nowrap}
@@ -32,7 +32,7 @@
 .gvV .gvVl{flex:1;min-width:0;overflow-wrap:anywhere}.gvV .gvVh{color:#fde047;font-weight:700;white-space:nowrap}.gvV .gvVf{opacity:.6;font-size:11px;white-space:nowrap}
 .gvAB{display:flex;gap:6px;margin-top:6px}.gvAB button{border:1px solid #475569;border-radius:7px;background:#1e293b;color:#cbd5e1;font:700 12px/1 system-ui;padding:8px 10px}
 .gvBtn{width:100%;margin-top:8px;border:1px solid #2563eb;border-radius:8px;background:#1d4ed8;color:#fff;font:800 13px/1 system-ui;padding:11px}
-.gvPin{display:flex;gap:6px;margin:6px 0}.gvPin span{flex:1;background:#0b1220;border:1px dashed #475569;border-radius:7px;padding:8px;font-size:12px;overflow-wrap:anywhere}
+.gvPin{display:flex;gap:6px;margin:6px 0}.gvPin span{flex:1;background:#0b1220;border:1px dashed #475569;border-radius:7px;padding:8px;font-size:12px;overflow-wrap:anywhere;color:#e2e8f0}
 .gvCam{margin-top:8px}.gvCam .gvStep{font-size:13px;padding:6px 4px;border-top:1px solid #1f2937;overflow-wrap:anywhere}
 .gvFoot{opacity:.7;font-size:11.5px;margin-top:14px;border-top:1px solid #334155;padding-top:8px}`;
   document.head.appendChild(s)}

@@ -12,7 +12,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1380 · 21/12/2026**
+Última actualización: **v1381 · 21/12/2026**
 
 ---
 
@@ -139,6 +139,7 @@ _Izquierda (v1215): OT abierta con la primera actuación y la IA consultando. De
 | Código del manual RCS antes del índice · v1355 | En la guía de campo, el recuadro **«📘 Código del manual RCS»** pasa a la **cabecera de la guía**, justo **antes del «Índice de la guía»** (antes salía después, bajo el índice). Así se lee primero el código y luego el índice de apartados |
 | Índice numerado, Seguridad la 1 y LMRA · v1356 | **Tres cosas:** (1) el **«Índice de la guía»** queda **separado** de las cajas con una línea, dentro de la cabecera; (2) **cada caja de campo lleva su número del índice** en un círculo en la **esquina superior izquierda** (azul; naranja en la «Actuación prioritaria», gris en «Estado operativo»), sin mover el texto, para localizarla desde el índice; (3) **«⚠️ Seguridad antes de intervenir» es siempre la nº 1**, y dentro estrena un **🦺 LMRA (Evaluación de Riesgos del Último Minuto)**: puntos de chequeo del entorno que el técnico marca antes de tocar nada. Montaje previo, a perfeccionar |
 | Planos sin error con almacenamiento vacío · v1372 | Al abrir **Planos**, si el almacenamiento devuelve una lista nula (sin planos aún), la app ya **no lanza un error** de JavaScript (`allPdf` protege el caso `data` nula). |
+| Vistas Grafo/Red legibles en tema claro · v1381 | En las vistas **🔌 Grafo eléctrico** y **🛡️ Red seguridades** los chips de fondo oscuro (nodos, aristas, folios, cadenas…) tenían el texto en oscuro y no se veían con el tema claro. Ahora esas vistas van en **fondo oscuro fijo** (están diseñadas así) con el **texto en claro**, y el buscador queda legible. |
 | Indicador de ubicación centrado · v1380 | El botón/indicador de ubicación (**📍 Activar ubicación** / «En PBB X» / «Fuera de pasarela») pasa de la esquina inferior izquierda a estar **centrado horizontalmente** en la pantalla (misma altura inferior). |
 | Botón «Grafo eléctrico» a prueba de fallos + purga de caché · v1379 | Los botones del Check (**🔌 Grafo eléctrico** y **🛡️ Red seguridades**) se crean **siempre** y comprueban al pulsar (antes se omitían si el módulo aún no había cargado, y no aparecían). Se **fuerza la purga de caché** (nuevo nombre de caché en `sw.js`) y se sube el `?v` de los scripts para que los móviles bajen la versión nueva. |
 | Fuente soldada al grafo (folios 36-37) · v1378 | Se transcriben los folios **36-37 «Alimentación 24VDC E»**: el reparto **E-Q30.3 → E-X68:1** (hilo 189, común +24 V) y **E-Q30.4 → E-X68:6** (hilo 613, seguridades → E-A5). Como E-X68:1 y E-X68:6 ya estaban en el grafo, la **isla de la fuente queda soldada** al resto: ahora hay camino eléctrico **E-V3 → … → E-X68:1 → E-K0** (la fuente llega a la línea de seguridades). |
