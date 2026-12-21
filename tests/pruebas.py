@@ -747,6 +747,7 @@ def main():
             ok("la fuente queda SOLDADA a la línea de seguridades (camino E-V3 → E-K0 por folios 29/36/37)", bool(pg.evaluate("window.pbbGrafoCamino('E-V3','E-K0')")), None)
             ok("la potencia (folios 9/13/31) queda soldada: camino CBTH → E-S0 → E-K0 → E-X72 → E-K1 → variador E-U1", bool(pg.evaluate("window.pbbGrafoCamino('CBTH','E-U1')")) and bool(pg.evaluate("window.pbbGrafoCamino('E-S0','E-X72')")), None)
             ok("distribución/tierras (folios 14/15/18): E-X72 reparte a E-Q40, E-X90 tierras a E-U1, y la monofásica pasa por el contactor de seguridad E-K0.1 (E-X60 → E-Q150 → E-K0.1 → E-Q4)", bool(pg.evaluate("window.pbbGrafoCamino('E-X72','E-Q40')")) and bool(pg.evaluate("window.pbbGrafoCamino('E-X90','E-U1')")) and bool(pg.evaluate("window.pbbGrafoCamino('E-X60','E-Q4')")), None)
+            ok("motores (folios 26/27/32-35) trazables desde la acometida: CBTH → … → E-U1 → T-M1 (traslación), CBTH → E-K3 → H-M1 (bomba), E-Q40 → P-Q6 → C-M1 (giro cabina)", bool(pg.evaluate("window.pbbGrafoCamino('CBTH','T-M1')")) and bool(pg.evaluate("window.pbbGrafoCamino('CBTH','H-M1')")) and bool(pg.evaluate("window.pbbGrafoCamino('E-Q40','C-M1')")), None)
             ok("sin errores de JavaScript en el grafo/motor", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 
