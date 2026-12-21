@@ -65,10 +65,13 @@ const ini=()=>{const a=document.getElementById("app");if(!a)return setTimeout(in
 (function(){"use strict";
 const PR=["html body #app#app #pfix#pfix.p230:not(#x1)","html body #app#app#app.p230:not(#x1)"];
 const R=(sel,css)=>PR.map(p=>sel.split(",").map(x=>p+" "+x.trim()).join(",")).join(",")+"{"+css+"}";
+/* v1390: la fila de botones del Panel es Seguimiento · Preventivo · SOS (3 cajas iguales + los 3 contadores = 6 cajas).
+   Registrar/Importar siguen en el sidebar; Claude/Gemini (p230-7) y la caja antigua #dmpres se ocultan; la caja «Preventivo»
+   (.bprev, go('mant'), slot 6) ocupa el centro. */
 const st=document.createElement("style");st.textContent=[
- R(`.p230-3,.p230-3.p230w,.p230-5,.p230-5.p230w,.p230-6,.p230-6.p230w,#dmpres,#oibtn`,`display:none!important`),
- R(`.p230-4,.p230-4.p230w,.p230-4.p230-4:not(.p230w)`,`grid-column:1!important;grid-row:3!important`),
- R(`.p230-7,.p230-7.p230w,.p230-7.p230-7:not(.p230w)`,`grid-column:2!important;grid-row:3!important`),
+ R(`.p230-3,.p230-3.p230w,.p230-5,.p230-5.p230w,.p230-7,.p230-7.p230w,.p230-7.p230-7:not(.p230w),#dmpres,.card.dmpres,#oibtn`,`display:none!important`),
+ R(`.p230-4,.p230-4.p230w,.p230-4.p230-4:not(.p230w)`,`display:flex!important;grid-column:1!important;grid-row:3!important`),
+ R(`.bprev.p230-6,.bprev.p230-6.p230w`,`display:flex!important;grid-column:2!important;grid-row:3!important`),
  R(`.p230-8.sosk,.p230-8.sosk.p230w`,`grid-column:3!important;grid-row:3!important`)
 ].join("\n");document.head.appendChild(st);
 })();

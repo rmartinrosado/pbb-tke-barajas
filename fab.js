@@ -8,15 +8,13 @@
 #fab{position:fixed;z-index:2147481999;width:58px;height:58px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;
  background:linear-gradient(135deg,#7c3aed,#ea580c);color:#fff;box-shadow:0 6px 18px #0006,0 0 0 3px #ffffff40;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab;transition:transform .15s,opacity .2s}
 #fab svg{width:30px;height:30px;transition:transform .2s}#fab.ab svg{transform:rotate(45deg)}#fab.mv{transform:scale(1.12);cursor:grabbing;box-shadow:0 10px 26px #0008}
-#fab img{width:38px;height:38px;display:block;transition:transform .2s}#fab.ab img{transform:rotate(90deg)}
 #fab.oc{opacity:0;pointer-events:none}
 #fabm{position:fixed;z-index:2147482001;display:none;flex-direction:column;gap:8px}#fabm.on{display:flex}
 #fabm button{display:flex;align-items:center;gap:10px;padding:11px 16px;border:0;border-radius:12px;font:inherit;font-weight:800;font-size:14px;letter-spacing:.5px;text-transform:uppercase;color:#fff;box-shadow:0 4px 14px #0005;white-space:nowrap}
 #fabm .fo{background:#ea580c}#fabm .fs{background:#7c3aed}#fabm svg{width:20px;height:20px;flex:none}
 #fabv{position:fixed;inset:0;z-index:2147481998;display:none}#fabv.on{display:block}`;
  document.head.appendChild(st);
- /* v1389: el «+» del fab pasa a ser el icono de llave+engranaje (SOS/mantenimiento) */
- const PLUS='<img src="ico-sos.png?v=1389" alt="">';
+ const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
  const IOT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M12 10v6M9 13h6"/></svg>';
  const IBELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
  const f=document.createElement("button");f.id="fab";f.type="button";f.setAttribute("aria-label","Registrar OT nueva o alarma Sigma");f.innerHTML=PLUS;

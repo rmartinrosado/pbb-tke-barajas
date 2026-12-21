@@ -6,9 +6,10 @@
 (function(){
   const st=document.createElement("style");
   st.textContent=`
-html body .dstar.segconrot{position:relative!important;align-items:flex-start!important;padding-top:11px!important;padding-bottom:30px!important}
-html body .dstar.segconrot .t285{position:relative;top:0}
-html body .dstar .segrot{animation:none!important;transform:none!important;position:absolute;left:14px;right:14px;bottom:7px;display:block;height:20px;overflow:hidden;border-radius:5px;
+html body .dstar.segconrot{position:relative!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;padding:9px 12px 0 50px!important}
+html body .dstar.segconrot>span:first-child{position:absolute!important;left:12px;top:50%;transform:translateY(-50%);margin:0!important}
+html body .dstar.segconrot .t285{position:relative;top:0;text-align:left;width:100%}
+html body .dstar .segrot{animation:none!important;transform:none!important;position:absolute;left:50px;right:14px;bottom:7px;display:block;height:20px;overflow:hidden;border-radius:5px;
  background:#0b0703;border:1px solid #3a2208;box-shadow:inset 0 0 8px #000,0 0 6px rgba(255,140,0,.18)}
 .dstar .segrot::after{content:"";position:absolute;inset:0;pointer-events:none;
  background:radial-gradient(circle,transparent 45%,rgba(0,0,0,.32) 62%) 0 0/3px 3px}

@@ -9,9 +9,10 @@
 (function(){"use strict";
 const GEM='<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="iafG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285f4"/><stop offset=".45" stop-color="#9b72cb"/><stop offset=".75" stop-color="#d96570"/><stop offset="1" stop-color="#f2a93b"/></linearGradient></defs><path fill="url(#iafG)" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z"/></svg>';
 const st=document.createElement("style");st.textContent=`
-/* la caja del Panel sale de ahí: Seguimiento ocupa las dos columnas */
+/* v1390: Claude/Gemini (p230-7) se oculta; Seguimiento queda en UNA columna (antes ocupaba dos) porque ahora el centro
+   lo ocupa la caja Preventivo */
 html body #app#app #pfix#pfix.p230 .p230-7.cl232,html body #app#app#app.p230 .p230-7.cl232,html body #app .p230 button.cl232{display:none!important}
-html body #app#app #pfix#pfix.p230:not(#x1):not(#x2) .p230-4.p230-4.dstar,html body #app#app#app.p230:not(#x1):not(#x2) .p230-4.p230-4.dstar{grid-column:1/3!important}
+html body #app#app #pfix#pfix.p230:not(#x1):not(#x2) .p230-4.p230-4.dstar,html body #app#app#app.p230:not(#x1):not(#x2) .p230-4.p230-4.dstar{grid-column:1!important}
 #iafab.iadrag{transition:none!important;transform:scale(1.08);box-shadow:0 10px 26px #0008!important;opacity:.95}
 #iafab{position:fixed;right:12px;bottom:calc(250px + env(safe-area-inset-bottom,0px));z-index:2147481900;width:60px;height:60px;border-radius:50%;border:0;padding:0;
  background:#fff;box-shadow:0 6px 18px #0006,0 0 0 2.5px transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;
