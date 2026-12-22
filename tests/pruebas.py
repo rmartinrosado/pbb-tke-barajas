@@ -782,6 +782,16 @@ def main():
             ok("los antiatrapamientos quedan como 'en revisión' (pendiente)", cob.get("pendiente", 0) >= 1, cob)
             pasos = pg.evaluate("window.pbbRedPasos('F.C. TRASLACION')")
             ok("pbbRedPasos devuelve pasos con medida y valor esperado", bool(pasos) and len(pasos.get("pasos", [])) >= 2 and "24" in (pasos["pasos"][1]["esperado"]), pasos and pasos.get("conf"))
+            # v1398: en los borneros intermedios el punto a medir lleva el nº de borna (H-X51:11)
+            borna = pg.evaluate("""(()=>{const S=window.pbbRedSeg();let hx=false,anyB=false,medOK=false;
+              for(const c of S){const ch=window.pbbRedChain(c.clave);if(!ch)continue;
+                for(const p of ch.pasos){const pt=p.punto||"";
+                  if(/H-X51:\\d+/.test(pt)){hx=true;if(/Medir VDC entre H-X51:\\d+/.test(p.medir||""))medOK=true;}
+                  if(/-X\\d+:\\d+/.test(pt))anyB=true;}}
+              return {hx,anyB,medOK}})()""")
+            ok("en el bornero intermedio H-X51 el punto a medir lleva el nº de borna (H-X51:11)", borna.get("hx") is True, borna)
+            ok("en general los borneros intermedios muestran su borna (BORNERO:nn)", borna.get("anyB") is True, borna)
+            ok("la medida referencia el bornero con su borna (Medir VDC entre H-X51:nn)", borna.get("medOK") is True, borna)
             ctx = pg.evaluate("window.pbbRedCtx('011 Línea de seguridades activada')")
             ok("pbbRedCtx da la secuencia de confirmación para el agente", isinstance(ctx, str) and "RED DE SEGURIDADES" in ctx, (ctx or "")[:60])
             ok("pbbRedCtx incluye la alimentación soldada del grafo (hasta E-V3) para el agente y la IA", isinstance(ctx, str) and "ALIMENTACIÓN 24 V" in ctx and "E-V3" in ctx, (ctx or "")[-120:])

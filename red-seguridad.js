@@ -36,25 +36,28 @@
   return {comp:comp.replace(/^\+/,""),det,hilos,punto}}
 
  /* nivel de confianza de la cadena */
- function conf(elemTxt,pasos){const todo=elemTxt+" "+pasos.map(p=>p.punto).join(" ");
+ function conf(txt){const todo=String(txt||"");
   if(PEND.some(r=>r.test(todo)))return "pendiente";
   if(VALID.some(r=>r.test(todo)))return "validado";
   return "esquema"}
 
  /* construye una cadena a partir de una entrada de CABLEADO */
  function cadena(k,v){const elem=v.d||k;
-  const pasos=[];
+  const pasos=[];const base=[v.m+" "+v.b];/* v1398: la confianza se calcula con el punto BASE (sin nº de borna) para no cambiar la clasificación */
   /* paso 0: la propia entrada del PLC */
   pasos.push({comp:v.m,det:"entrada del PLC "+v.m+" "+v.b+" (canal "+(v.c||"")+")",hilos:[],
    punto:v.m+" "+v.b,
    medir:"En la entrada del PLC: con la cadena cerrada el canal ve 24 V (LED del canal encendido). Si el LED está apagado, la cadena está abierta aguas arriba.",
    esperado:"LED encendido · ≈24 V"});
-  (v.n||[]).forEach(nd=>{const o=nodo(nd);
-   pasos.push({comp:o.comp,det:o.det,hilos:o.hilos,punto:o.punto,
-    medir:"Medir VDC entre "+o.punto+" y 0 V (hilo 205). Con la cadena cerrada ≈24 V; si cae a 0 V, el corte está entre este punto y el anterior.",
+  (v.n||[]).forEach(nd=>{const o=nodo(nd);base.push(o.punto);
+   /* v1398: en los borneros (k:"B") se añade el nº de borna (nd.p) al punto a medir, p. ej. H-X51:11 */
+   const borna=nd.k=="B"?String(nd.p||"").trim():"";
+   const punto=borna?o.comp+":"+borna+(o.det?" · "+o.det:"")+(o.hilos.length?" · hilo "+o.hilos.join("/"):""):o.punto;
+   pasos.push({comp:o.comp,det:o.det,hilos:o.hilos,borna,punto,
+    medir:"Medir VDC entre "+punto+" y 0 V (hilo 205). Con la cadena cerrada ≈24 V; si cae a 0 V, el corte está entre este punto y el anterior.",
     esperado:"≈24 V (22,8–25,2 V · criterio TKE)"})});
   const c={clave:k,mod:v.m,borna:v.b,folio:v.f,elem,grupo:grupoDe(v),pasos};
-  c.conf=conf(elem,pasos);return c}
+  c.conf=conf(elem+" "+base.join(" "));return c}
 
  function grupoDe(v){const d=norm(v.d);
   if(v.m=="E-A0")return "Línea general";
