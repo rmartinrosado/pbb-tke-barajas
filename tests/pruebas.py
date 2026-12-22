@@ -363,6 +363,12 @@ def main():
             ok("caso de examen N5-05 (hilo 645 flojo · barrera rotonda 294) existe y es nivel 5", ex645[0] and ex645[1], ex645)
             ok("N5-05: relaciona la 294 con el test 645 del emisor (E-A1 4.4) y la señal 646 (E-A10 3.1)", ex645[2] and ex645[3] and ex645[4], ex645)
             ok("N5-05: no se puentea la barrera (puentear es eliminatorio)", ex645[5], ex645)
+            rotb = pg.evaluate("""(()=>{const r=(window.PBB_REGLAS_VERIFICADAS||[]).find(x=>x[0]=='ROT-BARRERA-MANT');if(!r)return [false];
+              const t=r[2]||'';
+              return [true, /CONDUCE EN LOCAL|conduce en local|conducir en local/i.test(t), /MODO MANTENIMIENTO/i.test(t)&&/E-A10 3\\.1|IN03S/.test(t), /vigilando/i.test(t)&&/Responsable de Turno/i.test(t)&&/REARMAR|rearmar/i.test(t), /NO SE PUENTEA|no se puentea/i.test(t)]})()""")
+            ok("regla ROT-BARRERA-MANT en el agente (294 barrera de rotonda) existe", rotb[0])
+            ok("ROT-BARRERA-MANT: por avería se conduce en local; override solo en modo mantenimiento (E-A10 3.1)", rotb[1] and rotb[2])
+            ok("ROT-BARRERA-MANT: override con vigilancia, autorización del RT y rearme antes de servicio", rotb[3] and rotb[4])
             q = pg.evaluate("""(()=>{const i=inc[inc.length-1];const T=[JSON.stringify(window.RCS_AA),pbbPautaSeg('011 Línea',''),JSON.stringify(pbbBucleRutas(i)),JSON.stringify(PLC)].join(' ');
               return [(T.match(/PBB (586|564|542|546|528|579)|OT 6\\d{5}|orden 6\\d{5}/g)||[]),/SOLO para ESTA OT/.test(pbbDiagTexto(i))&&/SOLO para ESTA OT/.test(pbbCtxOT(i)),(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SOLO-ESTA-OT')]})()""")
             ok("actuaciones sin referencias a otras pasarelas ni OT antiguas", q[0]==[], q)
