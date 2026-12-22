@@ -12,7 +12,7 @@ Se amplía con cada cambio de la PWA hasta el paso a producción.
 Las capturas se toman de la PWA real en desarrollo; cada una indica la versión en la que se tomó.
 Las marcadas con 📷 están pendientes: se añaden cuando haya captura de esa pantalla.
 
-Última actualización: **v1400 · 22/12/2026**
+Última actualización: **v1401 · 22/12/2026**
 
 ---
 
