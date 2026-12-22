@@ -55,11 +55,21 @@ Deno.serve(async (req) => {
   await config();
   let body: any = {}; try { body = await req.json(); } catch (_) { /* sin cuerpo */ }
 
-  // Prueba: solo al móvil que la pide (debe estar ya suscrito)
+  // Prueba: solo al móvil que la pide (debe estar ya suscrito). Usa el preventivo T4S de hoy como ejemplo real.
   if (body.prueba && body.endpoint) {
     const { data } = await sb.from("push_subs").select("*").eq("endpoint", body.endpoint);
-    const r = await enviar(data || [], { title: "🔧 Prueba · preventivos T4S", body: "Así llegará el aviso 5 min antes del inicio y del final de los preventivos de T4S.", tag: "prev-prueba" });
-    return json({ enviados: r.ok, errores: r.errores });
+    const hoyP = iso(partes(Date.now()));
+    const { data: mp } = await sb.from("mantenimientos").select("pos,tipo,hora_ini,hora_fin").eq("fecha", hoyP).neq("estado", "cancelado");
+    const ej = (mp || []).find((m: any) => esT4S(m.pos));
+    let title = "🔧 Prueba · Preventivo T4S", cuerpo = "Así llegará el aviso 5 min antes del inicio y del final de los preventivos de T4S.";
+    if (ej) {
+      const tp = TIPO[ej.tipo] || ej.tipo;
+      const hi = String(ej.hora_ini || "").slice(0, 5), hf = String(ej.hora_fin || "").slice(0, 5);
+      title = `🔧 Prueba · Preventivo T4S · PBB ${ej.pos} (${ej.tipo})`;
+      cuerpo = `PBB ${ej.pos}${hi ? " · Inicio " + hi : ""}${hf ? " · Termina " + hf : ""} · ${tp}`;
+    }
+    const r = await enviar(data || [], { title, body: cuerpo, tag: "prev-prueba" });
+    return json({ enviados: r.ok, errores: r.errores, ejemplo: ej ? ej.pos : null });
   }
 
   const ahora = Date.now();
@@ -68,10 +78,12 @@ Deno.serve(async (req) => {
 
   const { data: mant } = await sb.from("mantenimientos").select("id,fecha,pos,tipo,hora_ini,hora_fin,estado,ref").in("fecha", [hoy, man]).neq("estado", "cancelado");
 
-  type Due = { clave: string; pos: string; tipo: string; fase: "ini" | "fin"; hora: string; ref: string };
+  type Due = { clave: string; pos: string; tipo: string; fase: "ini" | "fin"; hora: string; hini: string; hfin: string; ref: string };
   const due: Due[] = [];
   for (const m of mant || []) {
     if (!esT4S(m.pos)) continue;
+    const hini = String(m.hora_ini || "").slice(0, 5);
+    const hfin = String(m.hora_fin || "").slice(0, 5);
     for (const fase of ["ini", "fin"] as const) {
       const hora: string = fase === "ini" ? m.hora_ini : m.hora_fin;
       if (!hora || !/^\d{1,2}:\d{2}/.test(String(hora))) continue;
@@ -80,7 +92,7 @@ Deno.serve(async (req) => {
       const evento = madridAUtc(y, mo, d, hh, mi);
       const alerta = evento - 5 * 60e3;          // 5 min antes del inicio/fin
       const rest = alerta - ahora;
-      if (rest <= 75e3 && rest > -90e3) due.push({ clave: `prev-${m.id}-${fase}`, pos: String(m.pos), tipo: m.tipo, fase, hora: String(hora).slice(0, 5), ref: m.ref || "" });
+      if (rest <= 75e3 && rest > -90e3) due.push({ clave: `prev-${m.id}-${fase}`, pos: String(m.pos), tipo: m.tipo, fase, hora: String(hora).slice(0, 5), hini, hfin, ref: m.ref || "" });
     }
   }
   if (!due.length) return json({ pendientes: 0 });
@@ -97,8 +109,8 @@ Deno.serve(async (req) => {
     const r = await enviar(subs || [], {
       title: `🔧 Preventivo T4S · PBB ${d.pos} (${d.tipo})`,
       body: d.fase === "ini"
-        ? `Empieza en 5 min · ${d.hora} LT · ${tip}${d.ref ? " · " + d.ref : ""}`
-        : `Termina en 5 min · ${d.hora} LT · ${tip}`,
+        ? `PBB ${d.pos} · Empieza en 5 min (${d.hini})${d.hfin ? " · Termina " + d.hfin : ""} · ${tip}${d.ref ? " · " + d.ref : ""}`
+        : `PBB ${d.pos} · Termina en 5 min (${d.hfin || d.hora}) · ${tip}`,
       tag: d.clave, id: d.clave,
     });
     res.push({ clave: d.clave, enviados: r.ok, errores: r.errores.length });
