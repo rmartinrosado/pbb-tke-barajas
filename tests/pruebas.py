@@ -357,6 +357,12 @@ def main():
               return [!!r&&/contactor de seguridad/i.test(r[2]||'')&&/NO SE PUENTEA|no se puentea/.test(r[2]||''), !!ex&&/ELIMINATORIA/.test(JSON.stringify(ex))&&/E-K0/.test(ex.t||'')]})()""")
             ok("ficha «SEG-EK0» (cómo funciona E-K0, no se puentea) en el conocimiento", ek0[0], ek0)
             ok("caso de examen N5-04 (E-K0 no cierra, puentear es eliminatorio)", ek0[1], ek0)
+            ex645 = pg.evaluate("""(()=>{const ex=(window.EXAMEN_TECNICO||[]).find(x=>x.id=='N5-05');if(!ex)return [false];
+              const s=JSON.stringify(ex);
+              return [true, ex.nv===5, /645/.test(ex.t)&&/294/.test(ex.t), /E-A1 4\\.4|OUT16/.test(ex.cadena)&&/E-A10 3\\.1|IN03S/.test(ex.cadena), /R-B1/.test(s)&&/646/.test(s), /ELIMINATORIA/.test(s)]})()""")
+            ok("caso de examen N5-05 (hilo 645 flojo · barrera rotonda 294) existe y es nivel 5", ex645[0] and ex645[1], ex645)
+            ok("N5-05: relaciona la 294 con el test 645 del emisor (E-A1 4.4) y la señal 646 (E-A10 3.1)", ex645[2] and ex645[3] and ex645[4], ex645)
+            ok("N5-05: no se puentea la barrera (puentear es eliminatorio)", ex645[5], ex645)
             q = pg.evaluate("""(()=>{const i=inc[inc.length-1];const T=[JSON.stringify(window.RCS_AA),pbbPautaSeg('011 Línea',''),JSON.stringify(pbbBucleRutas(i)),JSON.stringify(PLC)].join(' ');
               return [(T.match(/PBB (586|564|542|546|528|579)|OT 6\\d{5}|orden 6\\d{5}/g)||[]),/SOLO para ESTA OT/.test(pbbDiagTexto(i))&&/SOLO para ESTA OT/.test(pbbCtxOT(i)),(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SOLO-ESTA-OT')]})()""")
             ok("actuaciones sin referencias a otras pasarelas ni OT antiguas", q[0]==[], q)
