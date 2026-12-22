@@ -70,20 +70,26 @@ async function sale(pos,d){
 }
 
 /* ---------- indicador flotante ---------- */
+/* v1396: el indicador vive en la cabecera, centrado bajo el título (contenedor #hkgeo, lo crea el header).
+   Si aún no hay cabecera (arranque u otra vista sin header), cae a un pill flotante abajo (.flot). */
 function css(){if(document.getElementById("pbbGeoCss"))return;const st=document.createElement("style");st.id="pbbGeoCss";
- st.textContent=`#pbbGeoInd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));z-index:9000;display:none;align-items:center;gap:7px;
-  max-width:62vw;padding:7px 11px;border-radius:999px;background:var(--card);border:1px solid var(--bd);box-shadow:0 2px 10px #0005;
-  font:800 12.5px/1.15 inherit;color:var(--tx);-webkit-tap-highlight-color:transparent}
+ st.textContent=`#pbbGeoInd{display:none;align-items:center;gap:7px;max-width:76vw;margin:0 auto;
+  padding:5px 12px;border-radius:999px;background:var(--card);border:1px solid var(--bd);box-shadow:0 1px 6px #0004;
+  font:800 12px/1.15 inherit;color:var(--tx);-webkit-tap-highlight-color:transparent}
  #pbbGeoInd.on{display:inline-flex}
+ #pbbGeoInd.flot{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));z-index:9000;margin:0}
  #pbbGeoInd .gi{width:9px;height:9px;border-radius:50%;background:#9e9e9e;flex:none}
  #pbbGeoInd.en .gi{background:#22c55e;box-shadow:0 0 0 3px #22c55e33}
  #pbbGeoInd .gt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`;
  document.head.appendChild(st)}
-function pintaInd(){css();let el=document.getElementById("pbbGeoInd");
- if(!el){el=document.createElement("button");el.id="pbbGeoInd";el.type="button";document.body.appendChild(el);
+function pintaInd(){css();const host=document.getElementById("hkgeo")||document.body;
+ let el=document.getElementById("pbbGeoInd");
+ if(!GEO.size&&!activo){if(el)el.remove();return}/* sin posiciones ni activo: fuera (el hueco de la cabecera se oculta solo) */
+ if(!el){el=document.createElement("button");el.id="pbbGeoInd";el.type="button";
   el.onclick=()=>{if(ACTUAL&&typeof window.pbbFicha=="function"){window.pbbFicha(ACTUAL);return}
    if(!activo)habilita();}}
- if(!GEO.size&&!activo){el.classList.remove("on");return}
+ if(el.parentNode!==host)host.appendChild(el);/* recolocar si el header se reconstruyó o si ya hay cabecera */
+ el.classList.toggle("flot",host===document.body);
  el.classList.add("on");el.classList.toggle("en",!!ACTUAL);
  let t;
  if(!activo)t="📍 Activar ubicación";
@@ -92,6 +98,7 @@ function pintaInd(){css();let el=document.getElementById("pbbGeoInd");
  else t="📍 Buscando señal…";
  el.innerHTML=`<span class="gi"></span><span class="gt">${t}</span>`;
 }
+window.pbbGeoPinta=pintaInd;
 
 /* ---------- activar / parar la vigilancia ---------- */
 function habilita(){

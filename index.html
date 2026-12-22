@@ -18,7 +18,7 @@ window.otCampo=function(o){if(!o||typeof o!="object")return o;if(typeof o.obs!="
 </script>
 <script>/* v394: versión de esta página + comprobación inmediata con version.json (sin caché) ANTES de mostrar nada.
  Si GitHub ya tiene una versión más nueva, se recarga al momento detrás de la pantalla de carga: nunca se ve una versión anterior. */
-window.__APPV=1395;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
+window.__APPV=1396;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
  try{const sp=new URLSearchParams(location.search);const yaTry=+(sessionStorage.getItem("pbb_vtry")||0);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const v=j?parseInt(String(j.v).replace(/\D/g,""),10):0;
    if(v>window.__APPV&&yaTry!==v){try{sessionStorage.setItem("pbb_vtry",String(v))}catch(e){}
@@ -5184,6 +5184,7 @@ header.hk>*:not(#hk){display:none!important}
 #hk .hkoff svg{width:19px;height:19px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round}
 #hk .hkoff:active,#hk .hki:active{transform:scale(.94)}
 #hk .hk2{display:grid;gap:4px;margin-top:8px}
+#hk .hkg{display:flex;justify-content:center;margin-top:7px}#hk .hkg:empty{display:none}
 #hk .hki{height:66px;min-width:0;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 1px;font:600 9.5px/1.1 system-ui,sans-serif;letter-spacing:-.2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #hk .hk2.n7 .hki{font-size:8.6px;height:58px}#hk .hk2.n7 .hki svg{width:21px;height:21px}#hk .hki{gap:5px;font-size:10.5px}#hk .hki span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hk .hki svg{width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -5216,7 +5217,7 @@ header.hk>*:not(#hk){display:none!important}
   let vb=false;try{vb=u&&typeof verBarra=="function"&&verBarra()}catch(e){}
   let ad=false,te=false,tu="",tn="";try{ad=!!admin;te=!!tecnico;tu=turno||"";tn=tecNombre||""}catch(e){}
   const lg=q("header .logo");const src=lg?lg.getAttribute("src"):"";
-  let x=`<div class="hk1">${src?`<div class="hklc"><img class="hklg" alt="TKE" src="${src}"><span class="hkv">v${typeof APP_VER!="undefined"?APP_VER:""}</span></div>`:""}<div class="hkt">TKE MAINTENANCE<span class="hks">Passenger Boarding Bridges</span></div>${u?`<button type="button" class="hkoff" aria-label="Apagar: cerrar sesión" title="Apagar · cerrar sesión" onclick="salir()"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></button>`:""}</div>`;
+  let x=`<div class="hk1">${src?`<div class="hklc"><img class="hklg" alt="TKE" src="${src}"><span class="hkv">v${typeof APP_VER!="undefined"?APP_VER:""}</span></div>`:""}<div class="hkt">TKE MAINTENANCE<span class="hks">Passenger Boarding Bridges</span></div>${u?`<button type="button" class="hkoff" aria-label="Apagar: cerrar sesión" title="Apagar · cerrar sesión" onclick="salir()"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></button>`:""}</div><div class="hkg" id="hkgeo"></div>`;
   if(vb){const it=[B("tec","Técnico","hkPulsa('#modo')",te&&!ad),B("ope","Operador","hkPulsa('#mo')",!te&&!ad),B("adm","Admin","hkPulsa('#adm')",ad)];
    if(ad){const n=document.querySelectorAll("#mbar .madm button").length;
     /* v682: «＋ PBB», «Técnicos» y «Exportar» (y Avisos sin reconocer / Tiempos por avería) se agrupan en «Gestión» */
@@ -5228,7 +5229,7 @@ header.hk>*:not(#hk){display:none!important}
    x+=`<div class="hk3"><b>${esc(String(tu).toUpperCase())} · ${(()=>{const d=new Date();return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")})()}${li?" · "+esc(String(li).toUpperCase()):""}</b>${ex}</div>`}
   else if(u&&!vb&&tn)x+=`<div class="hk3"><b>${esc(String(tn).toUpperCase())}</b></div>`;
   if(x===ult&&q("#hk"))return;ult=x;
-  let k=q("#hk");if(!k){k=document.createElement("div");k.id="hk";h.prepend(k)}k.innerHTML=x}catch(e){}};
+  let k=q("#hk");if(!k){k=document.createElement("div");k.id="hk";h.prepend(k)}k.innerHTML=x;try{window.pbbGeoPinta&&window.pbbGeoPinta()}catch(_){}}catch(e){}};
  const o=cab;cab=function(){const r=o.apply(this,arguments);pinta();return r};
  const ob=barra;barra=function(){const r=ob.apply(this,arguments);pinta();return r};
  addEventListener("load",pinta);setInterval(pinta,1500);pinta()})();
@@ -6106,7 +6107,7 @@ html body #app .kpi.kpi.kesp.kesp{white-space:nowrap!important;letter-spacing:0!
  try{ANA_C={k:"",r:null}}catch(e){}
 })();
 </script>
-<script src="sistemas-guia.js?v=1348"></script><script src="freno-cabina.js?v=1261"></script><script src="borneros-st.js?v=1111"></script><script src="borneros-doc.js?v=1074"></script><script src="croquis-bor.js?v=474"></script><script src="croquis-pdf.js?v=858"></script><script src="pdf-puente.js?v=858"></script><script src="res-claude.js?v=1382"></script><script src="agente-vigila.js?v=1367"></script><script src="geofence.js?v=1380"></script><script src="ia-valoracion.js?v=1205"></script><script src="sos-otrel.js?v=1291"></script><script src="reglas-ia.js?v=1261"></script><script src="ocultar-guiada.js?v=1126"></script><script src="sos-ia.js?v=1348"></script><script src="recupera.js?v=380"></script><script src="fechas-ot.js?v=345"></script><script src="seg-sub.js?v=701"></script><script src="seg-resumen.js?v=1365"></script><script src="ohdesc.js?v=701"></script><script src="sigma.js?v=914"></script><script src="fab.js?v=1390"></script><script src="atras.js?v=1117"></script><script src="llegada-prio.js?v=419"></script><script src="llegada-aviso.js?v=1116"></script><script src="nombres.js?v=1299"></script><script src="columnas.js?v=526&o=516"></script><script src="analisis-canal.js?v=1291"></script>
+<script src="sistemas-guia.js?v=1348"></script><script src="freno-cabina.js?v=1261"></script><script src="borneros-st.js?v=1111"></script><script src="borneros-doc.js?v=1074"></script><script src="croquis-bor.js?v=474"></script><script src="croquis-pdf.js?v=858"></script><script src="pdf-puente.js?v=858"></script><script src="res-claude.js?v=1382"></script><script src="agente-vigila.js?v=1367"></script><script src="geofence.js?v=1396"></script><script src="ia-valoracion.js?v=1205"></script><script src="sos-otrel.js?v=1291"></script><script src="reglas-ia.js?v=1261"></script><script src="ocultar-guiada.js?v=1126"></script><script src="sos-ia.js?v=1348"></script><script src="recupera.js?v=380"></script><script src="fechas-ot.js?v=345"></script><script src="seg-sub.js?v=701"></script><script src="seg-resumen.js?v=1365"></script><script src="ohdesc.js?v=701"></script><script src="sigma.js?v=914"></script><script src="fab.js?v=1390"></script><script src="atras.js?v=1117"></script><script src="llegada-prio.js?v=419"></script><script src="llegada-aviso.js?v=1116"></script><script src="nombres.js?v=1299"></script><script src="columnas.js?v=526&o=516"></script><script src="analisis-canal.js?v=1291"></script>
 <script>
 /* ===== v350: Panel de control · Seguimiento y Claude permutados: Registrar | Claude (fila 1) · Seguimiento | SOS (fila 3) ===== */
 (function(){const P=["html body #app #pfix.p230","html body #app#app.p230"];const R=(sel,css)=>P.map(p=>p+" "+sel).join(",")+"{"+css+"}";

@@ -620,6 +620,38 @@ def main():
             ok("sin errores de JavaScript en geofencing", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 
+            print("21b · Indicador GPS en la cabecera, centrado bajo el título (v1396)")
+            pg = nueva(b)
+            time.sleep(1.2)  # el header (#hk/#hkgeo) se construye al cargar
+            r = pg.evaluate("""(()=>{const G=window.pbbGeo;if(!G)return {noGeo:true};
+              try{G.habilita()}catch(e){}
+              G._set('537',40.47,-3.56,15,35);
+              G._gps(40.47000+0.000090,-3.56000);   /* ~10 m dentro */
+              window.pbbGeoPinta&&window.pbbGeoPinta();
+              const host=document.getElementById('hkgeo');
+              const el=document.getElementById('pbbGeoInd');
+              return {
+                hayHost:!!host,
+                hostEnHeader:!!(host&&host.closest('header')),
+                hayInd:!!el,
+                dentroDelHost:!!(el&&host&&el.parentNode===host),
+                noFlotante:!!(el&&!el.classList.contains('flot')),
+                encendido:!!(el&&el.classList.contains('on')),
+                centrado:!!(host&&getComputedStyle(host).justifyContent==='center'),
+                texto:el?el.textContent.replace(/\\s+/g,' ').trim():''
+              }})()""")
+            ok("hay contenedor #hkgeo dentro de la cabecera", r.get("hayHost") and r.get("hostEnHeader"), r)
+            ok("el indicador GPS se pinta dentro de la cabecera (no flotante abajo)", r.get("hayInd") and r.get("dentroDelHost") and r.get("noFlotante"), r)
+            ok("queda centrado y muestra la PBB actual", r.get("centrado") and r.get("encendido") and ("En PBB 537" in (r.get("texto") or "")), r)
+            # simula la reconstrucción del header (que recrea #hkgeo vacío): pbbGeoPinta re-engancha el indicador
+            r3 = pg.evaluate("""(()=>{const el=document.getElementById('pbbGeoInd');if(el)el.remove();
+              window.pbbGeoPinta&&window.pbbGeoPinta();
+              const host=document.getElementById('hkgeo');const e2=document.getElementById('pbbGeoInd');
+              return {dentro:!!(e2&&host&&e2.parentNode===host), texto:e2?e2.textContent.replace(/\\s+/g,' ').trim():''}})()""")
+            ok("tras recrearse la cabecera, el indicador se re-engancha solo", r3.get("dentro") and ("En PBB 537" in (r3.get("texto") or "")), r3)
+            ok("sin errores de JavaScript con el indicador GPS en la cabecera", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
+
             print("22 · Barra lateral · arrastrar el dedo marca el botón y lo pulsa (v1369: listeners solo durante el arrastre)")
             pg = nueva(b, tactil=True)
             pg.evaluate("(()=>{const n=document.getElementById('nav');if(n){n.classList.add('abre');const g=document.getElementById('navbg');if(g)g.classList.add('abre')}})()")
