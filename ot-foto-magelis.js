@@ -46,6 +46,13 @@ new MutationObserver(()=>resuelve()).observe(document.documentElement,{childList
 window.fotosMagDe=d=>d?(Array.isArray(d.fotosMag)&&d.fotosMag.length?d.fotosMag:(d.fotoMag?[d.fotoMag]:[])):[];
 window.fotoMagHTML=(v,cls)=>{if(!v)return "";const s=String(v).replace(/"/g,"&quot;");const dir=/^historico:/.test(v);
  return `<img ${dir?`data-fmag="${s}"`:`src="${s}"`} class="${cls||""}" alt="Foto de la Magelis de la OT" onclick="event.stopPropagation();if(this.src)sosFotoVer(this.src)" title="Toca para ampliar">`};
+/* v1395: añadir/quitar fotos de la Magelis desde «Editar OT» (mismo almacén «historico», mismo guardado que la primera actuación).
+   Al cambiar el nº de fotos de la OT, el agente de res-recalculo.js lo detecta (huella) y recalcula solo si la OT está abierta y ya analizada. */
+window.fotosMagAnade=async(id,files)=>{const o=L().find(x=>x.id==id);if(!o)return 0;
+ const fs=[...(files||[])].filter(f=>/^image\//.test(f.type)||/\.(heic|jpe?g|png|webp)$/i.test(f.name||""));if(!fs.length)return 0;
+ const antes=window.fotosMagDe(o).length;await guarda(id,fs);const x=L().find(z=>z.id==id);return Math.max(0,window.fotosMagDe(x||o).length-antes)};
+window.fotosMagQuita=(id,k)=>{const o=L().find(x=>x.id==id);if(!o)return false;const F=window.fotosMagDe(o);if(!F[k])return false;
+ const nf=F.filter((_,j)=>j!==k);o.fotosMag=nf;o.fotoMag=nf[0]||"";try{sv("pbb_inc",inc)}catch(e){}try{render()}catch(e){}return true};
 function engancha(){if(typeof card!="function"||card.__fmag)return false;const oc=card;
  card=function(i){let h=oc.apply(this,arguments);try{const F=window.fotosMagDe(i);if(F.length){
   const b=`<div class="otmagf"><span class="otalt">📷 Foto${F.length>1?"s":""} Magelis</span><div class="otmagg">${F.map(v=>window.fotoMagHTML(v)).join("")}</div></div>`;

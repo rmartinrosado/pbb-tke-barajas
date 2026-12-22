@@ -566,6 +566,28 @@ def main():
             ok("sin errores de JavaScript en el supervisor", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 
+            print("20b · Editar OT · las fotos de la Magelis de la primera actuación aparecen y se pueden quitar/añadir")
+            pg = nueva(b)
+            pg.evaluate("""(()=>{
+              window.confirm=()=>true;
+              inc.length=0;
+              inc.push({id:'fm1',orden:'994',pos:'512',tipo:'PAS',estado:'abierta',desc:'Avería',
+                fotosMag:['historico:fotos-actuaciones/a.jpg','historico:fotos-actuaciones/b.jpg'],fotoMag:'historico:fotos-actuaciones/a.jpg'});
+              editar('fm1');})()""")
+            time.sleep(0.8)  # el MutationObserver inyecta #magbox
+            r = pg.evaluate("""(()=>{const b=document.getElementById('magbox');
+              return {hay:!!b, tras_e_d:!!b, n:b?b.querySelectorAll('.magt').length:-1,
+                anadeFn:typeof window.fotosMagAnade=='function', quitaFn:typeof window.fotosMagQuita=='function'}})()""")
+            ok("al editar la OT aparece la caja de fotos de la Magelis", r.get("hay") is True, r)
+            ok("muestra las 2 fotos de la primera actuación guardadas en la OT", r.get("n") == 2, r)
+            ok("existen los helpers para añadir y quitar fotos de la Magelis", r.get("anadeFn") and r.get("quitaFn"), r)
+            pg.evaluate("window.fotosMagQuita('fm1',0)")
+            time.sleep(0.4)
+            r2 = pg.evaluate("(()=>({n:(window.fotosMagDe(inc.find(x=>x.id=='fm1'))||[]).length, box:(document.querySelectorAll('#magbox .magt').length)}))()")
+            ok("quitar una foto la elimina de la OT y de la caja del editor", r2.get("n") == 1 and r2.get("box") == 1, r2)
+            ok("sin errores de JavaScript al editar las fotos de la Magelis", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
+
             print("21 · Geofencing · distancia, entrar/salir con histéresis, presencia y cierre")
             pg = nueva(b)
             r = pg.evaluate("""(()=>{
