@@ -652,6 +652,27 @@ def main():
             ok("sin errores de JavaScript con el indicador GPS en la cabecera", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
 
+            print("21c · La cabecera siempre fija arriba (no se oculta al hacer scroll) (v1396)")
+            pg = nueva(b)
+            # muchas OT abiertas para que la página tenga scroll
+            pg.evaluate("""(()=>{inc.length=0;for(let i=0;i<40;i++)inc.push({id:'h'+i,orden:String(900+i),pos:'5'+(10+i),tipo:'PAS',estado:'abierta',desc:'Prueba de scroll '+i,fecha:'2026-12-22'});
+              try{sv('pbb_inc',inc)}catch(e){}try{render&&render()}catch(e){}try{go&&go('dash')}catch(e){}})()""")
+            time.sleep(1.5)
+            r = pg.evaluate("""(()=>{const h=document.querySelector('header');if(!h)return {noH:true};
+              const pos=getComputedStyle(h).position;
+              const padTop=parseInt(getComputedStyle(document.body).paddingTop)||0;
+              const alturaH=Math.round(h.getBoundingClientRect().height);
+              return {pos, padTop, alturaH, scrollable:document.documentElement.scrollHeight>innerHeight}})()""")
+            ok("la cabecera es position:fixed", r.get("pos") == "fixed", r)
+            ok("el body reserva su espacio (padding-top ≈ altura de la cabecera)", r.get("padTop", 0) > 0 and abs(r.get("padTop", 0) - r.get("alturaH", 0)) <= 4, r)
+            # scroll fuerte y comprobar que la cabecera sigue pegada arriba y visible
+            r2 = pg.evaluate("""(()=>{window.scrollTo(0,1500);return new Promise(res=>setTimeout(()=>{
+              const h=document.querySelector('header');const q=h.getBoundingClientRect();
+              res({top:Math.round(q.top), visible:q.top<=1 && q.bottom>10, sy:Math.round(window.scrollY)})},150))})()""")
+            ok("tras hacer scroll la cabecera sigue pegada arriba y visible", r2.get("visible") and abs(r2.get("top", 99)) <= 2, r2)
+            ok("sin errores de JavaScript con la cabecera fija", not errores_js(pg), errores_js(pg)[:3])
+            pg.close()
+
             print("22 · Barra lateral · arrastrar el dedo marca el botón y lo pulsa (v1369: listeners solo durante el arrastre)")
             pg = nueva(b, tactil=True)
             pg.evaluate("(()=>{const n=document.getElementById('nav');if(n){n.classList.add('abre');const g=document.getElementById('navbg');if(g)g.classList.add('abre')}})()")

@@ -18,7 +18,7 @@ window.otCampo=function(o){if(!o||typeof o!="object")return o;if(typeof o.obs!="
 </script>
 <script>/* v394: versión de esta página + comprobación inmediata con version.json (sin caché) ANTES de mostrar nada.
  Si GitHub ya tiene una versión más nueva, se recarga al momento detrás de la pantalla de carga: nunca se ve una versión anterior. */
-window.__APPV=1396;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
+window.__APPV=1397;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
  try{const sp=new URLSearchParams(location.search);const yaTry=+(sessionStorage.getItem("pbb_vtry")||0);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const v=j?parseInt(String(j.v).replace(/\D/g,""),10):0;
    if(v>window.__APPV&&yaTry!==v){try{sessionStorage.setItem("pbb_vtry",String(v))}catch(e){}
@@ -5229,10 +5229,21 @@ header.hk>*:not(#hk){display:none!important}
    x+=`<div class="hk3"><b>${esc(String(tu).toUpperCase())} · ${(()=>{const d=new Date();return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")})()}${li?" · "+esc(String(li).toUpperCase()):""}</b>${ex}</div>`}
   else if(u&&!vb&&tn)x+=`<div class="hk3"><b>${esc(String(tn).toUpperCase())}</b></div>`;
   if(x===ult&&q("#hk"))return;ult=x;
-  let k=q("#hk");if(!k){k=document.createElement("div");k.id="hk";h.prepend(k)}k.innerHTML=x;try{window.pbbGeoPinta&&window.pbbGeoPinta()}catch(_){}}catch(e){}};
+  let k=q("#hk");if(!k){k=document.createElement("div");k.id="hk";h.prepend(k)}k.innerHTML=x;try{window.pbbGeoPinta&&window.pbbGeoPinta()}catch(_){}try{const H=Math.round(h.getBoundingClientRect().height);if(H)document.documentElement.style.setProperty("--hkh",H+"px")}catch(_){}}catch(e){}};
  const o=cab;cab=function(){const r=o.apply(this,arguments);pinta();return r};
  const ob=barra;barra=function(){const r=ob.apply(this,arguments);pinta();return r};
  addEventListener("load",pinta);setInterval(pinta,1500);pinta()})();
+</script>
+<script>
+/* ===== v1396: la CABECERA siempre fija arriba, nunca se oculta al hacer scroll =====
+   En la PWA de iPhone `position:sticky` puede fallar y dejar que la cabecera se vaya con el scroll.
+   La fijamos de verdad (`position:fixed`) y reservamos su espacio con `padding-top` en el body usando --hkh
+   (la altura real de la cabecera, que ya se calcula). Se mantiene el z-index para que los sheets la sigan tapando. ===== */
+(function(){const st=document.createElement("style");st.textContent=`
+header{position:fixed!important;top:0!important;left:0!important;right:0!important}
+body{padding-top:var(--hkh,64px)}`;document.head.appendChild(st);
+ const alto=()=>{try{const h=document.querySelector("header");if(h){const H=Math.round(h.getBoundingClientRect().height);if(H)document.documentElement.style.setProperty("--hkh",H+"px")}}catch(e){}};
+ addEventListener("load",alto);addEventListener("resize",alto);addEventListener("orientationchange",alto);setInterval(alto,1000);alto();})();
 </script>
 <script>
 /* ===== v222: cabecera · logo TKE más grande (como antes), título «TKE PBB Maintenance», iconos más altos y cuadrados.
