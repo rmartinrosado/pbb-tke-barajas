@@ -369,6 +369,14 @@ def main():
             ok("regla ROT-BARRERA-MANT en el agente (294 barrera de rotonda) existe", rotb[0])
             ok("ROT-BARRERA-MANT: por avería se conduce en local; override solo en modo mantenimiento (E-A10 3.1)", rotb[1] and rotb[2])
             ok("ROT-BARRERA-MANT: override con vigilancia, autorización del RT y rearme antes de servicio", rotb[3] and rotb[4])
+            ekm = pg.evaluate("""(()=>{const r=(window.PBB_REGLAS_VERIFICADAS||[]).find(x=>x[0]=='SEG-EK0-MANT');if(!r)return [false];
+              const t=r[2]||'';
+              return [true, /MODO MANTENIMIENTO/i.test(t)&&/E-K87/.test(t), /616/.test(t)&&/618/.test(t)&&/E-A6/.test(t)&&/E-K0/.test(t),
+                /sin avi[oó]n/i.test(t)&&/sin personas/i.test(t)&&/zona asegurada/i.test(t),
+                /SETAS DE EMERGENCIA no paran/i.test(t)||/setas de emergencia no paran/i.test(t), /rearmar todas las seguridades/i.test(t)&&/NUNCA en servicio|nunca en servicio/i.test(t)]})()""")
+            ok("regla SEG-EK0-MANT (traslación en mantenimiento con E-K0/E-K0.1) existe y es de modo mantenimiento (E-K87)", ekm[0] and ekm[1])
+            ok("SEG-EK0-MANT: bobinas E-K0 616 / E-K0.1 618 por E-A6; entorno controlado sin avión/personas", ekm[2] and ekm[3])
+            ok("SEG-EK0-MANT: avisa que las setas no paran la PBB; rearmar todo y nunca en servicio", ekm[4] and ekm[5])
             q = pg.evaluate("""(()=>{const i=inc[inc.length-1];const T=[JSON.stringify(window.RCS_AA),pbbPautaSeg('011 Línea',''),JSON.stringify(pbbBucleRutas(i)),JSON.stringify(PLC)].join(' ');
               return [(T.match(/PBB (586|564|542|546|528|579)|OT 6\\d{5}|orden 6\\d{5}/g)||[]),/SOLO para ESTA OT/.test(pbbDiagTexto(i))&&/SOLO para ESTA OT/.test(pbbCtxOT(i)),(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SOLO-ESTA-OT')]})()""")
             ok("actuaciones sin referencias a otras pasarelas ni OT antiguas", q[0]==[], q)
