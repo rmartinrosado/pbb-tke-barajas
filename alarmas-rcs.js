@@ -549,7 +549,11 @@ window.rcsSacar=function(x){if(typeof x=="string")x=porCod(x);if(!x)return null;
     autorización, selector…). Las seguridades del módulo verde del pupitre (frenos de cabina y túnel B, FC del suelo, láser de ala)
     también llevan su puente IN ↔ +24 V de la entrada (antes salían sin puente por no estar en un módulo amarillo). */
  const VERDE={"009":1,"016":1,"082":1,"078":1};/* v1098: 015 sale de E-A10 2.1 (bumper de cabina), no del P-A6 */const no=[];
- pri.forEach(k=>{const [m,b]=k.split("|");if(!SDI.test(m)&&!VERDE[x.c])return;
+ /* v1407: los LÍMITES DE TRABAJO (módulo verde E-A2/E-A3/P-A6) también dibujan su croquis de puente IN↔+24 V cuando la propia
+    alarma documenta un «puente provisional» y NO dice «no se puentea»/«no puentear» (p. ej. 113). Solo módulos verdes de límite:
+    nunca E-A6/E-A0/E-K0 ni las entradas que no se puentean (lo bloquea además puentePlanos con su lista NO). */
+ const VERDEMOD=/^E-A[23]$|^P-A6$/,txtPte=/puente provisional|puente IN/i.test(aa)&&!/no se puentea|no puentear/i.test(aa);
+ pri.forEach(k=>{const [m,b]=k.split("|");if(!SDI.test(m)&&!(VERDE[x.c]||(VERDEMOD.test(m)&&txtPte)))return;
   const P=typeof window.puentePlanos=="function"?window.puentePlanos(m,b):null;if(!P)return;if(P.no){no.push(P.no);return}
   Object.keys(CB).forEach(ck=>{const e=CB[ck];if(!e||e.m!=m||e.b!=b)return;
   const el=(e.n||[]).filter(n=>n.k=="E").map(n=>limpiaId(n.t)).filter((v,i,A)=>v&&A.indexOf(v)==i);

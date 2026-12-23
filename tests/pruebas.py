@@ -398,6 +398,11 @@ def main():
               inc.length=0;Array.prototype.push.apply(inc,bak);return r}catch(e){inc.length=0;Array.prototype.push.apply(inc,bak);return [false,String(e)]}})()""")
             ok("hoja del agente (paAgente) incluye «sacar en servicio ya» con paso 4 y croquis de rotonda", paa[0])
             ok("hoja del agente conserva su contenido propio (guía de campo)", paa[1]==True)
+            lim = pg.evaluate("""(()=>{const t=c=>{try{const s=window.rcsSacar(c);return s?s.tipo:'(null)'}catch(e){return 'ERR'}};
+              return {d113:t('113'),d009:t('009'),n112:t('112'),n114:t('114'),s011:t('011'),s013:t('013'),s024:t('024')}})()""")
+            ok("límite de trabajo con puente (113, E-A2 2.4↔2.5) dibuja croquis en «sacar en servicio ya»", lim['d113']=='puente')
+            ok("límites/líneas sin puente no dibujan (112/114 soltar-hilo·no-puentea, 011/013/024 línea de seguridades)",
+               lim['n112']!='puente' and lim['n114']!='puente' and lim['s011']!='puente' and lim['s013']!='puente' and lim['s024']!='puente')
             q = pg.evaluate("""(()=>{const i=inc[inc.length-1];const T=[JSON.stringify(window.RCS_AA),pbbPautaSeg('011 Línea',''),JSON.stringify(pbbBucleRutas(i)),JSON.stringify(PLC)].join(' ');
               return [(T.match(/PBB (586|564|542|546|528|579)|OT 6\\d{5}|orden 6\\d{5}/g)||[]),/SOLO para ESTA OT/.test(pbbDiagTexto(i))&&/SOLO para ESTA OT/.test(pbbCtxOT(i)),(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SOLO-ESTA-OT')]})()""")
             ok("actuaciones sin referencias a otras pasarelas ni OT antiguas", q[0]==[], q)
