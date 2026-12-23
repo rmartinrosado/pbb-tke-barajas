@@ -191,19 +191,44 @@
       const sm=document.createElement("summary");const pl=(n,a,b)=>n+" "+(n===1?a:b);
       sm.textContent="📎 Fuentes"+[nh?pl(nh,"consulta PWA","consultas PWA"):"",np?pl(np,"registro PWA","registros PWA"):"",nd?pl(nd,"documento","documentos"):""].filter(Boolean).map(x=>" · "+x).join("");
       const pre=document.createElement("div");pre.className="pbb-agent-srcb";pre.textContent=tail;det.append(sm,pre);return det};
-    const libreConFuentes=(d,text)=>{text=String(text||"");const k=text.search(MARCA);d.innerHTML=`<div class="aglt">${libreHTML(k<0?text:text.slice(0,k).trimEnd())}</div>`;if(k>=0)d.append(srcDet(text.slice(k)))};
+    const libreConFuentes=(d,text)=>{text=String(text||"");let cro=[];
+      text=text.replace(/\[CROQUIS\]([\s\S]*?)\[\/CROQUIS\]/gi,(m,j)=>{try{cro.push(JSON.parse(j.replace(/[“”]/g,'"')))}catch(_){}return ""});
+      const k=text.search(MARCA);d.innerHTML=`<div class="aglt">${libreHTML(k<0?text:text.slice(0,k).trimEnd())}</div>`;if(k>=0)d.append(srcDet(text.slice(k)));
+      let dibujado=false;if(cro.length&&typeof window.agDiagCroquis=="function")cro=cro.map(c=>window.agDiagCroquis(c));
+      if(cro.length&&typeof window.agCroquis=="function"){const w=document.createElement("div");w.className="agcroqw";w.innerHTML=cro.map(c=>window.agCroquis(c)).join("");if(w.innerHTML){d.prepend(w);dibujado=true}}
+      if(!dibujado){const fh=croquisUsuarioHTML(ultimoUser);if(fh){const w=document.createElement("div");w.innerHTML=fh;if(w.firstChild)d.prepend(w.firstChild)}}/* v1413b: Claude libre también pinta el croquis (antes no parseaba [CROQUIS]) */};
+    /* v1413b: CROQUIS del puente / soltar hilo también a partir de la PREGUNTA del usuario, dibujado desde los datos VERIFICADOS de
+       la PWA (rcsSacar → croquisPuente), no de lo que diga el modelo. Cubre Supervisor y Claude libre, y FC de seguridad y límites. */
+    let ultimoUser="";
+    const escA=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    function croquisUsuario(msg){try{
+      const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");const t=norm(msg);
+      if(!/(croquis|puente|soltar\s+(el\s+)?hilo)/.test(t))return [];
+      const AL=window.RCS_AL||[];if(!AL.length||typeof window.rcsSacar!="function")return [];
+      let codes=[];(t.match(/\b\d{3}\b/g)||[]).forEach(c=>{if(AL.some(a=>a.c==c))codes.push(c)});
+      if(!codes.length){const KW=["extension","retraccion","inclinacion","traslacion","rotonda","capota","cabina","porton","puerta de servicio","brazo","zapata","antiatrapa","bumper","borde","barrera","suelo","freno","altura","almena"];
+        const hits=KW.filter(k=>t.includes(k));if(hits.length)AL.forEach(a=>{const at=norm(a.t);if(hits.some(k=>at.includes(k)))codes.push(a.c)})}
+      codes=[...new Set(codes)].slice(0,4);const out=[],seen=new Set();
+      codes.forEach(c=>{try{const s=window.rcsSacar(c);if(s&&s.tipo=="puente"&&Array.isArray(s.cro))s.cro.forEach(o=>{const k=o.mod+"|"+o.b1+"|"+o.b2;if(!seen.has(k)){seen.add(k);out.push(o)}})}catch(_){}});
+      return out.slice(0,4)}catch(_){return []}}
+    function croquisUsuarioHTML(msg){const C=croquisUsuario(msg);if(!C.length||typeof croquisPuente!="function")return "";
+      return `<div class="agcroqw">`+C.map(o=>{const tit=o.suelta?`✂️ Soltar el hilo de ${escA(o.k1||"IN "+o.b1)} en ${escA(o.mod)}`:`🔌 Puente ${escA(o.mod)} ${escA(o.b1)} → ${escA(o.b2)}${o.d?" · "+escA(o.d):""}`;
+        let svg="";try{svg=croquisPuente(o,5)}catch(_){svg=""}
+        return `<div class="agcrP"><div class="agcrT">${tit} <small>(solo para sacar a zona segura, en MANUAL, con compañero, etiqueta y autorización)</small></div>${svg}</div>`}).join("")+`</div>`}
     const pinta=(d,text)=>{text=String(text||"");let cro=[];let dif="";
       text=text.replace(/\[DIFICIL\]([\s\S]*?)\[\/DIFICIL\]/gi,(m,t)=>{dif=t.trim()||"Caso con varias causas posibles";return ""});text=text.replace(/\[ESTADO\][\s\S]*?\[\/ESTADO\]/gi,"");
       text=text.replace(/\[CROQUIS\]([\s\S]*?)\[\/CROQUIS\]/gi,(m,j)=>{try{cro.push(JSON.parse(j.replace(/[“”]/g,'"')))}catch(_){}return ""}).replace(/\n{3,}/g,"\n\n");
       const k=text.search(MARCA);d.replaceChildren();
       const main=(k<0?text:text.slice(0,k)).trimEnd();/* v1217: apartados numerados y plegables (agente-formato.js) */if(typeof window.agFormatea=="function"&&!d.classList.contains("pbb-agent-user")){d.classList.add("agf-on");d.append(window.agFormatea(main))}else d.append(document.createTextNode(main));
-      if(cro.length&&typeof window.agDiagCroquis=="function")cro=cro.map(c=>window.agDiagCroquis(c));if(cro.length&&typeof window.agCroquis=="function"){const w=document.createElement("div");w.className="agcroqw";w.innerHTML=cro.map(c=>window.agCroquis(c)).join("");if(w.innerHTML)d.prepend(w)}/* v1290: croquis primero, a la vista */
+      let dibujado=false;
+      if(cro.length&&typeof window.agDiagCroquis=="function")cro=cro.map(c=>window.agDiagCroquis(c));if(cro.length&&typeof window.agCroquis=="function"){const w=document.createElement("div");w.className="agcroqw";w.innerHTML=cro.map(c=>window.agCroquis(c)).join("");if(w.innerHTML){d.prepend(w);dibujado=true}}/* v1290: croquis primero, a la vista */
+      if(!dibujado){const fh=croquisUsuarioHTML(ultimoUser);if(fh){const w=document.createElement("div");w.innerHTML=fh;if(w.firstChild)d.prepend(w.firstChild)}}/* v1413b: croquis verificado desde la pregunta del usuario */
       if(dif){const b=document.createElement("div");b.className="pbb-agent-dif";
         b.innerHTML='<b>⚠️ Diagnóstico difícil</b><span></span><button type="button">🧠 Consultar modelo superior</button>';
         b.querySelector("span").textContent=dif;b.querySelector("button").onclick=()=>window.pbbAgenteSuperior&&window.pbbAgenteSuperior(b);d.append(b)}
       if(k<0)return;
       d.append(srcDet(text.slice(k)));};
-    const add=(text,who)=>{const d=document.createElement("div");d.className="pbb-agent-msg "+(who==="user"?"pbb-agent-user":"pbb-agent-ai");if(who==="user")d.textContent=text;else pinta(d,text);log.appendChild(d);ultimo();return d;};
+    const add=(text,who)=>{const d=document.createElement("div");d.className="pbb-agent-msg "+(who==="user"?"pbb-agent-user":"pbb-agent-ai");if(who==="user"){d.textContent=text;ultimoUser=text}else pinta(d,text);log.appendChild(d);ultimo();return d;};
     /* v1288: el chat no salta al final del texto: se coloca en TU último mensaje (o en la última pregunta del agente) y debajo
        se lee la respuesta. Si no has escrito nada, en el inicio de la última respuesta del agente. Si estás leyendo más arriba
        (te has movido), no se te mueve el chat. */
