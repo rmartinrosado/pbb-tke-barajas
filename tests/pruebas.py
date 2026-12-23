@@ -377,6 +377,11 @@ def main():
             ok("regla SEG-EK0-MANT (traslación en mantenimiento con E-K0/E-K0.1) existe y es de modo mantenimiento (E-K87)", ekm[0] and ekm[1])
             ok("SEG-EK0-MANT: bobinas E-K0 616 / E-K0.1 618 por E-A6; entorno controlado sin avión/personas", ekm[2] and ekm[3])
             ok("SEG-EK0-MANT: avisa que las setas no paran la PBB; rearmar todo y nunca en servicio", ekm[4] and ekm[5])
+            ekt = pg.evaluate("""(()=>{const AA=window.RCS_AA||{};const cods=['011','013','024','065'];
+              const todas=cods.every(c=>{const t=AA[c]||'';return /MODO MANTENIMIENTO/i.test(t)&&/E-K0/.test(t)&&/616/.test(t)&&/618/.test(t)&&/PENDIENTE DE CONFIRMAR LA UT/i.test(t)&&/setas de emergencia NO paran|setas de emergencia no paran/i.test(t)});
+              return [cods.every(c=>!!AA[c]), todas]})()""")
+            ok("texto RCS línea de seguridades (011/013/024/065) existe", ekt[0])
+            ok("011/013/024/065: excepción de mantenimiento E-K0/E-K0.1 (616/618) con nota ⏳ pendiente de UT y aviso de setas", ekt[1])
             q = pg.evaluate("""(()=>{const i=inc[inc.length-1];const T=[JSON.stringify(window.RCS_AA),pbbPautaSeg('011 Línea',''),JSON.stringify(pbbBucleRutas(i)),JSON.stringify(PLC)].join(' ');
               return [(T.match(/PBB (586|564|542|546|528|579)|OT 6\\d{5}|orden 6\\d{5}/g)||[]),/SOLO para ESTA OT/.test(pbbDiagTexto(i))&&/SOLO para ESTA OT/.test(pbbCtxOT(i)),(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SOLO-ESTA-OT')]})()""")
             ok("actuaciones sin referencias a otras pasarelas ni OT antiguas", q[0]==[], q)
