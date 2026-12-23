@@ -18,7 +18,7 @@ window.otCampo=function(o){if(!o||typeof o!="object")return o;if(typeof o.obs!="
 </script>
 <script>/* v394: versión de esta página + comprobación inmediata con version.json (sin caché) ANTES de mostrar nada.
  Si GitHub ya tiene una versión más nueva, se recarga al momento detrás de la pantalla de carga: nunca se ve una versión anterior. */
-window.__APPV=1407;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
+window.__APPV=1408;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
  try{const sp=new URLSearchParams(location.search);const yaTry=+(sessionStorage.getItem("pbb_vtry")||0);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const v=j?parseInt(String(j.v).replace(/\D/g,""),10):0;
    if(v>window.__APPV&&yaTry!==v){try{sessionStorage.setItem("pbb_vtry",String(v))}catch(e){}
@@ -3679,13 +3679,13 @@ function gCroquisHTML(k,tipo){const C=CROQ[k];if(!C)return"";
 })();
 </script><script src="sistemas.js?v=617"></script><script src="sos.js?v=1245"></script><script src="lupa.js?v=1237"></script><script src="subel.js?v=1098"></script><script src="iconos.js?v=1368"></script><script src="sim-brazo.js?v=416"></script><script src="sim-almena.js?v=416"></script><script>
 /* ===== v82: descripción del aviso obligatoria; se pega sola en «Definición de la avería»; el botón Claude abre el proyecto PBB TKE con la conversación ya iniciada ===== */
-function descVacia(campo){const t=$(campo);if(!t)return false;if(t.value.trim())return false;
- msg("La descripción de la incidencia es obligatoria: el campo está vacío");t.style.borderColor="#d33";t.style.boxShadow="0 0 0 2px #d333";t.focus();
- t.addEventListener("input",function q(){if(t.value.trim()){t.style.borderColor="";t.style.boxShadow="";t.removeEventListener("input",q)}});return true}
-(function(){const o=guardar;guardar=function(){if(descVacia("#f_desc"))return;return o.apply(this,arguments)}})();
-(function(){const o=guardaEdit;guardaEdit=function(){if(descVacia("#e_d"))return;return o.apply(this,arguments)}})();
+/* v1408: la «Descripción de la incidencia» pasa a ser OPCIONAL (campo complementario de la ficha y la resolución de la avería).
+   Ya NO bloquea el guardado ni en alta ni en edición, y se quita el asterisco de obligatorio. */
+(function(){const t=$("#f_desc"),l=t&&t.previousElementSibling;/* por si quedó cacheado un asterisco de una versión anterior */
+ if(l&&l.tagName=="LABEL"){const a=l.querySelector("span");if(a&&a.textContent.trim()=="*")a.remove();delete l.dataset.ob}})();
 (function(){const o=vNew;vNew=function(){const r=o.apply(this,arguments);const t=$("#f_desc"),l=t&&t.previousElementSibling;
- if(l&&l.tagName=="LABEL"&&!l.dataset.ob){l.dataset.ob=1;l.insertAdjacentHTML("beforeend",' <span style="color:#d33">*</span>')}if(t)t.placeholder="Obligatorio: descripción del aviso de CGA";return r}})();
+ if(l&&l.tagName=="LABEL"){const a=l.querySelector("span");if(a&&a.textContent.trim()=="*")a.remove();delete l.dataset.ob}
+ if(t)t.placeholder="Opcional · descripción del aviso de CGA";return r}})();
 (function(){const o=resTec;resTec=function(sel){const r=o.apply(this,arguments);const s=$("#t_sel"),d=$("#t_def");if(!s||!d)return r;
  const i=inc.find(x=>x.id==s.value);if(!i)return r;
  if(!d.value.trim()){if(i.desc){d.value=i.desc;d.dispatchEvent(new Event("input"))}else msg("Esta OT no tiene descripción del aviso: complétala en Editar")}return r}})();
@@ -5764,7 +5764,7 @@ html.ext .hkext{background:#ffd54a;color:#1b1400;border-color:#ffd54a;box-shadow
 #app .card.otcer{border-width:3px!important}
 #app>.card.ot:first-of-type{margin-top:10px}`;document.head.appendChild(st)})();
 </script>
-<script src="i18n.js?v=262"></script>
+<script src="i18n.js?v=1408"></script>
 <script>
 /* ===== v263/v264: entrar en modo Admin desde Técnico u Operador.
    · Siempre se entra con la contraseña de administrador (no se recuerda).

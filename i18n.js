@@ -46,7 +46,7 @@ const D={
 "Elegir PBB…":"Choose PBB…","Teclear nº":"Type no.","Número de orden (CGA)":"Order number (CGA)","Nº de orden (CGA)":"Order no. (CGA)",
 "Introduce solo los 3 últimos dígitos":"Enter only the last 3 digits","Reportado por":"Reported by","Otro":"Other",
 "Descripción de la incidencia":"Fault description","Descripción":"Description",
-"Obligatorio: descripción del aviso de CGA":"Required: description of the CGA call","Tipo":"Type","Tipo de incidencia":"Fault type",
+"Opcional · descripción del aviso de CGA":"Optional · description of the CGA call","Tipo":"Type","Tipo de incidencia":"Fault type",
 "Hora de inicio":"Start time","Hora de llegada":"Arrival time","Hora final de cierre":"Final close time","* obligatoria":"* required",
 "Se registra automáticamente al guardar la OT":"Logged automatically when the WO is saved","Hora rápida (24 h)":"Quick time (24 h)",
 "Actuación":"Action taken","Observaciones":"Notes","Cerrar OT":"Close WO","Cerrar":"Close","Cancelar":"Cancel",

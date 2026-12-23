@@ -403,6 +403,13 @@ def main():
             ok("límite de trabajo con puente (113, E-A2 2.4↔2.5) dibuja croquis en «sacar en servicio ya»", lim['d113']=='puente')
             ok("límites/líneas sin puente no dibujan (112/114 soltar-hilo·no-puentea, 011/013/024 línea de seguridades)",
                lim['n112']!='puente' and lim['n114']!='puente' and lim['s011']!='puente' and lim['s013']!='puente' and lim['s024']!='puente')
+            dsc = pg.evaluate("""(()=>{let ph='',star=true;try{if(typeof vNew=='function')vNew()}catch(e){}
+              const t=document.getElementById('f_desc');const l=t&&t.previousElementSibling;
+              const sp=l&&l.querySelector('span');star=!!(sp&&sp.textContent.trim()=='*');ph=(t&&t.placeholder)||'';
+              try{if(typeof go=='function')go('track')}catch(e){}
+              return [typeof descVacia==='undefined', !star, !/Obligatorio/i.test(ph)]})()""")
+            ok("«Descripción de la incidencia» ya NO es obligatoria (sin bloqueo al guardar)", dsc[0])
+            ok("campo descripción sin asterisco y con placeholder no obligatorio", dsc[1] and dsc[2])
             q = pg.evaluate("""(()=>{const i=inc[inc.length-1];const T=[JSON.stringify(window.RCS_AA),pbbPautaSeg('011 Línea',''),JSON.stringify(pbbBucleRutas(i)),JSON.stringify(PLC)].join(' ');
               return [(T.match(/PBB (586|564|542|546|528|579)|OT 6\\d{5}|orden 6\\d{5}/g)||[]),/SOLO para ESTA OT/.test(pbbDiagTexto(i))&&/SOLO para ESTA OT/.test(pbbCtxOT(i)),(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SOLO-ESTA-OT')]})()""")
             ok("actuaciones sin referencias a otras pasarelas ni OT antiguas", q[0]==[], q)
