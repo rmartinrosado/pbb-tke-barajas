@@ -35,8 +35,13 @@
   const RXB=/^\+?((?:[A-Z][A-Z0-9]*-)?X\d+(?:\.\d+)?|CAJA BORDE|T-CON\d+|CLEMA):([A-Za-z0-9.]+)/;
   const borDe=t=>{const m=String(t||"").trim().match(RXB);if(!m||!/-X|CAJA|CON|CLEMA/.test(m[1]))return null;return {bor:m[1],b:m[2]}};
   window.pbbBorDePunto=borDe;
-  function borB(t){const B=borDe(t);if(!B||typeof window.verBornero!="function")return `<b>${esc(t)}</b>`;
-    return `<button type="button" class="mrB" data-bor="${esc(B.bor)}" data-mk="${esc(B.bor+":"+B.b)}" title="Ver el bornero ${esc(B.bor)}"><b>${esc(t)}</b><span class="mrBi">🔢 ver bornero</span></button>`}
+  /* v1413: nombre del elemento/componente de campo al lado del código, en la misma línea (de COMP_PLANOS: código → denominación) */
+  function nomPunto(t){const id=String(t||"").replace(/^\+/,"").split(/[\s:]/)[0].toUpperCase();if(!id)return "";
+    const P=(window.COMP_PLANOS||[]).find(r=>r&&String(r[0]).toUpperCase()==id);return P?String(P[1]||""):""}
+  window.pbbNomPunto=nomPunto;
+  function borB(t,nom){nom=nom!=null?nom:nomPunto(t);const n=nom?` <span class="mrDesc">· ${esc(nom)}</span>`:"";const B=borDe(t);
+    if(!B||typeof window.verBornero!="function")return `<b>${esc(t)}</b>${n}`;
+    return `<button type="button" class="mrB" data-bor="${esc(B.bor)}" data-mk="${esc(B.bor+":"+B.b)}" title="Ver el bornero ${esc(B.bor)}"><b>${esc(t)}</b>${n}<span class="mrBi">🔢 ver bornero</span></button>`}
   document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("#sheetc .mrB");if(!b)return;e.preventDefault();e.stopPropagation();
     try{window.verBornero(b.dataset.bor,b.dataset.mk);const o=document.getElementById("borCapa");if(o)o.style.zIndex="10070"}catch(_){}},true);
   window.pbbMedirRuta=function(id,k){const i=L().find(x=>x.id==id);if(!i)return;const R=rutas(i);const sh=document.getElementById("sheet"),sc=document.getElementById("sheetc");if(!sh||!sc)return;
@@ -77,6 +82,7 @@
 .mrX{flex:1;min-width:0;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
 .mrB{all:unset;display:block;cursor:pointer;color:inherit;text-align:left;-webkit-tap-highlight-color:transparent}.mrB b{text-decoration:underline dotted #f97316 2px;text-underline-offset:3px}
 .mrBi{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;border:1px solid #f9731688;color:#f97316;font-size:11px;font-weight:800;vertical-align:1px}.mrX small{display:block;opacity:.7}
+.mrDesc{font-weight:600;opacity:.82;font-size:12.5px}
 .mrV{flex:0 0 62px;width:62px!important;font-size:16px;padding:7px;border-radius:8px;text-align:center}.mrO{flex:0 0 20px;font-size:16px}.mrF{font-size:12px;opacity:.7;margin-top:8px}
 .pbbdg .dgm{width:100%;margin:8px 0 0!important;padding:9px!important;font-weight:800}`;
   document.head.appendChild(st);
