@@ -382,6 +382,15 @@ def main():
               return [cods.every(c=>!!AA[c]), todas]})()""")
             ok("texto RCS línea de seguridades (011/013/024/065) existe", ekt[0])
             ok("011/013/024/065: excepción de mantenimiento E-K0/E-K0.1 (616/618) con nota ⏳ pendiente de UT y aviso de setas", ekt[1])
+            rot = pg.evaluate("""(()=>{const AA=window.RCS_AA||{};const t139=AA['139']||'';
+              let cro139='',cro294='';try{cro139=(window.rcsSacarHTML(['139'])||{}).croH||''}catch(e){}
+              try{cro294=(window.rcsSacarHTML(['294'])||{}).croH||''}catch(e){}
+              return [/4º/.test(t139)&&/E-A10 3\\.1 \\(IN03S\\) ↔ 3\\.2/.test(t139)&&/sacar la PBB ya/i.test(t139),
+                /para sacar la PBB ya/i.test(cro139)&&/E-A10/.test(cro139)&&/3\\.2/.test(cro139),
+                /para sacar la PBB ya/i.test(cro294)&&/E-A10/.test(cro294)]})()""")
+            ok("139: paso 4 excepción mantenimiento con puente E-A10 3.1↔3.2 para sacar la PBB ya", rot[0])
+            ok("139: croquis del puente de rotonda en «sacar en servicio ya» (excepción mantenimiento)", rot[1])
+            ok("294: croquis del puente de rotonda también en «sacar en servicio ya»", rot[2])
             q = pg.evaluate("""(()=>{const i=inc[inc.length-1];const T=[JSON.stringify(window.RCS_AA),pbbPautaSeg('011 Línea',''),JSON.stringify(pbbBucleRutas(i)),JSON.stringify(PLC)].join(' ');
               return [(T.match(/PBB (586|564|542|546|528|579)|OT 6\\d{5}|orden 6\\d{5}/g)||[]),/SOLO para ESTA OT/.test(pbbDiagTexto(i))&&/SOLO para ESTA OT/.test(pbbCtxOT(i)),(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SOLO-ESTA-OT')]})()""")
             ok("actuaciones sin referencias a otras pasarelas ni OT antiguas", q[0]==[], q)

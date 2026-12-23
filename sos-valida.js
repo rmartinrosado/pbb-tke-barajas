@@ -289,7 +289,11 @@ function sacarHTML(A){const X=A.cod.map(z=>z.x);const R=X.map(x=>{try{return rcs
  const opH=atq?`<div class="card gcroq ubcro svcro svopc"><div class="gcrh">✂️ OPCIÓN · soltar cable si un contacto con avión da señal SIN avión · 2 cables (desliza)</div>
   <div class="puac">1º desatracar con el <b>bypass naranja + joystick hacia ATRÁS</b> (lento). Si la 115 / 243 vuelve sin avión: mirar en P-A5 el LED <b>1.1 (C-B51 derecho)</b> o <b>4.4 (C-B52 izquierdo)</b>; desenchufar el M12 de ese sensor y, si el LED sigue encendido, soltar y aislar su hilo (<b>320</b> / <b>740</b>). Solo MANUAL y con compañero vigilando ese lado.</div>
   <div class="gobss">${atq}</div></div>`:"";
- return{croH:croH+anH+opH,cardH:`<div class="card pucard svsac"><div class="pucab">📐 SEGÚN PLANOS · ${R.length>1?R.length+" alarmas, una por una":"alarma "+E(R[0].x.c)}</div>${lin}</div>`}}
+ /* v1405: EXCEPCIÓN de MANTENIMIENTO · croquis del puente que anula la barrera óptica de rotonda (139 / 294), para sacar la PBB ya. UT confirmada E-A10 3.1 ↔ 3.2 (folio 70). */
+ const rotX=R.some(r=>/^(139|294)$/.test(String(r.x.c)));let excH="";
+ if(rotX&&typeof croquisPuente=="function"){let svg="";try{svg=croquisPuente({mod:"E-A10",ch:3,b1:"3.1",b2:"3.2",k1:"IN03S",k2:"UT",d:"294 / 139 · Barrera de seguridad de rotonda"},5)}catch(e){svg=""}
+  excH=`<div class="card gcroq ubcro svcro svopc"><div class="gcrh">⚠️ EXCEPCIÓN · SOLO EN MODO MANTENIMIENTO · para sacar la PBB ya</div><div class="puac">Anular la barrera óptica de rotonda con puente provisional en su entrada de seguridad <b>E-A10 3.1 (IN03S) ↔ 3.2 (UT)</b> · folio 70. SOLO en modo mantenimiento, con el técnico vigilando la rotonda, etiqueta (nº de OT y hora) y autorización del Responsable de Turno; retirar el puente y rearmar la barrera antes de devolver a servicio. Nunca en servicio ni con avión o personas.</div><div class="gcrs"><div class="gcri">${svg}</div></div></div>`}
+ return{croH:croH+anH+opH+excH,cardH:`<div class="card pucard svsac"><div class="pucab">📐 SEGÚN PLANOS · ${R.length>1?R.length+" alarmas, una por una":"alarma "+E(R[0].x.c)}</div>${lin}</div>`}}
 function ponSacar(A,res){const b1=res.querySelector(".ubb1");if(!b1||!A.cod.length||A.est=="nada"||A.est=="noal")return;
  b1.querySelectorAll(".svsac,.svcro,details.svtxt").forEach(x=>{if(x.matches("details.svtxt"))[...x.childNodes].forEach(c=>{if(c.tagName!="SUMMARY")b1.appendChild(c)});x.remove()});
  const S=sacarHTML(A);if(!S)return;
