@@ -9,11 +9,12 @@ const CSS=`
  display:block;width:100%;height:auto;border-radius:8px;background:var(--pk-bg);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 html.lt .pzk{--pk-bg:#f4f5f7;--pk-mod:#e3e6ea;--pk-mod2:#cfd4db;--pk-bd:#6b7280;--pk-tx:#0b0d12;--pk-mu:#4b5563;--pk-hi:#c98a00;--pk-w:#d11a10;--pk-led:#15a34a;--pk-cu:#b0743a}
 .pzk text{fill:var(--pk-tx)}.pzk .mu{fill:var(--pk-mu)}.pzk .hi{fill:var(--pk-hi)}
-.pzk .wire{fill:none;stroke:var(--pk-w);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;animation:pzkW 1s steps(1,end) infinite}
+.pzk .wire{fill:none;stroke:var(--pk-w);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;animation:pzkW 1s steps(1,end) infinite;will-change:opacity}
 .pzk .wire2{fill:none;stroke:#00000055;stroke-width:9;stroke-linecap:round}
-.pzk .pin{animation:pzkP 2s ease-in-out infinite}
-.pzk .led{animation:pzkL 1s steps(1,end) infinite}
-.pzk .ring{fill:none;stroke:var(--pk-hi);stroke-width:2.5;stroke-dasharray:6 5;animation:pzkR 1.2s linear infinite}
+/* v1411: la animación de la puntera y el anillo se compositan aparte para que no «tiemble» la línea superior del croquis (re-raster del SVG en iOS) */
+.pzk .pin{animation:pzkP 2s ease-in-out infinite;will-change:transform;transform:translateZ(0)}
+.pzk .led{animation:pzkL 1s steps(1,end) infinite;will-change:fill}
+.pzk .ring{fill:none;stroke:var(--pk-hi);stroke-width:2.5;stroke-dasharray:6 5;animation:pzkR 1.2s linear infinite;will-change:stroke-dashoffset;transform:translateZ(0)}
 @keyframes pzkW{0%{opacity:1}50%{opacity:.18}}
 @keyframes pzkL{0%{fill:var(--pk-led)}50%{fill:#3a3f47}}
 @keyframes pzkR{to{stroke-dashoffset:-22}}

@@ -152,8 +152,8 @@
         let destino=null;try{if(typeof gOT!=="undefined"&&gOT){const L=(typeof inc!=="undefined"&&Array.isArray(inc))?inc:[];
           const g=L.find(x=>x.id==gOT);if(g&&g.estado=="abierta"&&!g.espera)destino=g;}}catch(_){}
         const lst=window.__agListoOT;
-        if(!threadId){if(destino){window.__agListoOT=null;abreInicial(destino.id);}else if(lst)abreInicial(lst);else window.__agArriba&&window.__agArriba();}
-        else{window.__agArriba&&window.__agArriba();}}
+        if(!threadId){if(destino){window.__agListoOT=null;abreInicial(destino.id);}else if(lst)abreInicial(lst);else window.__agFinal&&window.__agFinal();}
+        else{window.__agFinal&&window.__agFinal();}/* v1411: con chat en curso se CONSERVA y se coloca en la ÚLTIMA parte del chat para seguir */}
     };
     const abreInicial=(lst)=>{try{window.__agListoOT=null;const L=(typeof inc!=="undefined"&&Array.isArray(inc))?inc:[];
       const act=x=>x&&x.estado=="abierta"&&!x.espera;
@@ -166,7 +166,14 @@
       if(lst==null&&threadId&&hil(i)===threadId)return;
       if(prep(i)){log.replaceChildren();add("💬 El agente está preparando la OT de la PBB "+(i.pos||"")+"… en cuanto responda aparece aquí la conversación.","assistant");}
       window.pbbAgenteOT(i.id);}catch(e){console.warn("agente inicial",e)}};
-    panel.querySelector("#pbb-agent-close").onclick=()=>{input.blur();panel.classList.remove("open");input.setAttribute("readonly","");};
+    /* v1411: RESPUESTA AL PRIMER TOQUE en los botones del chat. Con el textarea enfocado (teclado abierto), iOS usaba el primer
+       toque para cerrar el teclado y desplazaba el botón, por lo que la X y «Enviar» pedían dos toques. Se actúa en pointerdown
+       (antes del desplazamiento) con guardia anti-doble para no disparar también el click. */
+    const unTap=(el,fn)=>{if(!el)return;let tt=0;const run=e=>{const n=Date.now();if(n-tt<700)return;tt=n;try{fn(e)}catch(_){}};
+      el.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;e.stopPropagation();run(e)},{passive:true});
+      el.addEventListener("click",e=>{e.preventDefault();run(e)});};
+    unTap(panel.querySelector("#pbb-agent-close"),()=>{input.blur();panel.classList.remove("open");input.setAttribute("readonly","");});
+    unTap(send,()=>{if(send.disabled)return;form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event("submit",{cancelable:true}));});
     // En iOS el teclado solo se solicita tras una acción explícita sobre el campo.
     input.addEventListener("pointerdown",()=>{
       if(input.hasAttribute("readonly")){input.removeAttribute("readonly");input.focus();}
@@ -210,9 +217,6 @@
     /* v1290: al ENTRAR en el agente (abrir la lengüeta o volver a una OT con conversación) el chat se coloca AL FINAL de la conversación, para seguir actuando; durante 3 s lo que se pinte después (estado, guía) no lo mueve de ahí */
     let finHasta=0;
     window.__agFinal=()=>{finHasta=Date.now()+3000;const f=()=>{if(Date.now()-agMov<1500&&Date.now()>finHasta-2600)return;log.scrollTop=log.scrollHeight};f();[150,600,1300,2500].forEach(t=>setTimeout(f,t))};
-    /* v1410: al ENTRAR / volver al agente se muestra la PRIMERA ACTUACIÓN (parte de arriba: el análisis / diagnóstico) en vez del final del chat. */
-    window.__agArriba=()=>{finHasta=0;const f=()=>{if(Date.now()-agMov<1200)return;try{const pa=log.querySelector(":scope>.agdiag")||log.querySelector(".agrc")||log.querySelector(":scope>.pbb-agent-ai:not(.agwel)");
-      log.scrollTop=pa?Math.max(0,pa.getBoundingClientRect().top-log.getBoundingClientRect().top+log.scrollTop-6):0}catch(_){log.scrollTop=0}};f();[120,450,1000].forEach(t=>setTimeout(f,t))};
     function ultimo(forzar){try{if(Date.now()<finHasta){log.scrollTop=log.scrollHeight;return}if(!forzar&&Date.now()-agMov<4000)return;
       const U=[...log.querySelectorAll(":scope>.pbb-agent-user,:scope>.agrcqm")];let a=U.pop();
       if(!a){const A=[...log.querySelectorAll(":scope>.pbb-agent-ai:not(.agguia):not(.agrc)")];a=A.pop()}
@@ -243,11 +247,11 @@
             /* v1223: estado del diagnóstico arriba y botones «A la OT» en la última respuesta */
             try{window.agRcPinta&&window.agRcPinta(caseOT)}catch(_){}
             try{const la=[...data].reverse().find(m=>m.rol==="assistant");if(la&&caseOT&&window.agDiagRespuesta)window.agDiagRespuesta(caseOT,la.contenido);window.agDiagCard&&window.agDiagCard(caseOT);const el=[...log.querySelectorAll(".pbb-agent-ai")].pop();if(la&&el&&caseOT&&window.agAcciones)window.agAcciones(el,caseOT,la.contenido)}catch(_){}
-            window.__agArriba&&window.__agArriba();/* v1410: al continuar un expediente, mostrar la primera actuación (arriba) */
+            window.__agFinal&&window.__agFinal();/* v1411: continuar expediente → última parte del chat */
             return;}}catch(_){}
       }
       add("Expediente de "+(titulo||"OT")+".\n"+caseCtx.split("\nESTADO DEL DIAGNÓSTICO")[0].split("\nMODO COPILOTO")[0].slice(0,1200),"assistant");try{window.agDiagCard&&window.agDiagCard(caseOT)}catch(_){}
-      if(op.sinPregunta){try{window.agRcPinta&&window.agRcPinta(caseOT)}catch(_){}window.__agArriba&&window.__agArriba();return}
+      if(op.sinPregunta){try{window.agRcPinta&&window.agRcPinta(caseOT)}catch(_){}window.__agFinal&&window.__agFinal();return}
       input.value=pregunta||"Analiza esta OT con la fuente verificada de la PWA y los planos: causas posibles ordenadas y la primera comprobación concreta (instrumento, puntos de medida, condición y valor esperado).";
       form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event("submit",{cancelable:true}));
     };
@@ -265,7 +269,7 @@
         if(libre){(ms||[]).forEach(m=>{if(m.rol==="assistant"){const d=add("","assistant");libreConFuentes(d,m.contenido)}else add(m.contenido,"user")});return}
         (ms||[]).forEach(m=>add(m.rol==="assistant"?String(m.contenido).replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "):m.contenido,m.rol==="assistant"?"assistant":"user"));
       }catch(err){add("No se pudo recuperar el último chat: "+(err.message||err),"assistant")}
-      finally{lastButton.disabled=false;try{window.__agArriba&&window.__agArriba()}catch(_){}}
+      finally{lastButton.disabled=false;try{window.__agFinal&&window.__agFinal()}catch(_){}}
     });
     /* v1202: diagnóstico DIFÍCIL → consulta al modelo superior (Claude) con todo el expediente */
     window.pbbAgenteSuperior=async(btn)=>{if(!threadId){add("Primero haz la consulta al agente.","assistant");return}
