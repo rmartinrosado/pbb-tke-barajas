@@ -391,6 +391,13 @@ def main():
             ok("139: paso 4 excepción mantenimiento con puente E-A10 3.1↔3.2 para sacar la PBB ya", rot[0])
             ok("139: croquis del puente de rotonda en «sacar en servicio ya» (excepción mantenimiento)", rot[1])
             ok("294: croquis del puente de rotonda también en «sacar en servicio ya»", rot[2])
+            paa = pg.evaluate("""(()=>{let bak=[];try{bak=inc.slice();inc.length=0;inc.push({id:'t139a',pos:'540',orden:'627909',tipo:'PAS',estado:'abierta',desc:'Pasarela no autoriza en remoto',alCod:'139',fecha:'2026-12-23',agRc:{prioritaria:'Acudir a la rotonda',estado:'no',certeza:99,prioridades:['Acudir a la rotonda']}});
+              window.paAgente('t139a');const sc=document.getElementById('sheetc');const h=sc?sc.innerHTML:'';
+              const r=[/SACAR EN SERVICIO YA/.test(h)&&/E-A10/.test(h)&&/para sacar la PBB ya/i.test(h), /Guía de campo de la OT/.test(h)];
+              try{if(typeof closeSheet=='function')closeSheet()}catch(e){}
+              inc.length=0;Array.prototype.push.apply(inc,bak);return r}catch(e){inc.length=0;Array.prototype.push.apply(inc,bak);return [false,String(e)]}})()""")
+            ok("hoja del agente (paAgente) incluye «sacar en servicio ya» con paso 4 y croquis de rotonda", paa[0])
+            ok("hoja del agente conserva su contenido propio (guía de campo)", paa[1]==True)
             q = pg.evaluate("""(()=>{const i=inc[inc.length-1];const T=[JSON.stringify(window.RCS_AA),pbbPautaSeg('011 Línea',''),JSON.stringify(pbbBucleRutas(i)),JSON.stringify(PLC)].join(' ');
               return [(T.match(/PBB (586|564|542|546|528|579)|OT 6\\d{5}|orden 6\\d{5}/g)||[]),/SOLO para ESTA OT/.test(pbbDiagTexto(i))&&/SOLO para ESTA OT/.test(pbbCtxOT(i)),(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SOLO-ESTA-OT')]})()""")
             ok("actuaciones sin referencias a otras pasarelas ni OT antiguas", q[0]==[], q)

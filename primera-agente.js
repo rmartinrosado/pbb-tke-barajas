@@ -66,13 +66,15 @@ function aplica(){const glob=consultaGlobal();document.querySelectorAll("#app .c
  const pa=c.querySelector(".pact:not(.paag)");if(pa){let t=pa.querySelector(".paok");if(e=="ok"&&!t){const sp=pa.querySelector("span:not(.pacti):not(.pactv)");if(sp)sp.insertAdjacentHTML("beforeend",'<em class="paok">✔ confirmada por el agente</em>')}else if(e!="ok"&&t)t.remove()}
 })}
 window.paAgente=id=>{const i=OT(id);if(!i)return;const r=i.agRc||{};const P=(r.prioridades||[]).length?r.prioridades:[r.prioritaria].filter(Boolean);
+ /* v1406: la hoja del agente incluye también el «SACAR EN SERVICIO YA» según planos (puentes y croquis, p. ej. el de la barrera de rotonda), para que esté siempre a mano aunque la primera actuación sea la del agente. */
+ let sac="";try{if(typeof window.paHTML=="function")sac=window.paHTML(i)||""}catch(e){}
  const sh=document.getElementById("sheet"),sc=document.getElementById("sheetc");if(!sh||!sc){if(window.agRcChat)window.agRcChat(id);return}
  sc.className="";sc.innerHTML=(`<div class="row" style="flex-wrap:nowrap;align-items:center;gap:8px"><h3 style="margin:0;flex:1">Primera actuación · PBB ${E(i.pos)}</h3><button type="button" class="sec" style="width:auto;margin:0" onclick="closeSheet()">✕</button></div>
   <div class="paws">Según el agente, la primera actuación que proponía la PWA ${r.primeraOk===false?"<b>no corresponde</b> a esta avería o hay algo más prioritario":"no estaba"}. Prioridades en campo:</div>
   <ol class="pawl">${P.map(x=>`<li>${E(x)}</li>`).join("")}</ol>
   ${r.decision?`<div class="paws"><b>Agente:</b> ${E(r.decision)}</div>`:""}${r.certeza!=null?`<div class="paws">Certeza del agente: ${E(r.certeza)} %</div>`:""}
   <button type="button" class="pri" onclick="closeSheet();agRcChat('${E(id)}')">💬 Seguir con el agente</button>
-  <button type="button" class="sec" onclick="closeSheet();try{gOT='${E(id)}';if(typeof gSyncOT!='undefined')gSyncOT='${E(id)}';go('tec')}catch(e){}">📘 Guía de campo de la OT</button>`);sh.style.display="flex";sc.scrollTop=0};
+  <button type="button" class="sec" onclick="closeSheet();try{gOT='${E(id)}';if(typeof gSyncOT!='undefined')gSyncOT='${E(id)}';go('tec')}catch(e){}">📘 Guía de campo de la OT</button>`+(sac?`<div class="pacont" style="margin-top:12px">${sac}</div>`:""));sh.style.display="flex";sc.scrollTop=0};
 setInterval(()=>{try{aplica()}catch(_){}},700);try{new MutationObserver(()=>{try{aplica()}catch(_){}}).observe(document.getElementById("app")||document.body,{childList:true,subtree:true})}catch(_){}
 const st=document.createElement("style");st.textContent=`
 html body #app#app#app .card.paesp .pact:not(.paag),html body #app#app#app .card.paesp .pactrow,html body #app#app#app .card.paesp .pactt,html body #app#app#app .card.paesp .pactt2,html body #app#app#app .card.paesp .segpro,
