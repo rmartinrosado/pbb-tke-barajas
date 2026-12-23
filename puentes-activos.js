@@ -17,9 +17,16 @@
   window.ptesAct=i=>act(typeof i=="object"?i:L().find(x=>x.id==i));
   window.ptesTodos=()=>{const o=[];L().forEach(i=>act(i).forEach(p=>o.push({i,p})));return o.sort((a,b)=>a.p.t-b.p.t)};
   const guarda=()=>{try{sv("pbb_inc",inc)}catch(_){}try{render()}catch(_){}pinta()};
-  const sugerencias=i=>{const S=[];try{(typeof window._croqLista=="function"?window._croqLista(i)||[]:[]).forEach(o=>{if(!o||!o.mod)return;
-      S.push({que:`${o.d?o.d+" · ":""}${o.mod} ${o.b1}${o.b2&&!o.suelta?" → "+o.b2:""}`,tipo:o.suelta?"hilo":"puente"})})}catch(_){}
-    return S.filter((s,k)=>S.findIndex(x=>x.que==s.que)==k).slice(0,6)};
+  const sugerencias=i=>{const raw=[];const take=src=>{try{(src||[]).forEach(o=>{if(o&&o.mod)raw.push(o)})}catch(_){}};
+    take(typeof window._croqLista=="function"?window._croqLista(i):[]);
+    /* v1409: también desde las ALARMAS de la OT (rcsSacar), para que haya sugerencia aunque la OT no esté «abierta» (resuelta) o
+       segOT no detecte la señal en el texto; rcsSacar da el mismo croquis de puente (E-A8/9/10 IN↔UT, verde IN↔+24 V). */
+    try{const als=(typeof window.rcsAlMagDe=="function"?window.rcsAlMagDe(i)||[]:[]).map(x=>x.c);
+      if(i&&i.alCod&&als.indexOf(i.alCod)<0)als.unshift(i.alCod);
+      als.forEach(c=>{try{const s=window.rcsSacar&&window.rcsSacar(c);if(s&&s.tipo=="puente")take(s.cro)}catch(_){}})}catch(_){}
+    const seen=new Set(),S=[];raw.forEach(o=>{const k=o.mod+"|"+o.b1+"|"+o.b2+"|"+(o.suelta?"h":"p");if(seen.has(k))return;seen.add(k);
+      S.push({que:`${o.d?o.d+" · ":""}${o.mod} ${o.b1}${o.b2&&!o.suelta&&o.b2!=o.b1?" → "+o.b2:""}`,tipo:o.suelta?"hilo":"puente"})});
+    return S.slice(0,6)};
 
   const st=document.createElement("style");
   st.textContent=`#ptesBan{display:flex;align-items:center;gap:8px;margin:8px 0 2px;padding:9px 12px;border-radius:12px;border:2px solid #dc2626;
@@ -53,7 +60,9 @@
     window.__ptesSug=S};
   window.ptesAnota=function(id,k){const i=L().find(x=>x.id==id);if(!i)return;let s;
     if(k>=0)s=(window.__ptesSug||[])[k];else{const q=(document.getElementById("ptes_q")||{}).value||"";const t=(document.querySelector("input[name=ptes_t]:checked")||{}).value||"puente";
-      if(!q.trim()){try{msg("Escribe dónde está el puente (módulo y bornas)")}catch(_){}return}s={que:q.trim().slice(0,120),tipo:t}}
+      if(q.trim())s={que:q.trim().slice(0,120),tipo:t};
+      else{s=(window.__ptesSug||[])[0];/* v1409: campo vacío → anota la 1ª sugerencia (el puente del croquis) en vez de no hacer nada */
+       if(!s){try{msg("Escribe dónde está el puente (módulo y bornas), o toca una sugerencia")}catch(_){}return}}}
     if(!s)return;if(!Array.isArray(i.ptes))i.ptes=[];
     i.ptes.push({id:"p"+Date.now().toString(36),que:s.que,tipo:s.tipo,por:yo(),t:Date.now()});
     try{i.obs=((i.obs||"")+`\n[${hora(Date.now())}] ${s.tipo=="hilo"?"Hilo soltado":"Puente puesto"}: ${s.que}`).trim()}catch(_){}

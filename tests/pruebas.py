@@ -410,6 +410,16 @@ def main():
               return [typeof descVacia==='undefined', !star, !/Obligatorio/i.test(ph)]})()""")
             ok("«Descripción de la incidencia» ya NO es obligatoria (sin bloqueo al guardar)", dsc[0])
             ok("campo descripción sin asterisco y con placeholder no obligatorio", dsc[1] and dsc[2])
+            pte = pg.evaluate("""(()=>{const bak=inc.slice();let sug=[],anot=[];try{
+              inc.length=0;inc.push({id:'t004p',pos:'542',tipo:'PAS',estado:'resuelta',desc:'No traslada',alMag:'004 FC extensión',alCod:'004',fecha:'2026-12-23'});
+              window.ptesHoja('t004p');sug=(window.__ptesSug||[]).map(s=>s.que);
+              const q=document.getElementById('ptes_q');if(q)q.value='';window.ptesAnota('t004p',-1);
+              const i=inc.find(x=>x.id=='t004p');anot=(i&&i.ptes||[]).map(p=>p.que);
+              try{if(typeof closeSheet=='function')closeSheet()}catch(e){}
+            }catch(e){}inc.length=0;Array.prototype.push.apply(inc,bak);try{go('track')}catch(e){}
+              return [sug.length>0 && /E-A8 6\\.1/.test(sug.join('|')), anot.length>0]})()""")
+            ok("puentes: hay sugerencia del croquis aunque la OT esté resuelta (vía rcsSacar, no solo segOT)", pte[0])
+            ok("puentes: «anotar puesto ahora» con el campo vacío registra la sugerencia (no se queda sin guardar)", pte[1])
             q = pg.evaluate("""(()=>{const i=inc[inc.length-1];const T=[JSON.stringify(window.RCS_AA),pbbPautaSeg('011 Línea',''),JSON.stringify(pbbBucleRutas(i)),JSON.stringify(PLC)].join(' ');
               return [(T.match(/PBB (586|564|542|546|528|579)|OT 6\\d{5}|orden 6\\d{5}/g)||[]),/SOLO para ESTA OT/.test(pbbDiagTexto(i))&&/SOLO para ESTA OT/.test(pbbCtxOT(i)),(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SOLO-ESTA-OT')]})()""")
             ok("actuaciones sin referencias a otras pasarelas ni OT antiguas", q[0]==[], q)
