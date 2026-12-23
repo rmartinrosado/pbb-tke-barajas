@@ -66,7 +66,7 @@
 .pbbdg .dgn{flex:0 0 20px;height:20px;border-radius:50%;background:#0ea5e9;color:#fff;font:800 11px/20px system-ui;text-align:center}
 .pbbdg .dgf>div{flex:1;min-width:0;overflow-wrap:anywhere}.pbbdg .dgc{font-size:10.5px;font-weight:800;text-transform:uppercase;opacity:.6;white-space:nowrap}
 .pbbdg .dgw{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fef3c7;color:#7c2d12;border:1px solid #f59e0b;font-size:13px;line-height:1.35}
-.pbbdg .dgw b{color:#9a3412}.pbbdg b{color:inherit}.pbbdg .dgw small{display:block;margin-top:4px;opacity:.75;font-style:italic}`;
+.pbbdg .dgw b{color:#7c2d12!important;background:#fde68a;border:1px solid #f59e0b;border-radius:5px;padding:0 5px;font-weight:800}.pbbdg b{color:inherit}.pbbdg .dgw small{display:block;margin-top:4px;color:#7c2d12;opacity:.85;font-style:italic}`;
   document.head.appendChild(st);
   /* tarjeta en la hoja Resolución IA, encima de «Datos de la ficha» */
   setInterval(()=>{const box=document.getElementById("rcdat");if(!box||!box.offsetParent)return;

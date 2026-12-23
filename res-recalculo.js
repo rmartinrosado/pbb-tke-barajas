@@ -15,6 +15,36 @@ const $i=id=>document.getElementById(id);
 const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const L=()=>typeof inc!="undefined"&&Array.isArray(inc)?inc:[];
 const hm=t=>{try{return new Date(t).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}catch(_){return ""}};
+/* v1412: la caja de datos se muestra como PANEL con los títulos en negrita y una línea entre apartados (un textarea no admite negrita);
+   el textarea sigue existiendo oculto para editar a mano y para el recálculo. */
+(function(){if(document.getElementById("rcdatcss"))return;const s=document.createElement("style");s.id="rcdatcss";
+ s.textContent=`#rcdat .rcdatv{max-height:46vh;overflow:auto;border:1px solid #ffffff22;border-radius:12px;padding:10px 12px;background:#0000001f;font-size:13px;line-height:1.4;-webkit-overflow-scrolling:touch}
+#rcdat .rcdS{margin:2px 0}
+#rcdat .rcdT{display:block;font-weight:800;color:var(--tx,#fff);letter-spacing:.2px;margin-bottom:2px}
+#rcdat .rcdB{white-space:pre-wrap;opacity:.92}
+#rcdat .rcdH{border:0;border-top:1px solid #ffffff2b;margin:9px 0}
+#rcdat .rcdvac{opacity:.65;font-style:italic}
+#rcdat textarea#t_dat{min-height:40vh}
+#rcdat .rcEdDat{background:#ffffff1f;border:1px solid #ffffff3d;color:inherit;border-radius:8px;padding:2px 8px;font-size:11.5px;font-weight:700;cursor:pointer;margin-left:6px}
+/* v1412: botones «Foto PLC» / «Planos» más pequeños y cajas Definición/Comentario ajustadas al texto para hacer hueco */
+#sheetc .rcFotoRow{grid-template-columns:1fr 1fr!important;gap:8px!important}
+#sheetc .rcFotoRow .btn{min-height:0!important;padding:8px 10px!important;font-size:12.5px!important;line-height:1.15!important;flex-direction:row!important;align-items:center!important;gap:7px!important}
+#sheetc .rcFotoRow .btn span{flex:0 0 auto}
+#sheetc .rcFotoRow .btn span svg,#sheetc .rcFotoRow .btn span img{width:18px!important;height:18px!important}
+#sheetc #t_def,#sheetc #t_com{min-height:48px!important}`;
+ document.head.appendChild(s)})();
+function fmtDatos(txt){const secs=String(txt||"").split(/\n\n+/).map(x=>x.trim()).filter(Boolean);
+ if(!secs.length)return '<div class="rcdvac">Aún no hay datos. Se irán añadiendo solos del agente y de la ficha.</div>';
+ return secs.map(s=>{const nl=s.indexOf("\n");let tit=s,body="";
+   if(nl>=0){tit=s.slice(0,nl);body=s.slice(nl+1)}else{const ci=s.indexOf(":");if(ci>0&&ci<90){tit=s.slice(0,ci);body=s.slice(ci+1).trim()}}
+   tit=tit.replace(/:$/,"").trim();
+   return `<div class="rcdS"><span class="rcdT">${E(tit)}</span>${body?`<div class="rcdB">${E(body)}</div>`:""}</div>`;
+ }).join('<hr class="rcdH">')}
+function pintaPanel(txt){const v=$i("t_datv");if(v)v.innerHTML=fmtDatos(txt)}
+window.rcDatEdita=()=>{const t=$i("t_dat"),v=$i("t_datv"),b=document.querySelector("#rcdat .rcEdDat");if(!t)return;
+ const edit=t.style.display=="none";t.style.display=edit?"block":"none";if(v)v.style.display=edit?"none":"block";
+ if(b)b.textContent=edit?"✓ hecho":"✏️ editar a mano";if(edit){t.focus()}else{pintaPanel(t.value)/* no se resetea __auto: si editó a mano, se respeta */}};
+document.addEventListener("blur",e=>{if(e.target&&e.target.id=="t_dat"){/* al salir de la edición, el panel se mantiene (lo refresca rcDatEdita) */}},true);
 
 /* ---------- cadena causal de la resolución anterior ---------- */
 function cadena(txt){const T=String(txt||"");if(!T)return "";
@@ -59,20 +89,25 @@ function rellena(){const s=$i("t_sel");if(!s)return;const i=L().find(x=>x.id==s.
  const c=$i("t_com");if(c&&!c.value.trim()&&i.com)c.value=i.com;
  let box=$i("rcdat");if(!box){box=document.createElement("div");box.id="rcdat";const ref=(c&&c.nextElementSibling)||d;if(ref&&ref.parentNode)ref.parentNode.insertBefore(box,ref.nextSibling);else return}
  const n=(i.recalc||0)+(i.resClaude?1:0);
- box.innerHTML=`<label>📋 Datos de la ficha para el recálculo <small>(editable · ${i.resClaude?"recálculo nº "+n:"primer cálculo"})</small></label>
- <textarea id="t_dat" rows="8">${E(compila(i))}</textarea>
+ const dat=compila(i);
+ box.innerHTML=`<label>📋 Datos de la ficha para el recálculo <small>(${i.resClaude?"recálculo nº "+n:"primer cálculo"})<button type="button" class="rcEdDat" onclick="rcDatEdita()">✏️ editar a mano</button></small></label>
+ <div id="t_datv" class="rcdatv">${fmtDatos(dat)}</div>
+ <textarea id="t_dat" rows="12" style="display:none">${E(dat)}</textarea>
  <div class="rcdb rcdb1"><button type="button" class="pri rcCalc" onclick="rcCalcula()">✨ ${i.resClaude?"Recalcular":"Calcular"} con IA</button></div>
  <div id="rcag"></div>`;
  revisa(i,"antes")}
 /* v1306: único botón para lanzar la Resolución IA desde la hoja (sustituye a la caja de motores): Gemini primero; si falla, el agente ofrece «Seguir con Claude» */
 window.rcCalcula=()=>{const J=window.rcJob&&window.rcJob();if(J&&!J.fin&&!J.err){msg&&msg("Ya hay una consulta a la IA en marcha");return}
  window.rcMotorSet&&window.rcMotorSet("gemini");if(typeof window.guardaTec=="function")window.guardaTec()};
-window.recalculoRecarga=()=>{const s=$i("t_sel"),t=$i("t_dat");const i=s&&L().find(x=>x.id==s.value);if(i&&t){t.value=compila(i);revisa(i,"antes",true)}};
+window.recalculoRecarga=()=>{const s=$i("t_sel"),t=$i("t_dat");const i=s&&L().find(x=>x.id==s.value);if(i&&t){t.value=compila(i);t.__auto=t.value;pintaPanel(t.value);revisa(i,"antes",true)}};
 /* v1345: sin botón «↻ Volver a cargar de la ficha». La caja se pone al día SOLA cuando cambia la OT (medidas de «Medir la ruta»,
    respuestas al agente, comentario…), salvo que el técnico la haya editado a mano: entonces se respetan sus cambios. */
-setInterval(()=>{const s=$i("t_sel"),t=$i("t_dat");if(!s||!t||!t.offsetParent||document.activeElement===t)return;
-  const i=L().find(x=>x.id==s.value);if(!i)return;if(t.__auto==null)t.__auto=t.value;if(t.value!==t.__auto)return;
-  const n=compila(i);if(n===t.__auto)return;const y=t.scrollTop;t.value=n;t.__auto=n;t.scrollTop=y;try{revisa(i,"antes",true)}catch(_){}},1500);
+setInterval(()=>{const s=$i("t_sel"),t=$i("t_dat"),box=$i("rcdat");if(!s||!t||!box||!box.offsetParent)return;
+  const editando=t.style.display!=="none"&&document.activeElement===t;if(editando)return;
+  const i=L().find(x=>x.id==s.value);if(!i)return;if(t.__auto==null)t.__auto=t.value;
+  if(t.value!==t.__auto)return;/* editado a mano (difiere del último auto): respétalo, visible u oculto */
+  const n=compila(i);if(n===t.__auto)return;const y=t.scrollTop;t.value=n;t.__auto=n;t.scrollTop=y;
+  if(t.style.display==="none")pintaPanel(n);try{revisa(i,"antes",true)}catch(_){}},1500);
 new MutationObserver(()=>{if($i("t_sel")&&$i("t_def"))rellena();else HOJA=null}).observe(document.documentElement,{childList:true,subtree:true});
 
 /* ---------- 2 · la consulta lleva los datos y la orden de recálculo ---------- */
