@@ -64,9 +64,18 @@ Respuesta TKE: _______________________________________________________________
 
 _____________________________________________________________________________
 
-**D.3 — Puente provisional (si aplica).** Si el procedimiento contempla algún puente provisional, indíquese el **punto exacto autorizado** (módulo, bornas IN/UT, hilos) y el **folio** del plano.
+**D.3 — Punto y método exactos (a indicar por TKE).** Especifíquese el **método autorizado por el fabricante** para habilitar la traslación de mantenimiento, incluyendo —si el procedimiento de TKE así lo contempla— el **punto o puntos exactos** de actuación (módulos, bornas IN/UT, hilos, entradas/salidas y configuración del PLC) y el **folio** del plano. Este apartado lo cumplimenta y firma **TKE**: el mantenedor no propone ni aplica ningún método propio.
 
-Módulo/bornas: _____________________  Hilos: _____________  Folio: __________
+| Elemento | A indicar por TKE |
+|---|---|
+| Método autorizado (tipo) | ______________________________________________ |
+| Punto(s) exacto(s): módulo / bornas IN-UT | ______________________________________________ |
+| Hilos / entradas-salidas / config. PLC | ______________________________________________ |
+| Folio(s) del plano | ______________________________________________ |
+
+Croquis del método, por TKE:
+
+<div style="border:1px solid #94a3b8;border-radius:8px;height:46mm;margin:4px 0 2px"></div>
 
 **D.4 — Seguridades que permanecen activas.** Durante la traslación de mantenimiento, ¿qué seguridades **siguen activas** y cuáles no? (setas de emergencia, bordes sensibles, finales de carrera).
 
