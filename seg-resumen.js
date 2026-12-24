@@ -85,7 +85,8 @@ function chips(i){const out=[];
   else if(k=="pte")out.push(`<span class="orc pte" role="button" style="cursor:pointer" ${oc}>🔌 Puente · anotar</span>`);
   else if(k=="cor")out.push(`<span class="orc pte" role="button" style="cursor:pointer" ${oc}>✂️ Soltar hilo · anotar</span>`)}
  try{if(typeof reincidencias=="function"){const n=reincidencias(i.pos,i.desc,i.id,30).length;if(n)out.push(`<span class="orc rnc">🔁 ${n+1}ª en 30 días</span>`)}}catch(e){}
- const M=Array.isArray(i.medidas)?i.medidas:[];if(M.length){const x=M.filter(m=>m&&m.ok===false).length;out.push(`<span class="orc ${x?"medx":"med"}">📏 ${M.length} medida${M.length>1?"s":""}${x?` · ${x} ✗`:""}</span>`)}
+ /* v1418: la pastilla de medición desaparece de la ficha cuando el agente ya cerró/resolvió la OT (resolución finalizada o resClaude) */
+ const M=Array.isArray(i.medidas)?i.medidas:[];if(M.length && !((i.agRc&&i.agRc.fin)||i.resClaude)){const x=M.filter(m=>m&&m.ok===false).length;out.push(`<span class="orc ${x?"medx":"med"}">📏 ${M.length} medida${M.length>1?"s":""}${x?` · ${x} ✗`:""}</span>`)}
  /* v1247: la pastilla DIAGNÓSTICO IA abre la Resolución IA de esta OT (elegir Gemini o Claude y relanzar el análisis) */
  /* v1306: la pastilla ya no es botón (el botón flotante IA abre la Resolución IA): solo informa del motor usado, si lo hay */
  {const M=motoresIA(i);const ab=false;if(M)out.push(`<span class="orc oria${ab?" oriab":""}" role="${ab?"button":"note"}" title="${ab?"Toca para lanzar o repetir el análisis IA (Gemini o Claude)":"Motor IA usado en la OT"}"${ab?` onclick="event.stopPropagation();if(window.otClaude)otClaude('${String(i.id).replace(/'/g,"")}')"`:""}>DIAGNÓSTICO IA${M&&M.g?` <span class="oriG">${GEMI}</span>`:""}${M&&M.c?` <img class="oriC" src="claude-logo.png" alt="Claude">`:""}${M&&!M.g&&!M.c?" 📄":""}${ab?` <span class="oriR">↻</span>`:""}</span>`)}
