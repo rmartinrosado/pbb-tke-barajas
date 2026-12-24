@@ -103,6 +103,19 @@
       if ((i.medCerr || 0) >= n) return null;
       const ko = (i.medidas || []).filter((m) => m && m.ok === false).length;
       return ["av", `Medición de la ruta abierta: ${n} medida${n > 1 ? "s" : ""}${ko ? " · " + ko + " en rojo" : ""}. Sigue midiendo o cierra la medición.`]; } },
+    /* v1416: SUPERVISIÓN del DIAGNÓSTICO DEL AGENTE. Si el agente dejó un diagnóstico/primera actuación para la OT y el técnico
+       no lo ha revisado (i.agRcRev < fecha del diagnóstico), el supervisor avisa y ofrece verlo o marcarlo como revisado.
+       Si el agente aún está preguntando (preg/fase/ronda y sin fin), no es un diagnóstico cerrado y no se avisa. */
+    { k: "agdiag", f: (i) => {
+      if (i.estado !== "abierta" || imp(i)) return null;
+      const r = i.agRc; if (!r || typeof r !== "object") return null;
+      const hay = !!(r.fin || r.prioritaria || (r.prioridades && r.prioridades.length));
+      if (!hay) return null;
+      if ((r.preg || r.fase || r.ronda) && !r.fin) return null;
+      const ts = Math.max(r.tsRes || 0, r.tsRev || 0, (i.resClaude && i.resClaude.ts) || 0);
+      if (i.agRcRev && (!ts || i.agRcRev >= ts)) return null;
+      const c = r.certeza ? ` (certeza ${r.certeza}%)` : "";
+      return ["av", `Diagnóstico del agente sin revisar${c}: léelo y aplícalo, o márcalo como revisado.`]; } },
   ];
 
   function evalOT(i) {
@@ -140,11 +153,18 @@
   /* v1212: debajo de «No aplica», «Aplica»: da el aviso por bueno, guarda lo realizado en Observaciones y quita el aviso */
   const fila = (i, a, acepta) => {
     if (a.k === "medicion") return `<div class="supI ${a.n}"><i>📏</i><span class="supT">${E(a.t)}</span><span class="supBt"><button class="supA" onclick="supCerrar();pbbMedirRuta&&pbbMedirRuta('${i.id}',0)">Seguir midiendo</button><button class="sec" onclick="supCierraMed('${i.id}')">Cerrar medición</button></span></div>`;
+    if (a.k === "agdiag") return `<div class="supI ${a.n}"><i>🤖</i><span class="supT">${E(a.t)}</span><span class="supBt"><button class="supA" onclick="supCerrar();pbbAgenteOT&&pbbAgenteOT('${i.id}')">Ver diagnóstico</button><button class="sec" onclick="supMarcaAgRev('${i.id}')">Marcar revisado</button></span></div>`;
     return `<div class="supI ${a.n}"><i>${a.n === "err" ? "⛔" : "⚠️"}</i><span class="supT">${E(a.t)}</span>${acepta ? `<span class="supBt"><button class="sec" onclick="supAcepta('${i.id}','${a.k}')">No aplica</button><button class="sec" onclick="supAplica('${i.id}','${a.k}')">Aplica</button></span>` : ""}</div>`;
   };
   window.supCierraMed = (id) => {
     const i = L().find((x) => x.id == id); if (!i) return;
     i.medCerr = (i.medidas || []).length;
+    try { snapshot(); } catch (_) {} try { sv("pbb_inc", inc); } catch (_) {}
+    try { render(); } catch (_) {} window.supVer(id);
+  };
+  window.supMarcaAgRev = (id) => {
+    const i = L().find((x) => x.id == id); if (!i) return;
+    i.agRcRev = Date.now();
     try { snapshot(); } catch (_) {} try { sv("pbb_inc", inc); } catch (_) {}
     try { render(); } catch (_) {} window.supVer(id);
   };

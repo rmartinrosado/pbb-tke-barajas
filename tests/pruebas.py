@@ -428,6 +428,15 @@ def main():
               return [!!a1 && /abierta/i.test(a1.t), !a2, a3]}catch(e){return [false,false,false]}})()""")
             ok("supervisor: avisa de «medición de la ruta abierta» con medidas sin cerrar", sup[0])
             ok("supervisor: «cerrar medición» oculta el aviso y una medida nueva lo reabre", sup[1] and sup[2])
+            agd = pg.evaluate("""(()=>{try{const now=Date.now();
+              const s={id:'ad1',pos:'542',tipo:'PAS',estado:'abierta',fecha:'2026-12-24',agRc:{fin:true,certeza:99,prioritaria:'x',tsRes:now}};
+              const a1=window.supEval(s).find(x=>x.k=='agdiag');
+              const rev=Object.assign({},s,{agRcRev:now+1000});const a2=window.supEval(rev).some(x=>x.k=='agdiag');
+              const preg={id:'ad2',pos:'542',tipo:'PAS',estado:'abierta',fecha:'2026-12-24',agRc:{preg:'?',fase:1,prioritaria:'x'}};
+              const a3=window.supEval(preg).some(x=>x.k=='agdiag');
+              return [!!a1 && /sin revisar/i.test(a1.t), !a2, !a3]}catch(e){return [false,false,false]}})()""")
+            ok("supervisor: avisa de «diagnóstico del agente sin revisar»", agd[0])
+            ok("supervisor: al marcar revisado se oculta; mientras el agente pregunta no sale", agd[1] and agd[2])
             q = pg.evaluate("""(()=>{const i=inc[inc.length-1];const T=[JSON.stringify(window.RCS_AA),pbbPautaSeg('011 Línea',''),JSON.stringify(pbbBucleRutas(i)),JSON.stringify(PLC)].join(' ');
               return [(T.match(/PBB (586|564|542|546|528|579)|OT 6\\d{5}|orden 6\\d{5}/g)||[]),/SOLO para ESTA OT/.test(pbbDiagTexto(i))&&/SOLO para ESTA OT/.test(pbbCtxOT(i)),(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SOLO-ESTA-OT')]})()""")
             ok("actuaciones sin referencias a otras pasarelas ni OT antiguas", q[0]==[], q)
