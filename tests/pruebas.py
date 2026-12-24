@@ -991,6 +991,18 @@ def main():
             ok("croquis del PLC: en 507 marca los canales de la rev. J y módulos P-A0", cq.get("revj5") and cq.get("pa0_5") and cq.get("nota5"), cq)
             ok("croquis del PLC: el overlay cierra", cq.get("cerr") is True, cq)
             ok("croquis del PLC: leyenda en columna con concepto y definición técnica/lógica por color", cq.get("legTi") and cq.get("legDef") and cq.get("legEnCol")==6, cq)
+
+            # pulsar un pin del módulo salta a la tarjeta de ese canal y la resalta
+            jmp = pg.evaluate("""(()=>{
+              plcCroquis('J');
+              const pin=document.querySelector('#pcqCapa .pcqPin[data-jump]');
+              const key=pin.getAttribute('data-jump');
+              pin.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+              const card=document.querySelector('#pcqCapa .pcqRow[data-row=\"'+key+'\"]');
+              const r={key:key, hit:!!(card&&card.classList.contains('pcqHit'))};
+              plcCroquisCierra();
+              return r;})()""")
+            ok("croquis del PLC: al pulsar un pin del módulo salta y resalta su canal", jmp.get("hit") is True, jmp)
             ok("croquis del PLC: sin errores de JavaScript", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
             b.close()

@@ -108,7 +108,9 @@ function svgMod(mod,rows){
   let pins="";
   rows.forEach((r,i)=>{
     const x=PADX+i*(PW+GAP), c=CLS[r.e], ut=r.e==="UT";
-    pins+=`<g><rect x="${x}" y="${PADY}" width="${PW}" height="${PH}" rx="4" fill="${fill[c]}" stroke="${stk[c]}" stroke-width="${ut?2.4:1.2}"/>`
+    pins+=`<g class="pcqPin" data-jump="${esc(mod)}|${esc(r.b)}" style="cursor:pointer">`
+      +`<rect x="${x}" y="${PADY-4}" width="${PW}" height="${PH+8}" rx="5" fill="transparent"/>`
+      +`<rect x="${x}" y="${PADY}" width="${PW}" height="${PH}" rx="4" fill="${fill[c]}" stroke="${stk[c]}" stroke-width="${ut?2.4:1.2}"/>`
       +`<text x="${x+PW/2}" y="${PADY-6}" text-anchor="middle" class="pcqSvgB">${esc(r.b)}</text>`
       +`<text x="${x+PW/2}" y="${PADY+PH/2-1}" text-anchor="middle" class="pcqSvgK ${ut?'pcqSvgKut':''}">${esc(r.k||"—")}</text>`
       +`<text x="${x+PW/2}" y="${PADY+PH/2+13}" text-anchor="middle" class="pcqSvgE">${esc(r.tdesc)}</text></g>`;
@@ -147,9 +149,9 @@ function bloqueTabla(mod,rows){
 }
 
 /* ---- VISTA TARJETAS (overlay app) ---- */
-function filaCard(r){
+function filaCard(mod,r){
   const c=CLS[r.e];
-  return `<div class="pcqRow pr-${c}">`
+  return `<div class="pcqRow pr-${c}" data-row="${esc(mod)}|${esc(r.b)}">`
     +`<div class="pcqH"><span class="pcqB">${esc(r.b)}</span><span class="pcqK k-${c}">${esc(r.k||"—")}</span>`
     +`<span class="pcqE">${esc(r.tdesc)}</span>${r.revJ?'<span class="revj">rev.J</span>':''}<span class="pcqF">${r.f?("f"+esc(r.f)):""}</span></div>`
     +`<div class="pcqS">${esc(r.sig)||'<span class="pcqNa">(sin texto)</span>'}</div>`
@@ -160,7 +162,7 @@ function filaCard(r){
 function bloqueCard(mod,rows){
   return `<section class="pcqBlk"><h3>${esc(mod)} <span class="modlab">${labMod(rows)}</span> <span class="modn">${rows.length}</span></h3>`
     +`<div class="pcqSvgWrap">${svgMod(mod,rows)}</div>`
-    +`<div class="pcqCards">${rows.map(filaCard).join("")}</div></section>`;
+    +`<div class="pcqCards">${rows.map(r=>filaCard(mod,r)).join("")}</div></section>`;
 }
 
 /* leyenda compartida: por cada color, concepto/significado + definición técnica y lógica ARRIBA, y el color debajo; en columna */
@@ -259,7 +261,7 @@ ${M.orden.filter(m=>m[0]==="P").map(m=>bloqueTabla(m,M.mods[m])).join("")}
 function htmlApp(variante){
   const M=modelo(variante);
   const arm=M.orden.filter(m=>m[0]==="E"), pup=M.orden.filter(m=>m[0]==="P");
-  return `<div class="pcqIntro">Borna PLC → terminal (<b>UT</b>/IN/OUT) → borneros de paso → componente de campo. ${M.n} canales · ${M.orden.length} módulos.${variante==="507"?' <b>Variante PBB 507</b>: canales marcados <span class="revj">rev.J</span> no están trazados en la 507 y se muestran con la ruta de la rev. J.':''}</div>`
+  return `<div class="pcqIntro">Borna PLC → terminal (<b>UT</b>/IN/OUT) → borneros de paso → componente de campo. ${M.n} canales · ${M.orden.length} módulos. <b>Toca un pin del módulo</b> para saltar a su canal.${variante==="507"?' <b>Variante PBB 507</b>: canales marcados <span class="revj">rev.J</span> no están trazados en la 507 y se muestran con la ruta de la rev. J.':''}</div>`
     +leyenda()
     +`<h4 class="pcqSec">Armario eléctrico · E-A0 … E-A10</h4>`
     +arm.map(m=>bloqueCard(m,M.mods[m])).join("")
@@ -295,6 +297,9 @@ function css(){
 #pcqCapa .pcqRow.r-sals{border-left-color:#b45309}
 #pcqCapa .pcqRow.r-ut{border-left-color:#ea580c;background:#fff7ed}
 #pcqCapa .pcqRow.r-gnd{border-left-color:#6b7280;background:#f8fafc}
+#pcqCapa .pcqRow{transition:box-shadow .2s,border-color .2s}
+#pcqCapa .pcqRow.pcqHit{box-shadow:0 0 0 3px #f59e0b;border-color:#f59e0b}
+#pcqCapa .pcqPin:active rect:last-of-type{opacity:.55}
 #pcqCapa .pcqH{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #pcqCapa .pcqB{font-weight:800;font-size:14px}
 #pcqCapa .pcqE{font-size:11px;color:#64748b}
@@ -320,8 +325,22 @@ window.plcCroquis=function(variante){
     +`<button id="pcqV5" class="${VAR==="507"?"on":""}" onclick="plcCroqVar('507')">PBB 507</button></div></div>`
     +`<div id="pcqContenido"></div></div>`;
   pinta();
+  capa.onclick=function(e){
+    const g=e.target.closest&&e.target.closest(".pcqPin");if(!g)return;
+    const key=g.getAttribute("data-jump");if(key)plcCroqSalta(key);
+  };
   capa.style.display="block";document.documentElement.style.overflow="hidden";capa.scrollTop=0;
   try{history.pushState({pcq:1},"");}catch(e){}
+};
+/* al pulsar un pin (entrada/salida) del bloque del módulo, salta a la tarjeta de ese canal y la resalta */
+window.plcCroqSalta=function(key){
+  const capa=document.getElementById("pcqCapa");if(!capa)return;
+  const card=capa.querySelector('.pcqRow[data-row="'+key.replace(/"/g,'')+'"]');
+  if(!card)return;
+  card.scrollIntoView({behavior:"smooth",block:"center"});
+  capa.querySelectorAll(".pcqRow.pcqHit").forEach(x=>x.classList.remove("pcqHit"));
+  card.classList.add("pcqHit");
+  clearTimeout(window.__pcqHitT);window.__pcqHitT=setTimeout(()=>card.classList.remove("pcqHit"),1800);
 };
 window.plcCroqVar=function(v){VAR=v==="507"?"507":"J";
   const bj=document.getElementById("pcqVJ"),b5=document.getElementById("pcqV5");
