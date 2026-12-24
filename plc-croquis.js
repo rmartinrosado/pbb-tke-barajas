@@ -57,9 +57,27 @@ function fila(e){
   const hil=new Set();
   const gh=arr=>arr.forEach(x=>{if(!x)return;if(x.k==="J"&&x.br){x.br.forEach(b=>gh(b));}(x.v||[]).forEach(w=>{if(w&&w.h)hil.add(w.h);});});
   gh(nodes);
+  // recorrido tramo a tramo: cada nodo con el hilo del tramo que llega a él (v), en orden desde el PLC
+  const hops=[];
+  const walkH=arr=>arr.forEach(x=>{
+    if(!x)return;
+    if(x.k==="J"&&Array.isArray(x.br)){x.br.forEach(b=>walkH(b));return;}
+    if(x.k==="?")return; // nota, sin tramo
+    const w=(x.v&&x.v[0]&&x.v[0].h!=null)?String(x.v[0].h):"";
+    const pol=x.p||(x.ps&&x.ps.length?x.ps.join("-"):"");
+    const t=tnorm(x.t);
+    let kind="o",label=t;
+    if(x.k==="B"){kind="b";label=t+(pol?":"+pol:"");}
+    else if(x.k==="F"){kind="f";label=t+(pol?" "+pol:"");}
+    else if(x.k==="E"){kind="e";label=t+(pol?" "+pol:"");}
+    else if(x.k==="C"){kind="c";label="común";}
+    else if(x.k==="M"){kind="m";label=t||"módulo";}
+    hops.push({w:w,label:label,kind:kind});
+  });
+  walkH(nodes);
   const ti=tipoDe(e.c,e.k);
   return{b:e.b,k:e.k||"",c:e.c||"",e:ti.e,tdesc:ti.t,sig:e.d||"",f:Math.abs(e.f||0),
-    pasos:pasos,campo:campo,campoNom:nomDe(campo),hilos:[...hil]};
+    pasos:pasos,campo:campo,campoNom:nomDe(campo),hilos:[...hil],hops:hops};
 }
 
 /* modelo por módulo, con join rev.J / 507 */
@@ -120,12 +138,22 @@ function svgMod(mod,rows){
     +`<text x="${PADX}" y="24" class="pcqSvgTit">${esc(mod)}</text>${pins}</svg>`;
 }
 
-const chips=r=> r.pasos&&r.pasos.length
-  ? r.pasos.map(p=>`<span class="pcqChip">${esc(p)}</span>`).join('<span class="pcqArr">→</span>')
-  : '<span class="pcqDir">directo al PLC</span>';
-const campoHTML=r=> r.campo
-  ? `<b>${esc(r.campo)}</b>${r.campoNom?` · ${esc(r.campoNom)}`:""}`
-  : '<span class="pcqNa">—</span>';
+/* recorrido eléctrico: nodos encadenados con flechas largas, el hilo del tramo encima de cada flecha, y cierre con flecha hasta el PLC */
+function nodoChip(h){
+  if(h.kind==="f"){const nm=nomDe(h.label.split(" ")[0]);return `<span class="pcqN nd-f">${esc(h.label)}${nm?` · ${esc(nm)}`:""}</span>`;}
+  if(h.kind==="b")return `<span class="pcqN nd-b">${esc(h.label)}</span>`;
+  if(h.kind==="e")return `<span class="pcqN nd-e">${esc(h.label)}</span>`;
+  if(h.kind==="c")return `<span class="pcqN nd-c">común</span>`;
+  if(h.kind==="m")return `<span class="pcqN nd-m">${esc(h.label||"módulo")}</span>`;
+  return `<span class="pcqN nd-o">${esc(h.label)}</span>`;
+}
+const seg=(w,extra)=>`<span class="pcqSeg${extra||""}"><span class="pcqWire">${w?esc(w):""}</span><span class="pcqArrow"></span></span>`;
+function flowHTML(r){
+  let out=`<span class="pcqN nd-plc">PLC ${esc(r.b)}${r.k?` · ${esc(r.k)}`:""}</span>`;
+  (r.hops||[]).forEach(h=>{ out+=seg(h.w)+nodoChip(h); });
+  out+=seg(""," pcqSegClose")+`<span class="pcqN nd-plc">PLC</span>`; // cierra el camino hasta el PLC
+  return `<div class="pcqPath">${out}</div>`;
+}
 
 /* ---- VISTA TABLA (PDF) ---- */
 function filaTabla(r){
@@ -135,16 +163,14 @@ function filaTabla(r){
     +`<td class="cK"><span class="kbadge k-${c}">${esc(r.k||"—")}</span></td>`
     +`<td class="cE">${esc(r.tdesc)}</td>`
     +`<td class="cS">${esc(r.sig)||'<span class="pcqNa">(sin texto)</span>'}${r.revJ?' <span class="revj">rev.J</span>':''}</td>`
-    +`<td class="cP">${chips(r)}</td>`
-    +`<td class="cC">${campoHTML(r)}</td>`
-    +`<td class="cH">${esc((r.hilos||[]).join(", "))}</td>`
+    +`<td class="cPath">${flowHTML(r)}</td>`
     +`<td class="cF">${esc(r.f)||""}</td></tr>`;
 }
 function bloqueTabla(mod,rows){
   return `<section class="modblk"><h3>${esc(mod)} <span class="modlab">${labMod(rows)}</span> <span class="modn">${rows.length} canales</span></h3>`
     +`<div class="svgwrap">${svgMod(mod,rows)}</div>`
     +`<table class="det"><thead><tr><th>Borna<br>PLC</th><th>Terminal<br>(UT/IN/OUT)</th><th>E/S</th><th>Señal</th>`
-    +`<th>Borneros de paso</th><th>Componente de campo</th><th>Hilos</th><th>Folio</th></tr></thead>`
+    +`<th>Recorrido eléctrico · PLC → borneros de paso → campo → PLC (hilo sobre cada tramo)</th><th>Folio</th></tr></thead>`
     +`<tbody>${rows.map(filaTabla).join("")}</tbody></table></section>`;
 }
 
@@ -155,8 +181,7 @@ function filaCard(mod,r){
     +`<div class="pcqH"><span class="pcqB">${esc(r.b)}</span><span class="pcqK k-${c}">${esc(r.k||"—")}</span>`
     +`<span class="pcqE">${esc(r.tdesc)}</span>${r.revJ?'<span class="revj">rev.J</span>':''}<span class="pcqF">${r.f?("f"+esc(r.f)):""}</span></div>`
     +`<div class="pcqS">${esc(r.sig)||'<span class="pcqNa">(sin texto)</span>'}</div>`
-    +`<div class="pcqFlow"><span class="pcqPlc">PLC</span><span class="pcqArr">→</span>${chips(r)}<span class="pcqArr">→</span><span class="pcqCampo">${campoHTML(r)}</span></div>`
-    +(r.hilos&&r.hilos.length?`<div class="pcqHil">hilos ${esc(r.hilos.join(", "))}</div>`:"")
+    +`<div class="pcqFlow">${flowHTML(r)}</div>`
     +`</div>`;
 }
 function bloqueCard(mod,rows){
@@ -205,9 +230,22 @@ const CSSCOM=`
 .k-ut{background:#ffedd5;border-color:#ea580c;color:#c2410c}
 .k-gnd{background:#e5e7eb;border-color:#6b7280;color:#374151}
 .k-otro{background:#f1f5f9;border-color:#94a3b8;color:#475569}
-.pcqChip{display:inline-block;background:#eef2ff;border:1px solid #c7d2fe;border-radius:4px;padding:0 5px;font-size:11px;white-space:nowrap}
 .pcqArr{color:#94a3b8;margin:0 3px;font-weight:700}
-.pcqDir{color:#94a3b8;font-style:italic}.pcqNa{color:#cbd5e1}
+.pcqNa{color:#cbd5e1}
+.pcqPath{display:flex;flex-wrap:wrap;align-items:flex-end;gap:3px 0}
+.pcqN{display:inline-block;border-radius:5px;padding:1px 6px;font-size:11px;font-weight:600;white-space:nowrap;border:1px solid;margin-bottom:5px}
+.nd-plc{background:#0f172a;color:#fff;border-color:#0f172a}
+.nd-b{background:#eef2ff;border-color:#c7d2fe;color:#3730a3}
+.nd-e{background:#f1f5f9;border-color:#cbd5e1;color:#334155}
+.nd-f{background:#dcfce7;border-color:#16a34a;color:#166534}
+.nd-c{background:#e5e7eb;border-color:#9ca3af;color:#374151}
+.nd-m{background:#f8fafc;border-color:#cbd5e1;color:#475569}
+.nd-o{background:#f8fafc;border-color:#e2e8f0;color:#64748b}
+.pcqSeg{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:46px}
+.pcqWire{font-size:9px;color:#b45309;font-weight:700;line-height:1.1;min-height:11px}
+.pcqArrow{position:relative;width:38px;height:0;border-top:2px solid #94a3b8;margin-bottom:8px}
+.pcqArrow::after{content:"";position:absolute;right:-1px;top:-4px;border-left:7px solid #94a3b8;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.pcqSegClose .pcqArrow{border-top-style:dashed}
 .revj{display:inline-block;background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;border-radius:3px;padding:0 4px;font-size:9px;font-weight:700;margin-left:4px}
 `;
 
@@ -235,9 +273,10 @@ h3{font-size:12.5px;margin:0 0 6px;display:flex;align-items:baseline;gap:10px}
 table.det{width:100%;border-collapse:collapse}
 .det th{background:#e2e8f0;border:1px solid #cbd5e1;padding:3px 5px;text-align:left;font-size:8.5px;vertical-align:bottom}
 .det td{border:1px solid #e2e8f0;padding:2.5px 5px;vertical-align:top}
-.det .kbadge,.det .pcqChip{font-size:8.5px}
+.det .kbadge{font-size:8.5px}
+.det .pcqN{font-size:8.5px}.det .pcqSeg{min-width:42px}.det .pcqArrow{width:34px}.det .pcqWire{font-size:8px}
 .cB{font-weight:700;text-align:center;width:36px}.cK{white-space:nowrap;width:70px}.cE{white-space:nowrap;width:62px;color:#475569}
-.cS{min-width:150px}.cP{min-width:170px}.cC{min-width:150px}.cH{white-space:nowrap;color:#64748b;width:66px}.cF{text-align:center;color:#64748b;width:36px}
+.cS{min-width:130px}.cPath{min-width:440px}.cF{text-align:center;color:#64748b;width:36px}
 tr.r-ut td,tr.r-gnd td{background:#fafafa;color:#64748b}
 tr.r-revj td{background:#fff7ed}
 .foot{margin-top:4px;color:#94a3b8;font-size:8px;text-align:center}

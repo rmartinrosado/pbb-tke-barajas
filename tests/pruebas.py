@@ -978,7 +978,8 @@ def main():
               const r={
                 nJ:mJ.n, modJ:mJ.orden.length, n5:m5.n, mod5:m5.orden.length,
                 ab:c.style.display=='block',
-                utJ:/class=\"pcqK k-ut\"/.test(hJ), chipsJ:/pcqChip/.test(hJ), ea8J:/E-A8/.test(hJ),
+                utJ:/class=\"pcqK k-ut\"/.test(hJ), ea8J:/E-A8/.test(hJ),
+                pathJ:/pcqPath/.test(hJ), wireJ:/pcqWire\">\\s*\\d/.test(hJ), cierraPlc:(hJ.match(/nd-plc\">PLC</g)||[]).length>0,
                 revj5:/revj\">rev\\.J/.test(h5), pa0_5:/P-A0/.test(h5), nota5:/Variante PBB 507/.test(h5),
                 legTi:/pcqLegTi/.test(hJ), legDef:/Lógica:/.test(hJ), legEnCol:(hJ.match(/pcqLegIt/g)||[]).length
               };
@@ -987,7 +988,8 @@ def main():
               return r;})()""")
             ok("croquis del PLC: modelo rev. J con 17 módulos y 200+ canales", cq.get("modJ")==17 and cq.get("nJ",0)>=200, cq)
             ok("croquis del PLC: variante 507 añade módulos y canales propios", cq.get("mod5",0)>cq.get("modJ",0) and cq.get("n5",0)>cq.get("nJ",0), cq)
-            ok("croquis del PLC: overlay abre con UT remarcados y borneros de paso", cq.get("ab") and cq.get("utJ") and cq.get("chipsJ") and cq.get("ea8J"), cq)
+            ok("croquis del PLC: overlay abre con UT remarcados y recorrido eléctrico", cq.get("ab") and cq.get("utJ") and cq.get("pathJ") and cq.get("ea8J"), cq)
+            ok("croquis del PLC: cada recorrido lleva hilo sobre el tramo y cierra con flecha al PLC", cq.get("wireJ") and cq.get("cierraPlc"), cq)
             ok("croquis del PLC: en 507 marca los canales de la rev. J y módulos P-A0", cq.get("revj5") and cq.get("pa0_5") and cq.get("nota5"), cq)
             ok("croquis del PLC: el overlay cierra", cq.get("cerr") is True, cq)
             ok("croquis del PLC: leyenda en columna con concepto y definición técnica/lógica por color", cq.get("legTi") and cq.get("legDef") and cq.get("legEnCol")==6, cq)
