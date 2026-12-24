@@ -163,21 +163,34 @@ function bloqueCard(mod,rows){
     +`<div class="pcqCards">${rows.map(filaCard).join("")}</div></section>`;
 }
 
-/* leyenda compartida */
+/* leyenda compartida: por cada color, concepto/significado + definición técnica y lógica ARRIBA, y el color debajo; en columna */
+const LEG=[
+ {c:"ent", et:"IN01", ti:"Entrada digital (DIN)",
+  tx:"<b>Qué es:</b> lo que el PLC <b>lee</b> del campo. <b>Lógica:</b> la borna está configurada como entrada; el módulo convierte el estado de un contacto de campo en un bit — 24&nbsp;V presentes = 1 (activo), 0&nbsp;V = 0 — y el programa decide con ese bit."},
+ {c:"sal", et:"OUT01", ti:"Salida digital (DON)",
+  tx:"<b>Qué es:</b> la <b>orden</b> que el PLC manda al campo. <b>Lógica:</b> el programa pone el bit a 1 y el módulo entrega 24&nbsp;V por esa borna para excitar una bobina de relé/contactor o encender un piloto."},
+ {c:"ents", et:"IN0xS", ti:"Entrada de seguridad (DIS)",
+  tx:"<b>Qué es:</b> entrada vigilada por el <b>módulo de seguridad</b> (fail-safe). <b>Lógica:</b> canal de doble vía con pulsos de test que lee setas, finales de carrera y barreras; si falta la señal o hay discrepancia entre los dos canales, la seguridad cae (abren E-K0/E-K0.1)."},
+ {c:"sals", et:"OUT·S", ti:"Salida de seguridad (DOS)",
+  tx:"<b>Qué es:</b> <b>salida</b> del módulo de seguridad (fail-safe). <b>Lógica:</b> gobierna las bobinas de los contactores de seguridad E-K0/E-K0.1; cuando la seguridad cae, se desexcita y corta la potencia de la máquina."},
+ {c:"ut", et:"UT", ti:"UT · alimentación / retorno del sensor",
+  tx:"<b>Qué es:</b> terminal de <b>prueba/alimentación</b> del sensor en el módulo de seguridad. <b>Lógica:</b> salida de pulsos que alimenta el sensor de 2 polos; el retorno entra por la <code>IN0xS</code> emparejada. Permite detectar cortocircuitos y cruces en el cableado del sensor."},
+ {c:"gnd", et:"GND", ti:"GND / 0 V",
+  tx:"<b>Qué es:</b> referencia de <b>0&nbsp;V</b> (masa) del módulo. <b>Lógica:</b> borna de 0&nbsp;V común que cierra el circuito de las entradas y salidas. En campo es el hilo <b>205</b>."}
+];
 function leyenda(){
   return `<div class="pcqLeg">`
-    +`<span><i class="sw" style="background:#dcfce7;border-color:#16a34a"></i>Entrada (DIN)</span>`
-    +`<span><i class="sw" style="background:#dbeafe;border-color:#2563eb"></i>Salida (DON)</span>`
-    +`<span><i class="sw" style="background:#fef3c7;border-color:#d97706"></i>Entrada seguridad (DIS)</span>`
-    +`<span><i class="sw" style="background:#fde68a;border-color:#b45309"></i>Salida seguridad (DOS)</span>`
-    +`<span><i class="sw" style="background:#ffedd5;border-color:#ea580c"></i>UT (alim./retorno sensor)</span>`
-    +`<span><i class="sw" style="background:#e5e7eb;border-color:#6b7280"></i>GND / 0 V</span></div>`;
+    +LEG.map(l=>`<div class="pcqLegIt"><div class="pcqLegTxt"><span class="pcqLegTi">${l.ti}</span>${l.tx}</div>`
+      +`<div class="pcqLegSw"><span class="kbadge k-${l.c}">${esc(l.et)}</span></div></div>`).join("")
+    +`</div>`;
 }
 
 const CSSCOM=`
-.pcqLeg{display:flex;flex-wrap:wrap;gap:5px 12px;margin:8px 0}
-.pcqLeg span{display:inline-flex;align-items:center;gap:5px;font-size:11px}
-.pcqLeg .sw{width:13px;height:13px;border-radius:3px;border:1.4px solid #999;display:inline-block}
+.pcqLeg{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+.pcqLegIt{border:1px solid #e2e8f0;border-radius:8px;padding:7px 9px;background:#fff}
+.pcqLegTxt{font-size:11px;line-height:1.45;color:#334155;margin-bottom:6px}
+.pcqLegTi{display:block;font-weight:700;color:#0f172a;font-size:12px;margin-bottom:2px}
+.pcqLegSw{line-height:1}
 .pcqSvgTit{font-size:13px;font-weight:700;fill:#0f172a}
 .pcqSvgB{font-size:10px;font-weight:700;fill:#0f172a}
 .pcqSvgK{font-size:9px;font-weight:700;fill:#0f172a}.pcqSvgKut{fill:#c2410c}

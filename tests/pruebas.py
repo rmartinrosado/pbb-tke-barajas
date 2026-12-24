@@ -979,7 +979,8 @@ def main():
                 nJ:mJ.n, modJ:mJ.orden.length, n5:m5.n, mod5:m5.orden.length,
                 ab:c.style.display=='block',
                 utJ:/class=\"pcqK k-ut\"/.test(hJ), chipsJ:/pcqChip/.test(hJ), ea8J:/E-A8/.test(hJ),
-                revj5:/revj\">rev\\.J/.test(h5), pa0_5:/P-A0/.test(h5), nota5:/Variante PBB 507/.test(h5)
+                revj5:/revj\">rev\\.J/.test(h5), pa0_5:/P-A0/.test(h5), nota5:/Variante PBB 507/.test(h5),
+                legTi:/pcqLegTi/.test(hJ), legDef:/Lógica:/.test(hJ), legEnCol:(hJ.match(/pcqLegIt/g)||[]).length
               };
               plcCroquisCierra();
               r.cerr=c.style.display=='none';
@@ -989,6 +990,7 @@ def main():
             ok("croquis del PLC: overlay abre con UT remarcados y borneros de paso", cq.get("ab") and cq.get("utJ") and cq.get("chipsJ") and cq.get("ea8J"), cq)
             ok("croquis del PLC: en 507 marca los canales de la rev. J y módulos P-A0", cq.get("revj5") and cq.get("pa0_5") and cq.get("nota5"), cq)
             ok("croquis del PLC: el overlay cierra", cq.get("cerr") is True, cq)
+            ok("croquis del PLC: leyenda en columna con concepto y definición técnica/lógica por color", cq.get("legTi") and cq.get("legDef") and cq.get("legEnCol")==6, cq)
             ok("croquis del PLC: sin errores de JavaScript", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
             b.close()
