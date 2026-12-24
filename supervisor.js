@@ -99,6 +99,9 @@
        vuelve a salir; con «Cerrar medición» (medCerr = nº de medidas) se oculta. */
     { k: "medicion", f: (i) => {
       if (i.estado !== "abierta" || imp(i)) return null;
+      /* v1417: si el agente ya cerró/resolvió la OT (resolución finalizada o resClaude), la medición deja de estar pendiente:
+         la caja de medición desaparece de la ficha. */
+      if ((i.agRc && i.agRc.fin) || i.resClaude) return null;
       const n = (i.medidas || []).length; if (!n) return null;
       if ((i.medCerr || 0) >= n) return null;
       const ko = (i.medidas || []).filter((m) => m && m.ok === false).length;

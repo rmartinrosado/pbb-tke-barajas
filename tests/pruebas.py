@@ -425,9 +425,12 @@ def main():
               const a1=window.supEval(i).find(x=>x.k=='medicion');
               i.medCerr=i.medidas.length;const a2=window.supEval(i).some(x=>x.k=='medicion');
               i.medidas.push({k:'d',ok:true});const a3=window.supEval(i).some(x=>x.k=='medicion');
-              return [!!a1 && /abierta/i.test(a1.t), !a2, a3]}catch(e){return [false,false,false]}})()""")
+              const cerr=Object.assign({id:'sm2',pos:'542',tipo:'PAS',estado:'abierta',fecha:'2026-12-24',medidas:[{k:'a',ok:true}]},{agRc:{fin:true}});
+              const a4=window.supEval(cerr).some(x=>x.k=='medicion');
+              return [!!a1 && /abierta/i.test(a1.t), !a2, a3, !a4]}catch(e){return [false,false,false,false]}})()""")
             ok("supervisor: avisa de «medición de la ruta abierta» con medidas sin cerrar", sup[0])
             ok("supervisor: «cerrar medición» oculta el aviso y una medida nueva lo reabre", sup[1] and sup[2])
+            ok("supervisor: si el agente cierra/resuelve, la caja de medición desaparece", sup[3])
             agd = pg.evaluate("""(()=>{try{const now=Date.now();
               const s={id:'ad1',pos:'542',tipo:'PAS',estado:'abierta',fecha:'2026-12-24',agRc:{fin:true,certeza:99,prioritaria:'x',tsRes:now}};
               const a1=window.supEval(s).find(x=>x.k=='agdiag');
