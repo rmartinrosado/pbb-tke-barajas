@@ -420,6 +420,14 @@ def main():
               return [sug.length>0 && /E-A8 6\\.1/.test(sug.join('|')), anot.length>0]})()""")
             ok("puentes: hay sugerencia del croquis aunque la OT esté resuelta (vía rcsSacar, no solo segOT)", pte[0])
             ok("puentes: «anotar puesto ahora» con el campo vacío registra la sugerencia (no se queda sin guardar)", pte[1])
+            sup = pg.evaluate("""(()=>{try{const i={id:'sm1',pos:'542',tipo:'PAS',estado:'abierta',fecha:'2026-12-24',
+                medidas:[{k:'a',ok:true},{k:'b',ok:false},{k:'c',ok:null}]};
+              const a1=window.supEval(i).find(x=>x.k=='medicion');
+              i.medCerr=i.medidas.length;const a2=window.supEval(i).some(x=>x.k=='medicion');
+              i.medidas.push({k:'d',ok:true});const a3=window.supEval(i).some(x=>x.k=='medicion');
+              return [!!a1 && /abierta/i.test(a1.t), !a2, a3]}catch(e){return [false,false,false]}})()""")
+            ok("supervisor: avisa de «medición de la ruta abierta» con medidas sin cerrar", sup[0])
+            ok("supervisor: «cerrar medición» oculta el aviso y una medida nueva lo reabre", sup[1] and sup[2])
             q = pg.evaluate("""(()=>{const i=inc[inc.length-1];const T=[JSON.stringify(window.RCS_AA),pbbPautaSeg('011 Línea',''),JSON.stringify(pbbBucleRutas(i)),JSON.stringify(PLC)].join(' ');
               return [(T.match(/PBB (586|564|542|546|528|579)|OT 6\\d{5}|orden 6\\d{5}/g)||[]),/SOLO para ESTA OT/.test(pbbDiagTexto(i))&&/SOLO para ESTA OT/.test(pbbCtxOT(i)),(window.PBB_REGLAS_VERIFICADAS||[]).some(x=>x[0]=='SOLO-ESTA-OT')]})()""")
             ok("actuaciones sin referencias a otras pasarelas ni OT antiguas", q[0]==[], q)

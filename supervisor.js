@@ -94,6 +94,15 @@
     { k: "abierta", f: (i) => {
       if (i.estado !== "abierta" || i.espera) return null; const d = dia(i.fecha); if (d == null) return null; const n = hoy() - d;
       return n >= 3 ? ["av", `Abierta desde hace ${n} días.`] : null; } },
+    /* v1415: SUPERVISIÓN DE LA ACTUACIÓN «medir la ruta». Si se midió la ruta y la medición quedó abierta (sin cerrarla el
+       técnico), el supervisor avisa y ofrece seguir o cerrar la medición. Al añadir más medidas (medCerr < nº de medidas)
+       vuelve a salir; con «Cerrar medición» (medCerr = nº de medidas) se oculta. */
+    { k: "medicion", f: (i) => {
+      if (i.estado !== "abierta" || imp(i)) return null;
+      const n = (i.medidas || []).length; if (!n) return null;
+      if ((i.medCerr || 0) >= n) return null;
+      const ko = (i.medidas || []).filter((m) => m && m.ok === false).length;
+      return ["av", `Medición de la ruta abierta: ${n} medida${n > 1 ? "s" : ""}${ko ? " · " + ko + " en rojo" : ""}. Sigue midiendo o cierra la medición.`]; } },
   ];
 
   function evalOT(i) {
@@ -129,7 +138,16 @@
   window.supCerrar = cerrarV;
   const tit = (i) => `PBB ${E(i.pos)} · ${E(i.tipo)}${i.orden ? " · OT " + E(i.orden) : ""}`;
   /* v1212: debajo de «No aplica», «Aplica»: da el aviso por bueno, guarda lo realizado en Observaciones y quita el aviso */
-  const fila = (i, a, acepta) => `<div class="supI ${a.n}"><i>${a.n === "err" ? "⛔" : "⚠️"}</i><span class="supT">${E(a.t)}</span>${acepta ? `<span class="supBt"><button class="sec" onclick="supAcepta('${i.id}','${a.k}')">No aplica</button><button class="sec" onclick="supAplica('${i.id}','${a.k}')">Aplica</button></span>` : ""}</div>`;
+  const fila = (i, a, acepta) => {
+    if (a.k === "medicion") return `<div class="supI ${a.n}"><i>📏</i><span class="supT">${E(a.t)}</span><span class="supBt"><button class="supA" onclick="supCerrar();pbbMedirRuta&&pbbMedirRuta('${i.id}',0)">Seguir midiendo</button><button class="sec" onclick="supCierraMed('${i.id}')">Cerrar medición</button></span></div>`;
+    return `<div class="supI ${a.n}"><i>${a.n === "err" ? "⛔" : "⚠️"}</i><span class="supT">${E(a.t)}</span>${acepta ? `<span class="supBt"><button class="sec" onclick="supAcepta('${i.id}','${a.k}')">No aplica</button><button class="sec" onclick="supAplica('${i.id}','${a.k}')">Aplica</button></span>` : ""}</div>`;
+  };
+  window.supCierraMed = (id) => {
+    const i = L().find((x) => x.id == id); if (!i) return;
+    i.medCerr = (i.medidas || []).length;
+    try { snapshot(); } catch (_) {} try { sv("pbb_inc", inc); } catch (_) {}
+    try { render(); } catch (_) {} window.supVer(id);
+  };
   const puede = () => (typeof admin !== "undefined" && admin) || (typeof tecnico !== "undefined" && tecnico);
 
   window.supVer = (id) => {
