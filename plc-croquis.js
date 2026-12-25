@@ -19,6 +19,13 @@
 "use strict";
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const tnorm=t=>String(t||"").replace(/^\+/,"");
+/* identificación del cable de un tramo: hilo directo (v.h) o núcleo de cable multipolar (v.d, p.ej. "669 BK"/"13"); se omite el color final para igualar el formato */
+function hiloTramo(v){
+  const w=v&&v[0];if(!w)return "";
+  if(w.h!=null&&w.h!=="")return String(w.h).trim();
+  if(w.d!=null&&w.d!==""){const d=String(w.d).trim();const n=d.replace(/(\s+[A-Z]{1,5})+$/,"").trim();return n||d;}
+  return "";
+}
 
 /* nombre del componente de campo desde COMP_PLANOS */
 function nomDe(cod){
@@ -63,7 +70,7 @@ function fila(e){
     if(!x)return;
     if(x.k==="J"&&Array.isArray(x.br)){x.br.forEach(b=>walkH(b));return;}
     if(x.k==="?")return; // nota, sin tramo
-    const w=(x.v&&x.v[0]&&x.v[0].h!=null)?String(x.v[0].h):"";
+    const w=hiloTramo(x.v);
     const pol=x.p||(x.ps&&x.ps.length?x.ps.join("-"):"");
     const t=tnorm(x.t);
     let kind="o",label=t;
