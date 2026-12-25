@@ -1,0 +1,31 @@
+name: Validar indexador PDF
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/agente-indexador-pdf/**"
+      - ".github/workflows/indexador-pdf-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Instalar Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Comprobar sintaxis y tipos
+        run: deno check supabase/functions/agente-indexador-pdf/index.ts
+      - name: Probar extracción real de un PDF de una página
+        run: deno run --allow-read supabase/functions/agente-indexador-pdf/test_pdf_extraction.ts
+      - name: Probar normalización de texto y páginas vacías
+        run: deno run supabase/functions/agente-indexador-pdf/test_text_utils.ts
+
+      - name: Probar validación de rutas y tamaño declarado
+        run: deno run supabase/functions/agente-indexador-pdf/test_validation_utils.ts
