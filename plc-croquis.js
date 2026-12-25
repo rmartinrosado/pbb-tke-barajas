@@ -163,22 +163,22 @@ function flowHTML(r){
 }
 
 /* ---- VISTA TABLA (PDF) ---- */
-function filaTabla(r){
+function filaTabla(r,cp){
   const c=CLS[r.e];
   return `<tr class="r-${c}${r.revJ?' r-revj':''}">`
     +`<td class="cB">${esc(r.b)}</td>`
     +`<td class="cK"><span class="kbadge k-${c}">${esc(r.k||"—")}</span></td>`
-    +`<td class="cE">${esc(r.tdesc)}</td>`
+    +(cp?"":`<td class="cE">${esc(r.tdesc)}</td>`)
     +`<td class="cS">${esc(r.sig)||'<span class="pcqNa">(sin texto)</span>'}${r.revJ?' <span class="revj">rev.J</span>':''}</td>`
     +`<td class="cPath">${flowHTML(r)}</td>`
     +`<td class="cF">${esc(r.f)||""}</td></tr>`;
 }
-function bloqueTabla(mod,rows,sec){
+function bloqueTabla(mod,rows,sec,cp){
   return `<section class="modblk"><h3>${esc(mod)} <span class="modlab">${labMod(rows)}</span>${sec?` <span class="modsec">· ${esc(sec)}</span>`:""} <span class="modn">${rows.length} canales</span></h3>`
-    +`<div class="svgwrap">${svgMod(mod,rows)}</div>`
-    +`<table class="det"><thead><tr><th>Borna<br>PLC</th><th>Terminal<br>(UT/IN/OUT)</th><th>E/S</th><th>Señal</th>`
+    +(cp?"":`<div class="svgwrap">${svgMod(mod,rows)}</div>`)
+    +`<table class="det"><thead><tr><th>Borna<br>PLC</th><th>Terminal<br>(UT/IN/OUT)</th>${cp?"":"<th>E/S</th>"}<th>Señal</th>`
     +`<th>Recorrido eléctrico · PLC → borneros de paso → campo → PLC (hilo sobre cada tramo)</th><th>Folio</th></tr></thead>`
-    +`<tbody>${rows.map(filaTabla).join("")}</tbody></table></section>`;
+    +`<tbody>${rows.map(r=>filaTabla(r,cp)).join("")}</tbody></table></section>`;
 }
 
 /* ---- VISTA TARJETAS (overlay app) ---- */
@@ -258,7 +258,8 @@ const CSSCOM=`
 
 /* documento HTML completo para el PDF (tabla) */
 function htmlPDF(variante,opt){
-  const pr=!!(opt&&opt.print); // modo imprimir: un módulo por página A4
+  const pr=!!(opt&&opt.print); // modo imprimir: un módulo por página A4 (apaisado)
+  const cp=!!(opt&&opt.compact); // modo vertical compacto: varios módulos por página A4
   const M=modelo(variante);
   const hoy=new Date().toLocaleDateString("es-ES",{day:"2-digit",month:"long",year:"numeric"});
   const esV5=variante==="507";
@@ -297,6 +298,26 @@ h2{display:none}
 .modblk{page-break-before:always;page-break-inside:auto;margin:0}
 .modblk h3{margin-top:0}
 `:""}
+${cp?`
+@page{size:A4 portrait;margin:10mm 8mm 13mm}
+body{font-size:8px}
+h1{font-size:15px}
+h2{font-size:11px;margin:12px 0 6px;padding:3px 8px}
+.sub{font-size:8px}
+.cover{padding:8px 10px;margin-bottom:8px}
+.key{font-size:8px}
+.modblk{margin:0 0 9px;page-break-inside:avoid}
+.modblk h3{font-size:10.5px;margin:0 0 3px}
+.det th{font-size:7.5px;padding:2px 4px}
+.det td{padding:1.5px 4px}
+.det .kbadge{font-size:7.5px}
+.det .pcqN{font-size:7px;padding:0 4px;margin-bottom:3px}
+.det .pcqSeg{min-width:28px}.det .pcqArrow{width:20px}.det .pcqWire{font-size:6.5px}
+.cS{min-width:90px}.cPath{min-width:0}
+.pcqLeg{flex-direction:row;flex-wrap:wrap;gap:4px}
+.pcqLegIt{flex:1 1 31%;padding:4px 6px}
+.pcqLegTxt{font-size:7.5px;margin-bottom:3px}.pcqLegTi{font-size:8.5px}
+`:""}
 </style></head><body>
 <h1>${esc(tit)}</h1>
 <p class="sub">UT / terminal de cada canal · entradas y salidas · bornas del PLC y borneros de paso hacia el campo. ${esc(fuente)} ${M.n} canales · ${M.orden.length} módulos · ${hoy}.</p>
@@ -305,9 +326,9 @@ h2{display:none}
 ${leyenda()}
 </div>
 <h2>Armario eléctrico · módulos E-A0 … E-A10</h2>
-${M.orden.filter(m=>m[0]==="E").map(m=>bloqueTabla(m,M.mods[m],pr?"Armario eléctrico":"")).join("")}
+${M.orden.filter(m=>m[0]==="E").map(m=>bloqueTabla(m,M.mods[m],pr?"Armario eléctrico":"",cp)).join("")}
 <h2>Pupitre · módulos P-A0 … P-A7</h2>
-${M.orden.filter(m=>m[0]==="P").map(m=>bloqueTabla(m,M.mods[m],pr?"Pupitre":"")).join("")}
+${M.orden.filter(m=>m[0]==="P").map(m=>bloqueTabla(m,M.mods[m],pr?"Pupitre":"",cp)).join("")}
 <p class="foot">PWA TKE MAINTENANCE · PBB TKE Barajas · netlist CABLEADO${esV5?"507":""}. Verificar siempre contra el plano antes de actuar.</p>
 </body></html>`;
 }
