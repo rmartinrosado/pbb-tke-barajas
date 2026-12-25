@@ -1005,6 +1005,22 @@ def main():
               plcCroquisCierra();
               return r;})()""")
             ok("croquis del PLC: al pulsar un pin del módulo salta y resalta su canal", jmp.get("hit") is True, jmp)
+
+            # ---- Modo consulta (rol "consulta": solo el Agente) ----
+            cons = pg.evaluate("""(()=>{
+              const pC=consulta,pT=tecnico,pA=admin,pV=view;
+              consulta=true;tecnico=false;admin=false;render();
+              const app=document.getElementById('app').innerHTML;
+              const navHidden=getComputedStyle(document.getElementById('nav')).display==='none';
+              const viewCons=(view==='consulta');
+              const before=view; try{go('new')}catch(e){} const goBloq=(view===before);
+              consulta=pC;tecnico=pT;admin=pA;view=pV; render();
+              const navBack=getComputedStyle(document.getElementById('nav')).display!=='none';
+              return {consultaUI:/Consulta técnica/.test(app), sup:/Supervisor PBB/.test(app), libre:/Claude libre/.test(app),
+                      navHidden:navHidden, viewCons:viewCons, goBloq:goBloq, navBack:navBack};})()""")
+            ok("modo consulta: pantalla de solo Agente (Supervisor PBB + Claude libre)", cons.get("consultaUI") and cons.get("sup") and cons.get("libre"), cons)
+            ok("modo consulta: oculta la navegación y bloquea ir a otras vistas", cons.get("navHidden") and cons.get("viewCons") and cons.get("goBloq"), cons)
+            ok("modo consulta: al salir del modo se restaura la navegación normal", cons.get("navBack") is True, cons)
             ok("croquis del PLC: sin errores de JavaScript", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
             b.close()
