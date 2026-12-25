@@ -173,8 +173,8 @@ function filaTabla(r){
     +`<td class="cPath">${flowHTML(r)}</td>`
     +`<td class="cF">${esc(r.f)||""}</td></tr>`;
 }
-function bloqueTabla(mod,rows){
-  return `<section class="modblk"><h3>${esc(mod)} <span class="modlab">${labMod(rows)}</span> <span class="modn">${rows.length} canales</span></h3>`
+function bloqueTabla(mod,rows,sec){
+  return `<section class="modblk"><h3>${esc(mod)} <span class="modlab">${labMod(rows)}</span>${sec?` <span class="modsec">· ${esc(sec)}</span>`:""} <span class="modn">${rows.length} canales</span></h3>`
     +`<div class="svgwrap">${svgMod(mod,rows)}</div>`
     +`<table class="det"><thead><tr><th>Borna<br>PLC</th><th>Terminal<br>(UT/IN/OUT)</th><th>E/S</th><th>Señal</th>`
     +`<th>Recorrido eléctrico · PLC → borneros de paso → campo → PLC (hilo sobre cada tramo)</th><th>Folio</th></tr></thead>`
@@ -257,7 +257,8 @@ const CSSCOM=`
 `;
 
 /* documento HTML completo para el PDF (tabla) */
-function htmlPDF(variante){
+function htmlPDF(variante,opt){
+  const pr=!!(opt&&opt.print); // modo imprimir: un módulo por página A4
   const M=modelo(variante);
   const hoy=new Date().toLocaleDateString("es-ES",{day:"2-digit",month:"long",year:"numeric"});
   const esV5=variante==="507";
@@ -287,7 +288,15 @@ table.det{width:100%;border-collapse:collapse}
 tr.r-ut td,tr.r-gnd td{background:#fafafa;color:#64748b}
 tr.r-revj td{background:#fff7ed}
 .foot{margin-top:4px;color:#94a3b8;font-size:8px;text-align:center}
+.modsec{font-weight:600;color:#64748b;font-size:9px}
+.det tr{page-break-inside:avoid}
 ${CSSCOM}
+${pr?`
+h2{display:none}
+.cover{page-break-after:always}
+.modblk{page-break-before:always;page-break-inside:auto;margin:0}
+.modblk h3{margin-top:0}
+`:""}
 </style></head><body>
 <h1>${esc(tit)}</h1>
 <p class="sub">UT / terminal de cada canal · entradas y salidas · bornas del PLC y borneros de paso hacia el campo. ${esc(fuente)} ${M.n} canales · ${M.orden.length} módulos · ${hoy}.</p>
@@ -296,9 +305,9 @@ ${CSSCOM}
 ${leyenda()}
 </div>
 <h2>Armario eléctrico · módulos E-A0 … E-A10</h2>
-${M.orden.filter(m=>m[0]==="E").map(m=>bloqueTabla(m,M.mods[m])).join("")}
+${M.orden.filter(m=>m[0]==="E").map(m=>bloqueTabla(m,M.mods[m],pr?"Armario eléctrico":"")).join("")}
 <h2>Pupitre · módulos P-A0 … P-A7</h2>
-${M.orden.filter(m=>m[0]==="P").map(m=>bloqueTabla(m,M.mods[m])).join("")}
+${M.orden.filter(m=>m[0]==="P").map(m=>bloqueTabla(m,M.mods[m],pr?"Pupitre":"")).join("")}
 <p class="foot">PWA TKE MAINTENANCE · PBB TKE Barajas · netlist CABLEADO${esV5?"507":""}. Verificar siempre contra el plano antes de actuar.</p>
 </body></html>`;
 }
@@ -315,7 +324,7 @@ function htmlApp(variante){
     +pup.map(m=>bloqueCard(m,M.mods[m])).join("");
 }
 
-window.plcCroqHTML=(variante,opt)=> (opt&&opt.mode==="app") ? htmlApp(variante) : htmlPDF(variante);
+window.plcCroqHTML=(variante,opt)=> (opt&&opt.mode==="app") ? htmlApp(variante) : htmlPDF(variante,opt);
 
 /* ---------- overlay (solo navegador) ---------- */
 function css(){
