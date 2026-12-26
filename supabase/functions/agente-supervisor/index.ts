@@ -567,12 +567,17 @@ Deno.serve(async (req) => {
   // v1204: elemento ACTIVADO o petición de sacar la PBB → puentes validados de la PWA SIEMPRE, con su croquis (no depende de que el modelo llame a la herramienta)
   const db = { url, key: service };
   const RX_SACAR = /\b(sac[ao]r?|s[aá]came|puente[as]?|puentea|retirar? la|bloquead[ao]|activad[ao]|pisad[ao]|final(es)? de carrera|freno|fc)\b/i;
+  // v1428: si piden la SIMULACIÓN / movimiento / funcionamiento normal de un componente (y NO un puente), no se disparan los puentes:
+  // va la simulación de la guía de campo (brazo, almena/giro, 400 Hz, bordes, capota, hidráulica), nunca un límite/puente.
+  const RX_SIM = /(simulaci|animaci|secuencia|funcionamiento|c[oó]mo funciona|en movimiento|\bmovimiento\b)/i;
+  const RX_PTE = /(puente|puentea|soltar\s+(el\s+)?hilo|aislar|zona segura|sacar la (pbb|pasarela)|desatrac)/i;
+  const esSimMsg = RX_SIM.test(message) && !RX_PTE.test(message);
   let puentesPre: any = null;
   // v1209: el elemento activado sale de lo que describe la OT (descripción, alarmas, componentes) y de lo que escribe el técnico
   const datosOT = caseContext.split("\n").filter((l) => /^(Descripci|Alarmas RCS|Alarma Magelis|Componentes|Observaciones)/i.test(l)).join(" ").slice(0, 800);
   // v1252: en el análisis automático de la OT (preparar) la pregunta fija siempre nombra «puente»; manda lo que trae la OT
   // (una OT de cámara no tiene elemento activado → sin bloque de puentes)
-  const pPue = (async () => { if (body?.preparar === true ? (RX_SACAR.test(datosOT) || /Alarma(s RCS| Magelis)|Componentes/i.test(datosOT)) : RX_SACAR.test(message)) {
+  const pPue = (async () => { if (body?.preparar === true ? (RX_SACAR.test(datosOT) || /Alarma(s RCS| Magelis)|Componentes/i.test(datosOT)) : (RX_SACAR.test(message) && !esSimMsg)) {
     // v1270: el segundo intento (con la pregunta y los mensajes anteriores) NO se hace en el análisis automático (preparar), y nunca usa
     // la pregunta fija «Analiza esta OT recién abierta…»: su texto («final de carrera, sensor de seguridad, freno…») traía puentes ajenos
     // a la OT (p. ej. el sensor del portón C-S9 · E-A8 1.1 en una OT de la 011)
