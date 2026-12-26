@@ -1021,6 +1021,14 @@ def main():
             ok("modo consulta: pantalla de solo Agente (Supervisor PBB + Claude libre)", cons.get("consultaUI") and cons.get("sup") and cons.get("libre"), cons)
             ok("modo consulta: oculta la navegación y bloquea ir a otras vistas", cons.get("navHidden") and cons.get("viewCons") and cons.get("goBloq"), cons)
             ok("modo consulta: al salir del modo se restaura la navegación normal", cons.get("navBack") is True, cons)
+            qb = pg.evaluate("""(()=>{const mk=oc=>{const b=document.createElement('button');b.className='qtst';b.setAttribute('onclick',oc);document.body.appendChild(b);return b};
+              const bs=['examen()','pbbRelevo()','pbbEtiquetasQR()','pbbErrores()'].map(mk);const keep=mk('abreAgente()');
+              document.body.classList.add('pbbconsulta');
+              const ocultos=bs.every(b=>getComputedStyle(b).display==='none');const visible=getComputedStyle(keep).display!=='none';
+              document.body.classList.remove('pbbconsulta');[...bs,keep].forEach(b=>b.remove());
+              return {ocultos:ocultos,visible:visible};})()""")
+            ok("modo consulta: oculta Examen, Relevo, Etiquetas QR y Errores de la barra lateral", qb.get("ocultos") is True, qb)
+            ok("modo consulta: no oculta otros botones (p. ej. el agente)", qb.get("visible") is True, qb)
 
             # ---- Agente · simulación de FUNCIONAMIENTO de la guía de campo, nunca un puente (v1428) ----
             sim = pg.evaluate("""(()=>{const H=m=>window.agSimGuiaHTML?window.agSimGuiaHTML(m):'';return {
