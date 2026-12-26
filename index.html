@@ -18,7 +18,7 @@ window.otCampo=function(o){if(!o||typeof o!="object")return o;if(typeof o.obs!="
 </script>
 <script>/* v394: versión de esta página + comprobación inmediata con version.json (sin caché) ANTES de mostrar nada.
  Si GitHub ya tiene una versión más nueva, se recarga al momento detrás de la pantalla de carga: nunca se ve una versión anterior. */
-window.__APPV=1426;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
+window.__APPV=1427;window.__vOK=new Promise(res=>{let hecho=false;const fin=v=>{if(!hecho){hecho=true;res(v)}};
  try{const sp=new URLSearchParams(location.search);const yaTry=+(sessionStorage.getItem("pbb_vtry")||0);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const v=j?parseInt(String(j.v).replace(/\D/g,""),10):0;
    if(v>window.__APPV&&yaTry!==v){try{sessionStorage.setItem("pbb_vtry",String(v))}catch(e){}
@@ -466,11 +466,12 @@ async function iniciar(){
  const{data:{session}}=await sb.auth.getSession();
  if(!session){pantallaLogin();return}
  user=session.user;
- const r=await sb.from("perfiles").select("rol").eq("id",user.id).maybeSingle();
+ const r=await sb.from("perfiles").select("rol,codigo").eq("id",user.id).maybeSingle();
  rol=(r.data&&r.data.rol)||"operador";
+ const codConsulta=String((r.data&&r.data.codigo)||"").toLowerCase()==="consulta"; /* v1427: flag de solo-consulta independiente del rol (la edge del agente solo admite admin/tecnico) */
  const l=$("#login");if(l)l.remove();
  document.querySelector("header small").textContent=user.email+" · "+rol+" · v3";
- admin=false;consulta=(rol=="consulta");tecnico=(rol!="operador"&&!consulta); /* v1426: rol "consulta" = solo Agente (Supervisor + Claude libre), sin gestión de OT ni admin */
+ admin=false;consulta=(rol=="consulta"||codConsulta);tecnico=(rol!="operador"&&!consulta); /* v1426/v1427: rol "consulta" o codigo "consulta" = solo Agente (Supervisor + Claude libre), sin gestión de OT ni admin */
  try{const rt=JSON.parse(localStorage.getItem("pbb_ret")||"null");localStorage.removeItem("pbb_ret");if(rt&&Date.now()-rt.ts<600000&&rol!="operador"&&!consulta){tecnico=true;turno=rt.t||"";tecNombre=rt.n||"";retEst=rt}}catch(e){}
  await cargaPos();await cargaInc();render();
  if(retEst){resTec(retEst.id);const d=$("#t_def"),c=$("#t_com");if(d&&retEst.def!=null)d.value=retEst.def;if(c&&retEst.com!=null)c.value=retEst.com;const g=$("#t_gui");if(g&&retEst.gui!=null)g.value=retEst.gui;retEst=null}
