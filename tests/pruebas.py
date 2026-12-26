@@ -1030,6 +1030,21 @@ def main():
             ok("modo consulta: oculta Examen, Relevo, Etiquetas QR y Errores de la barra lateral", qb.get("ocultos") is True, qb)
             ok("modo consulta: no oculta otros botones (p. ej. el agente)", qb.get("visible") is True, qb)
 
+            # «Nuevo chat» y «Claude libre» borran el chat anterior y empiezan uno nuevo
+            nc = pg.evaluate("""(()=>{const log=document.getElementById('pbb-agent-log');if(!log)return {nolog:true};
+              const nb=document.getElementById('pbb-agent-new-case');const lb=document.querySelector('#pbb-agent-modo button[data-m=\"libre\"]');const sb2=document.querySelector('#pbb-agent-modo button[data-m=\"sup\"]');
+              if(!nb||!lb||!sb2)return {nobtns:true};
+              const ensucia=()=>{['hola que pasa','respuesta del agente'].forEach((t,i)=>{const d=document.createElement('div');d.className='pbb-agent-msg '+(i?'pbb-agent-ai':'pbb-agent-user');d.textContent=t;log.appendChild(d)})};
+              ensucia();const antes=log.querySelectorAll('.pbb-agent-user').length;
+              nb.click();
+              const trasNuevo=log.querySelectorAll('.pbb-agent-user').length;const soloBienv=log.children.length===1;
+              ensucia();lb.click();
+              const trasLibre=log.querySelectorAll('.pbb-agent-user').length;const libreWel=/Claude libre/i.test(log.textContent);
+              sb2.click();/* deja el estado como estaba */
+              return {antes:antes, trasNuevo:trasNuevo, soloBienv:soloBienv, trasLibre:trasLibre, libreWel:libreWel};})()""")
+            ok("agente: «Nuevo chat» borra el chat anterior y deja solo la bienvenida", nc.get("antes",0)>0 and nc.get("trasNuevo")==0 and nc.get("soloBienv") is True, nc)
+            ok("agente: «Claude libre» empieza chat nuevo, sin el chat anterior", nc.get("trasLibre")==0 and nc.get("libreWel") is True, nc)
+
             # ---- Agente · simulación de FUNCIONAMIENTO de la guía de campo, nunca un puente (v1428) ----
             sim = pg.evaluate("""(()=>{const H=m=>window.agSimGuiaHTML?window.agSimGuiaHTML(m):'';return {
               esBrazo: !!(window.agEsSim&&window.agEsSim('Saca el dibujo de la simulación del brazo')),

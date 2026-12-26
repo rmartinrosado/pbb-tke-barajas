@@ -94,6 +94,7 @@
     const newCaseButton=panel.querySelector("#pbb-agent-new-case");
     /* v1240: MODO «💬 CLAUDE LIBRE» · conversación directa con Claude (sin formato fijo, sin OT, sin fuentes de la PWA) */
     let libre=false;const welcomeLibre="💬 Claude libre · pregúntame cualquier cosa de las PBB: un hilo («¿qué es el hilo 205?»), una borna, un bornero, un elemento de campo, un componente, una alarma o advertencia, un concepto o lo que salga en los planos. Te digo qué es, qué función hace, dónde está conectado y cuál es la conexión más adecuada, con los datos de la PWA y los planos. Responde Google Gemini; si no lo encuentra, pasa solo a Claude, y debajo de cada respuesta tienes «🧠 Preguntar a Claude». Puedes adjuntar fotos o PDF con 📎.";
+    let nuevoManual=false;/* v1432: el usuario empezó un chat nuevo (botón «Nuevo chat» o cambio a Claude libre/Supervisor): no se re-referencia el chat anterior al reabrir, hasta cargarlo del menú («Último chat») o abrir una OT */
     const modoBar=panel.querySelector("#pbb-agent-modo");
     const pintaModo=()=>{modoBar.querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.m==="libre")===libre));panel.classList.toggle("aglibre",libre)};
     const ponModo=(l,nuevo)=>{libre=!!l;pintaModo();if(nuevo)newCaseButton?.click()};
@@ -104,6 +105,7 @@
     const welcome="Asistente técnico PBB. Pregúntame cualquier cosa de las PBB (hilos, bornas, borneros, elementos de campo, componentes, alarmas, conceptos, planos) o describe una avería con síntomas y mediciones. Uso los datos de la PWA y los planos indexados y cito sus páginas; si algo no aparece, te lo digo.";
     newCaseButton?.addEventListener("click",()=>{
       threadId=null;caseCtx="";caseOT=null;window.__agCaseOT=null;
+      window.__agListoOT=null;nuevoManual=true;/* v1432: chat nuevo en blanco; no re-cargar el anterior al reabrir */
       log.replaceChildren();
       {const w=add(libre?welcomeLibre:welcome,"assistant");if(w&&w.classList)w.classList.add("agwel")}/* v1296: caja de instrucciones en letra pequeña */
       input.value="";
@@ -152,7 +154,7 @@
         let destino=null;try{if(typeof gOT!=="undefined"&&gOT){const L=(typeof inc!=="undefined"&&Array.isArray(inc))?inc:[];
           const g=L.find(x=>x.id==gOT);if(g&&g.estado=="abierta"&&!g.espera)destino=g;}}catch(_){}
         const lst=window.__agListoOT;
-        if(!threadId){if(destino){window.__agListoOT=null;abreInicial(destino.id);}else if(lst)abreInicial(lst);else window.__agFinal&&window.__agFinal();}
+        if(!threadId){if(nuevoManual){window.__agFinal&&window.__agFinal();/* v1432: chat nuevo manual → se mantiene en blanco, sin re-cargar el anterior */}else if(destino){window.__agListoOT=null;abreInicial(destino.id);}else if(lst)abreInicial(lst);else window.__agFinal&&window.__agFinal();}
         else{window.__agFinal&&window.__agFinal();}/* v1411: con chat en curso se CONSERVA y se coloca en la ÚLTIMA parte del chat para seguir */}
     };
     const abreInicial=(lst)=>{try{window.__agListoOT=null;const L=(typeof inc!=="undefined"&&Array.isArray(inc))?inc:[];
@@ -268,7 +270,7 @@
     /* v1175: «Consultar al Agente» desde la ficha de la OT: expediente nuevo con los datos de la OT como contexto. */
     let caseOT=null;
     window.pbbAgenteConsulta=async(ctx,titulo,pregunta,op)=>{
-      op=op||{};ponModo(false,false);newCaseButton?.click();caseCtx=String(ctx||"").slice(0,6000);caseOT=op.ot||null;window.__agCaseOT=caseOT;
+      op=op||{};ponModo(false,false);newCaseButton?.click();nuevoManual=false;/* v1432: se carga una OT → ya no es chat nuevo en blanco */caseCtx=String(ctx||"").slice(0,6000);caseOT=op.ot||null;window.__agCaseOT=caseOT;
       log.replaceChildren();panel.classList.add("open");syncViewport();
       input.placeholder="Escribe lo que mides u observas (p. ej. «24,1 V en E-X51:29»)…";
       if(op.hilo){
@@ -295,7 +297,7 @@
         if(!h){add("No hay ningún chat anterior guardado.","assistant");return}
         const {data:ms,error:e2}=await sb.from("agente_mensajes").select("rol,contenido").eq("hilo_id",h.id).order("created_at",{ascending:true}).limit(60);
         if(e2)throw e2;
-        ponModo(h.contexto&&h.contexto.modo==="libre",false);newCaseButton?.click();threadId=h.id;log.replaceChildren();
+        ponModo(h.contexto&&h.contexto.modo==="libre",false);newCaseButton?.click();nuevoManual=false;/* v1432: se carga del menú → referencia al chat recuperado */threadId=h.id;log.replaceChildren();
         const f=new Date(h.updated_at);add("↺ Chat recuperado · «"+(h.titulo||"sin título")+"» · "+f.toLocaleDateString("es-ES")+" "+f.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})+". Sigue escribiendo para continuar.","assistant");
         if(libre){(ms||[]).forEach(m=>{if(m.rol==="assistant"){const d=add("","assistant");libreConFuentes(d,m.contenido)}else add(m.contenido,"user")});return}
         (ms||[]).forEach(m=>add(m.rol==="assistant"?String(m.contenido).replace(/\*\*(.*?)\*\*/g,"$1").replace(/^[-*] /gm,"• "):m.contenido,m.rol==="assistant"?"assistant":"user"));
