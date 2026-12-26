@@ -136,7 +136,7 @@ Deno.serve(async (req) => {
   const { data: profile, error: profileError } = await admin.from("perfiles").select("rol").eq("id", user.id).maybeSingle();
   if (profileError) return json({ error: "No se pudo validar el perfil" }, 403);
   const role = extractRole(profile);
-  if (!["admin", "tecnico"].includes(role)) return json({ error: "Acceso reservado a admin y técnico" }, 403);
+  if (!["admin", "tecnico", "consulta"].includes(role)) return json({ error: "Acceso reservado a admin, técnico y consulta" }, 403);
 
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "JSON no válido" }, 400); }
