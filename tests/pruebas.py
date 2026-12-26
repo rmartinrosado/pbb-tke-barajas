@@ -1064,11 +1064,14 @@ def main():
             zres = pg.evaluate("""(()=>{const svg=document.querySelector('#simz svg');if(!svg)return {nosvg:true};
               svg.dispatchEvent(new MouseEvent('click',{bubbles:true}));
               const o=document.getElementById('agzCapa');const abierto=!!o,clon=!!(o&&o.querySelector('.agzWrap svg'));
+              const bg=o?getComputedStyle(o.querySelector('.agzWrap')).backgroundColor:'';
+              const solido=!!bg&&!/rgba\\(0,\\s*0,\\s*0,\\s*0\\)|transparent/i.test(bg);
               if(o){const x=o.querySelector('.agzx');if(x)x.click();}
               const cerrado=!document.getElementById('agzCapa');
               const z=document.getElementById('simz');if(z)z.remove();
-              return {abierto:abierto,clon:clon,cerrado:cerrado};})()""")
+              return {abierto:abierto,clon:clon,cerrado:cerrado,bg:bg,solido:solido};})()""")
             ok("agente: tocar el dibujo de la simulación lo abre a pantalla completa (clon SVG)", zres.get("abierto") and zres.get("clon"), zres)
+            ok("agente: el visor usa el fondo real de la tarjeta (no sale en negro)", zres.get("solido") is True, zres)
             ok("agente: el visor a pantalla completa se cierra con ✕", zres.get("cerrado") is True, zres)
             ok("croquis del PLC: sin errores de JavaScript", not errores_js(pg), errores_js(pg)[:3])
             pg.close()

@@ -6,6 +6,10 @@
 (function(){"use strict";
  const ID="agzCapa";
  function cerrar(){const o=document.getElementById(ID);if(o)o.remove()}
+ /* fondo real sobre el que va la simulación en la tarjeta (primer ancestro con fondo SÓLIDO, alfa≥0,9):
+    así el visor se ve igual que en la tarjeta (capota con texto oscuro sobre claro; brazo/almena sobre var(--card); bordes trae su propio fondo). */
+ function bgSolido(el){let n=el;for(let i=0;i<12&&n&&n!==document.documentElement;i++){const c=getComputedStyle(n).backgroundColor||"";const m=c.match(/^rgba?\(([^)]+)\)/i);if(m){const p=m[1].split(",").map(parseFloat);const a=p.length>3?p[3]:1;if(a>=0.9)return c}n=n.parentElement}
+  const cv=getComputedStyle(document.documentElement).getPropertyValue("--card").trim();return cv||"#ffffff"}
  window.agSimZoom=function(svg){try{
   if(!svg||svg.tagName.toLowerCase()!=="svg"||document.getElementById(ID))return;
   const clon=svg.cloneNode(true);clon.removeAttribute("width");clon.removeAttribute("height");
@@ -14,7 +18,7 @@
   const asp=(vbW&&vbH)?vbW/vbH:((svg.clientWidth&&svg.clientHeight)?svg.clientWidth/svg.clientHeight:1.4);
   const o=document.createElement("div");o.id=ID;
   o.innerHTML='<button type="button" class="agzx" aria-label="Cerrar">✕</button><span class="agzk">Pellizca para ampliar · arrastra para mover · doble toque</span>';
-  const wrap=document.createElement("div");wrap.className="agzWrap";wrap.appendChild(clon);o.appendChild(wrap);
+  const wrap=document.createElement("div");wrap.className="agzWrap";wrap.appendChild(clon);wrap.style.background=bgSolido(svg);o.appendChild(wrap);
   document.body.appendChild(o);
   const fit=()=>{const vw=o.clientWidth,vh=o.clientHeight;wrap.style.width=Math.max(120,Math.min(vw*0.98,vh*0.94*asp))+"px"};
   fit();
@@ -44,5 +48,5 @@
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById(ID))cerrar()});
  /* delegación: tocar un SVG de una simulación/croquis del agente abre el visor */
  document.addEventListener("click",e=>{try{const host=e.target.closest(".agsimg,.agguia");if(!host)return;const svg=e.target.closest("svg");if(!svg)return;if(e.target.closest("button,input,select,label,a,textarea"))return;e.preventDefault();window.agSimZoom(svg)}catch(_){}},true);
- const st=document.createElement("style");st.textContent="#agzCapa{position:fixed;inset:0;z-index:100050;background:rgba(6,8,12,.96);touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}#agzCapa .agzWrap{position:absolute;left:50%;top:50%;transform-origin:center center;transform:translate(-50%,-50%);will-change:transform}#agzCapa .agzWrap svg{width:100%;height:auto;display:block}#agzCapa .agzx{position:fixed;top:10px;right:12px;z-index:2;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.16);color:#fff;font-size:20px;line-height:1;cursor:pointer}#agzCapa .agzk{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;color:#dfe6f2;font-size:12.5px;background:rgba(0,0,0,.45);padding:5px 12px;border-radius:999px;text-align:center}.agsimg svg,.agguia svg{cursor:zoom-in}";document.head.appendChild(st);
+ const st=document.createElement("style");st.textContent="#agzCapa{position:fixed;inset:0;z-index:100050;background:rgba(6,8,12,.96);touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}#agzCapa .agzWrap{position:absolute;left:50%;top:50%;transform-origin:center center;transform:translate(-50%,-50%);will-change:transform;box-sizing:border-box;padding:10px;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5)}#agzCapa .agzWrap svg{width:100%;height:auto;display:block}#agzCapa .agzx{position:fixed;top:10px;right:12px;z-index:2;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.16);color:#fff;font-size:20px;line-height:1;cursor:pointer}#agzCapa .agzk{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;color:#dfe6f2;font-size:12.5px;background:rgba(0,0,0,.45);padding:5px 12px;border-radius:999px;text-align:center}.agsimg svg,.agguia svg{cursor:zoom-in}";document.head.appendChild(st);
 })();
