@@ -194,15 +194,18 @@
     const libreConFuentes=(d,text)=>{text=String(text||"");let cro=[];
       text=text.replace(/\[CROQUIS\]([\s\S]*?)\[\/CROQUIS\]/gi,(m,j)=>{try{cro.push(JSON.parse(j.replace(/[“”]/g,'"')))}catch(_){}return ""});
       const k=text.search(MARCA);d.innerHTML=`<div class="aglt">${libreHTML(k<0?text:text.slice(0,k).trimEnd())}</div>`;if(k>=0)d.append(srcDet(text.slice(k)));
-      let dibujado=false;if(cro.length&&typeof window.agDiagCroquis=="function")cro=cro.map(c=>window.agDiagCroquis(c));
+      let dibujado=false;
+      if(window.agEsSim&&window.agEsSim(ultimoUser)){if(ponSim(d))dibujado=true;}/* v1428: simulación de funcionamiento de la guía, nunca un puente */
+      else{if(cro.length&&typeof window.agDiagCroquis=="function")cro=cro.map(c=>window.agDiagCroquis(c));
       if(cro.length&&typeof window.agCroquis=="function"){const w=document.createElement("div");w.className="agcroqw";w.innerHTML=cro.map(c=>window.agCroquis(c)).join("");if(w.innerHTML){d.prepend(w);dibujado=true}}
-      if(!dibujado){const fh=croquisUsuarioHTML(ultimoUser);if(fh){const w=document.createElement("div");w.innerHTML=fh;if(w.firstChild)d.prepend(w.firstChild)}}/* v1413b: Claude libre también pinta el croquis (antes no parseaba [CROQUIS]) */};
+      if(!dibujado){const fh=croquisUsuarioHTML(ultimoUser);if(fh){const w=document.createElement("div");w.innerHTML=fh;if(w.firstChild)d.prepend(w.firstChild)}}}/* v1413b: Claude libre también pinta el croquis (antes no parseaba [CROQUIS]) */};
     /* v1413b: CROQUIS del puente / soltar hilo también a partir de la PREGUNTA del usuario, dibujado desde los datos VERIFICADOS de
        la PWA (rcsSacar → croquisPuente), no de lo que diga el modelo. Cubre Supervisor y Claude libre, y FC de seguridad y límites. */
     let ultimoUser="";
     const escA=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
     function croquisUsuario(msg){try{
       const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");const t=norm(msg);
+      if(window.agEsSim&&window.agEsSim(msg))return [];/* v1428: si piden simulación/funcionamiento, no se saca puente */
       if(!/(croquis|puente|soltar\s+(el\s+)?hilo)/.test(t))return [];
       const AL=window.RCS_AL||[];if(!AL.length||typeof window.rcsSacar!="function")return [];
       let codes=[];(t.match(/\b\d{3}\b/g)||[]).forEach(c=>{if(AL.some(a=>a.c==c))codes.push(c)});
@@ -215,14 +218,17 @@
       return `<div class="agcroqw">`+C.map(o=>{const tit=o.suelta?`✂️ Soltar el hilo de ${escA(o.k1||"IN "+o.b1)} en ${escA(o.mod)}`:`🔌 Puente ${escA(o.mod)} ${escA(o.b1)} → ${escA(o.b2)}${o.d?" · "+escA(o.d):""}`;
         let svg="";try{svg=croquisPuente(o,5)}catch(_){svg=""}
         return `<div class="agcrP"><div class="agcrT">${tit} <small>(solo para sacar a zona segura, en MANUAL, con compañero, etiqueta y autorización)</small></div>${svg}</div>`}).join("")+`</div>`}
+    /* v1428: simulación de funcionamiento de la guía de campo (brazo, almena, 400 Hz, bordes, capota, hidráulica) a partir de la pregunta */
+    function ponSim(d){try{const simH=(typeof window.agSimGuiaHTML=="function")?window.agSimGuiaHTML(ultimoUser):"";if(!simH)return false;const w=document.createElement("div");w.innerHTML=simH;if(!w.firstChild)return false;d.prepend(w);try{window.agSimGuiaMonta&&window.agSimGuiaMonta(w)}catch(_){}return true}catch(_){return false}}
     const pinta=(d,text)=>{text=String(text||"");let cro=[];let dif="";
       text=text.replace(/\[DIFICIL\]([\s\S]*?)\[\/DIFICIL\]/gi,(m,t)=>{dif=t.trim()||"Caso con varias causas posibles";return ""});text=text.replace(/\[ESTADO\][\s\S]*?\[\/ESTADO\]/gi,"");
       text=text.replace(/\[CROQUIS\]([\s\S]*?)\[\/CROQUIS\]/gi,(m,j)=>{try{cro.push(JSON.parse(j.replace(/[“”]/g,'"')))}catch(_){}return ""}).replace(/\n{3,}/g,"\n\n");
       const k=text.search(MARCA);d.replaceChildren();
       const main=(k<0?text:text.slice(0,k)).trimEnd();/* v1217: apartados numerados y plegables (agente-formato.js) */if(typeof window.agFormatea=="function"&&!d.classList.contains("pbb-agent-user")){d.classList.add("agf-on");d.append(window.agFormatea(main))}else d.append(document.createTextNode(main));
       let dibujado=false;
-      if(cro.length&&typeof window.agDiagCroquis=="function")cro=cro.map(c=>window.agDiagCroquis(c));if(cro.length&&typeof window.agCroquis=="function"){const w=document.createElement("div");w.className="agcroqw";w.innerHTML=cro.map(c=>window.agCroquis(c)).join("");if(w.innerHTML){d.prepend(w);dibujado=true}}/* v1290: croquis primero, a la vista */
-      if(!dibujado){const fh=croquisUsuarioHTML(ultimoUser);if(fh){const w=document.createElement("div");w.innerHTML=fh;if(w.firstChild)d.prepend(w.firstChild)}}/* v1413b: croquis verificado desde la pregunta del usuario */
+      if(window.agEsSim&&window.agEsSim(ultimoUser)){if(ponSim(d))dibujado=true;}/* v1428: simulación de funcionamiento de la guía, nunca un puente */
+      else{if(cro.length&&typeof window.agDiagCroquis=="function")cro=cro.map(c=>window.agDiagCroquis(c));if(cro.length&&typeof window.agCroquis=="function"){const w=document.createElement("div");w.className="agcroqw";w.innerHTML=cro.map(c=>window.agCroquis(c)).join("");if(w.innerHTML){d.prepend(w);dibujado=true}}/* v1290: croquis primero, a la vista */
+      if(!dibujado){const fh=croquisUsuarioHTML(ultimoUser);if(fh){const w=document.createElement("div");w.innerHTML=fh;if(w.firstChild)d.prepend(w.firstChild)}}}/* v1413b: croquis verificado desde la pregunta del usuario */
       if(dif){const b=document.createElement("div");b.className="pbb-agent-dif";
         b.innerHTML='<b>⚠️ Diagnóstico difícil</b><span></span><button type="button">🧠 Consultar modelo superior</button>';
         b.querySelector("span").textContent=dif;b.querySelector("button").onclick=()=>window.pbbAgenteSuperior&&window.pbbAgenteSuperior(b);d.append(b)}

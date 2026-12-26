@@ -1021,6 +1021,34 @@ def main():
             ok("modo consulta: pantalla de solo Agente (Supervisor PBB + Claude libre)", cons.get("consultaUI") and cons.get("sup") and cons.get("libre"), cons)
             ok("modo consulta: oculta la navegación y bloquea ir a otras vistas", cons.get("navHidden") and cons.get("viewCons") and cons.get("goBloq"), cons)
             ok("modo consulta: al salir del modo se restaura la navegación normal", cons.get("navBack") is True, cons)
+
+            # ---- Agente · simulación de FUNCIONAMIENTO de la guía de campo, nunca un puente (v1428) ----
+            sim = pg.evaluate("""(()=>{const H=m=>window.agSimGuiaHTML?window.agSimGuiaHTML(m):'';return {
+              esBrazo: !!(window.agEsSim&&window.agEsSim('Saca el dibujo de la simulación del brazo')),
+              esPuente: !!(window.agEsSim&&window.agEsSim('dame el puente de las bandas de ruedas')),
+              hBrazo:/data-sim=\"brazo\"/.test(H('simulación del brazo')),
+              hAlmena:/data-sim=\"almena\"/.test(H('como funciona el giro de ruedas')),
+              hM400:/data-sim=\"m400\"/.test(H('simulación del recogedor de 400 Hz')),
+              hBordes:/Bordes de seguridad de ruedas/.test(H('funcionamiento de los bordes de ruedas')),
+              hCapota:/Capota/.test(H('simulación de la capota')),
+              hHidr:/data-sim=\"hidr/.test(H('funcionamiento de la hidraulica')),
+              hPuenteVacio:(H('dame el puente de las bandas de ruedas'))===''};})()""")
+            ok("agente: pedir simulación/movimiento/funcionamiento es simulación, no puente", sim.get("esBrazo") and not sim.get("esPuente"), sim)
+            ok("agente: mapea cada componente a su simulación de la guía (brazo, almena, 400 Hz, bordes, capota, hidráulica)",
+               all(sim.get(k) for k in ("hBrazo","hAlmena","hM400","hBordes","hCapota","hHidr")), sim)
+            ok("agente: ante un puente no saca simulación (sigue el camino de puente)", sim.get("hPuenteVacio") is True, sim)
+            pg.evaluate("""(()=>{const mk=(id,m)=>{const w=document.createElement('div');w.id=id;w.innerHTML=window.agSimGuiaHTML(m);document.body.appendChild(w);try{window.agSimGuiaMonta(w)}catch(e){}};
+              mk('simtest','simulación del brazo');mk('simtest2','simulación del recogedor de 400 Hz');mk('simtest3','simulación de la capota');
+              const w=document.createElement('div');w.id='simtest4';w.innerHTML=window.agSimGuiaHTML('funcionamiento de los bordes de ruedas');document.body.appendChild(w);})()""")
+            time.sleep(1.6)
+            mnt = pg.evaluate("""(()=>{return {brazo:!!document.querySelector('#simtest svg'),
+              m400:!!document.querySelector('#simtest2 .m4sim svg'),
+              capota:!!(document.querySelector('#simtest3 #capSim')||document.querySelector('#simtest3 svg')),
+              bordes:!!document.querySelector('#simtest4 .brcro')};})()""")
+            pg.evaluate("['simtest','simtest2','simtest3','simtest4'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()});0")
+            ok("agente: la simulación del brazo se monta en el chat (SVG)", mnt.get("brazo") is True, mnt)
+            ok("agente: el recogedor 400 Hz y la capota se montan en el chat", mnt.get("m400") and mnt.get("capota"), mnt)
+            ok("agente: los bordes de ruedas se montan en el chat (croquis de la guía)", mnt.get("bordes") is True, mnt)
             ok("croquis del PLC: sin errores de JavaScript", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
             b.close()
