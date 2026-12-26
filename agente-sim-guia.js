@@ -24,7 +24,7 @@
  function pick(msg){if(!esSim(msg))return null;const t=norm(msg);return MAP.find(m=>m.kw.test(t))||null}
  window.agEsSim=function(msg){return esSim(msg)};
  window.agSimGuiaHTML=function(msg){const h=pick(msg);if(!h)return "";const tag=typeof h.tag=="function"?h.tag():h.tag;if(!tag)return "";
-  return `<div class="agsimg"><div class="agsimh">📘 Guía de campo · funcionamiento de ${E(h.ti)}</div>${tag}<div class="agsimn">Croquis de funcionamiento normal del componente (guía de campo). No es un puente.</div></div>`};
+  return `<div class="agsimg"><div class="agsimh">📘 Guía de campo · funcionamiento de ${E(h.ti)}</div>${tag}<div class="agsimn">Croquis de funcionamiento normal del componente (guía de campo). No es un puente. · 🔍 Toca el dibujo para ampliar a pantalla completa (pellizca y arrastra).</div></div>`};
  /* montaje de las simulaciones sin observador propio (recogedor 400 Hz y capota); el resto se auto-montan */
  window.agSimGuiaMonta=function(root){try{if(!root||!root.querySelectorAll)return;
   root.querySelectorAll(".m4sim").forEach(el=>{try{window.m400Sim&&window.m400Sim(el)}catch(_){}});

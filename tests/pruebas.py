@@ -1049,6 +1049,19 @@ def main():
             ok("agente: la simulación del brazo se monta en el chat (SVG)", mnt.get("brazo") is True, mnt)
             ok("agente: el recogedor 400 Hz y la capota se montan en el chat", mnt.get("m400") and mnt.get("capota"), mnt)
             ok("agente: los bordes de ruedas se montan en el chat (croquis de la guía)", mnt.get("bordes") is True, mnt)
+
+            # tocar el dibujo de la simulación lo abre a pantalla completa (zoom/pellizco) y se cierra
+            pg.evaluate("""(()=>{const w=document.createElement('div');w.id='simz';w.className='agsimg';w.innerHTML=window.agSimGuiaHTML('simulación del brazo');document.body.appendChild(w);try{window.agSimGuiaMonta(w)}catch(e){}})()""")
+            time.sleep(1.2)
+            zres = pg.evaluate("""(()=>{const svg=document.querySelector('#simz svg');if(!svg)return {nosvg:true};
+              svg.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+              const o=document.getElementById('agzCapa');const abierto=!!o,clon=!!(o&&o.querySelector('.agzWrap svg'));
+              if(o){const x=o.querySelector('.agzx');if(x)x.click();}
+              const cerrado=!document.getElementById('agzCapa');
+              const z=document.getElementById('simz');if(z)z.remove();
+              return {abierto:abierto,clon:clon,cerrado:cerrado};})()""")
+            ok("agente: tocar el dibujo de la simulación lo abre a pantalla completa (clon SVG)", zres.get("abierto") and zres.get("clon"), zres)
+            ok("agente: el visor a pantalla completa se cierra con ✕", zres.get("cerrado") is True, zres)
             ok("croquis del PLC: sin errores de JavaScript", not errores_js(pg), errores_js(pg)[:3])
             pg.close()
             b.close()
